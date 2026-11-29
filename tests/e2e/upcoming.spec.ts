@@ -129,7 +129,9 @@ for (const [slug, name] of Object.entries(RETIRED)) {
       const page = await context.newPage()
       const pageErrors: string[] = []
       page.on('pageerror', (e) => pageErrors.push(e.message))
-      expect((await page.goto(url))?.status(), url).toBe(200)
+      // 200, or 304 when the browser revalidates a page this context already holds (Firefox does
+      // for a second link to the same path): either way the old link answers with the page.
+      expect([200, 304], url).toContain((await page.goto(url))?.status())
       await expect(page.locator('body')).not.toContainText(name)
       await expect(page.locator(`[id="${slug}"], input[value="${slug}"]`)).toHaveCount(0)
       await expect(page.locator('#waitlist-projects input:checked')).toHaveCount(0)
