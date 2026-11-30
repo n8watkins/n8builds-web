@@ -40,10 +40,10 @@ const components = {
         <figure className="my-7 overflow-hidden rounded-xl border border-white/8">
           <div className="aspect-video w-full bg-black">
             <iframe
-              src={youTubeEmbedUrl(id)}
+              src={youTubeEmbedUrl(id, { autoplay: value?.autoplay === true })}
               title={caption ? `YouTube video: ${caption}` : 'YouTube video'}
               loading="lazy"
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
               className="h-full w-full border-0"
@@ -60,7 +60,7 @@ const components = {
     tweet: ({ value }: any) => {
       const post = parseTweet(value?.url)
       if (!post) return null
-      return <TweetCard id={post.id} url={post.url} caption={value?.caption?.trim?.() ?? ''} />
+      return <TweetCard id={post.id} url={post.url} caption={value?.caption?.trim?.() ?? ''} hideMedia={value?.hideMedia === true} />
     },
   },
   block: {
