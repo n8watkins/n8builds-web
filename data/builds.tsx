@@ -96,6 +96,12 @@ export interface Build {
    */
   moreActions?: BuildAction[]
   github?: string
+  /**
+   * What each desktop system gets (owner, 2026-11-29): native on Windows, the
+   * Tauri version on macOS and Linux. Shown as an "Available on" table on the
+   * build page. "Planned" means not available.
+   */
+  availableOn?: { windows: string; mac: string; linux: string }
   liveSite?: string
   /**
    * `liveSite` is the product's landing page, not the app itself (Scribe's,
@@ -283,6 +289,11 @@ export const builds: Build[] = [
     // macOS and Linux ship as betas since 2026-11-09 (owner; the Mac app is not notarized): its build
     // page leads with the visitor's OS and lists the others quietly (components/builds/PlatformDownload.tsx).
     github: 'https://github.com/n8watkins/scribe',
+    availableOn: {
+      windows: "Native app coming (built with Slint); today's app until then",
+      mac: "Today's app (Tauri), works now",
+      linux: "Today's app (Tauri), works now",
+    },
     liveSite: 'https://scribe.n8builds.dev',
     liveSiteIsLanding: true,
     repo: 'n8watkins/scribe',

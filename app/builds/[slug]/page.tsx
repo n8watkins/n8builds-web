@@ -536,6 +536,38 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
           ))}
         </div>
       )}
+      {build.availableOn ? <AvailableOn availableOn={build.availableOn} /> : null}
     </div>
+  )
+}
+
+/**
+ * "Available on" (owner, 2026-11-29): which system gets which build. Windows
+ * gets the native app for low memory; macOS and Linux get the Tauri version.
+ * A definition list, so it reads as three rows on a phone and a screen reader.
+ */
+function AvailableOn({ availableOn }: { availableOn: NonNullable<Build['availableOn']> }) {
+  const rows = [
+    ['Windows', availableOn.windows],
+    ['macOS', availableOn.mac],
+    ['Linux', availableOn.linux],
+  ] as const
+  return (
+    <section aria-labelledby="available-on" data-available-on className="mt-6 w-full max-w-xl text-left">
+      <h2 id="available-on" className="text-center text-xs font-semibold tracking-wider text-slate-400 uppercase">
+        Available on
+      </h2>
+      <dl className="mt-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/5 text-sm">
+        {rows.map(([os, text]) => (
+          <div key={os} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:gap-4">
+            <dt className="font-semibold text-slate-200 sm:w-20 sm:shrink-0">{os}</dt>
+            <dd className="text-slate-300">{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-center text-xs text-slate-400">
+        On Windows the native build uses much less memory. On macOS and Linux the apps use the cross-platform version, and new features usually reach Windows first.
+      </p>
+    </section>
   )
 }
