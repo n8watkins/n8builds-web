@@ -99,19 +99,19 @@ The owner's call (2026-11-30): Traybay and Pulse are the article's main examples
 Scribe is the "before" case and what gets converted next.
 
 Measured 2026-11-30 on the owner's PC, installed Scribe (the Tauri app he uses daily), private working set of Scribe and every process under it (WebView2 and the speech engine), sampled every 2 s.
-Script and raw samples, next to this file: `scribe-memory-sample.ps1` and `scribe-memory-2026-11-30.csv` (88 samples, 09:58 to 10:01 Pacific; the hidden 42.9 MB reading was a one-off snapshot taken earlier the same day).
+Script and raw samples, next to this file: `scribe-memory-sample.ps1` and `scribe-memory-2026-11-30.csv` (114 samples, 09:58 to 10:03 Pacific; the hidden 42.9 MB reading was a one-off snapshot taken earlier the same day).
 
 | State | Today's Tauri app | Of which WebView2 | Speech engine | Native Slint |
 |---|---|---|---|---|
 | Hidden, window not opened for a long while (Windows had trimmed it) | 42.9 MB | about 40 MB (8 processes) | 0.3 MB | not measured (not ported yet) |
 | Idle, window opened earlier in the session | about 167 MB | about 111 MB | 42 MB | not measured |
 | Using the window (History) and dictating, peak | about 192 MB | about 131 MB | 45 MB | not measured |
-| 2 minutes after closing the window | about 185 MB | about 124 MB | 45 MB | not measured |
+| 1 to 3.5 minutes after closing the window (flat) | about 185 MB | about 124 MB | 45 MB | not measured |
 
 What this shows:
 
 - Scribe's own process is about 3 MB; the WebView2 processes are most of the rest.
-- Once the window has been opened, closing it gives almost nothing back: two minutes later it still held about 185 MB.
+- Once the window has been opened, closing it gives almost nothing back: three and a half minutes later it still held about 185 MB, with no downward trend.
   Only after a long time hidden does Windows trim it back toward 43 MB.
 - CPU stayed near zero at idle and peaked at about 6% of the machine while the window was in use.
 - Private bytes (commit) were about 1.6 to 1.8 GB throughout, mostly the speech engine's model; that is not what Task Manager's Memory column shows, so quote working set.
