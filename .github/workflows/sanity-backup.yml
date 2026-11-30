@@ -74,7 +74,7 @@ jobs:
       - name: Upload to R2
         run: |
           key="production/$(date -u +%Y-%m-%d).tar.gz"
-          npx -y wrangler@4.157.0 r2 object put "$BUCKET/$key" \
+          npx -y wrangler@4.169.0 r2 object put "$BUCKET/$key" \
             --file "$RUNNER_TEMP/backup.tar.gz" --content-type application/gzip --remote
           echo "::notice::Backed up to r2://$BUCKET/$key"
 
