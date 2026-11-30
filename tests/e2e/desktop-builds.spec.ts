@@ -49,7 +49,7 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
   traybay: {
     windows: {
       works: true,
-      line: "You're on Windows. Traybay works here. Downloads currently install as N8 Tray; the next release renames it Traybay.",
+      line: "You're on Windows. Traybay works here.",
       download: { name: 'Download for Windows', href: '/download/traybay' },
     },
     mac: { works: false, line: "You're on macOS. Traybay is not available on macOS yet. A Mac version is planned." },

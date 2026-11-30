@@ -442,7 +442,7 @@ export const builds: Build[] = [
         text: "Works today (downloads install as N8 Tray until the next release); native app coming (built with Slint)",
         short: 'Works now',
         works: true,
-        here: 'Traybay works here. Downloads currently install as N8 Tray; the next release renames it Traybay.',
+        here: 'Traybay works here.',
       },
       mac: {
         text: "Planned (Tauri), not available yet",

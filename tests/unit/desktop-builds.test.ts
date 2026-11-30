@@ -48,7 +48,7 @@ describe('the desktop builds', () => {
   it('says Traybay works on Windows under its old name, and is planned (not available) elsewhere', () => {
     const a = getBuild('traybay')!.availableOn!
     expect(a.windows.works).toBe(true)
-    expect(a.windows.here).toContain('Downloads currently install as N8 Tray; the next release renames it Traybay.')
+    expect(a.windows.text).toContain('downloads install as N8 Tray until the next release')
     expect(a.mac.works).toBe(false)
     expect(a.linux.works).toBe(false)
     expect(a.mac.text).toMatch(/^Planned/)
