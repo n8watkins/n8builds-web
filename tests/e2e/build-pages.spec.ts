@@ -29,7 +29,7 @@ test.describe('a build page', () => {
     await expect(header.getByRole('list', { name: 'Scribe is built with' })).toHaveCount(0)
     // The main action has a line of its own, larger than the rest.
     const [main, other] = await Promise.all(
-      [header.getByRole('link', { name: 'Download for Windows' }), header.getByRole('link', { name: /Visit the landing page/ })].map((l) => l.boundingBox()),
+      [header.getByRole('link', { name: 'Download for Windows' }), header.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true })].map((l) => l.boundingBox()),
     )
     expect(main!.height).toBeGreaterThan(other!.height)
     expect(other!.y).toBeGreaterThan(main!.y + main!.height - 1)
@@ -37,10 +37,10 @@ test.describe('a build page', () => {
     // The download is up top, through the same route as the Lab.
     await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
 
-    // The landing page sits with the other actions, after the download, and
+    // The GitHub link sits with the other actions, after the download, and
     // the header is one centred column (owner, 2026-11-09).
     const download = (await header.getByRole('link', { name: 'Download for Windows' }).boundingBox())!
-    const live = (await header.getByRole('link', { name: /Visit the landing page/ }).boundingBox())!
+    const live = (await header.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true }).boundingBox())!
     expect(live.y).toBeGreaterThanOrEqual(download.y)
     const box = (await header.boundingBox())!
     expect(Math.abs(download.x + download.width / 2 - (box.x + box.width / 2))).toBeLessThan(2)
