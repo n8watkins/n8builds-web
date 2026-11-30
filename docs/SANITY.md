@@ -50,6 +50,14 @@ pass-env run -e SANITY_WEBHOOK_SECRET=n8builds-web/SANITY_WEBHOOK_SECRET -- \
 It answers 200 with the tags it expired and the pages it warmed.
 This was needed on 2026-11-30: the secret had never been set on the Worker, so no publish had refreshed the site.
 
+## YouTube videos in a post
+
+A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url` and `caption`), added in the Studio next to text and images.
+The site reads the video id from a watch, youtu.be, embed or shorts link (`lib/youtube.ts`) and shows the privacy-enhanced player from `youtube-nocookie.com`.
+A link that is not a YouTube video renders nothing.
+The feed (`/blog/rss.xml`) shows the block as a plain link to the watch page, because feed readers drop iframes.
+The Content Security Policy already allows that frame origin (`LIVE_PLAYERS` in `lib/security/headers.mjs`), shared with the live player.
+
 ## Draft previews
 
 The Studio's **Preview** button (on a post, next to Publish) opens the post at its real URL on n8builds.dev, drafts included.

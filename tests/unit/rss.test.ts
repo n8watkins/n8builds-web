@@ -83,6 +83,18 @@ describe('bodyToHtml', () => {
     expect(bodyToHtml(body)).toBe('<p>click</p>')
   })
 
+  it('turns a youtube block into a plain link to the watch page, and drops a bad URL', () => {
+    const html = bodyToHtml([
+      { _type: 'youtube', _key: 'v1', url: 'https://youtu.be/vBDP--QD_Og?t=3', caption: 'Demo & more' },
+      { _type: 'youtube', _key: 'v2', url: 'https://youtu.be/vBDP--QD_Og' },
+      { _type: 'youtube', _key: 'v3', url: 'nonsense' },
+    ])
+    expect(html).toContain('<p><a href="https://www.youtube.com/watch?v=vBDP--QD_Og">Demo &amp; more</a></p>')
+    expect(html).toContain('>Watch the video on YouTube</a>')
+    expect(html).not.toContain('nonsense')
+    expect(html).not.toContain('iframe')
+  })
+
   it('is empty for a post without a body', () => {
     expect(bodyToHtml(undefined)).toBe('')
   })
