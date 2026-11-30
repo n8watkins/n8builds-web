@@ -9,6 +9,7 @@ import { getLogMonths } from '@/components/sections/BuildLogStrip'
 import FadeIn from '@/components/ui/FadeIn'
 import Reveal from '@/components/ui/Reveal'
 import { builds } from '@/data/builds'
+import DesktopBuilds from '@/components/builds/DesktopBuilds'
 import { getBuildLog, monthLabel } from '@/lib/build-log'
 import { BUILD_ICONS, logKind } from '@/lib/build-meta'
 import { toCardMonths } from '@/lib/log-card-months'
@@ -170,6 +171,8 @@ export default async function BuildLogPage() {
               <BuildLogOverview months={toCardMonths(months)} />
             </FadeIn>
           )}
+
+          <DesktopBuilds />
 
           <section className="mt-12 md:mt-14" aria-labelledby="builds-heading">
             <Reveal>

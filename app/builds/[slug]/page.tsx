@@ -11,7 +11,7 @@ import Reveal from '@/components/ui/Reveal'
 import BuildPageLog from '@/components/log/BuildPageLog'
 import RepoButtons from '@/components/ui/RepoButtons'
 import ActionLabel from '@/components/ui/ActionLabel'
-import { downloadCaption, scribeDownloads } from '@/lib/downloads'
+import { desktopDownloads, downloadCaption, isDesktopApp } from '@/lib/downloads'
 import PlatformDownload from '@/components/builds/PlatformDownload'
 import { getRecentActivity } from '@/lib/build-log'
 import N8buildsCaseStudy from '@/components/builds/n8builds/CaseStudy'
@@ -466,12 +466,12 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
   const sameAs = (a: string, b: string) => a.replace(/\/$/, '') === b.replace(/\/$/, '')
   const live =
     build.liveSite && !(main && sameAs(main.href, build.liveSite)) ? build.liveSite : undefined
-  // A desktop app with a build per OS (Scribe) leads with the visitor's OS, the others quiet under it.
-  const perOs = main?.download === 'scribe' ? await scribeDownloads() : null
+  // A desktop app with a build per OS (Scribe, Pulse, Traybay) leads with the visitor's OS, the others quiet under it.
+  const perOs = isDesktopApp(main?.download) ? await desktopDownloads(main.download) : null
   return (
     <div className="mt-8 flex flex-col items-center">
       {perOs ? (
-        <PlatformDownload downloads={perOs} />
+        <PlatformDownload name={build.name} downloads={perOs} availableOn={build.availableOn} />
       ) : main ? (
         // A download carries what it fetches close under it.
         <div className="flex max-w-full flex-col items-center gap-1.5">
@@ -542,9 +542,9 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
 }
 
 /**
- * "Available on" (owner, 2026-11-29): which system gets which build. Windows
- * gets the native app for low memory; macOS and Linux get the Tauri version.
- * A definition list, so it reads as three rows on a phone and a screen reader.
+ * "Available on" (owner, 2026-11-29): which system gets which build, and which
+ * do not. A definition list, so it reads as three rows on a phone and a screen
+ * reader. "Planned" is not available, and says so in the row.
  */
 function AvailableOn({ availableOn }: { availableOn: NonNullable<Build['availableOn']> }) {
   const rows = [
@@ -558,16 +558,14 @@ function AvailableOn({ availableOn }: { availableOn: NonNullable<Build['availabl
         Available on
       </h2>
       <dl className="mt-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/5 text-sm">
-        {rows.map(([os, text]) => (
-          <div key={os} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:gap-4">
+        {rows.map(([os, support]) => (
+          <div key={os} data-works={String(support.works)} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:gap-4">
             <dt className="font-semibold text-slate-200 sm:w-20 sm:shrink-0">{os}</dt>
-            <dd className="text-slate-300">{text}</dd>
+            <dd className={support.works ? 'text-slate-300' : 'text-slate-400'}>{support.text}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-center text-xs text-slate-400">
-        On Windows the native build uses much less memory. On macOS and Linux the apps use the cross-platform version, and new features usually reach Windows first.
-      </p>
+      {availableOn.note ? <p className="mt-2 text-center text-xs text-slate-400">{availableOn.note}</p> : null}
     </section>
   )
 }

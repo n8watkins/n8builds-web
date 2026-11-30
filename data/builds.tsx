@@ -34,6 +34,33 @@ export interface BuildClip {
   alt: string
 }
 
+/** What one desktop system gets: the table's text, whether it runs there today, and the sentence for a visitor on it. */
+export interface OsSupport {
+  /** The table's row. */
+  text: string
+  /** A few words, for the Desktop builds cards on /builds. */
+  short: string
+  /** It can be downloaded and used on this system today ("planned" is false). */
+  works: boolean
+  /** Said to a visitor on this system, after "You're on macOS.": whether the app runs there, plainly. */
+  here: string
+}
+
+export interface AvailableOn {
+  windows: OsSupport
+  mac: OsSupport
+  linux: OsSupport
+  /** A line under the table. */
+  note?: string
+  /**
+   * A way to ask for a system the app doesn't run on (Pulse: "Mac and Linux
+   * versions are made on request"). Shown as a link when `href` is set.
+   * TODO (owner): the request form doesn't exist yet; when it does, set `href`
+   * on Pulse's entry in data/builds.tsx and the link appears.
+   */
+  request?: { text: string; href?: string }
+}
+
 export interface Build {
   slug: string
   name: string
@@ -97,11 +124,11 @@ export interface Build {
   moreActions?: BuildAction[]
   github?: string
   /**
-   * What each desktop system gets (owner, 2026-11-29): native on Windows, the
-   * Tauri version on macOS and Linux. Shown as an "Available on" table on the
-   * build page. "Planned" means not available.
+   * What each desktop system gets (owner, 2026-11-29), shown as an "Available
+   * on" table on the build page and as the line that says whether the app runs
+   * on the visitor's system. "Planned" means not available: `works` is false.
    */
-  availableOn?: { windows: string; mac: string; linux: string }
+  availableOn?: AvailableOn
   liveSite?: string
   /**
    * `liveSite` is the product's landing page, not the app itself (Scribe's,
@@ -290,15 +317,147 @@ export const builds: Build[] = [
     // page leads with the visitor's OS and lists the others quietly (components/builds/PlatformDownload.tsx).
     github: 'https://github.com/n8watkins/scribe',
     availableOn: {
-      windows: "Native app coming (built with Slint); today's app until then",
-      mac: "Today's app (Tauri), works now",
-      linux: "Today's app (Tauri), works now",
+      windows: {
+        text: "Native app coming (built with Slint); today's app until then",
+        short: 'Works now',
+        works: true,
+        here: "Scribe works here. The native Windows app is coming; today's app until then.",
+      },
+      mac: {
+        text: "Today's app (Tauri), works now",
+        short: 'Works now (beta)',
+        works: true,
+        here: 'Scribe works here, as a beta that is not notarized by Apple.',
+      },
+      linux: {
+        text: "Today's app (Tauri), works now",
+        short: 'Works now (beta)',
+        works: true,
+        here: 'Scribe works here, as a beta (AppImage and .deb).',
+      },
+      note: 'On Windows the native build uses much less memory. On macOS and Linux the apps use the cross-platform version, and new features usually reach Windows first.',
     },
     liveSite: 'https://scribe.n8builds.dev',
     liveSiteIsLanding: true,
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.
     log: 'releases',
+  },
+  {
+    slug: 'pulse',
+    name: 'Pulse',
+    tagline: 'Live system health in your Windows tray',
+    category: 'Desktop app',
+    tags: ['Slint', 'Rust', 'Windows'],
+    highlights: [
+      'Lives only in the system tray: no taskbar button, no Alt+Tab entry',
+      'Processor and memory tiles with sparklines, and the top apps with their real icons',
+      'Graphics, drive, network and battery tiles you can switch off',
+      'A WSL breakdown that marks coding-agent sessions and counts dev servers',
+      'A low memory alert, on at 90 percent by default',
+      'Open it by click or Alt+Shift+P, in an expanded or a compact view, light or dark',
+    ],
+    color: 'from-emerald-500/20 to-teal-600/20',
+    problem:
+      'Seeing what is using your processor and memory usually means opening a whole window, and a monitor you glance at all day should cost almost nothing.',
+    solution:
+      'Pulse is a small native tray app: click the icon and a panel shows live processor, memory, graphics, drive, network and battery figures, plus the apps using the most. It measured about 7 MB while hidden in the tray.',
+    stack: [
+      { name: 'Slint · Skia (software)', layer: 'Frontend', detail: 'The panel is drawn natively, with no webview, for memory', tech: ['rust'] },
+      { name: 'Rust', layer: 'Backend', detail: 'The tray app, and a system reader for processor, memory, top apps with icons, graphics, drive, network and battery', tech: ['rust'] },
+      { name: 'Per-user installer', layer: 'Cloud', detail: 'Installs for the current user with no administrator rights; not code signed, so SmartScreen may ask once', tech: ['actions'] },
+    ],
+    process: [
+      'I built a Tauri webview shell first and compared it with a native Slint panel. The webview measured about 28 MB hidden at best and about 100 MB open; the native build measured about 7 MB hidden and about 12 MB open (version 0.4.1, private working set). Memory decided it, on 2026-11-25.',
+      'The webview shell is parked, not deleted: a branch and a tag in the repo.',
+      'It reads Windows counters for graphics and per-drive speed, and skips reading a tile you have hidden where that is cheap and safe.',
+      'The WSL row reads from outside Linux, so it shows only what it can know: which agent sessions exist, their folder name, busy or idle, processor and memory. It never implies what an agent is thinking.',
+    ],
+    images: [],
+    // The mark Pulse's own installer and tray use (apps/native/assets/pulse.ico), at 256px.
+    credits: [
+      {
+        name: 'Slint',
+        href: 'https://slint.dev',
+        note: "the native panel is drawn with Slint, used under its royalty-free desktop license.",
+      },
+    ],
+    tryIt: { label: 'Download for Windows', href: '/download/pulse', download: 'pulse' },
+    github: 'https://github.com/n8watkins/pulse',
+    availableOn: {
+      windows: { text: 'Native app, works now', short: 'Works now', works: true, here: 'Pulse works here.' },
+      mac: {
+        text: 'Not available. Mac and Linux versions are made on request.',
+        short: 'Not available',
+        works: false,
+        here: 'Pulse is not available on macOS. Mac and Linux versions are made on request.',
+      },
+      linux: {
+        text: 'Not available. Mac and Linux versions are made on request.',
+        short: 'Not available',
+        works: false,
+        here: 'Pulse is not available on Linux. Mac and Linux versions are made on request.',
+      },
+      note: 'Pulse is a Windows app, drawn natively for low memory.',
+      // TODO (owner): add the request form's link here as `href` when it exists; nothing links until then.
+      request: { text: 'Request a Mac or Linux version' },
+    },
+  },
+  {
+    slug: 'traybay',
+    name: 'Traybay',
+    tagline: 'One tray for your local apps',
+    category: 'Desktop app',
+    tags: ['Tauri', 'Rust', 'Open contract'],
+    highlights: [
+      'Hosts independent local apps in one hub, each still running on its own',
+      'Shows what each app costs in memory and CPU, not the whole PC',
+      'Apps join through an open contract: a small manifest and a status report',
+      'Supervises apps in Windows Job Objects and installs nothing without being asked',
+      'A hub with keyboard, screen reader and High Contrast support',
+      'Updates itself',
+    ],
+    color: 'from-slate-500/20 to-cyan-600/20',
+    problem:
+      'Every local tool brings its own tray icon, and nothing shows what they cost together.',
+    solution:
+      'Traybay is one tray that picks up each app that follows its open contract, shows it in a hub next to the others with its memory and CPU use, and lets the app\'s own icon step aside. The apps keep running on their own.',
+    stack: [
+      { name: 'Tauri 2 · Preact', layer: 'Frontend', detail: "Today's app: the tray icon with a level badge, the native menu and the hub window", tech: ['tauri', 'typescript'] },
+      { name: 'Rust workspace', layer: 'Backend', detail: 'The contract types and validation, the conformance kit, the OS layer (process snapshots, Job Objects, memory, GPU counters) and the host core', tech: ['rust'] },
+      { name: 'The contract', layer: 'Backend', detail: 'A specification, JSON Schemas and fixtures that every implementation is tested against', tech: ['typescript'] },
+      { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Windows installers on GitHub Releases, which the app updates from', tech: ['actions'] },
+    ],
+    process: [
+      'The contract came first, alone: specification, schemas, fixtures and a conformance kit, before any tray code, so apps such as VoiceDock could build against something fixed.',
+      'Windows came first. The host core, measurement, the hub and self-update are done; checks and opt-in setup are next, and macOS and Linux are later.',
+      'A native Windows app, built with Slint, is coming for memory: in a measurement from the repo, the window used about 5 MB native against 66 MB in today\'s app.',
+      'Traybay was called N8 Tray until now. Released builds and the repository still say N8 Tray until the rename release.',
+    ],
+    images: [],
+    tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
+    github: 'https://github.com/n8watkins/n8tray',
+    availableOn: {
+      windows: {
+        text: "Works today (downloads install as N8 Tray until the next release); native app coming (built with Slint)",
+        short: 'Works now',
+        works: true,
+        here: 'Traybay works here. Downloads currently install as N8 Tray; the next release renames it Traybay.',
+      },
+      mac: {
+        text: "Planned (Tauri), not available yet",
+        short: 'Planned, not available yet',
+        works: false,
+        here: 'Traybay is not available on macOS yet. A Mac version is planned.',
+      },
+      linux: {
+        text: "Planned (Tauri), not available yet",
+        short: 'Planned, not available yet',
+        works: false,
+        here: 'Traybay is not available on Linux yet. A Linux version is planned.',
+      },
+      note: 'On Windows the native build uses much less memory. On macOS and Linux the apps will use the cross-platform version, and new features usually reach Windows first.',
+    },
   },
   {
     slug: 'openping',
