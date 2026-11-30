@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test'
  * carries its own size, so the browser reserves its space before it arrives.
  * Without that, reaching the end of a post pushed the share bar down under the
  * reader's pointer (a WebKit click on "Copy link" landed on the page instead).
+ * X post cards (figure.post-tweet) size their own images with CSS, so they are skipped.
  */
 test('body images reserve their space, so the end of a post does not move as they load', { tag: '@cross-browser' }, async ({ page, request }) => {
   const html = await (await request.get('/blog')).text()
@@ -12,7 +13,7 @@ test('body images reserve their space, so the end of a post does not move as the
   expect(path, 'blog index links to at least one post').toBeTruthy()
   await page.goto(path!)
 
-  const images = page.locator('article figure img')
+  const images = page.locator('article figure:not(.post-tweet) img')
   expect(await images.count(), 'the post has body images').toBeGreaterThan(0)
   for (const img of await images.all()) {
     expect(Number(await img.getAttribute('width'))).toBeGreaterThan(0)
@@ -24,10 +25,10 @@ test('body images reserve their space, so the end of a post does not move as the
   await bar.scrollIntoViewIfNeeded()
   const before = await bar.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
   await page.evaluate(() => {
-    for (const img of document.querySelectorAll('article figure img')) (img as HTMLImageElement).loading = 'eager'
+    for (const img of document.querySelectorAll('article figure:not(.post-tweet) img')) (img as HTMLImageElement).loading = 'eager'
   })
   await expect
-    .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('article figure img')].every((img) => img.complete)))
+    .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('article figure:not(.post-tweet) img')].every((img) => img.complete)))
     .toBe(true)
   const after = await bar.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
   expect(Math.abs(after - before)).toBeLessThan(1)
