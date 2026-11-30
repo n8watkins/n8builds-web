@@ -144,7 +144,7 @@ function QuotedPost({ quote, hideMedia }: { quote: QuotedTweet; hideMedia: boole
       <div className="p-3">
         <div className="flex items-center gap-1.5 text-[15px] leading-5">
           <Avatar user={quote.user} size="sm" />
-          <span className="min-w-0 truncate font-bold text-[#e7e9ea]">{quote.user.name}</span>
+          <span className="max-w-[60%] flex-none truncate font-bold text-[#e7e9ea]">{quote.user.name}</span>
           <Badges user={quote.user} size="sm" />
           <span className="min-w-0 truncate text-[#71767b]">
             @{quote.user.screen_name}
