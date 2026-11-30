@@ -1,6 +1,7 @@
 import { toHTML, uriLooksSafe } from '@portabletext/to-html'
 import type { Post } from '@/lib/sanity'
 import { SITE_URL, absoluteUrl } from '@/lib/seo'
+import { parseTweet } from '@/lib/tweet'
 import { parseYouTubeId, youTubeWatchUrl } from '@/lib/youtube'
 
 /**
@@ -51,6 +52,13 @@ export function bodyToHtml(body: Post['body']): string {
           const href = xmlEscape(youTubeWatchUrl(id))
           const label = value?.caption ? xmlEscape(String(value.caption)) : 'Watch the video on YouTube'
           return `<p><a href="${href}">${label}</a></p>`
+        },
+        // Feed readers cannot run the card, so an X post is a plain link to it.
+        tweet: ({ value }) => {
+          const post = parseTweet(value?.url)
+          if (!post) return ''
+          const label = value?.caption ? xmlEscape(String(value.caption)) : 'View this post on X'
+          return `<p><a href="${xmlEscape(post.url)}">${label}</a></p>`
         },
       },
       marks: {
