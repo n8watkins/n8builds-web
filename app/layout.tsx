@@ -10,6 +10,7 @@ import SiteFooter from '@/components/layout/SiteFooter'
 import { DEFAULT_PREVIEW, SITE_NAME, SITE_URL } from '@/lib/seo'
 import { consentBootstrapScript } from '@/lib/consent'
 import { MY_TOOLS_MOVED } from '@/lib/movedAnchors'
+import { PLATFORM_SCRIPT } from '@/lib/platform'
 import ConsentLoader from '@/components/consent/ConsentLoader'
 import { WebAnalytics } from '@/components/WebAnalytics'
 import PartIconClock from '@/components/ui/PartIconClock'
@@ -84,6 +85,11 @@ export default function RootLayout({
             React warns about a script it renders on a client navigation, and a
             layout never re-renders then (HomeEffects covers those arrivals). */}
         <script id="my-tools-moved" dangerouslySetInnerHTML={{ __html: MY_TOOLS_MOVED }} />
+
+        {/* The visitor's system on <html> before anything paints (lib/platform.ts), so a
+            desktop app's download says the right system on its first paint (2026-11-29).
+            <html> already has suppressHydrationWarning for the attribute this adds. */}
+        <script id="visitor-os" dangerouslySetInnerHTML={{ __html: PLATFORM_SCRIPT }} />
 
         {/* Google Analytics with Consent Mode v2 (lib/consent.ts): the
             defaults are set before gtag.js can load, European visitors are

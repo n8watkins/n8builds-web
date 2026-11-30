@@ -48,7 +48,7 @@ describe('the desktop builds', () => {
   it('says Traybay works on Windows under its old name, and is planned (not available) elsewhere', () => {
     const a = getBuild('traybay')!.availableOn!
     expect(a.windows.works).toBe(true)
-    expect(a.windows.text).toContain('downloads install as N8 Tray until the next release')
+    expect(a.windows.text).toContain('installs as N8 Tray until the rename')
     expect(a.mac.works).toBe(false)
     expect(a.linux.works).toBe(false)
     expect(a.mac.text).toMatch(/^Planned/)
@@ -91,7 +91,7 @@ describe('the desktop downloads', () => {
 
   it("gives Pulse a Windows download only, from its real release", async () => {
     const all = await desktopDownloads('pulse')
-    expect(all.windows).toMatchObject({ href: '/download/pulse', facts: 'Windows, 64-bit · v0.5.0 · 6.7 MB', beta: false })
+    expect(all.windows).toMatchObject({ href: '/download/pulse', facts: 'Windows 10 and 11, x64 · v0.5.0 · 6.7 MB', beta: false })
     expect(all.mac).toBeNull()
     expect(all.linux).toBeNull()
   })
@@ -100,8 +100,8 @@ describe('the desktop downloads', () => {
     const all = await desktopDownloads('traybay')
     expect(all.windows).toMatchObject({
       href: '/download/traybay',
-      facts: 'Windows, 64-bit · v0.6.0 · 4.9 MB',
-      note: 'Downloads currently install as N8 Tray; the next release renames it Traybay.',
+      facts: 'Windows 10 and 11, x64 · v0.6.0 · 4.9 MB',
+      note: 'It still installs as N8 Tray until the rename to Traybay.',
     })
     expect(all.mac).toBeNull()
     expect(all.linux).toBeNull()

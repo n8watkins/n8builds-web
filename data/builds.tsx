@@ -321,7 +321,7 @@ export const builds: Build[] = [
         text: "Native app coming (built with Slint); today's app until then",
         short: 'Works now',
         works: true,
-        here: "Scribe works here. The native Windows app is coming; today's app until then.",
+        here: 'Scribe works here. A native Windows app is coming; until then you get the current app.',
       },
       mac: {
         text: "Today's app (Tauri), works now",
@@ -352,7 +352,7 @@ export const builds: Build[] = [
     highlights: [
       'Lives only in the system tray: no taskbar button, no Alt+Tab entry',
       'Processor and memory tiles with sparklines, and the top apps with their real icons',
-      'Graphics, drive, network and battery tiles you can switch off',
+      'Graphics, drive, network and battery tiles',
       'A WSL breakdown that marks coding-agent sessions and counts dev servers',
       'A low memory alert, on at 90 percent by default',
       'Open it by click or Alt+Shift+P, in an expanded or a compact view, light or dark',
@@ -365,12 +365,14 @@ export const builds: Build[] = [
     stack: [
       { name: 'Slint · Skia (software)', layer: 'Frontend', detail: 'The panel is drawn natively, with no webview, for memory', tech: ['rust'] },
       { name: 'Rust', layer: 'Backend', detail: 'The tray app, and a system reader for processor, memory, top apps with icons, graphics, drive, network and battery', tech: ['rust'] },
-      { name: 'Per-user installer', layer: 'Cloud', detail: 'Installs for the current user with no administrator rights; not code signed, so SmartScreen may ask once', tech: ['actions'] },
+      // Built on Windows with scripts/build-installer.ps1 (NSIS) and published by hand, not by Actions (Pulse's README).
+      { name: 'Per-user installer · GitHub Releases', layer: 'Cloud', detail: 'Installs for the current user with no administrator rights; not code signed, so SmartScreen may ask once', tech: ['powershell'] },
     ],
     process: [
       'I built a Tauri webview shell first and compared it with a native Slint panel. The webview measured about 28 MB hidden at best and about 100 MB open; the native build measured about 7 MB hidden and about 12 MB open (version 0.4.1, private working set). Memory decided it, on 2026-11-25.',
       'The webview shell is parked, not deleted: a branch and a tag in the repo.',
-      'It reads Windows counters for graphics and per-drive speed, and skips reading a tile you have hidden where that is cheap and safe.',
+      // Hiding tiles (and skipping their readings) is in 0.6.0, not released yet (v0.5.0 is the latest release).
+      'It reads Windows counters for graphics and per-drive speed, the way Task Manager does, so a card busy on compute work does not read as idle.',
       'The WSL row reads from outside Linux, so it shows only what it can know: which agent sessions exist, their folder name, busy or idle, processor and memory. It never implies what an agent is thinking.',
     ],
     images: [],
@@ -432,14 +434,14 @@ export const builds: Build[] = [
       'The contract came first, alone: specification, schemas, fixtures and a conformance kit, before any tray code, so apps such as VoiceDock could build against something fixed.',
       'Windows came first. The host core, measurement, the hub and self-update are done; checks and opt-in setup are next, and macOS and Linux are later.',
       'A native Windows app, built with Slint, is coming for memory: in a measurement from the repo, the window used about 5 MB native against 66 MB in today\'s app.',
-      'Traybay was called N8 Tray until now. Released builds and the repository still say N8 Tray until the rename release.',
+      'Traybay is the new name for N8 Tray. Released builds and the repository still say N8 Tray until the rename release.',
     ],
     images: [],
     tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
     github: 'https://github.com/n8watkins/n8tray',
     availableOn: {
       windows: {
-        text: "Works today (downloads install as N8 Tray until the next release); native app coming (built with Slint)",
+        text: 'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',
         short: 'Works now',
         works: true,
         here: 'Traybay works here.',

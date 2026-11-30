@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { APP_JS } from './app-js'
 import { asLinux, asMac, asPhone, asWindows } from './platform'
 
 /**
@@ -6,6 +7,10 @@ import { asLinux, asMac, asPhone, asWindows } from './platform'
  * table and in a line for the visitor's own system, whether the app runs there.
  * "Planned" is not available, and a system with no download gets no download
  * button, only the systems that do have one linked.
+ *
+ * The page renders a version of the block for every system and shows the
+ * visitor's from an attribute set before the first paint (lib/platform.ts), so
+ * locators here look at what is visible.
  */
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
@@ -17,9 +22,9 @@ const NAME = { windows: 'Windows', mac: 'macOS', linux: 'Linux' } as const
 async function visit(page: Page, slug: string, os: Os | 'phone') {
   await page.addInitScript(os === 'phone' ? asPhone : AS[os])
   await page.goto(`/builds/${slug}`)
-  // The line is client-side: wait for it to settle on the simulated system.
-  await expect(page.locator('main header [data-os-line]')).toHaveAttribute('data-os-line', os === 'phone' ? 'other' : os)
-  return page.locator('main header')
+  const header = page.locator('main header')
+  await expect(header.locator('[data-os-line]:visible')).toHaveAttribute('data-os-line', os === 'phone' ? 'other' : os)
+  return header
 }
 
 /** What each app says to a visitor on each system: whether it runs there, the exact line, and the download link if any. */
@@ -27,7 +32,7 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
   scribe: {
     windows: {
       works: true,
-      line: "You're on Windows. Scribe works here. The native Windows app is coming; today's app until then.",
+      line: "You're on Windows. Scribe works here. A native Windows app is coming; until then you get the current app.",
       download: { name: 'Download for Windows', href: '/download/scribe' },
     },
     mac: {
@@ -61,17 +66,20 @@ for (const [slug, perOs] of Object.entries(LINES)) {
   for (const [os, expected] of Object.entries(perOs) as [Os, (typeof perOs)[Os]][]) {
     test(`${slug} says plainly whether it runs on ${NAME[os]}`, { tag: '@cross-browser' }, async ({ page }) => {
       const header = await visit(page, slug, os)
-      const line = header.locator('[data-os-line]')
+      const line = header.locator('[data-os-line]:visible')
       await expect(line).toHaveText(expected.line)
       await expect(line).toHaveAttribute('data-os-supported', String(expected.works))
+      // One version of the block shows, the others are out of the page and the accessibility tree.
+      await expect(header.locator('[data-build-platform]:visible')).toHaveCount(1)
       if (expected.download) {
         const link = header.getByRole('link', { name: expected.download.name })
         await expect(link).toHaveAttribute('href', expected.download.href)
-        await expect(header.locator('[data-no-download]')).toHaveCount(0)
+        await expect(header.locator('[data-no-download]:visible')).toHaveCount(0)
       } else {
-        // Not available: a mark, never a download button for a file that doesn't run here.
-        await expect(header.locator(`[data-no-download="${os}"]`)).toHaveText(`Not available on ${NAME[os]}`)
+        // Not available: the line says so, and there is no button, disabled or otherwise.
+        await expect(line).toHaveAttribute('data-no-download', os)
         await expect(header.getByRole('link', { name: `Download for ${NAME[os]}` })).toHaveCount(0)
+        await expect(header.getByRole('button')).toHaveCount(0)
         // Only the system that has a download is linked, under it.
         await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', `/download/${slug}`)
         // No request form yet (owner, 2026-11-29): nothing links to one.
@@ -81,13 +89,57 @@ for (const [slug, perOs] of Object.entries(LINES)) {
   }
 }
 
-test('a phone is told these are desktop apps, and still gets the Windows download where there is one', async ({ page }) => {
-  for (const slug of ['scribe', 'pulse', 'traybay']) {
+test('the first paint already names the right system, before the page hydrates', async ({ page }) => {
+  // Held back: the server HTML and the attribute set in the head are all the page has.
+  await page.route(APP_JS, (route) => route.abort())
+  await page.addInitScript(asMac)
+  await page.goto('/builds/pulse')
+  const header = page.locator('main header')
+  await expect(header.locator('[data-os-line]:visible')).toHaveText(
+    "You're on macOS. Pulse is not available on macOS. Mac and Linux versions are made on request.",
+  )
+  await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/pulse')
+  await expect(page.getByText("You're on Windows.")).toBeHidden()
+})
+
+test('the block hydrates without a mismatch and does not move', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error' && /hydrat|did not match/i.test(m.text())) errors.push(m.text())
+  })
+  await page.addInitScript(asLinux)
+  await page.goto('/builds/traybay')
+  const line = page.locator('main header [data-os-line]:visible')
+  const before = await line.boundingBox()
+  await page.waitForLoadState('networkidle')
+  expect(await line.boundingBox()).toEqual(before)
+  expect(errors).toEqual([])
+})
+
+test('a crawler, or a browser without script, gets the neutral line and the Windows download', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  for (const [slug, line] of [
+    ['scribe', 'Scribe is a desktop app for Windows, macOS and Linux.'],
+    ['pulse', 'Pulse is a desktop app for Windows.'],
+    ['traybay', 'Traybay is a desktop app for Windows.'],
+  ] as const) {
+    await page.goto(`/builds/${slug}`)
+    const header = page.locator('main header')
+    await expect(header.locator('[data-os-line]:visible')).toHaveText(line)
+    await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', `/download/${slug}`)
+  }
+  await context.close()
+})
+
+test('a phone is told which systems the app is for, and still gets the Windows download', async ({ page }) => {
+  for (const [slug, line] of [
+    ['scribe', 'Scribe is a desktop app for Windows, macOS and Linux.'],
+    ['pulse', 'Pulse is a desktop app for Windows.'],
+    ['traybay', 'Traybay is a desktop app for Windows.'],
+  ] as const) {
     const header = await visit(page, slug, 'phone')
-    const name = { scribe: 'Scribe', pulse: 'Pulse', traybay: 'Traybay' }[slug]
-    await expect(header.locator('[data-os-line]')).toHaveText(
-      `${name} is a desktop app. Open this page on a Windows, Mac or Linux computer, and the table below says whether it runs there.`,
-    )
+    await expect(header.locator('[data-os-line]:visible')).toHaveText(line)
     await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', `/download/${slug}`)
   }
 })
@@ -96,7 +148,7 @@ const TABLES: Record<string, string[]> = {
   scribe: ["Native app coming (built with Slint); today's app until then", "Today's app (Tauri), works now", "Today's app (Tauri), works now"],
   pulse: ['Native app, works now', 'Not available. Mac and Linux versions are made on request.', 'Not available. Mac and Linux versions are made on request.'],
   traybay: [
-    'Works today (downloads install as N8 Tray until the next release); native app coming (built with Slint)',
+    'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',
     'Planned (Tauri), not available yet',
     'Planned (Tauri), not available yet',
   ],
@@ -131,11 +183,11 @@ test('Pulse and Traybay have their own pages, named Traybay, with their real dow
 test('Pulse and Traybay pass the Windows facts under their download', async ({ page }) => {
   const traybay = await visit(page, 'traybay', 'windows')
   await expect(traybay.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription(
-    'Windows, 64-bit · v0.6.0 · 4.9 MB Downloads currently install as N8 Tray; the next release renames it Traybay.',
+    'Windows 10 and 11, x64 · v0.6.0 · 4.9 MB It still installs as N8 Tray until the rename to Traybay.',
   )
   const pulse = await visit(page, 'pulse', 'windows')
   await expect(pulse.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription(
-    'Windows, 64-bit · v0.5.0 · 6.7 MB Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
+    'Windows 10 and 11, x64 · v0.5.0 · 6.7 MB Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
   )
 })
 

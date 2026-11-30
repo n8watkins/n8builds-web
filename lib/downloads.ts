@@ -70,22 +70,24 @@ const DESKTOP: Record<string, Partial<Record<DesktopOs, OsDownload>>> = {
     },
     linux: { app: 'scribe-linux', runsOn: 'Linux, 64-bit AppImage', beta: true, alt: { app: 'scribe-deb', label: '.deb' } },
   },
-  // Pulse is a native Windows tray app, Windows only (its README). The installer is not code signed.
+  // Pulse is a native Windows tray app, Windows only (its README; its manifest says Windows 10 and 11).
+  // An x64 build only, so the facts say x64, not "64-bit": Windows on Arm runs it through emulation.
+  // The installer is not code signed.
   pulse: {
     windows: {
       app: 'pulse',
-      runsOn: 'Windows, 64-bit',
+      runsOn: 'Windows 10 and 11, x64',
       beta: false,
       note: 'Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
     },
   },
-  // Traybay: Windows only so far, and the released app still carries its old name (the rename is the next release).
+  // Traybay: Windows only so far (an x64 installer), and the released app still carries its old name until the rename.
   traybay: {
     windows: {
       app: 'traybay',
-      runsOn: 'Windows, 64-bit',
+      runsOn: 'Windows 10 and 11, x64',
       beta: false,
-      note: 'Downloads currently install as N8 Tray; the next release renames it Traybay.',
+      note: 'It still installs as N8 Tray until the rename to Traybay.',
     },
   },
 }
