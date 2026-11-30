@@ -36,6 +36,20 @@ unset secret
 
 Sanity's webhook log (Manage > API > Webhooks > the webhook > Attempts) shows each delivery and its status.
 
+### When a publish does not show
+
+Check that the Worker has the secret (`npx wrangler secret list --name n8builds-web`): without it the endpoint answers 500 "Not configured" and pages wait for their six-hour refresh.
+An unsigned `POST` to `/api/sanity/revalidate` should answer 401.
+To refresh by hand, send the same signed request the webhook sends:
+
+```bash
+pass-env run -e SANITY_WEBHOOK_SECRET=n8builds-web/SANITY_WEBHOOK_SECRET -- \
+  node scripts/sanity-revalidate.mjs post <slug>
+```
+
+It answers 200 with the tags it expired and the pages it warmed.
+This was needed on 2026-11-30: the secret had never been set on the Worker, so no publish had refreshed the site.
+
 ## YouTube videos in a post
 
 A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url` and `caption`), added in the Studio next to text and images.
