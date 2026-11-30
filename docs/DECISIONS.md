@@ -703,5 +703,6 @@ Where these conflict with an older entry above, these win; the older entries are
   Downloads are the newest GitHub release's real file (`/download/scribe`, `/download/pulse`, `/download/traybay`, `lib/downloads.ts`), falling back to the repo's releases page.
   The site calls it Traybay ("n8 tray is dead"). Its icon is a neutral placeholder, a plain slate tile with a T (`public/builds/traybay/icon.svg`, set in `BUILD_ICONS` in `lib/build-meta.ts`), until the redesign; the owner rejected the socket-strip drafts, so the placeholder must not look like a chosen design. Swapping it is that one file. Pulse and Scribe use their real app icons.
   Pulse's page describes the latest release (v0.5.0), not unreleased work on its main branch (hiding tiles is 0.6.0).
+  2026-11-30: the owner removed Wren from the portfolio too, so `/builds/wren` now redirects (308) to `https://portfolio.n8builds.dev/projects`, not to the Wren page.
   The /loadout dev setup lists Traybay as a public tool linking its build page (it was "N8 Tray, private").
   Pulse and Traybay are not in the build log yet (no `repo` in their data), because tracking them means a fresh capture of the log's test fixture (`node scripts/build-log-fixture.mjs --add`); that is a follow-up.
