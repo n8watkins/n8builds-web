@@ -95,6 +95,18 @@ describe('bodyToHtml', () => {
     expect(html).not.toContain('iframe')
   })
 
+  it('turns a tweet block into a plain link to the post, and drops a bad URL', () => {
+    const html = bodyToHtml([
+      { _type: 'tweet', _key: 't1', url: 'https://twitter.com/levelsio/status/2125508105262043195?s=20', caption: 'Levels & co' },
+      { _type: 'tweet', _key: 't2', url: 'https://x.com/levelsio/status/2125508105262043195' },
+      { _type: 'tweet', _key: 't3', url: 'nonsense' },
+    ])
+    expect(html).toContain('<p><a href="https://x.com/levelsio/status/2125508105262043195">Levels &amp; co</a></p>')
+    expect(html).toContain('>View this post on X</a>')
+    expect(html).not.toContain('nonsense')
+    expect(html).not.toContain('<article')
+  })
+
   it('is empty for a post without a body', () => {
     expect(bodyToHtml(undefined)).toBe('')
   })

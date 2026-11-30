@@ -50,6 +50,15 @@ describe('buildContentSecurityPolicy', () => {
     expect(directive(csp, 'img-src')).toContain('https://cdn.sanity.io')
   })
 
+  it('allows X post media (images and video) and nothing else from X', () => {
+    const csp = buildContentSecurityPolicy()
+    expect(directive(csp, 'img-src')).toContain('https://pbs.twimg.com')
+    expect(directive(csp, 'media-src')).toContain('https://video.twimg.com')
+    for (const name of ['script-src', 'connect-src', 'frame-src', 'style-src']) {
+      expect(directive(csp, name)).not.toMatch(/twimg\.com|twitter\.com|x\.com/)
+    }
+  })
+
   it('allows the live players as frames, and nothing else from Twitch or YouTube', () => {
     const frames = directive(buildContentSecurityPolicy(), 'frame-src')
     expect(frames).toContain('https://player.twitch.tv')

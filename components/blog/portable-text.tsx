@@ -1,9 +1,11 @@
 import { PortableText } from '@portabletext/react'
+import { TweetCard } from '@/components/blog/tweet-card'
+import { parseTweet } from '@/lib/tweet'
 import { parseYouTubeId, youTubeEmbedUrl } from '@/lib/youtube'
 
 // Renders Sanity Portable Text in the n8builds.dev dark theme. Matches the post
 // schema: block styles normal/h1-h4/blockquote, bullet lists, strong/em/link
-// marks, inline images and YouTube videos. No `prose` plugin - every element is hand-styled.
+// marks, inline images, YouTube videos and X posts. No `prose` plugin - every element is hand-styled.
 const components = {
   types: {
     image: ({ value }: any) =>
@@ -52,6 +54,13 @@ const components = {
           )}
         </figure>
       )
+    },
+    // An X post in the post, shown as a card rendered on the server. An unusable
+    // URL renders nothing; a post that cannot be fetched becomes a plain link.
+    tweet: ({ value }: any) => {
+      const post = parseTweet(value?.url)
+      if (!post) return null
+      return <TweetCard id={post.id} url={post.url} caption={value?.caption?.trim?.() ?? ''} />
     },
   },
   block: {

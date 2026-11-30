@@ -1353,3 +1353,15 @@ html.modal-open {
 @media (prefers-reduced-motion: reduce) {
   .dino-sparkle { animation: none; opacity: 0; }
 }
+
+/* An X post in a blog post (components/blog/tweet-card.tsx): react-tweet's card
+   fills the post column instead of its 550px default, and the post's own
+   spacing replaces the card's margin. Its colors follow the .dark / .light
+   class on <html> (react-tweet/theme.css). */
+.post-tweet .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-body-font-size: 1.0625rem;
+  --tweet-body-line-height: 1.5rem;
+  max-width: none;
+  min-width: 0;
+}

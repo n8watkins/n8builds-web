@@ -58,6 +58,18 @@ A link that is not a YouTube video renders nothing.
 The feed (`/blog/rss.xml`) shows the block as a plain link to the watch page, because feed readers drop iframes.
 The Content Security Policy already allows that frame origin (`LIVE_PLAYERS` in `lib/security/headers.mjs`), shared with the live player.
 
+## X posts in a post
+
+A post body can hold an "X post" block (`_type` `tweet`, fields `url` and `caption`), added in the Studio next to text, images and videos.
+The site reads the post id from an x.com or twitter.com status link (`lib/tweet.ts`) and renders the card on the server with `react-tweet` (`components/blog/tweet-card.tsx`): avatar, name, handle, text, quoted post and media, with no X script on the page.
+The text comes from X's public syndication endpoint when the page is built or refreshed (posts refresh every 6 hours with the page).
+The request sends a User-Agent, because the endpoint answers 400 without one, which is what a Worker's fetch sends by default.
+A link that is not a post renders nothing.
+A post that cannot be loaded (deleted, protected, endpoint down or slow) shows a plain link to it, using the caption as the link text.
+The card follows the `.dark` or `.light` class on `<html>`, and fills the post column.
+The feed (`/blog/rss.xml`) shows the block as a plain link to the post.
+The Content Security Policy allows only what the card needs: images from `pbs.twimg.com` (avatars, photos, video posters) and video from `video.twimg.com` (`X_MEDIA` in `lib/security/headers.mjs`).
+
 ## Draft previews
 
 The Studio's **Preview** button (on a post, next to Publish) opens the post at its real URL on n8builds.dev, drafts included.
