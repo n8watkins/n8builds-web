@@ -95,11 +95,29 @@ Notes on these:
 
 ### Scribe (dictation)
 
-| State | Today's Tauri app | Native Slint | How and when |
-|---|---|---|---|
-| Idle in the tray | about 81 MB | not measured (the real app is not ported yet) | 2026-11-25, owner notes only |
-| Main window open | about 200 MB (about 115 MB of it WebView2) | not measured | 2026-11-25, owner notes only |
-| While dictating, window open | about 270 MB | not measured | 2026-11-25, owner notes only |
+The owner's call (2026-11-30): Traybay and Pulse are the article's main examples, since both have a measured native "after".
+Scribe is the "before" case and what gets converted next.
+
+Measured 2026-11-30 on the owner's PC, installed Scribe (the Tauri app he uses daily), private working set of Scribe and every process under it (WebView2 and the speech engine), sampled every 2 s.
+Script and raw samples, next to this file: `scribe-memory-sample.ps1` and `scribe-memory-2026-11-30.csv` (88 samples, 09:58 to 10:01 Pacific; the hidden 42.9 MB reading was a one-off snapshot taken earlier the same day).
+
+| State | Today's Tauri app | Of which WebView2 | Speech engine | Native Slint |
+|---|---|---|---|---|
+| Hidden, window not opened for a long while (Windows had trimmed it) | 42.9 MB | about 40 MB (8 processes) | 0.3 MB | not measured (not ported yet) |
+| Idle, window opened earlier in the session | about 167 MB | about 111 MB | 42 MB | not measured |
+| Using the window (History) and dictating, peak | about 192 MB | about 131 MB | 45 MB | not measured |
+| 2 minutes after closing the window | about 185 MB | about 124 MB | 45 MB | not measured |
+
+What this shows:
+
+- Scribe's own process is about 3 MB; the WebView2 processes are most of the rest.
+- Once the window has been opened, closing it gives almost nothing back: two minutes later it still held about 185 MB.
+  Only after a long time hidden does Windows trim it back toward 43 MB.
+- CPU stayed near zero at idle and peaked at about 6% of the machine while the window was in use.
+- Private bytes (commit) were about 1.6 to 1.8 GB throughout, mostly the speech engine's model; that is not what Task Manager's Memory column shows, so quote working set.
+
+Earlier readings from 2026-11-25 (owner notes only): about 81 MB idle, about 200 MB with the window open (about 115 MB of it WebView2), about 270 MB while dictating with the window open.
+The 2026-11-30 run is the one to quote: it has a script, raw samples and named states.
 
 What exists for Scribe's native side is a throwaway trial, not the real app.
 It measured on 2026-11-25, same PC, with fixture data (Scribe repo `spikes/slint-trial/RESULTS.md`, PR #141; `software` renderer):
@@ -116,9 +134,8 @@ The trial has no dictation engine, no audio and no real screens, and the 2,000-r
 They show what the toolkit costs, not what Scribe will cost.
 The article should say Scribe's native numbers are "not yet measured" until the port ships and is measured with the same script.
 
-A second oddity to keep honest: a comparison page on 2026-11-25 reads Scribe "with its webview hidden" at 21 MB, while the notes say 81 MB idle the same day.
-They are different states or moments (Windows trims a hidden webview, and the app was not in the same state), and which one is "idle" was not pinned down.
-Before publishing a Scribe "before" number, measure it again once, with the script, in a named state.
+A second oddity, now explained: a comparison page on 2026-11-25 reads Scribe "with its webview hidden" at 21 MB, while the notes say 81 MB idle the same day.
+The 2026-11-30 run shows why: a hidden Scribe ranges from about 43 MB (long untouched, trimmed) to about 185 MB (window opened recently), so "idle" depends on when the window was last opened.
 
 ## Context links
 
@@ -141,7 +158,7 @@ Before publishing a Scribe "before" number, measure it again once, with the scri
   Say which number you quote.
 - Pulse "before" is a parked prototype build, not a shipped product.
   Traybay and Scribe "before" numbers are the shipped Tauri apps.
-- Scribe has no native number yet.
+- Scribe has no native number yet; its "before" was measured 2026-11-30 (see the Scribe section).
   The port is in progress (engine split from Tauri in PRs up to #176, phase 2 plan in open PR #177).
 - Some Traybay 2026-11-29 figures (3 MB closed, 6.6 MB Settings, 0.2% CPU, the 4.7 MB installed 0.6.0 reading) exist in the owner's notes and PR #62's text only, not in a script output file in the repo.
 - The look is "indistinguishable at a glance", not pixel-identical: text smoothing differs and there is no backdrop blur (Scribe trial).
