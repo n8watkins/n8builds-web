@@ -1,6 +1,7 @@
 import { toHTML, uriLooksSafe } from '@portabletext/to-html'
 import type { Post } from '@/lib/sanity'
 import { SITE_URL, absoluteUrl } from '@/lib/seo'
+import { parseYouTubeId, youTubeWatchUrl } from '@/lib/youtube'
 
 /**
  * The N8's Notions feed (/blog/rss.xml): RSS 2.0 with every post's full text,
@@ -43,6 +44,14 @@ export function bodyToHtml(body: Post['body']): string {
                 value.width && value.height ? ` width="${value.width}" height="${value.height}"` : ''
               } />${value.alt ? `<figcaption>${xmlEscape(value.alt)}</figcaption>` : ''}</figure>`
             : '',
+        // Feed readers drop iframes, so a video is a plain link to its watch page.
+        youtube: ({ value }) => {
+          const id = parseYouTubeId(value?.url)
+          if (!id) return ''
+          const href = xmlEscape(youTubeWatchUrl(id))
+          const label = value?.caption ? xmlEscape(String(value.caption)) : 'Watch the video on YouTube'
+          return `<p><a href="${href}">${label}</a></p>`
+        },
       },
       marks: {
         link: ({ children, value }) => {

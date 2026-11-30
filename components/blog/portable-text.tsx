@@ -1,8 +1,9 @@
 import { PortableText } from '@portabletext/react'
+import { parseYouTubeId, youTubeEmbedUrl } from '@/lib/youtube'
 
 // Renders Sanity Portable Text in the n8builds.dev dark theme. Matches the post
 // schema: block styles normal/h1-h4/blockquote, bullet lists, strong/em/link
-// marks, and inline images. No `prose` plugin - every element is hand-styled.
+// marks, inline images and YouTube videos. No `prose` plugin - every element is hand-styled.
 const components = {
   types: {
     image: ({ value }: any) =>
@@ -27,6 +28,31 @@ const components = {
           )}
         </figure>
       ) : null,
+    // A YouTube video in the post. An unusable URL renders nothing, never a
+    // broken frame. The privacy-enhanced player is allowed by the CSP's frame-src.
+    youtube: ({ value }: any) => {
+      const id = parseYouTubeId(value?.url)
+      if (!id) return null
+      const caption: string = value?.caption?.trim?.() ?? ''
+      return (
+        <figure className="my-7 overflow-hidden rounded-xl border border-white/8">
+          <div className="aspect-video w-full bg-black">
+            <iframe
+              src={youTubeEmbedUrl(id)}
+              title={caption ? `YouTube video: ${caption}` : 'YouTube video'}
+              loading="lazy"
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
+          </div>
+          {caption && (
+            <figcaption className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450">{caption}</figcaption>
+          )}
+        </figure>
+      )
+    },
   },
   block: {
     normal: ({ children }: any) => (
