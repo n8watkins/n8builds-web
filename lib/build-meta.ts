@@ -10,6 +10,11 @@ export const BUILD_ICONS: Record<string, string> = {
   tldw: '/builds/tldw/icon.svg',
   tubevault: '/builds/tubevault/icon.svg',
   scribe: '/builds/scribe/app-icon.png',
+  // Pulse's own app icon (apps/native/assets/pulse.ico at 256px).
+  pulse: '/builds/pulse/app-icon.png',
+  // PLACEHOLDER: Traybay's icon is being redesigned (owner, 2026-11-29). To swap it, replace
+  // public/builds/traybay/icon.svg (or point this line at the new file): nothing else reads it.
+  traybay: '/builds/traybay/icon.svg',
   openping: '/builds/openping/icon.svg',
   solara: '/builds/solara/icon.png',
   'portfolio-rank': '/builds/portfolio-rank/icon.png',

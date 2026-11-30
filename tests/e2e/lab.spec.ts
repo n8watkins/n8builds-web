@@ -289,7 +289,8 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   // The build page offers the same download, says what it fetches, and links the Mac and Linux betas.
   await page.goto('/builds/scribe')
   const header = page.locator('main header')
-  await expect(header.locator('[data-build-platform="windows"]')).toHaveCount(1)
+  // Every system's version is in the page; the visitor's is the one shown (lib/platform.ts).
+  await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', 'windows')
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription('Windows 10 and 11, 64-bit · v0.8.0 · 12 MB')
   await expect(row.getByRole('link', { name: /Mac or Linux/ })).toHaveCount(0)
@@ -322,11 +323,11 @@ test("Scribe's build page leads with the download for the visitor's OS, the othe
     await page.addInitScript(as)
     await page.goto('/builds/scribe')
     const header = page.locator('main header')
-    await expect(header.locator(`[data-build-platform="${platform}"]`)).toHaveCount(1)
+    await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', platform)
     const main = header.getByRole('link', { name, exact: true })
     await expect(main).toHaveAttribute('href', href)
     await expect(main).toHaveAccessibleDescription(describe)
-    await expect(header.locator('[data-other-platforms] a')).toHaveText([...quiet])
+    await expect(header.locator('[data-other-platforms]:visible a')).toHaveText([...quiet])
     await context.close()
   }
 

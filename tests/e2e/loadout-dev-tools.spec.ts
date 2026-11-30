@@ -315,9 +315,9 @@ test.describe('Loadout tools and people', () => {
     await expect(page.locator('#dev-setup')).not.toContainText('gnhf')
     await expect(setup.getByRole('link', { name: /^Scribe/ })).toHaveAttribute('href', '/builds/scribe')
     await expect(setup.getByRole('link', { name: /^herdr/ })).toHaveAttribute('href', '#herdr')
-    // N8 Tray is private: not a link. T-Hub is gone (owner, round 8 of 2026-11-09: no longer used).
-    await expect(setup.getByText('N8 Tray', { exact: true })).toBeVisible()
-    await expect(setup.getByRole('link', { name: /^N8 Tray/ })).toHaveCount(0)
+    // Traybay (was N8 Tray, private) is public since 2026-11-29 and links its build page. T-Hub is gone (owner, round 8 of 2026-11-09: no longer used).
+    await expect(setup.getByRole('link', { name: /^Traybay/ })).toHaveAttribute('href', '/builds/traybay')
+    await expect(setup.getByText('N8 Tray')).toHaveCount(0)
     await expect(page.locator('main')).not.toContainText('T-Hub')
   })
 

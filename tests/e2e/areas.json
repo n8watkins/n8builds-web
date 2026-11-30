@@ -154,6 +154,7 @@
       "specs": [
         "tests/e2e/build-pages.spec.ts",
         "tests/e2e/build-page-stage.spec.ts",
+        "tests/e2e/desktop-builds.spec.ts",
         "tests/e2e/n8builds-build.spec.ts",
         "tests/e2e/api/n8builds-build.spec.ts"
       ],
