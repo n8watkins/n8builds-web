@@ -289,6 +289,7 @@
         "tests/e2e/blog-motion.spec.ts",
         "tests/e2e/blog-post.spec.ts",
         "tests/e2e/blog-post-layout.spec.ts",
+        "tests/e2e/blog-comments.spec.ts",
         "tests/e2e/blog-ui-round2.spec.ts",
         "tests/e2e/share.spec.ts",
         "tests/e2e/notions-strip.spec.ts",

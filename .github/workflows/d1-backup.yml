@@ -1,0 +1,114 @@
+# Nightly backup of the waitlist database (n8builds-waitlist: waitlist and
+# newsletter sign-ups, the only personal data the site keeps) as a gzipped SQL
+# dump from `wrangler d1 export`, on top of D1 Time Travel (docs/DATABASE.md).
+#
+# It goes to the private R2 bucket n8builds-sanity-backups (no public URL, no
+# custom domain) under d1/n8builds-waitlist/, which that bucket's keep-30-days
+# rule (no prefix filter) deletes after 30 days, like the Sanity backups.
+# n8builds-analytics is not backed up: it holds anonymous counts only, and
+# Time Travel covers it. The dump holds email addresses: it is never printed,
+# never uploaded as a workflow artifact (this repository is public), and
+# removed from the runner at the end.
+name: D1 backup
+
+on:
+  schedule:
+    - cron: '20 4 * * *' # 04:20 UTC, before the Sanity backup at 04:40
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write # to file an issue when a scheduled backup fails
+
+concurrency:
+  group: d1-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The deploy token: its D1 permission reads the database, its R2
+      # permission writes the object.
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: b2c564cf83cb9184dd6d7cc4ff8b38bf
+      BUCKET: n8builds-sanity-backups
+      DB: n8builds-waitlist
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Require secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing secret CLOUDFLARE_API_TOKEN (docs/DATABASE.md)"
+            exit 1
+          fi
+
+      - name: Export the database
+        run: |
+          npx -y wrangler@4.169.0 d1 export "$DB" --remote --output "$RUNNER_TEMP/dump.sql" >/dev/null
+          gzip -9 "$RUNNER_TEMP/dump.sql"
+
+      # A backup that can't be restored is worse than none: check the dump is
+      # not empty and creates the tables the site needs. Counts only, no content.
+      - name: Check the dump
+        run: |
+          cd "$RUNNER_TEMP"
+          size=$(stat -c %s dump.sql.gz)
+          echo "compressed bytes=$size"
+          [ "$size" -gt 0 ] || { echo "::error::The dump is empty; not uploading it."; exit 1; }
+          for table in waitlist_subscribers waitlist_tokens newsletter_subscribers; do
+            if ! gzip -dc dump.sql.gz | grep -qE "^CREATE TABLE [\"\`]?$table[\"\`]?"; then
+              echo "::error::The dump has no CREATE TABLE for $table; not uploading it."
+              exit 1
+            fi
+          done
+          echo "tables ok, insert statements=$(gzip -dc dump.sql.gz | grep -c '^INSERT INTO')"
+
+      - name: Upload to R2
+        run: |
+          key="d1/$DB/$(date -u +%Y-%m-%d).sql.gz"
+          npx -y wrangler@4.169.0 r2 object put "$BUCKET/$key" \
+            --file "$RUNNER_TEMP/dump.sql.gz" --content-type application/gzip --remote
+          echo "R2_KEY=$key" >> "$GITHUB_ENV"
+
+      # Read the object back: it must exist and match the local file.
+      - name: Verify the upload
+        run: |
+          cd "$RUNNER_TEMP"
+          npx -y wrangler@4.169.0 r2 object get "$BUCKET/$R2_KEY" --file check.sql.gz --remote >/dev/null
+          want=$(stat -c %s dump.sql.gz)
+          got=$(stat -c %s check.sql.gz)
+          if [ "$got" -le 0 ] || [ "$got" != "$want" ]; then
+            echo "::error::Uploaded object is $got bytes, expected $want."
+            exit 1
+          fi
+          cmp dump.sql.gz check.sql.gz
+          echo "::notice::Backed up to r2://$BUCKET/$R2_KEY ($got bytes)"
+
+      - name: Remove the local copies
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/dump.sql "$RUNNER_TEMP"/dump.sql.gz "$RUNNER_TEMP"/check.sql.gz
+
+      - name: Open an issue on failure
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="D1 backup failed"
+          url="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "Failed again: $url"
+          else
+            gh issue create --title "$title" --body "The nightly D1 backup failed: $url (docs/DATABASE.md)." >/dev/null
+          fi

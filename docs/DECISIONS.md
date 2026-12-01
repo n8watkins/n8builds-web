@@ -774,3 +774,11 @@ Where these conflict with an older entry above, these win; the older entries are
   They are fetched ahead so a switch still feels instant: when a month arrow is pointed at, touched or focused, and after each move the next month the same way.
   While a month loads the list keeps its height, with placeholders after a quarter second; if it fails it says so with a Try again (going to the month again also tries again).
   The older months' rows were never links in the server HTML (only the month on screen was mounted), so crawlers lose nothing: /builds has the whole feed, every build's page is linked there and in the sitemap.
+
+- **Blog comments are GitHub Discussions through giscus** (owner, 2026-11-30: "let's do the comments").
+  The owner chose this over building our own sign-in and a comments database: readers are developers, they already have GitHub, and the threads live in the repo n8watkins/n8builds-comments, so they can be exported later.
+  Readers sign in with GitHub inside the post and never leave it.
+  The category is the announcement type, so only giscus and the owner can start a thread; giscus opens one per post, matched by path.
+  giscus's script and frame load only when the comments are near the viewport (no third-party request on page load); `https://giscus.app` is allowed in `script-src` and `frame-src` only.
+  Comments are on every post (owner, 2026-12-01: "turn on comments for all posts").
+  The giscus GitHub app must be installed on the comments repo, or the widget shows giscus's own "not installed" message.
