@@ -594,6 +594,9 @@ Where these conflict with an older entry above, these win; the older entries are
   The owner: "lets remove the added context since we know what these people are talking about lets just treat these as comments kinda to the video".
 - **A post that X's public data cuts off** (it flags a long post with `note_tweet` and ends its text mid-sentence) ends with an ellipsis, so it does not read as a finished sentence.
 
+- **Share image shown as it is** (owner, 2026-11-30): a share image that already carries its own text can be shown as it is, with no title drawn over it.
+  It is the post's "Use the share image as it is" switch (off by default) and applies only to the uploaded share image, never the cover.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

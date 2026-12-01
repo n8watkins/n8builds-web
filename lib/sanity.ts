@@ -59,6 +59,8 @@ export type Post = {
   seoDescription?: string
   seoShareDescription?: string
   seoOgUrl?: string
+  /** Show `seoOgUrl` as the share image itself, with no title drawn over it. */
+  seoOgAsIs?: boolean
   body?: any[]
   /** Word count of the text blocks, computed in GROQ for list queries that skip the body. */
   words?: number | null
@@ -106,6 +108,7 @@ export const getPostBySlug = cache((slug: string) =>
       "seoDescription": seo.metaDescription,
       "seoShareDescription": seo.shareDescription,
       "seoOgUrl": seo.ogImage.asset->url,
+      "seoOgAsIs": seo.ogImageAsIs,
       ${POST_BODY}
     }`,
     { slug }
