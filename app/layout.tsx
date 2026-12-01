@@ -76,7 +76,6 @@ export default function RootLayout({
 
         {/* Project external links */}
         <link rel="dns-prefetch" href="//github.com" />
-        <link rel="dns-prefetch" href="//vercel.app" />
 
         {/* The Lab's "My tools" part (/#my-tools) moved to /loadout's "Tools I built
             and use" (2026-11-01). A hash never reaches the server, so this sends
