@@ -258,6 +258,36 @@ test.describe('earlier months load when asked for', () => {
     expect(new Set(asked).size).toBe(asked.length)
   })
 
+  // Warming finds the card's arrows by their names (BuildLogMonths' ARROWS): if they are
+  // renamed, this fails instead of every switch quietly waiting on the network.
+  test('focusing either month arrow fetches the month it leads to, and re-renders nothing', async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (r) => {
+      if (monthRequest(r.url())) asked.push(new URL(r.url()).pathname)
+    })
+    await page.goto('/')
+    await card(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+    // Any change inside the updates while the arrows are focused would be a re-render under the keyboard.
+    await strip(page).locator('[data-latest]').evaluate((el) => {
+      const w = window as unknown as { __changes: number }
+      w.__changes = 0
+      new MutationObserver((records) => (w.__changes += records.length)).observe(el, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      })
+    })
+    await card(page).getByRole('button', { name: 'Older month' }).focus()
+    await expect.poll(() => asked).toEqual(['/api/build-log/2026-07'])
+    // Newer from the newest month goes round to the oldest.
+    await card(page).getByRole('button', { name: 'Newer month' }).focus()
+    await expect.poll(() => asked).toEqual(['/api/build-log/2026-07', '/api/build-log/2025-11'])
+    await page.waitForLoadState('networkidle')
+    expect(await page.evaluate(() => (window as unknown as { __changes: number }).__changes)).toBe(0)
+  })
+
   test('while a month loads the list holds its place and height, and nothing moves when it arrives', async ({ page }) => {
     let release = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))

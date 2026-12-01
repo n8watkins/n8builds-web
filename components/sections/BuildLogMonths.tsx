@@ -119,39 +119,65 @@ export default function BuildLogMonths({
   const month = months[index]
   const cardMonths = useMemo(() => toCardMonths(months), [months])
 
-  // The months' rows: the first month's from the page, the rest as they load.
+  // Two stores, kept apart so fetching ahead never re-renders anything:
+  // - the fetches, ahead or not, in a cache outside React state (`fetched`: each month's
+  //   request; `ready`: its rows once in). Filling it calls no setState, so the month on
+  //   screen (and a row the keyboard is on) is never re-rendered by a warm-up;
+  // - `loaded`, React state, holds only the months the visitor has gone to, and changes
+  //   only for the month on screen: when the visitor moves, or when that month's own rows
+  //   come in or fail.
   const [loaded, setLoaded] = useState<Loaded>(() => ({ [months[0].id]: firstRows }))
-  const loadedRef = useRef(loaded)
-  const inflight = useRef(new Set<string>())
-  /** Fetches a month's rows unless they are here or on their way (a failed month is tried again). */
-  const load = (i: number) => {
-    const id = months[(i + months.length) % months.length]?.id
-    if (!id || Array.isArray(loadedRef.current[id]) || inflight.current.has(id)) return
-    inflight.current.add(id)
-    const settle = (value: LogRowData[] | 'error') => {
-      inflight.current.delete(id)
-      loadedRef.current = { ...loadedRef.current, [id]: value }
-      setLoaded(loadedRef.current)
+  const fetched = useRef(new Map<string, Promise<LogRowData[]>>())
+  const ready = useRef(new Map<string, LogRowData[]>([[months[0].id, firstRows]]))
+  /** The month on screen, for a fetch that settles after the visitor has moved on. */
+  const onScreen = useRef(months[0].id)
+  const idAt = (i: number) => months[(i + months.length) % months.length]?.id
+  /** A month's request: the one already made, or a new one (a failed one is forgotten, so it can be tried again). */
+  const fetchAhead = (id: string) => {
+    let request = fetched.current.get(id)
+    if (!request) {
+      request = fetchRows(id)
+      fetched.current.set(id, request)
+      request.then(
+        (rows) => ready.current.set(id, rows),
+        () => fetched.current.delete(id)
+      )
+    }
+    return request
+  }
+  /** Puts a month's rows into state, once they are in, if it is still the month on screen. */
+  const showRows = (id: string, retry = false) => {
+    const rows = ready.current.get(id)
+    if (rows) {
+      setLoaded((s) => (s[id] === rows ? s : { ...s, [id]: rows }))
+      return
     }
     // A failed month says so while it is tried again, its Try again in place (and keeping focus).
-    if (loadedRef.current[id] === 'error') {
-      loadedRef.current = { ...loadedRef.current, [id]: 'retrying' }
-      setLoaded(loadedRef.current)
-    }
-    fetchRows(id).then(settle, () => settle('error'))
+    if (retry) setLoaded((s) => ({ ...s, [id]: 'retrying' }))
+    // Going to a failed month again tries again, its placeholders meanwhile.
+    else setLoaded((s) => (id in s ? Object.fromEntries(Object.entries(s).filter(([k]) => k !== id)) : s))
+    fetchAhead(id).then(
+      (got) => onScreen.current === id && setLoaded((s) => ({ ...s, [id]: got })),
+      () => onScreen.current === id && setLoaded((s) => ({ ...s, [id]: 'error' }))
+    )
   }
-  /** The card's arrows move the month: its rows (and the next ones the same way) are fetched now. */
+  /** The card's arrows move the month: its rows are shown (or fetched), and the next ones the same way fetched ahead. */
   const goTo = (next: number) => {
     const by = next === (index + 1) % months.length ? 1 : -1
+    const id = idAt(next)
     setIndex(next)
-    load(next)
-    load(next + by)
+    if (!id) return
+    onScreen.current = id
+    showRows(id)
+    const after = idAt(next + by)
+    if (after && !ready.current.has(after)) fetchAhead(after)
   }
-  /** A month arrow pointed at, touched or focused: the month it leads to is fetched ahead. */
+  /** A month arrow pointed at, touched or focused: the month it leads to is fetched ahead, into the cache only. */
   const warm = (target: EventTarget) => {
     const arrow = target instanceof Element ? target.closest('button[aria-label]') : null
     const by = arrow ? ARROWS[arrow.getAttribute('aria-label') ?? ''] : undefined
-    if (by) load(index + by)
+    const id = by ? idAt(index + by) : undefined
+    if (id && !ready.current.has(id)) fetchAhead(id)
   }
   const monthRows = (loaded as Partial<Loaded>)[month.id]
   /** Where the month's rows are: here (none), on their way, or failed (and maybe being tried again). */
@@ -251,7 +277,7 @@ export default function BuildLogMonths({
             label={month.listLabel}
             held={showing}
             status={status}
-            onRetry={() => load(index)}
+            onRetry={() => showRows(month.id, true)}
           />
         </div>
         {showing && (
