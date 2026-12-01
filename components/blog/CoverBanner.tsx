@@ -28,6 +28,13 @@ export default function CoverBanner({
   bare?: boolean
   sizes?: string
 }) {
+  // A cover that is the page's largest paint: preloaded and fetched at high
+  // priority. Next 16's `priority` preloads at the browser's default (low)
+  // priority for images, behind the scripts (see HeroPortraitPhoto).
+  const lcp = priority
+    ? ({ preload: true, loading: 'eager', fetchPriority: 'high' } as const)
+    : {}
+
   if (coverUrl) {
     return (
       <div className={`relative overflow-hidden ${bare ? '' : 'w-full'} ${className}`}>
@@ -35,7 +42,7 @@ export default function CoverBanner({
           src={coverUrl}
           alt={coverAlt || ''}
           fill
-          priority={priority}
+          {...lcp}
           sizes={sizes}
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
@@ -52,7 +59,7 @@ export default function CoverBanner({
         alt=""
         fill
         unoptimized
-        priority={priority}
+        {...lcp}
         className="scale-[1.04] object-cover transition-transform duration-700 ease-out group-hover:-translate-x-3"
       />
       {!bare && (
