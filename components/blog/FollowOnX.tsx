@@ -20,7 +20,7 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
       href={p.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#eff3f4] px-5 text-[15px] font-bold text-[#0f1419] transition-colors hover:bg-[#d7dbdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d9bf0] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#eff3f4] px-4 text-[15px] font-bold text-[#0f1419] transition-colors hover:bg-[#d7dbdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d9bf0] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
         row ? '' : ''
       }`}
     >
@@ -42,16 +42,17 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
       className={`rounded-2xl border border-[#2f3336] bg-black p-4 text-[#e7e9ea] ${row ? 'sm:p-5' : ''} ${className}`}
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
     >
-      <div className={`grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-3 ${row ? 'sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-5' : ''}`}>
+      <div className={`grid grid-cols-[minmax(4rem,1fr)_auto] items-start gap-x-3 gap-y-3 ${row ? 'sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-5' : ''}`}>
         <Image
           src={p.avatar}
           alt=""
-          width={72}
-          height={72}
-          sizes="72px"
-          className="size-[72px] shrink-0 rounded-full bg-[#16181c] object-cover outline outline-1 outline-[#2f3336]"
+          width={64}
+          height={64}
+          sizes="64px"
+          data-x-avatar
+          className="aspect-square size-16 min-w-16 shrink-0 rounded-full bg-[#16181c] object-cover outline outline-1 outline-[#2f3336]"
         />
-        <div className={row ? 'sm:order-3' : ''}>{button}</div>
+        <div className={`justify-self-end ${row ? 'sm:order-3' : ''}`}>{button}</div>
         <div className={`col-span-2 min-w-0 ${row ? 'sm:order-2 sm:col-span-1' : ''}`}>
           <p className="truncate text-xl font-extrabold leading-6">{p.name}</p>
           <p className="truncate text-[15px] leading-5 text-[#71767b]">@{p.handle}</p>

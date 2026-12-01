@@ -121,3 +121,28 @@ test('a portrait image is capped in height; a landscape one is not', async ({ pa
   )
   for (const s of sizes.filter((s) => s.portrait)) expect(s.h).toBeLessThanOrEqual(Math.min(0.7 * 900, 640) + 1)
 })
+
+for (const width of [390, 700, 1024, 1440, 1920]) {
+  test(`the X card avatar is a true circle at ${width}px`, async ({ page, request }) => {
+    const slug = await firstSlug(request)
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(`/blog/${slug}`)
+    const avatar = page.locator('[data-x-avatar]:visible').first()
+    await avatar.scrollIntoViewIfNeeded()
+    const box = (await avatar.boundingBox())!
+    expect(Math.abs(box.width - box.height)).toBeLessThan(0.5)
+    expect(box.width).toBeGreaterThan(60)
+  })
+}
+
+test('blog cards in a row line up, whatever the length of the topic', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/blog')
+  // The cards fade up on load, staggered: measure once they have settled.
+  await expect
+    .poll(async () => {
+      const tops = await page.locator('main a[href^="/blog/"] h3').evaluateAll((els) => els.slice(0, 3).map((el) => Math.round(el.getBoundingClientRect().top)))
+      return tops.length === 3 ? new Set(tops).size : -1
+    })
+    .toBe(1)
+})

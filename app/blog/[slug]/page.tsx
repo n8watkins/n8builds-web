@@ -129,8 +129,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 (no waiting on hydration for the heading or the cover, the LCP).
                 The body follows; the gallery and more notes fade in on scroll. */}
             <FadeIn>
-              {/* Wayfinding: the notes index, then the post's first topic (the index
-                  filters in the page, not by address, so the topic is plain text). */}
+              {/* Wayfinding: back to the notes index. The topics are the chips just below. */}
               <nav aria-label="Breadcrumb">
                 <ol className="flex items-center gap-2.5 text-sm font-semibold">
                   <li>
@@ -142,14 +141,6 @@ export default async function PostPage({ params }: PostPageProps) {
                       N8&apos;s Notions
                     </Link>
                   </li>
-                  {post.topics?.[0] && (
-                    <>
-                      <li aria-hidden className="text-slate-475">
-                        /
-                      </li>
-                      <li className="min-w-0 truncate font-mono font-medium text-slate-300">{post.topics[0]}</li>
-                    </>
-                  )}
                 </ol>
               </nav>
 
