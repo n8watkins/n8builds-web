@@ -9,6 +9,7 @@ import { FLOATERS, HERO, HOW, MAKE, MOVES, NEXT, NICK, PIECES, ROOMS, SOUNDS, fl
 import { BASE, paletteVars } from '@/data/n8games/themes'
 import type { Credit } from '@/data/n8games/types'
 import { media, mediaClip } from '@/lib/media'
+import { HERO_TALL, HERO_WIDE } from './breakpoints'
 import { baloo, nunito } from './fonts'
 import { YouTubeMark } from './icons'
 import LoopVideo from './LoopVideo'
@@ -162,11 +163,12 @@ export default function N8gamesPage() {
             {/*
               The wide strip of floor from 760px; on a phone a taller crop, closer on the pieces. It just
               plays on a loop, with no Play or Pause (owner, 2026-11-30); under reduced motion it is its still.
+              Each preloads its poster only at its own widths, and the hidden one loads nothing.
             */}
             {[
-              { clip: HERO.clip.wide, className: styles.wideOnly },
-              { clip: HERO.clip.tall, className: styles.tallOnly },
-            ].map(({ clip, className }) => (
+              { clip: HERO.clip.wide, className: styles.wideOnly, media: HERO_WIDE },
+              { clip: HERO.clip.tall, className: styles.tallOnly, media: HERO_TALL },
+            ].map(({ clip, className, media }) => (
               <LoopVideo
                 key={clip.webm}
                 clip={mediaClip(clip)}
@@ -174,6 +176,7 @@ export default function N8gamesPage() {
                 label="clip of the party room"
                 className={className}
                 priority
+                media={media}
                 controls={false}
                 frameClassName={styles.heroView}
                 badge={<span className={`${styles.chip} ${styles.chipLive} ${styles.heroTag}`}>The real room</span>}
