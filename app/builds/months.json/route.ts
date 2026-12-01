@@ -1,9 +1,9 @@
-import { getLogMonths } from '@/components/sections/BuildLogStrip'
+import { getLogMonths } from '@/lib/log-months'
 import { toCardMonths } from '@/lib/log-card-months'
 
 /**
  * The build log's months as public JSON: the same figures and day bars as the
- * homepage card (BuildLogStrip's getLogMonths), without the rows. Read by the
+ * homepage card (lib/log-months.ts), without the rows. Read by the
  * owner's portfolio (n8watkins/dev-portfolio), which shows the month summary
  * in its bento grid (2026-11-09).
  *

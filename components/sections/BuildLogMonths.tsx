@@ -2,28 +2,39 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import BuildLogCard from '@/components/build-log/BuildLogCard'
 import BuildLogPages from '@/components/sections/BuildLogPages'
+import LogRowView from '@/components/log/LogRowView'
 import { dayListNote } from '@/lib/day-list'
 import { toCardMonths } from '@/lib/log-card-months'
-import type { DayCount, ShippedStat } from '@/lib/log-stats'
+import type { LogMonth } from '@/lib/log-months'
+import type { LogRowData } from '@/lib/log-row'
 
-/** One month of the homepage's build log, worked out and its rows rendered on the server (BuildLogStrip.tsx). */
-export type LogMonth = {
-  /** `YYYY-MM`, or `recent` for a quiet month's last 30 days. */
-  id: string
-  /** On the card: "November 2026", or "Last 30 days". */
-  period: string
-  /** In full, for the arrows' names and the announcement: "October 2026". */
-  name: string
-  stats: ShippedStat[]
-  days: DayCount[]
-  /** The month's updates, newest first, rendered on the server (shown two at a time). */
-  rows: React.ReactNode[]
-  /** Each row's build and title, read out when the visitor pages to it. */
-  labels: string[]
-  /** Each row's day (`YYYY-MM-DD`), so a day picked on the card shows its own rows. */
-  rowDays: string[]
-  /** The rows' name: "Latest this month", "Latest in October 2026". */
-  listLabel: string
+export type { LogMonth }
+
+/** Where an earlier month's rows come from (app/api/build-log/[month]/route.ts). */
+export const monthRowsUrl = (id: string) => `/api/build-log/${encodeURIComponent(id)}`
+
+/**
+ * Each month's rows as loaded so far: the rows, or `error` when the last try
+ * failed (`retrying` while it is tried again). A month not in it is on its way.
+ */
+type Loaded = Record<string, LogRowData[] | 'error' | 'retrying'>
+
+/** How long a month's rows may take before the try counts as failed. */
+const LOAD_TIMEOUT_MS = 15_000
+
+/** The card's arrows (components/build-log/BuildLogCard.tsx), by name: which way each goes. */
+const ARROWS: Record<string, 1 | -1> = { 'Older month': 1, 'Newer month': -1 }
+
+/** A month's rows from the server; throws on anything but a good answer. */
+async function fetchRows(id: string): Promise<LogRowData[]> {
+  const res = await fetch(monthRowsUrl(id), {
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(LOAD_TIMEOUT_MS) : undefined,
+  })
+  if (!res.ok) throw new Error(`Build log month ${id}: ${res.status}`)
+  const body: unknown = await res.json()
+  const rows = (body as { rows?: unknown }).rows
+  if (!Array.isArray(rows)) throw new Error(`Build log month ${id}: no rows`)
+  return rows as LogRowData[]
 }
 
 /** Which month the build log shows. */
@@ -80,23 +91,81 @@ const changes = (n: number) => `${n} ${n === 1 ? 'change' : 'changes'}`
  * does not churn it, keeps the list's height (the pages stay in place,
  * hidden), and tells screen readers what it shows.
  *
- * Every month's rows are rendered on the server and arrive with the page's
- * component payload (small: the whole year is about a hundred rows, and no
- * request waits on a click), but only the month on screen is in the markup
- * and mounted, and its icons are the only ones loaded. A new month's updates
- * fade in (not under reduced motion).
+ * Every month's card (its figures and a bar per day) comes with the page, but
+ * only the first month's rows do (2026-12-01: the whole year's, rendered, was
+ * about 650 KB of the homepage's component payload, and every other page
+ * prefetches that payload through the logo). An earlier month's rows are
+ * fetched as compact data (/api/build-log/[month], cached like the page) and
+ * drawn here with the same row (LogRowView). They are fetched ahead, so the
+ * switch is usually instant: when a month arrow is pointed at, touched or
+ * focused (the month it leads to), and after each move (the next month the
+ * same way). While a month's rows are on their way the list holds its place
+ * and height with quiet placeholders; if they can't be read it says so, with
+ * a Try again (and going to the month again tries again). A new month's
+ * updates fade in (not under reduced motion).
  */
 export default function BuildLogMonths({
   months,
+  firstRows,
   aside,
 }: {
   months: LogMonth[]
+  /** The first month's rows, newest first: in the page's HTML, so they are there before any script. */
+  firstRows: LogRowData[]
   /** A third column on the right from 1024px (the release-kit note); under the rest below that. */
   aside?: React.ReactNode
 }) {
   const { index, setIndex } = useContext(MonthContext)
   const month = months[index]
   const cardMonths = useMemo(() => toCardMonths(months), [months])
+
+  // The months' rows: the first month's from the page, the rest as they load.
+  const [loaded, setLoaded] = useState<Loaded>(() => ({ [months[0].id]: firstRows }))
+  const loadedRef = useRef(loaded)
+  const inflight = useRef(new Set<string>())
+  /** Fetches a month's rows unless they are here or on their way (a failed month is tried again). */
+  const load = (i: number) => {
+    const id = months[(i + months.length) % months.length]?.id
+    if (!id || Array.isArray(loadedRef.current[id]) || inflight.current.has(id)) return
+    inflight.current.add(id)
+    const settle = (value: LogRowData[] | 'error') => {
+      inflight.current.delete(id)
+      loadedRef.current = { ...loadedRef.current, [id]: value }
+      setLoaded(loadedRef.current)
+    }
+    // A failed month says so while it is tried again, its Try again in place (and keeping focus).
+    if (loadedRef.current[id] === 'error') {
+      loadedRef.current = { ...loadedRef.current, [id]: 'retrying' }
+      setLoaded(loadedRef.current)
+    }
+    fetchRows(id).then(settle, () => settle('error'))
+  }
+  /** The card's arrows move the month: its rows (and the next ones the same way) are fetched now. */
+  const goTo = (next: number) => {
+    const by = next === (index + 1) % months.length ? 1 : -1
+    setIndex(next)
+    load(next)
+    load(next + by)
+  }
+  /** A month arrow pointed at, touched or focused: the month it leads to is fetched ahead. */
+  const warm = (target: EventTarget) => {
+    const arrow = target instanceof Element ? target.closest('button[aria-label]') : null
+    const by = arrow ? ARROWS[arrow.getAttribute('aria-label') ?? ''] : undefined
+    if (by) load(index + by)
+  }
+  const monthRows = (loaded as Partial<Loaded>)[month.id]
+  /** Where the month's rows are: here (none), on their way, or failed (and maybe being tried again). */
+  const status = Array.isArray(monthRows) ? undefined : (monthRows ?? 'loading')
+  const view = useMemo(() => {
+    const rows = Array.isArray(monthRows) ? monthRows : []
+    return {
+      rows: rows.map((row) => <LogRowView key={row.id} row={row} twoLines />),
+      // Each row's build and title, read out when the visitor pages to it.
+      labels: rows.map((row) => `${row.name}, ${row.title}`),
+      // Each row's day, so a day picked on the card can show its own (owner, 2026-11-25).
+      rowDays: rows.map((row) => row.day),
+    }
+  }, [monthRows])
 
   // The day the list shows: the card's picked day, once it has rested there a moment.
   const [shownDay, setShownDay] = useState<string | null>(null)
@@ -129,7 +198,7 @@ export default function BuildLogMonths({
   useEffect(() => () => clearTimeout(follow.current), [])
   const dayCount = shownDay ? month.days.find((d) => d.day === shownDay) : undefined
   const showing = !!shownDay && !!dayCount
-  const dayRows = showing ? month.rows.filter((_, i) => month.rowDays[i] === shownDay) : []
+  const dayRows = showing ? view.rows.filter((_, i) => view.rowDays[i] === shownDay) : []
   // The day's list going away (its day changed or the month moved on) takes its focus with it.
   useEffect(() => {
     if (!showing) focusInList.current = false
@@ -150,11 +219,15 @@ export default function BuildLogMonths({
       <div
         className="flex flex-col border-b border-white/8 md:border-r md:border-b-0"
         data-log-card
+        // A month arrow pointed at (a mouse, or a finger before its tap), or reached with Tab.
+        onPointerOver={(e) => warm(e.target)}
+        onPointerDown={(e) => warm(e.target)}
+        onFocus={(e) => warm(e.target)}
       >
         <BuildLogCard
           months={cardMonths}
           index={index}
-          onIndexChange={setIndex}
+          onIndexChange={goTo}
           onDayChange={onDay}
           cycle={false}
           // Under the section's own "Build log" (an h3).
@@ -173,10 +246,12 @@ export default function BuildLogMonths({
             transitioning (WebKit, under reduced motion's near-instant transition, 2026-11-30). */}
         <div className={showing ? 'invisible' : ''} inert={showing} data-latest>
           <BuildLogPages
-            rows={month.rows}
-            labels={month.labels}
+            rows={view.rows}
+            labels={view.labels}
             label={month.listLabel}
             held={showing}
+            status={status}
+            onRetry={() => load(index)}
           />
         </div>
         {showing && (
@@ -218,8 +293,13 @@ export default function BuildLogMonths({
                 ))}
               </ul>
             ) : (
-              <p className="flex-1 px-2 pt-1 text-sm text-[#9cadc5]" data-day-empty>
-                {dayListNote(dayCount.count, 0)}
+              <p className="flex-1 px-2 pt-1 text-sm text-[#9cadc5]" data-day-empty={status ?? ''}>
+                {/* The month's rows still on their way, or failed: the list beside says so too. */}
+                {status === 'loading'
+                  ? "Loading that day's entries…"
+                  : status
+                    ? "That day's entries couldn't be loaded."
+                    : dayListNote(dayCount.count, 0)}
               </p>
             )}
             <p className="mt-2 flex h-8 items-center px-2 font-mono text-xs text-slate-450">
@@ -232,7 +312,9 @@ export default function BuildLogMonths({
             ? `Showing ${longDay(shownDay)}: ${
                 dayRows.length
                   ? `${dayRows.length} ${dayRows.length === 1 ? 'entry' : 'entries'}`
-                  : dayCount.count
+                  : status
+                    ? `${changes(dayCount.count)}, entries ${status === 'loading' ? 'loading' : 'not loaded'}`
+                    : dayCount.count
                     ? `${changes(dayCount.count)}, none with a write-up`
                     : 'nothing shipped'
               }`
