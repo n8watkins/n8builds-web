@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
   path: '/privacy',
 })
 
-const UPDATED = 'November 25, 2026'
+const UPDATED = 'November 30, 2026'
 
 export default function PrivacyPolicy() {
   return (
@@ -261,6 +261,28 @@ export default function PrivacyPolicy() {
                   (also in the footer of every page). Declining removes the Google Analytics cookies already
                   set. Advertising use is always denied. You can also block or delete cookies in your
                   browser settings or with an extension without affecting the rest of the site.
+                </p>
+              </section>
+            </Reveal>
+
+            <Reveal>
+              <section id="comments" className="scroll-mt-24 space-y-3">
+                <h2 className="text-xl font-bold text-slate-100">Comments</h2>
+                <p>
+                  Some notes have comments, provided by{' '}
+                  <a
+                    href="https://giscus.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                  >
+                    giscus
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>{' '}
+                  and stored on GitHub as discussions. Nothing is loaded from giscus or GitHub until
+                  you scroll down to the comments. Signing in is with GitHub, it is optional, and you
+                  only need it to write a comment or react; GitHub&rsquo;s privacy statement covers
+                  what it does with your account.
                 </p>
               </section>
             </Reveal>

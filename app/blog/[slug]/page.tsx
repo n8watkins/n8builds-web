@@ -30,6 +30,8 @@ import TocNav from '@/components/blog/TocNav'
 import ReadingProgress from '@/components/blog/ReadingProgress'
 import HeadingAnchor from '@/components/blog/HeadingAnchor'
 import FollowOnX from '@/components/blog/FollowOnX'
+import Comments from '@/components/blog/Comments'
+import { commentsEnabledFor } from '@/lib/comments'
 import PostPager, { neighbours } from '@/components/blog/PostPager'
 
 export const revalidate = 21600
@@ -241,6 +243,8 @@ export default async function PostPage({ params }: PostPageProps) {
             <NewsletterSignup variant="post" turnstileSiteKey={turnstileSiteKey()} />
             {/* The right rail holds this card from 1280px; below that it ends the post. */}
             <FollowOnX row className="mt-6 xl:hidden" />
+            {/* Comments sit after the end-of-post cards and before the pager, so reading, replying, then moving on is one path. */}
+            {commentsEnabledFor(slug) && <Comments />}
             <PostPager newer={newer} older={older} />
           </article>
 
