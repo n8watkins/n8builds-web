@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { asWindows } from './platform'
 
 /**
  * A build's page (2026-10-27, the owner's round 13): the app icon first, the
@@ -12,6 +13,9 @@ test.describe('a build page', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('Scribe leads with its icon, its tech and a download', { tag: '@smoke' }, async ({ page }) => {
+    // On Windows: the download leads with the visitor's OS (WebKit's own is a Mac's), and the
+    // other OSes' leads are in lab.spec.ts.
+    await page.addInitScript(asWindows)
     await page.goto('/builds/scribe')
     const header = page.locator('main header').first()
     await expect(header.getByRole('heading', { level: 1, name: 'Scribe' })).toBeVisible()
@@ -25,7 +29,7 @@ test.describe('a build page', () => {
     await expect(header.getByRole('list', { name: 'Scribe is built with' })).toHaveCount(0)
     // The main action has a line of its own, larger than the rest.
     const [main, other] = await Promise.all(
-      [header.getByRole('link', { name: 'Download for Windows' }), header.getByRole('link', { name: /Visit the landing page/ })].map((l) => l.boundingBox()),
+      [header.getByRole('link', { name: 'Download for Windows' }), header.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true })].map((l) => l.boundingBox()),
     )
     expect(main!.height).toBeGreaterThan(other!.height)
     expect(other!.y).toBeGreaterThan(main!.y + main!.height - 1)
@@ -33,10 +37,10 @@ test.describe('a build page', () => {
     // The download is up top, through the same route as the Lab.
     await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
 
-    // The landing page sits with the other actions, after the download, and
+    // The GitHub link sits with the other actions, after the download, and
     // the header is one centred column (owner, 2026-11-09).
     const download = (await header.getByRole('link', { name: 'Download for Windows' }).boundingBox())!
-    const live = (await header.getByRole('link', { name: /Visit the landing page/ }).boundingBox())!
+    const live = (await header.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true }).boundingBox())!
     expect(live.y).toBeGreaterThanOrEqual(download.y)
     const box = (await header.boundingBox())!
     expect(Math.abs(download.x + download.width / 2 - (box.x + box.width / 2))).toBeLessThan(2)
@@ -201,12 +205,22 @@ test('the section headings are centred', async ({ page }) => {
   }
 })
 
-test('the build log opens with its figures, and each month counts its updates', async ({ page }) => {
+// The figures in the card's unit (owner, 2026-11-25: changes, as the card counts them, not
+// "updates"); the feed's month headers count its entries.
+test('the build log opens with its figures, and each month counts its entries', async ({ page }) => {
   await page.goto('/builds')
-  for (const label of ['builds tracked', 'updates in 12 months', 'releases in 12 months']) {
+  for (const label of ['builds tracked', 'changes in 12 months', 'releases in 12 months']) {
     await expect(page.getByRole('definition').filter({ hasText: /^\d+$/ }).first()).toBeVisible()
     await expect(page.getByRole('term').filter({ hasText: label })).toHaveCount(1)
   }
-  const month = page.locator('#activity h3').first()
-  await expect(month).toContainText(/\d+ updates?/)
+  await expect(page.getByRole('term').filter({ hasText: 'updates' })).toHaveCount(0)
+  // One unit: the year's changes hold the card's month (October, the fixture's newest) and the
+  // months before it, so they are at least as many.
+  const year = Number(
+    await page.locator('dl > div', { has: page.getByRole('term').filter({ hasText: 'changes in 12 months' }) }).locator('dd').first().textContent()
+  )
+  const month = Number(await page.locator('[data-log-overview] [data-changes]').textContent())
+  expect(year).toBeGreaterThanOrEqual(month + 39 + 217 + 8)
+  const header = page.locator('#activity h3').first()
+  await expect(header).toContainText(/\d+ (entry|entries)/)
 })

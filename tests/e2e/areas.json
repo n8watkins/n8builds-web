@@ -18,6 +18,7 @@
     "components/ui/PartIconClock.tsx",
     "lib/performance.ts",
     "lib/security/headers.mjs",
+    "lib/image-formats.mjs",
     "lib/sentry/**",
     "lib/sentry-*.ts",
     "next.config.mjs",
@@ -110,7 +111,7 @@
     },
     "hero": {
       "specs": ["tests/e2e/hero.spec.ts"],
-      "sources": ["components/sections/Hero*.tsx", "components/features/WhoamiTerminal.tsx", "public/hero/**"]
+      "sources": ["components/sections/Hero*.tsx", "components/sections/Hero*.ts", "components/features/WhoamiTerminal.tsx", "public/hero/**"]
     },
     "now": {
       "specs": ["tests/e2e/now.spec.ts", "tests/e2e/tech-for-pros.spec.ts"],
@@ -130,6 +131,7 @@
       "specs": [
         "tests/e2e/build-log.spec.ts",
         "tests/e2e/build-log-strip.spec.ts",
+        "tests/e2e/build-log-card.spec.ts",
         "tests/e2e/api/build-log.spec.ts"
       ],
       "sources": [
@@ -140,7 +142,9 @@
         "components/sections/BuildLogStrip.tsx",
         "components/sections/BuildLogMonths.tsx",
         "components/sections/BuildLogPages.tsx",
-        "components/sections/ShippedStats.tsx",
+        "components/build-log/**",
+        "lib/monthFacts.ts",
+        "lib/log-card-months.ts",
         "data/logBuilds.ts",
         "tests/fixtures/build-log-github.json",
         "public/log/**"
@@ -150,10 +154,15 @@
       "specs": [
         "tests/e2e/build-pages.spec.ts",
         "tests/e2e/build-page-stage.spec.ts",
+        "tests/e2e/desktop-builds.spec.ts",
         "tests/e2e/n8builds-build.spec.ts",
         "tests/e2e/api/n8builds-build.spec.ts"
       ],
       "sources": ["app/builds/[slug]/**", "app/download/**", "components/builds/**", "public/builds/**", "public/work/**"]
+    },
+    "n8games-pages": {
+      "specs": ["tests/e2e/n8games-pages.spec.ts", "tests/e2e/api/media-cache.spec.ts"],
+      "sources": ["app/builds/[slug]/[game]/**", "components/builds/n8games/**", "data/n8games/**", "public/games/n8games/**", "media/games/n8games/**"]
     },
     "lab": {
       "specs": [
@@ -252,7 +261,7 @@
     },
     "games": {
       "specs": ["tests/e2e/games.spec.ts"],
-      "sources": ["app/games/page.tsx", "data/games.ts", "public/games/**"]
+      "sources": ["app/games/page.tsx", "data/games.ts", "public/games/**", "media/games/**", "components/sections/N8gamesAd.tsx"]
     },
     "newsletter": {
       "specs": ["tests/e2e/newsletter.spec.ts", "tests/e2e/api/newsletter.spec.ts"],
@@ -280,6 +289,7 @@
       "specs": [
         "tests/e2e/blog-motion.spec.ts",
         "tests/e2e/blog-post.spec.ts",
+        "tests/e2e/blog-layout-preview.spec.ts",
         "tests/e2e/share.spec.ts",
         "tests/e2e/notions-strip.spec.ts",
         "tests/e2e/api/feed.spec.ts",

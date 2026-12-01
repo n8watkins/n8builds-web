@@ -1,6 +1,8 @@
 import { toHTML, uriLooksSafe } from '@portabletext/to-html'
 import type { Post } from '@/lib/sanity'
 import { SITE_URL, absoluteUrl } from '@/lib/seo'
+import { parseTweet } from '@/lib/tweet'
+import { parseYouTubeId, youTubeWatchUrl } from '@/lib/youtube'
 
 /**
  * The N8's Notions feed (/blog/rss.xml): RSS 2.0 with every post's full text,
@@ -43,6 +45,21 @@ export function bodyToHtml(body: Post['body']): string {
                 value.width && value.height ? ` width="${value.width}" height="${value.height}"` : ''
               } />${value.alt ? `<figcaption>${xmlEscape(value.alt)}</figcaption>` : ''}</figure>`
             : '',
+        // Feed readers drop iframes, so a video is a plain link to its watch page.
+        youtube: ({ value }) => {
+          const id = parseYouTubeId(value?.url)
+          if (!id) return ''
+          const href = xmlEscape(youTubeWatchUrl(id))
+          const label = value?.caption ? xmlEscape(String(value.caption)) : 'Watch the video on YouTube'
+          return `<p><a href="${href}">${label}</a></p>`
+        },
+        // Feed readers cannot run the card, so an X post is a plain link to it.
+        tweet: ({ value }) => {
+          const post = parseTweet(value?.url)
+          if (!post) return ''
+          const label = value?.caption ? xmlEscape(String(value.caption)) : 'View this post on X'
+          return `<p><a href="${xmlEscape(post.url)}">${label}</a></p>`
+        },
       },
       marks: {
         link: ({ children, value }) => {

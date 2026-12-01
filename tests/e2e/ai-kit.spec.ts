@@ -21,12 +21,17 @@ test.describe('AI kit content', () => {
       }
       // The rest of the AI kit (2026-10-29), and a third row: the stack I ship with.
       const agents = page.getByRole('region', { name: 'AI agents' })
-      for (const tool of ['Claude Opus 5.5', 'ChatGPT', 'Codex', 'Pi']) {
+      // Claude Fable 5.2, the orchestrator, joined on 2026-11-25 (owner).
+      for (const tool of ['Claude Opus 5.5', 'Claude Fable 5.2', 'ChatGPT', 'Codex', 'Pi']) {
         await expect(agents.getByText(tool, { exact: true })).toBeVisible()
       }
       const dev = page.getByRole('region', { name: 'Dev stack' })
-      for (const tool of ['Next.js', 'Playwright', 'GitHub Actions', 'Upstash', 'Firebase', 'AWS', 'Figma']) {
+      for (const tool of ['Next.js', 'Playwright', 'GitHub Actions', 'PostgreSQL', 'Firebase', 'AWS']) {
         await expect(dev.getByText(tool, { exact: true })).toBeVisible()
+      }
+      // Dropped on 2026-11-25: Cursor, OpenAI and Upstash (the owner), Figma (nothing backs it).
+      for (const dropped of ['Cursor', 'OpenAI', 'Upstash', 'Figma']) {
+        await expect(page.locator('[data-dino-panel]').getByText(dropped, { exact: true })).toHaveCount(0)
       }
       // The list is shared with the portfolio (data/stack.tsx); its dated and
       // filler entries were dropped (the owner's call, 2026-10-29).
@@ -99,21 +104,29 @@ const dino = (page: Page) => page.locator('[data-dino]')
 // scroll position after load, and late content can shift the page).
 const showKit = (page: Page, selector: string) =>
   expect
-    .poll(() =>
+    .poll(
+      () =>
       page.locator(selector).evaluate((el) => {
         const box = el.getBoundingClientRect()
         // Near the middle with its top below the sticky header, or, if it is
         // taller than the window, its top just in view: a reload's restored
         // scroll can leave its top row under the header, where the dino counts
         // as out of sight. (The page's scroll padding keeps "centre" a little
-        // off true centre, hence the slack.)
+        // off true centre, hence the slack.) Too tall to centre with its top
+        // below the header, it goes to the top: the AI kit is 578px, and
+        // centred in a 720px window its top sat at 71px, which this never took,
+        // so once its reveal had settled it scrolled there again and again
+        // until it timed out (WebKit and Firefox, 2026-11-18).
         const centred = Math.abs((box.top + box.bottom) / 2 - innerHeight / 2) <= 100 && box.top >= 72
-        const tall = box.height > innerHeight - 80
+        const tall = box.height > innerHeight - 2 * 72
         if (tall ? box.top >= 72 && box.top <= innerHeight / 3 : centred) return true
-        el.scrollIntoView({ block: box.height > innerHeight - 80 ? 'start' : 'center', behavior: 'instant' })
-        if (box.height > innerHeight - 80) scrollBy(0, -88)
+        el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'instant' })
+        if (tall) scrollBy(0, -88)
         return false
-      })
+      }),
+      // Eight browsers on one machine can take longer than the default 5s to
+      // lay the page out and settle the scroll.
+      { timeout: 15_000 }
     )
     .toBe(true)
 
@@ -342,6 +355,12 @@ test.describe('dino easter egg (motion allowed)', () => {
   })
 
   test('a tapped or focused tile pauses only its own row for the dino', { tag: '@cross-browser' }, async ({ page, hasTouch }) => {
+    // No lines: it stands still while it talks, on its own capped clock. Where
+    // frames come slowly (WebKit drawing in software on a busy machine, about
+    // 8 a second) a line that starts just before the last pause holds it for
+    // some 6 s, and with the walk to its next gap that outlasts the miss's
+    // wait below (2026-11-18). This test is about which row pauses, not talk.
+    await dinoTiming(page, { firstLineAfter: 999 })
     await onTopRow(page)
     // Focus (a keyboard user) or a tap (a touch screen) on a tile of the
     // bottom row pauses that row, not the one the dino is on. Wait for a tile
@@ -437,6 +456,13 @@ test.describe('dino easter egg (motion allowed)', () => {
   // them, and on a slow frame (WebKit on a busy CI runner can stall for
   // seconds while the window resizes) they carry it 50px and more in one
   // frame without it ever leaving its tile.
+  // From DinoGame.tsx: SPEED 140 px/s, MAX_PACE 2.2, DASH_SPEED 2.4,
+  // RAINBOW_PACE 1.8, SNAP 16, GRAVITY 1800, and the 0.05s cap on its clock a frame.
+  const FASTEST = 140 * 2.2 * 2.4 * 1.8
+  const MAX_FRAME = 0.05
+  const SNAP = 16
+  const GRAVITY = 1800
+  const MARGIN = 4
   type Move = {
     x: number
     y: number
@@ -449,13 +475,30 @@ test.describe('dino easter egg (motion allowed)', () => {
     /** The row's first track's left edge in the panel, and one loop copy's width. */
     track: number | null
     period: number | null
+    /** The animation frame's own timestamp (ms): the one the game's clock reads too. */
+    t: number
+    /** What it was doing, for a failure's message. */
+    why: string
   }
   const recordMoves = (page: Page) =>
     dino(page).evaluate((el) => {
       const panel = el.closest('[data-dino-panel]')!
       const moves: Move[] = []
       ;(window as unknown as { dinoMoves: typeof moves }).dinoMoves = moves
-      const step = () => {
+      // One sample per frame the game itself drew: taken the moment its frame
+      // writes the dino's transform (a mutation observer runs right after the
+      // game's animation callback), and stamped with that frame's own time.
+      // Sampled from a callback of ours instead, the dino can be one frame
+      // old, whenever the game's callback runs after ours (it changes places
+      // each time the game stops and starts its loop again, as when a resize
+      // takes the panel off screen for a moment): a stalled frame's step (the
+      // game caps its clock at 50ms) then lands on the next, short frame of
+      // ours and looks like a teleport.
+      let lastT = -1
+      const sample = () => {
+        const t = document.timeline.currentTime as number
+        if (t === lastT) return
+        lastT = t
         const m = new DOMMatrix(getComputedStyle(el).transform)
         const box = panel.getBoundingClientRect()
         const rows = [...panel.querySelectorAll('[data-marquee-row]')]
@@ -464,11 +507,35 @@ test.describe('dino easter egg (motion allowed)', () => {
         const [first, second] = rowEl ? [...rowEl.children] : []
         const track = first ? first.getBoundingClientRect().left - box.left : null
         const period = first && second ? second.getBoundingClientRect().left - first.getBoundingClientRect().left : null
-        moves.push({ x: m.m41, y: m.m42, w: box.width, h: box.height, mode: el.dataset.mode!, level: el.dataset.level!, tops, track, period })
-        requestAnimationFrame(step)
+        moves.push({ x: m.m41, y: m.m42, w: box.width, h: box.height, mode: el.dataset.mode!, level: el.dataset.level!, tops, track, period, t, why: `reaction=${el.dataset.reaction} rainbow=${el.dataset.rainbow}` })
       }
-      requestAnimationFrame(step)
+      new MutationObserver(sample).observe(el, { attributes: true, attributeFilter: ['style'] })
+      sample()
     })
+  // Gives the game time to react to what just happened (a new window size) and
+  // be caught if it jumps, counted in its own frames instead of a guess in
+  // milliseconds: waits for this many more of them. The game stops while its
+  // panel is off screen (a narrower window can lay the page out so), and has
+  // no frames to show then, so that ends the wait too.
+  const framesPassed = async (page: Page, frames: number) => {
+    const seen = () => page.evaluate(() => (window as unknown as { dinoMoves: unknown[] }).dinoMoves.length)
+    const from = await seen()
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            ([from, frames]) => {
+              const box = document.querySelector('[data-dino-panel]')!.getBoundingClientRect()
+              const onScreen = box.bottom > 0 && box.top < innerHeight
+              const seen = (window as unknown as { dinoMoves: unknown[] }).dinoMoves.length
+              return !onScreen || seen >= from + frames
+            },
+            [from, frames]
+          ),
+        { timeout: 30_000 }
+      )
+      .toBe(true)
+  }
   const teleports = async (page: Page) => {
     const moves = await page.evaluate(() => (window as unknown as { dinoMoves: Move[] }).dinoMoves)
     const seen = (m: Move) => m.mode !== 'away' && m.level !== '-1' && m.x >= 0 && m.x <= m.w - 48 && m.y >= 0 && m.y <= m.h
@@ -506,11 +573,22 @@ test.describe('dino easter egg (motion allowed)', () => {
         if (travel > a.period / 2) travel -= a.period
         else if (travel < -a.period / 2) travel += a.period
       }
-      // Its fastest step: 140 px/s walking x 2.2 (a round's top pace) x 2.4
-      // (a dash) x 1.8 (rainbow) over a capped 50ms frame is 66.5px. A
-      // teleport is a jump of hundreds.
-      if (Math.abs(b.x - a.x - travel) > 80 || Math.abs(dy) > 80)
-        jumps.push(`${a.mode}@${a.level} (${a.x.toFixed(0)}, ${a.y.toFixed(0)}) -> ${b.mode}@${b.level} (${b.x.toFixed(0)}, ${b.y.toFixed(0)})`)
+      // What one step can be depends on the time it covers, so it is judged as
+      // a speed, not a distance. Both this sampler and the game run on the
+      // same animation frames, and the game caps its own clock at 50ms a
+      // frame (DinoGame's `dt`), so a step is at most its fastest speed over
+      // min(the time between the two samples, 50ms), plus a snap back onto a
+      // tile (SNAP). Across, the fastest speed is walking x a round's top
+      // pace x a dash x rainbow; up and down, a fall from the top of the panel.
+      // (A fixed 80px limit was too low for a rainbow dash on a slow frame with
+      // a snap: 66.5 + 16 = 82.5px, seen once in mobile-safari CI.)
+      const seconds = Math.min((b.t - a.t) / 1000, MAX_FRAME)
+      const reachX = FASTEST * seconds + SNAP + MARGIN
+      const reachY = Math.sqrt(2 * GRAVITY * b.h) * seconds + MARGIN
+      if (Math.abs(b.x - a.x - travel) > reachX || Math.abs(dy) > reachY)
+        jumps.push(
+          `${a.mode}@${a.level} (${a.x.toFixed(0)}, ${a.y.toFixed(0)}) -> ${b.mode}@${b.level} (${b.x.toFixed(0)}, ${b.y.toFixed(0)}) in ${(seconds * 1000).toFixed(0)}ms, limit ${reachX.toFixed(0)} across ${reachY.toFixed(0)} up/down, ${b.why}`
+        )
     }
     return jumps
   }
@@ -536,11 +614,14 @@ test.describe('dino easter egg (motion allowed)', () => {
   test('never teleports or gets flung when the window is resized', { tag: '@cross-browser' }, async ({ page, isMobile }) => {
     // A desktop window being resized: a phone's window doesn't resize like this.
     test.skip(isMobile, 'desktop windows only')
+    // Six resizes, each waited out in frames: where frames come slowly (a busy
+    // runner) they take longer than the 30s default.
+    test.setTimeout(90_000)
     await onTopRow(page)
     await recordMoves(page)
     for (const width of [1100, 1440, 1000, 1440, 1200, 1440]) {
       await page.setViewportSize({ width, height: 900 })
-      await page.waitForTimeout(700)
+      await framesPassed(page, 30)
     }
     expect(await teleports(page)).toEqual([])
   })
@@ -1025,8 +1106,10 @@ test.describe('dino easter egg (motion allowed)', () => {
     await expect(tile).toBeFocused()
   })
 
-  // The middle of the tile nearest the middle of a row (paused by hovering it
+  // The name of the tile nearest the middle of a row (paused by hovering it
   // first), measured in the panel: the row runs far past its edges, clipped.
+  // Its name, not its middle: an open description can put a project link
+  // there, and clicking that one goes to the project.
   const middleTile = async (page: Page, index: number) => {
     await hoverRow(page, index)
     await page.waitForTimeout(300)
@@ -1034,7 +1117,7 @@ test.describe('dino easter egg (motion allowed)', () => {
       const panel = document.querySelector('[data-dino-panel]')!.getBoundingClientRect()
       const row = document.querySelectorAll('[data-dino-panel] [data-marquee-row]')[index]
       const mid = panel.left + panel.width / 2
-      const box = [...row.querySelectorAll('figure')]
+      const box = [...row.querySelectorAll('figure [data-tile-name]')]
         .map((el) => el.getBoundingClientRect())
         .sort((a, b) => Math.abs(a.x + a.width / 2 - mid) - Math.abs(b.x + b.width / 2 - mid))[0]
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 }

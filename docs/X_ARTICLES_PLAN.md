@@ -43,3 +43,7 @@ Not recommended: automatic import through a scraper (paid, breaks without warnin
 
 - Which way you want to work: site first (recommended) or X first.
 - If you want automatic posting: an X developer account (developer.x.com) with a small prepaid credit, and its API keys added to Vercel.
+
+## Article source material
+
+- [Going native to save memory (Pulse, Traybay, Scribe)](articles/native-memory.md): fact-checked metrics, caveats and headline angles for a post about replacing webview windows with native ones.

@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { DOWNLOADS, formatSize, latestAsset, scribeDownloads } from '@/lib/downloads'
-import { detectPlatform } from '@/hooks/usePlatform'
+import { detectPlatform, PLATFORM_ATTRIBUTE, PLATFORM_SCRIPT } from '@/lib/platform'
 
 describe('formatSize', () => {
   it('shows sizes the way Windows does, in binary megabytes', () => {
@@ -52,7 +52,7 @@ describe('Scribe on every desktop OS (2026-11-09)', () => {
     expect(all.mac.facts).toMatch(/^macOS, Apple silicon and Intel · v0\.8\.0 · /)
     expect(all.mac.note).toBe('Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway.')
     expect(all.linux).toMatchObject({ href: '/download/scribe-linux', beta: true, alt: { href: '/download/scribe-deb', label: '.deb' } })
-    expect(all.linux.facts).toMatch(/^Linux, 64-bit AppImage · v0\.8\.0 · /)
+    expect(all.linux.facts).toMatch(/^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · /)
   })
 })
 
@@ -76,5 +76,34 @@ describe('detectPlatform', () => {
     expect(detectPlatform({ userAgent: ua.windows, maxTouchPoints: 0, userAgentData: { platform: 'macOS' } })).toBe('mac')
     expect(detectPlatform({ userAgent: ua.linux, maxTouchPoints: 0, userAgentData: { platform: 'Linux' } })).toBe('linux')
     expect(detectPlatform({ userAgent: ua.android, maxTouchPoints: 5, userAgentData: { platform: 'Android', mobile: true } })).toBe('other')
+  })
+  it('counts ChromeOS, an Android tablet and a crawler as other', () => {
+    const cros = 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36'
+    expect(detectPlatform({ userAgent: cros, maxTouchPoints: 0 })).toBe('other')
+    expect(detectPlatform({ userAgent: cros, maxTouchPoints: 0, userAgentData: { platform: 'Chrome OS' } })).toBe('other')
+    expect(detectPlatform({ userAgent: ua.android, maxTouchPoints: 5, userAgentData: { platform: 'Android', mobile: false } })).toBe('other')
+    expect(detectPlatform({ userAgent: 'Googlebot/2.1 (+http://www.google.com/bot.html)', maxTouchPoints: 0 })).toBe('other')
+  })
+})
+
+describe('PLATFORM_SCRIPT', () => {
+  // The head script runs detectPlatform's own source, so it agrees with it on every navigator.
+  const run = (nav: Parameters<typeof detectPlatform>[0]) => {
+    const attrs: Record<string, string> = {}
+    const document = { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } }
+    new Function('document', 'navigator', PLATFORM_SCRIPT)(document, nav)
+    return attrs[PLATFORM_ATTRIBUTE]
+  }
+  it('puts the same platform on <html> as detectPlatform says', () => {
+    const navs = [
+      { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', maxTouchPoints: 0 },
+      { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)', maxTouchPoints: 0 },
+      { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)', maxTouchPoints: 5 },
+      { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', maxTouchPoints: 0 },
+      { userAgent: 'x', maxTouchPoints: 0, userAgentData: { platform: 'macOS' } },
+      { userAgent: 'x', maxTouchPoints: 0, userAgentData: { platform: 'Android', mobile: true } },
+      { userAgent: 'Googlebot/2.1', maxTouchPoints: 0 },
+    ]
+    for (const nav of navs) expect(run(nav), nav.userAgent).toBe(detectPlatform(nav))
   })
 })

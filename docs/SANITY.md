@@ -36,6 +36,66 @@ unset secret
 
 Sanity's webhook log (Manage > API > Webhooks > the webhook > Attempts) shows each delivery and its status.
 
+### When a publish does not show
+
+Check that the Worker has the secret (`npx wrangler secret list --name n8builds-web`): without it the endpoint answers 500 "Not configured" and pages wait for their six-hour refresh.
+An unsigned `POST` to `/api/sanity/revalidate` should answer 401.
+To refresh by hand, send the same signed request the webhook sends:
+
+```bash
+pass-env run -e SANITY_WEBHOOK_SECRET=n8builds-web/SANITY_WEBHOOK_SECRET -- \
+  node scripts/sanity-revalidate.mjs post <slug>
+```
+
+It answers 200 with the tags it expired and the pages it warmed.
+This was needed on 2026-11-30: the secret had never been set on the Worker, so no publish had refreshed the site.
+
+## YouTube videos in a post
+
+A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url`, `caption` and `autoplay`), added in the Studio next to text and images.
+The site reads the video id from a watch, youtu.be, embed or shorts link (`lib/youtube.ts`) and shows the privacy-enhanced player from `youtube-nocookie.com`.
+A link that is not a YouTube video renders nothing.
+"Autoplay, muted and looping" (`autoplay`, off by default) adds `mute=1&loop=1&playlist=<id>&playsinline=1&enablejsapi=1` to the embed address.
+The address has no `autoplay=1`: the video plays only while at least half of it is in view.
+It starts, pauses when it leaves the screen and resumes when it returns, through YouTube's postMessage commands (`components/blog/youtube-embed.tsx`), with no YouTube script on the page.
+With reduced motion switched on in the reader's system, it does not play at all.
+YouTube loops a single video only when `playlist` is its own id, and browsers only autoplay muted video.
+The player stays lazy-loaded, and the frame's `allow` list includes `autoplay`.
+The feed (`/blog/rss.xml`) shows the block as a plain link to the watch page, because feed readers drop iframes, with or without autoplay.
+The Content Security Policy already allows that frame origin (`LIVE_PLAYERS` in `lib/security/headers.mjs`), shared with the live player.
+
+## A share image shown as it is
+
+A post's share card (`/blog/<slug>/og.png`) normally draws the post title over its "Social share image" (or its cover).
+The "Use the share image as it is" switch (`seo.ogImageAsIs`, off by default) shows the uploaded share image with no title drawn over it.
+Use it only for an image that already says what the post is, such as a finished 1200x630 chart with its own text.
+It applies only to the uploaded "Social share image", never to the cover: with no share image uploaded, the switch does nothing.
+The site fetches the image from Sanity's CDN cropped to 1200x630 as a PNG and answers with it, with the same cache headers as the generated card.
+If that fetch fails, the route falls back to the normal generated card.
+
+## X posts in a post
+
+A post body can hold an "X post" block (`_type` `tweet`, fields `url`, `caption` and `hideMedia`), added in the Studio next to text, images and videos.
+The site reads the post id from an x.com or twitter.com status link (`lib/tweet.ts`) and renders the card on the server (`components/blog/tweet-card.tsx`), with no X script on the page.
+Only the data comes from `react-tweet/api` (`getTweet`); the card markup is our own and copies how a post looks on x.com today: black card, avatar, name with the verified badge, handle, the X logo, the text, a quoted post in a bordered box, the date and a stats row.
+The card is black in both site themes, and the whole card links to the post on X in a new tab.
+The text comes from X's public syndication endpoint when the page is built or refreshed (posts refresh every 6 hours with the page).
+The request sends a User-Agent, because the endpoint answers 400 without one, which is what a Worker's fetch sends by default.
+The stats row shows only what the endpoint returns, which is replies and likes; reposts, bookmarks and views are not in the payload and are not shown.
+The date has no clock time, because the server does not know the reader's time zone.
+"Hide photos and video" (`hideMedia`, off by default) shows only the text of the post and of the quoted post.
+With it off, photos show, and a video shows as its poster with a duration pill; it does not play on the page and links to X.
+A link that is not a post renders nothing.
+"Show as" (`variant`, `card` by default) can be `comment`, for a post cited as a reaction to the block above it.
+A comment shows only the author's avatar, name, verified badge, handle and own words, with likes and replies, and one small X mark.
+It has no quoted post, no photos or video, no date and no caption, and "Hide photos and video" has nothing left to hide.
+Consecutive comment blocks render as one thread under a "Comments from X" label (`groupTweetComments` in `lib/tweet.ts`), and each still links to its post on X.
+X's public data cuts long posts off mid-sentence and flags them with `note_tweet`; the shown text then ends with an ellipsis.
+A post that cannot be loaded (deleted, protected, endpoint down or slow) shows a plain link to it, using the caption as the link text.
+The feed (`/blog/rss.xml`) shows the block as a plain link to the post.
+The Content Security Policy allows only what the card needs: images from `pbs.twimg.com` (avatars, photos, video posters) (`X_MEDIA` in `lib/security/headers.mjs`).
+No video is loaded from X, so `media-src` stays `'self'`.
+
 ## Draft previews
 
 The Studio's **Preview** button (on a post, next to Publish) opens the post at its real URL on n8builds.dev, drafts included.

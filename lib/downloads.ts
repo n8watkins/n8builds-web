@@ -21,6 +21,11 @@ export const DOWNLOADS: Record<string, Download> = {
   'scribe-mac': { repo: 'n8watkins/scribe', asset: /\.dmg$/i },
   'scribe-linux': { repo: 'n8watkins/scribe', asset: /\.AppImage$/i },
   'scribe-deb': { repo: 'n8watkins/scribe', asset: /\.deb$/i },
+  // Pulse's per-user installer (Pulse-<version>-setup.exe), Windows only.
+  pulse: { repo: 'n8watkins/pulse', asset: /-setup\.exe$/ },
+  // Traybay's Windows installer. Its releases are still named N8Tray_<version>_x64-setup.exe
+  // (the repo is n8watkins/n8tray) until the rename release; the .sig and checksum files don't match.
+  traybay: { repo: 'n8watkins/n8tray', asset: /_x64-setup\.exe$/ },
 }
 
 /** A desktop OS a build ships for. */
@@ -40,30 +45,75 @@ export interface PlatformDownload {
   alt?: { href: string; label: string }
 }
 
-/** Scribe's downloads per OS (owner, 2026-11-09: Windows, and macOS and Linux in beta). */
-const SCRIBE: Record<DesktopOs, { app: string; runsOn: string; beta: boolean; note?: string; alt?: { app: string; label: string } }> = {
-  // Windows 10 and 11, 64-bit only (Scribe's README).
-  windows: { app: 'scribe', runsOn: 'Windows 10 and 11, 64-bit', beta: false },
-  mac: {
-    app: 'scribe-mac',
-    runsOn: 'macOS, Apple silicon and Intel',
-    beta: true,
-    note: 'Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway.',
-  },
-  linux: { app: 'scribe-linux', runsOn: 'Linux, 64-bit AppImage', beta: true, alt: { app: 'scribe-deb', label: '.deb' } },
+/** What one OS's download says about itself, before the newest release adds its version and size. */
+interface OsDownload {
+  app: string
+  runsOn: string
+  beta: boolean
+  note?: string
+  alt?: { app: string; label: string }
 }
 
-/** Scribe's download for each OS, with the newest release's version and size where GitHub can say. */
-export async function scribeDownloads(): Promise<Record<DesktopOs, PlatformDownload>> {
+/**
+ * The desktop apps' downloads per OS (owner, 2026-11-29). An OS an app has no
+ * release for is left out: its page says so, and never links a file there.
+ */
+const DESKTOP: Record<string, Partial<Record<DesktopOs, OsDownload>>> = {
+  // Scribe (owner, 2026-11-09: Windows, and macOS and Linux in beta). Windows 10 and 11, 64-bit only (its README).
+  // Linux is x86_64 only (AppImage and .deb, no Arm build); a browser can't reliably tell Arm Linux apart, so the facts say so in words (2026-11-30).
+  scribe: {
+    windows: { app: 'scribe', runsOn: 'Windows 10 and 11, 64-bit', beta: false },
+    mac: {
+      app: 'scribe-mac',
+      runsOn: 'macOS, Apple silicon and Intel',
+      beta: true,
+      note: 'Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway.',
+    },
+    linux: { app: 'scribe-linux', runsOn: 'Linux, x64 (Intel or AMD, not Arm)', beta: true, alt: { app: 'scribe-deb', label: '.deb' } },
+  },
+  // Pulse is a native Windows tray app, Windows only (its README; its manifest says Windows 10 and 11).
+  // An x64 build only, so the facts say x64, not "64-bit": Windows on Arm runs it through emulation.
+  // The installer is not code signed.
+  pulse: {
+    windows: {
+      app: 'pulse',
+      runsOn: 'Windows 10 and 11, x64',
+      beta: false,
+      note: 'Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
+    },
+  },
+  // Traybay: Windows only so far (an x64 installer), and the released app still carries its old name until the rename.
+  traybay: {
+    windows: {
+      app: 'traybay',
+      runsOn: 'Windows 10 and 11, x64',
+      beta: false,
+      note: 'It still installs as N8 Tray until the rename to Traybay.',
+    },
+  },
+}
+
+/** A desktop app's download for each OS (null where it has none), with the newest release's version and size where GitHub can say. */
+export async function desktopDownloads(slug: string): Promise<Record<DesktopOs, PlatformDownload | null>> {
   const entries = await Promise.all(
-    (Object.keys(SCRIBE) as DesktopOs[]).map(async (os) => {
-      const { app, runsOn, beta, note, alt } = SCRIBE[os]
+    (['windows', 'mac', 'linux'] as const).map(async (os) => {
+      const spec = DESKTOP[slug]?.[os]
+      if (!spec) return [os, null] as const
+      const { app, runsOn, beta, note, alt } = spec
       const asset = await latestAsset(DOWNLOADS[app])
       const facts = [runsOn, ...(asset ? [asset.version, formatSize(asset.size)] : [])].join(' · ')
       return [os, { href: `/download/${app}`, facts, beta, note, alt: alt && { href: `/download/${alt.app}`, label: alt.label } }] as const
     }),
   )
-  return Object.fromEntries(entries) as Record<DesktopOs, PlatformDownload>
+  return Object.fromEntries(entries) as Record<DesktopOs, PlatformDownload | null>
+}
+
+/** The apps with a per-OS download block on their build page. */
+export const isDesktopApp = (slug: string | undefined): slug is string => !!slug && slug in DESKTOP
+
+/** Scribe's download for each OS, with the newest release's version and size where GitHub can say. */
+export async function scribeDownloads(): Promise<Record<DesktopOs, PlatformDownload>> {
+  return (await desktopDownloads('scribe')) as Record<DesktopOs, PlatformDownload>
 }
 
 interface Release {
@@ -71,8 +121,8 @@ interface Release {
   assets: { name: string; browser_download_url: string; size: number }[]
 }
 
-// The E2E suite's release (BUILD_LOG_FIXTURE=1), so the tests never call GitHub.
-const FIXTURE: Release = {
+// The E2E suite's releases (BUILD_LOG_FIXTURE=1), so the tests never call GitHub.
+const SCRIBE_FIXTURE: Release = {
   tag_name: 'v0.8.0',
   assets: [
     { name: 'latest.json', browser_download_url: 'https://github.com/n8watkins/scribe/releases/download/v0.8.0/latest.json', size: 667 },
@@ -105,6 +155,41 @@ const FIXTURE: Release = {
   ],
 }
 
+// Pulse's and Traybay's real file names and sizes, as of v0.5.0 and v0.6.0 (2026-11-29).
+const PULSE_FIXTURE: Release = {
+  tag_name: 'v0.5.0',
+  assets: [
+    {
+      name: 'Pulse-0.5.0-setup.exe',
+      browser_download_url: 'https://github.com/n8watkins/pulse/releases/download/v0.5.0/Pulse-0.5.0-setup.exe',
+      size: 6974046,
+    },
+  ],
+}
+
+const TRAYBAY_FIXTURE: Release = {
+  tag_name: 'v0.6.0',
+  assets: [
+    { name: 'latest.json', browser_download_url: 'https://github.com/n8watkins/n8tray/releases/download/v0.6.0/latest.json', size: 917 },
+    {
+      name: 'N8Tray_0.6.0_x64-setup.exe',
+      browser_download_url: 'https://github.com/n8watkins/n8tray/releases/download/v0.6.0/N8Tray_0.6.0_x64-setup.exe',
+      size: 5125595,
+    },
+    {
+      name: 'N8Tray_0.6.0_x64-setup.exe.sig',
+      browser_download_url: 'https://github.com/n8watkins/n8tray/releases/download/v0.6.0/N8Tray_0.6.0_x64-setup.exe.sig',
+      size: 436,
+    },
+  ],
+}
+
+const FIXTURES: Record<string, Release> = {
+  'n8watkins/scribe': SCRIBE_FIXTURE,
+  'n8watkins/pulse': PULSE_FIXTURE,
+  'n8watkins/n8tray': TRAYBAY_FIXTURE,
+}
+
 /** The releases page: where a visitor lands when the file can't be found. */
 export const releasesPage = (download: Download) => `https://github.com/${download.repo}/releases/latest`
 
@@ -121,7 +206,9 @@ export async function latestAsset(download: Download): Promise<Asset | null> {
   try {
     let release: Release
     if (usesFixtures()) {
-      release = FIXTURE
+      const fixture = FIXTURES[download.repo]
+      if (!fixture) return null
+      release = fixture
     } else {
       const token = process.env.GITHUB_TOKEN
       const res = await fetch(`https://api.github.com/repos/${download.repo}/releases/latest`, {

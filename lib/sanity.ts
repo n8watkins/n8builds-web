@@ -59,7 +59,11 @@ export type Post = {
   seoDescription?: string
   seoShareDescription?: string
   seoOgUrl?: string
+  /** Show `seoOgUrl` as the share image itself, with no title drawn over it. */
+  seoOgAsIs?: boolean
   body?: any[]
+  /** Word count of the text blocks, computed in GROQ for list queries that skip the body. */
+  words?: number | null
 }
 
 // Card fields. The cover image asset is dereferenced to a plain CDN URL in GROQ
@@ -67,7 +71,8 @@ export type Post = {
 const POST_CARD = `
   _id, _updatedAt, title, slug, publishedAt, topics, excerpt,
   "coverUrl": coverImage.asset->url,
-  "coverAlt": coverImage.alt
+  "coverAlt": coverImage.alt,
+  "words": length(string::split(pt::text(body), " "))
 `
 
 // The body with its inline images dereferenced to CDN URLs and their sizes.
@@ -103,6 +108,7 @@ export const getPostBySlug = cache((slug: string) =>
       "seoDescription": seo.metaDescription,
       "seoShareDescription": seo.shareDescription,
       "seoOgUrl": seo.ogImage.asset->url,
+      "seoOgAsIs": seo.ogImageAsIs,
       ${POST_BODY}
     }`,
     { slug }

@@ -2,7 +2,20 @@ import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import CoverBanner from '@/components/blog/CoverBanner'
 import { formatPostDate } from '@/lib/blog-utils'
+import { postReadingMinutes, readingTimeLabel } from '@/lib/readingTime'
 import type { Post } from '@/lib/sanity'
+
+/** "6 min read", shown after the date; nothing when the post has no word count. */
+function ReadingTime({ post }: { post: Post }) {
+  const minutes = postReadingMinutes(post)
+  if (minutes === null) return null
+  return (
+    <>
+      <span aria-hidden>·</span>
+      <span data-reading-time>{readingTimeLabel(minutes)}</span>
+    </>
+  )
+}
 
 // Blog post card - cover banner on top (real image or themed fallback), then
 // date / title / excerpt / topics.
@@ -21,12 +34,10 @@ export default function PostCard({ post, priority = false }: { post: Post; prior
       />
 
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <time
-          dateTime={post.publishedAt}
-          className="font-mono text-[0.7rem] uppercase tracking-wider text-slate-450"
-        >
-          {formatPostDate(post.publishedAt)}
-        </time>
+        <div className="flex flex-wrap items-center gap-x-2 font-mono text-[0.7rem] uppercase tracking-wider text-slate-450">
+          <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+          <ReadingTime post={post} />
+        </div>
 
         <div>
           <h3 className="text-lg font-bold leading-tight text-slate-50">{post.title}</h3>
@@ -85,9 +96,10 @@ export function FeaturedPostCard({ post }: { post: Post }) {
           <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-300">
             Featured
           </span>
-          <time dateTime={post.publishedAt} className="font-mono text-[0.7rem] uppercase tracking-wider text-slate-450">
-            {formatPostDate(post.publishedAt)}
-          </time>
+          <span className="flex flex-wrap items-center gap-x-2 font-mono text-[0.7rem] uppercase tracking-wider text-slate-450">
+            <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+            <ReadingTime post={post} />
+          </span>
         </div>
 
         <div>
@@ -136,9 +148,10 @@ export function PostRow({ post }: { post: Post }) {
         className="aspect-[4/3] w-24 shrink-0 rounded-lg ring-1 ring-white/8"
       />
       <div className="min-w-0 flex-1">
-        <time dateTime={post.publishedAt} className="font-mono text-[0.65rem] uppercase tracking-wider text-slate-450">
-          {formatPostDate(post.publishedAt)}
-        </time>
+        <div className="flex flex-wrap items-center gap-x-2 font-mono text-[0.65rem] uppercase tracking-wider text-slate-450">
+          <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+          <ReadingTime post={post} />
+        </div>
         <h3 className="mt-0.5 line-clamp-2 font-bold leading-snug text-balance text-slate-50 group-hover:text-cyan-100">{post.title}</h3>
         {post.excerpt && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#9cadc5]">{post.excerpt}</p>}
       </div>

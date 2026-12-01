@@ -10,9 +10,16 @@ export const BUILD_ICONS: Record<string, string> = {
   tldw: '/builds/tldw/icon.svg',
   tubevault: '/builds/tubevault/icon.svg',
   scribe: '/builds/scribe/app-icon.png',
+  // Pulse's own app icon (apps/native/assets/pulse.ico at 256px).
+  pulse: '/builds/pulse/app-icon.png',
+  // Traybay's icon: the owner's chosen U-shaped tray with a square docking into it (2026-11-30),
+  // traced to a vector. Swapping it is this one file; nothing else reads it.
+  traybay: '/builds/traybay/icon.svg',
   openping: '/builds/openping/icon.svg',
   solara: '/builds/solara/icon.png',
   'portfolio-rank': '/builds/portfolio-rank/icon.png',
+  // The lamp over a pawn, the games site's own mark.
+  n8games: '/games/n8games/icon.png',
   n8builds: '/tab/n8-icon-192.png',
   // The developer portfolio's mark, a briefcase in its teal, as on its template card.
   portfolio: '/builds/portfolio/icon.svg',
@@ -30,6 +37,8 @@ export const BUILD_ICONS: Record<string, string> = {
   'pass-env': '/log/pass-env.svg',
   devguard: '/log/devguard.svg',
   'pr-post': '/log/pr-post.svg',
+  // Its app icon, the same file as its card on the portfolio.
+  'net-trailers': '/log/net-trailers.png',
 }
 
 export type LogKind = 'tools' | 'apps' | 'extensions' | 'site' | 'upcoming'

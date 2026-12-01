@@ -315,9 +315,9 @@ test.describe('Loadout tools and people', () => {
     await expect(page.locator('#dev-setup')).not.toContainText('gnhf')
     await expect(setup.getByRole('link', { name: /^Scribe/ })).toHaveAttribute('href', '/builds/scribe')
     await expect(setup.getByRole('link', { name: /^herdr/ })).toHaveAttribute('href', '#herdr')
-    // N8 Tray is private: not a link. T-Hub is gone (owner, round 8 of 2026-11-09: no longer used).
-    await expect(setup.getByText('N8 Tray', { exact: true })).toBeVisible()
-    await expect(setup.getByRole('link', { name: /^N8 Tray/ })).toHaveCount(0)
+    // Traybay (was N8 Tray, private) is public since 2026-11-29 and links its build page. T-Hub is gone (owner, round 8 of 2026-11-09: no longer used).
+    await expect(setup.getByRole('link', { name: /^Traybay/ })).toHaveAttribute('href', '/builds/traybay')
+    await expect(setup.getByText('N8 Tray')).toHaveCount(0)
     await expect(page.locator('main')).not.toContainText('T-Hub')
   })
 
@@ -641,10 +641,12 @@ test.describe('Loadout tools and people', () => {
     for (const [userAgent, platform, name, href, note] of [
       ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'windows', 'Download for Windows', '/download/scribe', /^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB$/],
       ['Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15', 'mac', 'Download for macOS Beta', '/download/scribe-mac', /^macOS, Apple silicon and Intel · v0\.8\.0 · \d+ MBNot notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway\.$/],
-      ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'linux', 'Download for Linux Beta', '/download/scribe-linux', /^Linux, 64-bit AppImage · v0\.8\.0 · \d+ MB · Also as a \.deb$/],
+      ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'linux', 'Download for Linux Beta', '/download/scribe-linux', /^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · \d+ MB · Also as a \.deb$/],
       ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 'other', 'Download for Windows', '/download/scribe', 'Desktop app for Windows, with macOS and Linux in beta.'],
     ] as const) {
-      const context = await browser.newContext({ userAgent, viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+      // A computer, also in the phone projects: their contexts are phones by default, and Chromium
+      // then sends a phone's client hints whatever the user agent string says.
+      const context = await browser.newContext({ userAgent, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, reducedMotion: 'reduce' })
       const page = await context.newPage()
       await page.goto('/')
       const row = page.locator('#tools-i-built').getByRole('article', { name: 'Scribe' })

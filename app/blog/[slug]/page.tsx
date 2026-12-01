@@ -8,6 +8,7 @@ import CoverBanner from '@/components/blog/CoverBanner'
 import PostCard from '@/components/blog/PostCard'
 import { PortableTextRenderer } from '@/components/blog/portable-text'
 import { formatPostDate } from '@/lib/blog-utils'
+import { postReadingMinutes, readingTimeLabel } from '@/lib/readingTime'
 import JsonLd from '@/components/JsonLd'
 import { getAllPosts, getPostBySlug, getRelatedPosts, type Post } from '@/lib/sanity'
 import {
@@ -66,6 +67,7 @@ export default async function PostPage({ params }: PostPageProps) {
   if (!post) notFound()
 
   const related = await getRelatedPosts(slug)
+  const minutes = postReadingMinutes(post)
 
   return (
     <>
@@ -122,9 +124,18 @@ export default async function PostPage({ params }: PostPageProps) {
               </h1>
 
               <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-slate-450">
-                <span>By {post.author || 'Nathan "n8" Watkins'}</span>
-                <span aria-hidden>·</span>
+                {/* On a phone the byline takes its own line, so a wrapped line never ends on a dangling dot. */}
+                <span className="w-full sm:w-auto">By {post.author || 'Nathan "n8" Watkins'}</span>
+                <span aria-hidden className="hidden sm:inline">
+                  ·
+                </span>
                 <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+                {minutes !== null && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span data-reading-time>{readingTimeLabel(minutes)}</span>
+                  </>
+                )}
               </div>
 
               {post.excerpt && (

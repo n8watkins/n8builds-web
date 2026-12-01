@@ -1,4 +1,5 @@
 import type { TechKey } from '@/lib/tech-icons'
+import { N8GAMES_REPO, N8GAMES_URL } from './n8games'
 
 /** Where a piece of the stack sits, for the tabs of a build page's "How it's built". */
 export type BuildLayer = 'Frontend' | 'Backend' | 'Cloud'
@@ -31,6 +32,32 @@ export interface BuildClip {
   mp4: string
   poster: string
   alt: string
+}
+
+/** What one desktop system gets: the table's text, whether it runs there today, and the sentence for a visitor on it. */
+export interface OsSupport {
+  /** The table's row. */
+  text: string
+  /** A few words, for the Desktop builds cards on /builds. */
+  short: string
+  /** It can be downloaded and used on this system today ("planned" is false). */
+  works: boolean
+  /** Said to a visitor on this system, after "You're on macOS.": whether the app runs there, plainly. */
+  here: string
+}
+
+export interface AvailableOn {
+  windows: OsSupport
+  mac: OsSupport
+  linux: OsSupport
+  /** A line under the table. */
+  note?: string
+  /**
+   * A way to ask for a system the app doesn't run on (Pulse: "Mac and Linux
+   * versions are made on request"). Shown as a link when `href` is set
+   * (Pulse: a new GitHub issue).
+   */
+  request?: { text: string; href?: string }
 }
 
 export interface Build {
@@ -95,6 +122,12 @@ export interface Build {
    */
   moreActions?: BuildAction[]
   github?: string
+  /**
+   * What each desktop system gets (owner, 2026-11-29), shown as an "Available
+   * on" table on the build page and as the line that says whether the app runs
+   * on the visitor's system. "Planned" means not available: `works` is false.
+   */
+  availableOn?: AvailableOn
   liveSite?: string
   /**
    * `liveSite` is the product's landing page, not the app itself (Scribe's,
@@ -282,11 +315,154 @@ export const builds: Build[] = [
     // macOS and Linux ship as betas since 2026-11-09 (owner; the Mac app is not notarized): its build
     // page leads with the visitor's OS and lists the others quietly (components/builds/PlatformDownload.tsx).
     github: 'https://github.com/n8watkins/scribe',
-    liveSite: 'https://scribe.n8builds.dev',
-    liveSiteIsLanding: true,
+    availableOn: {
+      windows: {
+        text: "Native app coming (built with Slint); today's app until then",
+        short: 'Works now',
+        works: true,
+        here: 'Scribe works here. A native Windows app is coming; until then you get the current app.',
+      },
+      mac: {
+        text: "Today's app (Tauri), works now",
+        short: 'Works now (beta)',
+        works: true,
+        here: 'Scribe works here, as a beta that is not notarized by Apple.',
+      },
+      linux: {
+        text: "Today's app (Tauri), works now",
+        short: 'Works now (beta)',
+        works: true,
+        here: 'Scribe works here, as a beta (AppImage and .deb) for 64-bit Intel and AMD (x64) PCs, not Arm (such as a Raspberry Pi).',
+      },
+      note: 'On Windows the native build uses much less memory. On macOS and Linux the apps use the cross-platform version, and new features usually reach Windows first.',
+    },
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.
     log: 'releases',
+  },
+  {
+    slug: 'pulse',
+    name: 'Pulse',
+    tagline: 'Live system health in your Windows tray',
+    category: 'Desktop app',
+    tags: ['Slint', 'Rust', 'Windows'],
+    highlights: [
+      'Lives only in the system tray: no taskbar button, no Alt+Tab entry',
+      'Processor and memory tiles with sparklines, and the top apps with their real icons',
+      'Graphics, drive, network and battery tiles',
+      'A WSL breakdown that marks coding-agent sessions and counts dev servers',
+      'A low memory alert, on at 90 percent by default',
+      'Open it by click or Alt+Shift+P, in an expanded or a compact view, light or dark',
+    ],
+    color: 'from-emerald-500/20 to-teal-600/20',
+    problem:
+      'Seeing what is using your processor and memory usually means opening a whole window, and a monitor you glance at all day should cost almost nothing.',
+    solution:
+      'Pulse is a small native tray app: click the icon and a panel shows live processor, memory, graphics, drive, network and battery figures, plus the apps using the most. It measured about 7 MB while hidden in the tray.',
+    stack: [
+      { name: 'Slint · Skia (software)', layer: 'Frontend', detail: 'The panel is drawn natively, with no webview, for memory', tech: ['rust'] },
+      { name: 'Rust', layer: 'Backend', detail: 'The tray app, and a system reader for processor, memory, top apps with icons, graphics, drive, network and battery', tech: ['rust'] },
+      // Built on Windows with scripts/build-installer.ps1 (NSIS) and published by hand, not by Actions (Pulse's README).
+      { name: 'Per-user installer · GitHub Releases', layer: 'Cloud', detail: 'Installs for the current user with no administrator rights; not code signed, so SmartScreen may ask once', tech: ['powershell'] },
+    ],
+    process: [
+      'I built a Tauri webview shell first and compared it with a native Slint panel. The webview measured about 28 MB hidden at best and about 100 MB open; the native build measured about 7 MB hidden and about 12 MB open (version 0.4.1, private working set). Memory decided it, on 2026-11-25.',
+      'The webview shell is parked, not deleted: a branch and a tag in the repo.',
+      // Hiding tiles (and skipping their readings) is in 0.6.0, not released yet (v0.5.0 is the latest release).
+      'It reads Windows counters for graphics and per-drive speed, the way Task Manager does, so a card busy on compute work does not read as idle.',
+      'The WSL row reads from outside Linux, so it shows only what it can know: which agent sessions exist, their folder name, busy or idle, processor and memory. It never implies what an agent is thinking.',
+    ],
+    images: [],
+    // The mark Pulse's own installer and tray use (apps/native/assets/pulse.ico), at 256px.
+    credits: [
+      {
+        name: 'Slint',
+        href: 'https://slint.dev',
+        note: "the native panel is drawn with Slint, used under its royalty-free desktop license.",
+      },
+    ],
+    tryIt: { label: 'Download for Windows', href: '/download/pulse', download: 'pulse' },
+    github: 'https://github.com/n8watkins/pulse',
+    repo: 'n8watkins/pulse',
+    availableOn: {
+      windows: { text: 'Native app, works now', short: 'Works now', works: true, here: 'Pulse works here.' },
+      mac: {
+        text: 'Not available. Mac and Linux versions are made on request.',
+        short: 'Not available',
+        works: false,
+        here: 'Pulse is not available on macOS. Mac and Linux versions are made on request.',
+      },
+      linux: {
+        text: 'Not available. Mac and Linux versions are made on request.',
+        short: 'Not available',
+        works: false,
+        here: 'Pulse is not available on Linux. Mac and Linux versions are made on request.',
+      },
+      note: 'Pulse is a Windows app, drawn natively for low memory.',
+      // Requests are GitHub issues (owner, 2026-11-30: "we're just gonna link to GitHub issues").
+      request: {
+        text: 'Request a Mac or Linux version on GitHub',
+        href: 'https://github.com/n8watkins/pulse/issues/new?title=Request%3A%20Pulse%20for%20macOS%2FLinux',
+      },
+    },
+  },
+  {
+    slug: 'traybay',
+    name: 'Traybay',
+    tagline: 'One tray for your local apps',
+    category: 'Desktop app',
+    tags: ['Tauri', 'Rust', 'Open contract'],
+    highlights: [
+      'Hosts independent local apps in one hub, each still running on its own',
+      'Shows what each app costs in memory and CPU, not the whole PC',
+      'Apps join through an open contract: a small manifest and a status report',
+      'Supervises apps in Windows Job Objects and installs nothing without being asked',
+      'A hub with keyboard, screen reader and High Contrast support',
+      'Updates itself',
+    ],
+    color: 'from-slate-500/20 to-cyan-600/20',
+    problem:
+      'Every local tool brings its own tray icon, and nothing shows what they cost together.',
+    solution:
+      'Traybay is one tray that picks up each app that follows its open contract, shows it in a hub next to the others with its memory and CPU use, and lets the app\'s own icon step aside. The apps keep running on their own.',
+    stack: [
+      { name: 'Tauri 2 · Preact', layer: 'Frontend', detail: "Today's app: the tray icon with a level badge, the native menu and the hub window", tech: ['tauri', 'typescript'] },
+      { name: 'Rust workspace', layer: 'Backend', detail: 'The contract types and validation, the conformance kit, the OS layer (process snapshots, Job Objects, memory, GPU counters) and the host core', tech: ['rust'] },
+      { name: 'The contract', layer: 'Backend', detail: 'A specification, JSON Schemas and fixtures that every implementation is tested against', tech: ['typescript'] },
+      { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Windows installers on GitHub Releases, which the app updates from', tech: ['actions'] },
+    ],
+    process: [
+      'The contract came first, alone: specification, schemas, fixtures and a conformance kit, before any tray code, so apps such as VoiceDock could build against something fixed.',
+      'Windows came first. The host core, measurement, the hub and self-update are done; checks and opt-in setup are next, and macOS and Linux are later.',
+      'A native Windows app, built with Slint, is coming for memory: in a measurement from the repo, the window used about 5 MB native against 66 MB in today\'s app.',
+      'Traybay is the new name for N8 Tray. Released builds and the repository still say N8 Tray until the rename release.',
+    ],
+    images: [],
+    tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
+    github: 'https://github.com/n8watkins/n8tray',
+    // The repo is still named n8tray until the rename release.
+    repo: 'n8watkins/n8tray',
+    availableOn: {
+      windows: {
+        text: 'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',
+        short: 'Works now',
+        works: true,
+        here: 'Traybay works here.',
+      },
+      mac: {
+        text: "Planned (Tauri), not available yet",
+        short: 'Planned, not available yet',
+        works: false,
+        here: 'Traybay is not available on macOS yet. A Mac version is planned.',
+      },
+      linux: {
+        text: "Planned (Tauri), not available yet",
+        short: 'Planned, not available yet',
+        works: false,
+        here: 'Traybay is not available on Linux yet. A Linux version is planned.',
+      },
+      note: 'On Windows the native build uses much less memory. On macOS and Linux the apps will use the cross-platform version, and new features usually reach Windows first.',
+    },
   },
   {
     slug: 'openping',
@@ -414,6 +590,32 @@ images: [
     repo: 'n8watkins/solara',
     // Refactors and internal milestones the filters let through.
     logHide: ['fmtH', 'V1 hardening'],
+  },
+  {
+    // n8games (owner, 2026-11-16): its own page, fun and light in the games'
+    // own look, with a page for each game under it (/builds/n8games/<game>).
+    // Its address is linked from the games site ("Learn more"): keep the slug.
+    slug: 'n8games',
+    name: 'n8games',
+    // Linked from the homepage's n8games ad and the /games card, not a Lab row.
+    homepage: false,
+    tagline: 'Party games on your phones, on an open-source room kit',
+    category: 'Web app',
+    status: 'in the lab',
+    tags: ['Cloudflare Workers', 'Durable Objects', 'three.js', 'Open source'],
+    color: 'from-amber-500/15 to-orange-700/15',
+    solution:
+      'n8games is party games for friends in one room, each on their own phone: a character room where you join with a code and vote for the next game by standing in its light, games for one phone passed around, and games played at a table. The rooms run on Cloudflare Durable Objects that sleep between moves, and the kit under them is MIT-licensed.',
+    // Its page has its own layout (components/builds/n8games/), so it carries
+    // none of the template's parts; its five games are data files in data/n8games/games/.
+    stack: [],
+    process: [],
+    images: [],
+    tryIt: { label: 'Play n8games', href: N8GAMES_URL },
+    github: N8GAMES_REPO,
+    // The build log follows it (owner, 2026-11-26: "we should add n8games and nettrailers").
+    repo: 'n8watkins/n8-party-games',
+    liveSite: N8GAMES_URL,
   },
   {
     slug: 'portfolio-rank',

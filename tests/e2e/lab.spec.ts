@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
+import { asLinux, asMac, asPhone, asWindows } from './platform'
 
 /**
  * The homepage Lab and its ends: the featured rows (OpenPing first), the hero
@@ -41,10 +42,6 @@ async function rowOf(page: Page, title: string) {
  * hint (the rows read it first). Playwright's desktop browsers already claim
  * Windows in their user agent; its phones don't.
  */
-const asWindows = () => Object.defineProperty(navigator, 'userAgentData', { get: () => ({ platform: 'Windows' }) })
-const asMac = () => Object.defineProperty(navigator, 'userAgentData', { get: () => ({ platform: 'macOS' }) })
-const asLinux = () => Object.defineProperty(navigator, 'userAgentData', { get: () => ({ platform: 'Linux' }) })
-const asPhone = () => Object.defineProperty(navigator, 'userAgentData', { get: () => ({ platform: 'Android', mobile: true }) })
 
 /** A row's three controls: the primary action, Full story and the Star | GitHub group. */
 const controls = (row: Locator, title: string) => [
@@ -274,11 +271,14 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   // It holds still on hover: no scale.
   await download.hover()
   await expect(download).toHaveCSS('scale', 'none')
-  // The details sit close under the buttons, not beside them.
+  // The details sit close under the buttons, not beside them (on a phone the two buttons
+  // stack, Download over Full story, and the details go under the pair).
   const caption = row.getByText('Windows 10 and 11, 64-bit · v0.8.0 · 12 MB')
-  const [button, facts] = await Promise.all([download.boundingBox(), caption.boundingBox()])
-  expect(facts!.y).toBeGreaterThanOrEqual(button!.y + button!.height)
-  expect(facts!.y - (button!.y + button!.height)).toBeLessThan(8)
+  const story = row.getByRole('link', { name: 'Full story of Scribe' })
+  const [button, other, facts] = await Promise.all([download.boundingBox(), story.boundingBox(), caption.boundingBox()])
+  const buttonsEnd = Math.max(button!.y + button!.height, other!.y + other!.height)
+  expect(facts!.y).toBeGreaterThanOrEqual(buttonsEnd)
+  expect(facts!.y - buttonsEnd).toBeLessThan(8)
 
   // The link resolves to the latest release's installer (a fixed release in tests).
   const response = await request.get('/download/scribe', { maxRedirects: 0 })
@@ -289,7 +289,8 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   // The build page offers the same download, says what it fetches, and links the Mac and Linux betas.
   await page.goto('/builds/scribe')
   const header = page.locator('main header')
-  await expect(header.locator('[data-build-platform="windows"]')).toHaveCount(1)
+  // Every system's version is in the page; the visitor's is the one shown (lib/platform.ts).
+  await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', 'windows')
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription('Windows 10 and 11, 64-bit · v0.8.0 · 12 MB')
   await expect(row.getByRole('link', { name: /Mac or Linux/ })).toHaveCount(0)
@@ -297,6 +298,13 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   await expect(header.getByRole('link', { name: /Mac or Linux/ })).toHaveCount(0)
   await expect(header.getByRole('link', { name: 'Mac (beta, not notarized)' })).toHaveAttribute('href', '/download/scribe-mac')
   await expect(header.getByRole('link', { name: 'Linux (beta)' })).toHaveAttribute('href', '/download/scribe-linux')
+
+  // "Available on" (owner, 2026-11-29): native on Windows later, the Tauri app on Mac and Linux now.
+  const availableOn = header.locator('[data-available-on]')
+  await expect(availableOn.getByRole('heading', { name: 'Available on' })).toBeVisible()
+  await expect(availableOn.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
+  await expect(availableOn.locator('dd').first()).toHaveText("Native app coming (built with Slint); today's app until then")
+  await expect(availableOn.locator('dd').nth(1)).toHaveText("Today's app (Tauri), works now")
 })
 
 /**
@@ -307,7 +315,7 @@ test("Scribe's build page leads with the download for the visitor's OS, the othe
   for (const [as, platform, name, href, quiet, describe] of [
     [asWindows, 'windows', 'Download for Windows', '/download/scribe', ['Mac (beta, not notarized)', 'Linux (beta)'], /^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB$/],
     [asMac, 'mac', 'Download for macOS Beta', '/download/scribe-mac', ['Windows', 'Linux (beta)'], /^macOS, Apple silicon and Intel · v0\.8\.0 · \d+ MB ?Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway\.$/],
-    [asLinux, 'linux', 'Download for Linux Beta', '/download/scribe-linux', ['Windows', 'Mac (beta, not notarized)'], /^Linux, 64-bit AppImage · v0\.8\.0 · \d+ MB · Also as a \.deb$/],
+    [asLinux, 'linux', 'Download for Linux Beta', '/download/scribe-linux', ['Windows', 'Mac (beta, not notarized)'], /^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · \d+ MB · Also as a \.deb$/],
     [asPhone, 'other', 'Download for Windows', '/download/scribe', ['Mac (beta, not notarized)', 'Linux (beta)'], /^Windows 10 and 11/],
   ] as const) {
     const context = await browser.newContext()
@@ -315,11 +323,11 @@ test("Scribe's build page leads with the download for the visitor's OS, the othe
     await page.addInitScript(as)
     await page.goto('/builds/scribe')
     const header = page.locator('main header')
-    await expect(header.locator(`[data-build-platform="${platform}"]`)).toHaveCount(1)
+    await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', platform)
     const main = header.getByRole('link', { name, exact: true })
     await expect(main).toHaveAttribute('href', href)
     await expect(main).toHaveAccessibleDescription(describe)
-    await expect(header.locator('[data-other-platforms] a')).toHaveText([...quiet])
+    await expect(header.locator('[data-other-platforms]:visible a')).toHaveText([...quiet])
     await context.close()
   }
 
@@ -357,7 +365,7 @@ test("Scribe's row offers the download for the visitor's OS, and leads with its 
   expect(mac.note).toMatch(/^macOS, Apple silicon and Intel · v0\.8\.0 · \d+ MB ?Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway\.$/)
   const linux = await look(asLinux, 'Download for Linux Beta')
   expect(linux).toMatchObject({ platform: 'linux', href: '/download/scribe-linux', download: true, story: false })
-  expect(linux.note).toMatch(/^Linux, 64-bit AppImage · v0\.8\.0 · \d+ MB · Also as a \.deb$/)
+  expect(linux.note).toMatch(/^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · \d+ MB · Also as a \.deb$/)
   const phone = await look(asPhone, 'Download for Windows')
   expect(phone).toMatchObject({ platform: 'other', download: false, story: true, note: 'Desktop app for Windows, with macOS and Linux in beta.' })
   // Only colours and words change: the buttons keep their size.
@@ -524,7 +532,7 @@ test('the rows and the extensions share one Star | GitHub control, its star show
 test.describe('featured clips, with motion', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
-  test('each featured row plays a clip of its product in use, not screenshots', async ({ page }) => {
+  test('each featured row plays a clip of its product in use, not screenshots', async ({ page, isMobile }) => {
   await page.goto('/')
   for (const [title, src] of [
     ['Scribe', '/builds/scribe/tour'],
@@ -534,8 +542,12 @@ test.describe('featured clips, with motion', () => {
     const row = await rowOf(page, title)
     const video = row.locator('[data-tour] video')
     await video.scrollIntoViewIfNeeded()
-    // Featured's clips take turns (round 9): Solara's plays once it has the turn, here by hovering it.
-    if (title === 'Solara') await row.hover()
+    // Featured's clips take turns (round 9): Solara's plays once it has the turn, here by pointing
+    // at it, or on a phone (no pointer to hover with) by tapping its play button.
+    if (title === 'Solara') {
+      if (isMobile) await row.getByRole('button', { name: 'Play the Solara clip' }).tap()
+      else await row.hover()
+    }
     await expect(row.getByRole('group', { name: `${title} screenshots` })).toHaveCount(0)
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentSrc), { message: title }).toContain(src)
     await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { message: title }).toBe(true)
@@ -625,6 +637,65 @@ test.describe('featured clips, with motion', () => {
       await openping.locator('[data-tour]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await resting(openping)
     }
+  })
+
+  /**
+   * WebKit's GStreamer engine (WebKitGTK, WPE, and Playwright's WebKit on Linux) does
+   * not always fire `ended` when a clip reaches its end (bugs.webkit.org 285595): the
+   * clip sat on its last frame with its bar full and the other never got its turn
+   * (CI run 44017599804, 2026-11-16). The turn moves on because the clip has played to
+   * its end, whether or not the browser says so. Here the browser never says so.
+   */
+  test("a clip that reaches its end hands the turn on even when the browser never fires 'ended'", { tag: '@cross-browser' }, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'The round is the same on a phone; the desktop layout shows both cards at once.')
+    // Swallow every `ended` before the page sees it (capture at the window runs first).
+    await page.addInitScript(() => window.addEventListener('ended', (e) => e.stopImmediatePropagation(), true))
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/')
+    await page.locator('#featured').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.mouse.move(0, 0)
+    const openping = page.getByRole('article', { name: 'OpenPing' })
+    const solara = page.getByRole('article', { name: 'Solara' })
+    const turn = (card: typeof openping) => card.locator('[data-clip-slot]')
+    const video = (card: typeof openping) => card.locator('[data-tour] video')
+    await expect(turn(openping)).toHaveAttribute('data-clip-turn', '')
+    // Once it is really playing, skip to its last moment.
+    await expect.poll(() => video(openping).evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0 && v.duration > 0), { timeout: 15_000 }).toBe(true)
+    await video(openping).evaluate((v: HTMLVideoElement) => {
+      v.currentTime = Math.max(0, v.duration - 0.3)
+    })
+    // It plays out, and Solara takes the turn, though no `ended` reached the page.
+    await expect(turn(solara)).toHaveAttribute('data-clip-turn', '', { timeout: 10_000 })
+    await expect(turn(openping)).not.toHaveAttribute('data-clip-turn')
+    await expect.poll(() => video(solara).evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 15_000 }).toBe(true)
+  })
+
+  /**
+   * The bar under each clip used to appear only once the page had hydrated: Featured
+   * grew by its 14px a few seconds in on a busy machine, and everything under it
+   * jumped (the AI kit's music toggle moved under the pointer as it was pressed,
+   * and the press was lost: dino-music.spec.ts in Firefox, 2026-11-18). Its place
+   * is in the server's HTML now, so the page keeps its layout as it comes to life.
+   */
+  test('Featured is as tall as the server sent it once the page has hydrated: the clip bars have their place from the start', { tag: '@cross-browser' }, async ({
+    page,
+  }) => {
+    const featuredHeight = async (p: Page) => {
+      await p.evaluate(() => document.fonts.ready)
+      return p.locator('#featured').evaluate((el) => el.getBoundingClientRect().height)
+    }
+    // As the server sent it, what a visitor sees before the page hydrates: the
+    // page's scripts never load. (Not javaScriptEnabled: false, under which
+    // Firefox can't evaluate anything in the page to measure it.)
+    const server = await page.context().newPage()
+    await server.route('**/_next/static/**/*.js', (route) => route.abort())
+    await server.goto('/')
+    const before = await featuredHeight(server)
+    await server.close()
+    // Hydrated: the resting clip's play button is there (it renders only then).
+    await page.goto('/')
+    await expect(page.locator('#featured [data-clip-play]')).toHaveCount(1, { timeout: 15_000 })
+    expect(await featuredHeight(page)).toBe(before)
   })
 })
 

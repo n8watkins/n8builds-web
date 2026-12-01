@@ -7,8 +7,9 @@ import openNext from '../.open-next/worker.js'
 import { dataCollection } from '../lib/sentry-data-collection'
 import { scrubContactBody } from '../lib/sentry-scrub'
 import { MEDIA, fetchWithRanges } from './range.js'
-import { forEdge, mayUseEdgeCache } from './edge-cache.js'
+import { forCache, forEdge, mayUseEdgeCache } from './edge-cache.js'
 import { refuseGameOrigin } from './game-gate.js'
+import { missingFileResponse } from './missing-file.js'
 import { TUNNEL_PATH, forwardEnvelope } from '../lib/sentry/tunnel'
 import { purgeExpired } from '../lib/retention'
 import { WaitlistStore } from '../lib/waitlist/store'
@@ -289,9 +290,16 @@ const worker = {
     if (pathname === TUNNEL_PATH && request.method === 'POST' && env.SENTRY_DSN) {
       return forwardEnvelope(request, env.SENTRY_DSN)
     }
+    // File-like paths that are not routes (scanners: /config.json, /.s3cfg,
+    // /www.zip) get a plain 404 here, before Next. The videos are left to
+    // uncached(), which answers their byte ranges.
+    if (!MEDIA.test(pathname)) {
+      const missing = missingFileResponse(request)
+      if (missing) return missing
+    }
     const refused = refuseGameOrigin(request, env.APP_ENV)
     if (refused) return refused
-    if (mayUseEdgeCache(request, EDGE_CACHE_SITE)) return ctx.exports.CachedPages.fetch(request)
+    if (mayUseEdgeCache(request, EDGE_CACHE_SITE)) return ctx.exports.CachedPages.fetch(forCache(request))
     return uncached(request, env, ctx)
   },
 

@@ -22,14 +22,15 @@ type State = { kind: 'idle' | 'sending' } | { kind: 'done'; email: string } | { 
  * app/api/newsletter); the answer is the same whether the address is new or
  * already on the list. Nothing renders while the owner's switch is off
  * (hooks/useNewsletterOn.ts).
- * `variant`: "index" under the /blog header, "post" at the end of a post.
+ * `variant`: "index" under the /blog header, "post" at the end of a post,
+ * "rail" a compact card in the post layout preview's side rail.
  */
 export default function NewsletterSignup({
   turnstileSiteKey,
   variant,
 }: {
   turnstileSiteKey: string
-  variant: 'index' | 'post'
+  variant: 'index' | 'post' | 'rail'
 }) {
   const hydrated = useHydrated()
   const on = useNewsletterOn()
@@ -40,6 +41,7 @@ export default function NewsletterSignup({
   const turnstile = useTurnstileOnIntent(turnstileSiteKey)
   const doneHeading = useRef<HTMLHeadingElement>(null)
   const id = `newsletter-${variant}`
+  const rail = variant === 'rail'
 
   const busy = state.kind === 'sending'
   const ready = hydrated && !busy
@@ -58,8 +60,9 @@ export default function NewsletterSignup({
       aria-labelledby={`${id}-title`}
       data-newsletter={variant}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-cyan-400/15 bg-linear-to-br from-slate-900/80 to-[#0b1324]/80 p-6 sm:p-8',
-        variant === 'index' ? 'mt-10' : 'mt-14'
+        'relative overflow-hidden rounded-2xl border border-cyan-400/15 bg-linear-to-br from-slate-900/80 to-[#0b1324]/80',
+        rail ? 'p-4' : 'p-6 sm:p-8',
+        variant === 'index' ? 'mt-10' : variant === 'post' ? 'mt-14' : undefined
       )}
     >
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-radial from-cyan-500/10 to-transparent to-70%" />
@@ -79,16 +82,16 @@ export default function NewsletterSignup({
       ) : (
         <div className="relative">
           <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.22em] text-cyan-400">Newsletter</p>
-          <h2 id={`${id}-title`} className="mt-2 text-xl font-bold tracking-tight text-slate-50 sm:text-2xl">
-            {variant === 'post' ? 'Liked this? Get the next one by email' : 'Get new posts by email'}
+          <h2 id={`${id}-title`} className={cn('mt-2 font-bold tracking-tight text-slate-50', rail ? 'text-base' : 'text-xl sm:text-2xl')}>
+            {rail ? 'Get the next one by email' : variant === 'post' ? 'Liked this? Get the next one by email' : 'Get new posts by email'}
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#9cadc5] sm:text-base">
+          <p className={cn('mt-2 leading-relaxed text-[#9cadc5]', rail ? 'text-sm' : 'max-w-xl text-sm sm:text-base')}>
             Pick what you want to hear about. One click to unsubscribe from any email.
           </p>
           <form
             {...turnstile.intentProps}
             noValidate
-            className="mt-5"
+            className={rail ? 'mt-4' : 'mt-5'}
             onSubmit={async (e) => {
               e.preventDefault()
               if (!ready) return
@@ -178,7 +181,7 @@ export default function NewsletterSignup({
                 })}
               </div>
             </fieldset>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className={cn('flex flex-col gap-3', !rail && 'sm:flex-row')}>
               <label htmlFor={`${id}-email`} className="sr-only">
                 Email
               </label>
@@ -193,12 +196,12 @@ export default function NewsletterSignup({
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
                 aria-describedby={state.kind === 'error' ? `${id}-error` : undefined}
-                className="h-12 w-full min-w-0 rounded-lg sm:w-auto sm:flex-1 border border-slate-600 bg-slate-800/80 px-4 text-slate-100 placeholder-slate-400 transition-colors hover:border-slate-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-75"
+                className={cn('h-12 w-full min-w-0 rounded-lg border border-slate-600 bg-slate-800/80 px-4 text-slate-100 placeholder-slate-400 transition-colors hover:border-slate-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-75', !rail && 'sm:w-auto sm:flex-1')}
               />
               <button
                 type="submit"
                 disabled={!ready}
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-75"
+                className={cn('inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-75')}
               >
                 {busy ? 'Subscribing...' : 'Subscribe'}
               </button>

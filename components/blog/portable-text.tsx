@@ -1,8 +1,36 @@
+import type { ComponentType } from 'react'
 import { PortableText } from '@portabletext/react'
+import { TweetCard, TweetThread } from '@/components/blog/tweet-card'
+import { AutoplayYouTube } from '@/components/blog/youtube-embed'
+import { withHeadingIds } from '@/lib/blog-toc'
+import { groupTweetComments, parseTweet } from '@/lib/tweet'
+import { parseYouTubeId, youTubeEmbedUrl } from '@/lib/youtube'
+
+/** A button after a heading's text that links to that section (the preview layout's copy-link). */
+export type HeadingAnchor = ComponentType<{ id: string; label: string }>
+
+function heading(Tag: 'h2' | 'h3', className: string, Anchor?: HeadingAnchor) {
+  return function Heading({ children, value }: any) {
+    const id: string | undefined = value?.headingId
+    const label = (value?.children ?? []).map((c: any) => c?.text ?? '').join('')
+    return (
+      <Tag id={id} className={`${className} scroll-mt-4${Anchor && id ? ' group/heading' : ''}`}>
+        {children}
+        {Anchor && id && <Anchor id={id} label={label} />}
+      </Tag>
+    )
+  }
+}
+
+const headingBlocks = (Anchor?: HeadingAnchor) => ({
+  h1: heading('h2', 'mb-4 mt-10 text-3xl font-bold tracking-tight text-slate-50', Anchor),
+  h2: heading('h2', 'mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-50', Anchor),
+  h3: heading('h3', 'mb-3 mt-8 text-xl font-bold tracking-tight text-slate-100', Anchor),
+})
 
 // Renders Sanity Portable Text in the n8builds.dev dark theme. Matches the post
 // schema: block styles normal/h1-h4/blockquote, bullet lists, strong/em/link
-// marks, and inline images. No `prose` plugin - every element is hand-styled.
+// marks, inline images, YouTube videos and X posts. No `prose` plugin - every element is hand-styled.
 const components = {
   types: {
     image: ({ value }: any) =>
@@ -27,20 +55,56 @@ const components = {
           )}
         </figure>
       ) : null,
+    // A YouTube video in the post. An unusable URL renders nothing, never a
+    // broken frame. The privacy-enhanced player is allowed by the CSP's frame-src.
+    youtube: ({ value }: any) => {
+      const id = parseYouTubeId(value?.url)
+      if (!id) return null
+      const caption: string = value?.caption?.trim?.() ?? ''
+      const title = caption ? `YouTube video: ${caption}` : 'YouTube video'
+      return (
+        <figure className="my-7 overflow-hidden rounded-xl border border-white/8">
+          <div className="aspect-video w-full bg-black">
+            {value?.autoplay === true ? (
+              // Plays only while in view (and never under reduced motion).
+              <AutoplayYouTube src={youTubeEmbedUrl(id, { autoplay: true })} title={title} />
+            ) : (
+              <iframe
+                src={youTubeEmbedUrl(id)}
+                title={title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            )}
+          </div>
+          {caption && (
+            <figcaption className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450">{caption}</figcaption>
+          )}
+        </figure>
+      )
+    },
+    // An X post in the post, shown as a card rendered on the server. An unusable
+    // URL renders nothing; a post that cannot be fetched becomes a plain link.
+    tweet: ({ value }: any) => {
+      const post = parseTweet(value?.url)
+      if (!post) return null
+      // A comment on the block above (normally folded into a thread first, see below).
+      if (value?.variant === 'comment') return <TweetThread posts={[post]} />
+      return <TweetCard id={post.id} url={post.url} caption={value?.caption?.trim?.() ?? ''} hideMedia={value?.hideMedia === true} />
+    },
+    // Consecutive `comment` posts, folded into one block by groupTweetComments.
+    tweetThread: ({ value }: any) => <TweetThread posts={value.posts} />,
   },
   block: {
     normal: ({ children }: any) => (
       <p className="mb-5 leading-relaxed text-slate-300">{children}</p>
     ),
-    h1: ({ children }: any) => (
-      <h2 className="mb-4 mt-10 text-3xl font-bold tracking-tight text-slate-50">{children}</h2>
-    ),
-    h2: ({ children }: any) => (
-      <h2 className="mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-50">{children}</h2>
-    ),
-    h3: ({ children }: any) => (
-      <h3 className="mb-3 mt-8 text-xl font-bold tracking-tight text-slate-100">{children}</h3>
-    ),
+    // h1-h3 carry an id (lib/blog-toc.ts) for links and the table of contents;
+    // `scroll-mt-4` adds a little air under the fixed header (html already pads 80px).
+    ...headingBlocks(),
     h4: ({ children }: any) => (
       <h4 className="mb-3 mt-6 text-lg font-semibold text-slate-100">{children}</h4>
     ),
@@ -82,6 +146,15 @@ const components = {
   },
 }
 
-export function PortableTextRenderer({ value }: { value: any[] }) {
-  return <PortableText value={value} components={components} />
+export function PortableTextRenderer({ value, headingAnchor }: { value: any[]; headingAnchor?: HeadingAnchor }) {
+  const withAnchors = headingAnchor
+    ? {
+        ...components,
+        block: {
+          ...components.block,
+          ...headingBlocks(headingAnchor),
+        },
+      }
+    : components
+  return <PortableText value={groupTweetComments(withHeadingIds(value))} components={withAnchors} />
 }
