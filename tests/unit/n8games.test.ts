@@ -85,10 +85,9 @@ describe('n8games: the games', () => {
 })
 
 describe('n8games: the code and the credits', () => {
-  it("links each game's code to its folder in the party games repo (Cork & Bell to its own until it moves)", () => {
+  it("links each game's code to its folder in the party games repo", () => {
     for (const g of N8GAMES_GAMES) {
-      const want = g.slug === 'cork-and-bell' ? 'https://github.com/n8watkins/cork-and-bell' : `https://github.com/n8watkins/n8-party-games/tree/main/games/${g.slug}`
-      expect(g.code, g.slug).toBe(want)
+      expect(g.code, g.slug).toBe(`https://github.com/n8watkins/n8-party-games/tree/main/games/${g.slug}`)
     }
   })
 
