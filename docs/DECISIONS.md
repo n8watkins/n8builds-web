@@ -750,3 +750,9 @@ Where these conflict with an older entry above, these win; the older entries are
   **Pulse's request link:** "it's just gonna be a GitHub, we're just gonna link to GitHub issues."
   Pulse's "Request a Mac or Linux version on GitHub" opens a new issue in n8watkins/pulse, titled "Request: Pulse for macOS/Linux".
   **Scribe's Linux download is x86_64 only** (AppImage and .deb, no Arm build); a browser can't reliably tell Arm Linux apart, so the facts and the Linux line say "x64 (Intel or AMD, not Arm)" in words.
+
+- **Post pages ship with contents and subscribe rails** (owner, 2026-11-30: "ship the layout", after reviewing the unlisted preview).
+  Every post at `/blog/<slug>` now has the contents rail from 1024px, the subscribe and follow rail from 1280px, the contents list inline and closed on a phone, copy-link on headings, a reading-progress bar, and previous and next notes at the end.
+  The preview route `/blog/preview-layout/<slug>` is gone (it now 404s).
+  The real page kept its metadata, Open Graph and canonical, JSON-LD, reading time, and draft-preview banner.
+  The cover on a post page hides its topic chip (the topics are listed right above it); blog cards still show it.

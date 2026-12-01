@@ -10,12 +10,12 @@ export function neighbours<T extends Pick<Post, 'slug'>>(all: T[], slug: string)
   return { newer: all[i - 1], older: all[i + 1] }
 }
 
-function Side({ post, dir, hrefBase }: { post?: Post; dir: 'newer' | 'older'; hrefBase: string }) {
+function Side({ post, dir }: { post?: Post; dir: 'newer' | 'older' }) {
   if (!post) return <span aria-hidden="true" className="hidden sm:block" />
   const Icon = dir === 'older' ? FiArrowLeft : FiArrowRight
   return (
     <Link
-      href={`${hrefBase}/${post.slug.current}`}
+      href={`/blog/${post.slug.current}`}
       rel={dir === 'older' ? 'prev' : 'next'}
       className={`group flex min-w-0 flex-col gap-1.5 rounded-xl border border-white/10 bg-white/3 p-4 transition-colors hover:border-cyan-400/40 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
         dir === 'newer' ? 'sm:items-end sm:text-right' : ''
@@ -35,12 +35,12 @@ function Side({ post, dir, hrefBase }: { post?: Post; dir: 'newer' | 'older'; hr
 }
 
 /** Previous and next note links at the end of a post. Renders nothing when there is neither. */
-export default function PostPager({ newer, older, hrefBase = '/blog' }: { newer?: Post; older?: Post; hrefBase?: string }) {
+export default function PostPager({ newer, older }: { newer?: Post; older?: Post }) {
   if (!newer && !older) return null
   return (
     <nav aria-label="More notes in order" className="mt-10 grid gap-3 sm:grid-cols-2">
-      <Side post={older} dir="older" hrefBase={hrefBase} />
-      <Side post={newer} dir="newer" hrefBase={hrefBase} />
+      <Side post={older} dir="older" />
+      <Side post={newer} dir="newer" />
     </nav>
   )
 }
