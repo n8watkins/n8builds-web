@@ -256,6 +256,20 @@ It holds no visitor data.
   Restoring the waitlist can bring back people who left since: after a restore, ask whether any leave or deletion happened in between and repeat it.
 - A copy: `npx wrangler d1 export <database> --remote --output <file>.sql`.
   An export of `n8builds-waitlist` is personal data: keep it off shared drives and delete it when done.
+- A nightly copy of `n8builds-waitlist` (the waitlist and newsletter sign-ups, the only personal data) is made by `.github/workflows/d1-backup.yml` at 04:20 UTC.
+  It runs `wrangler d1 export`, compresses the dump, and uploads it to the private R2 bucket `n8builds-sanity-backups` as `d1/n8builds-waitlist/<YYYY-MM-DD>.sql.gz`.
+  It then reads the object back and fails unless it is non-empty, identical to what was uploaded, and creates `waitlist_subscribers`, `waitlist_tokens` and `newsletter_subscribers`.
+  The bucket's `keep-30-days` lifecycle rule has no prefix filter, so these dumps expire after 30 days like the Sanity backups; do not change that rule without checking both.
+  A failed scheduled run opens (or comments on) an issue titled "D1 backup failed".
+  The workflow can also be run by hand from the Actions tab (`workflow_dispatch`).
+  It uses the deploy token `CLOUDFLARE_API_TOKEN`, which needs `D1: Read` (or Edit) and R2 write.
+  `n8builds-analytics` is not copied: it holds anonymous counts only, and Time Travel covers it.
+- Restoring from a nightly copy, when Time Travel cannot help (older than its window, or the database was deleted):
+  1. Download the copy for a date: `npx wrangler r2 object get n8builds-sanity-backups/d1/n8builds-waitlist/<YYYY-MM-DD>.sql.gz --remote --file dump.sql.gz`.
+  2. Unpack it: `gunzip dump.sql.gz`.
+  3. Into a database with no tables (create one with `npx wrangler d1 create <name>` if the old one is gone): `npx wrangler d1 execute <database> --remote --file dump.sql`.
+  4. Check the counts of `waitlist_subscribers` and `newsletter_subscribers`, then delete `dump.sql`: it holds email addresses.
+  5. Restoring brings back people who left since the copy was made: repeat any leave or deletion requests received after its date.
 
 ## Local development and tests
 
