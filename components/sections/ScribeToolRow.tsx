@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import { FiExternalLink } from 'react-icons/fi'
 import { ProjectTour, type ProjectTourVideo } from '@/components/sections/FeaturedProjectIslands'
 import ScribeActions from '@/components/sections/ScribeActions'
 import RepoButtons from '@/components/ui/RepoButtons'
@@ -13,9 +12,6 @@ const TOUR: ProjectTourVideo = {
   poster: '/builds/scribe/tour-poster.webp',
   alt: 'A tour of the Scribe app, recorded as someone uses it: starting a dictation and watching the words appear live, then History, the Dictation, Words, Models and Hotkeys settings, and switching to the Emerald theme',
 }
-
-const quiet =
-  'inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/12 bg-white/4 px-3.5 text-sm font-semibold text-slate-200 transition-colors duration-200 hover:border-white/20 hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 
 /**
  * Scribe in the homepage's "Tools I built and use" (owner, 2026-11-08): the
@@ -57,16 +53,8 @@ export default async function ScribeToolRow() {
           <div className="mt-5">
             <ScribeActions downloads={downloads} story="/builds/scribe" />
           </div>
-          {/* The landing page and the repo, in even halves under the main two where they fit. */}
-          <div className="@container mt-3">
-            <div className="grid gap-2 @[21rem]:grid-cols-2">
-              <a href="https://scribe.n8builds.dev" target="_blank" rel="noopener noreferrer" className={quiet}>
-                <FiExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Landing page
-                <span className="sr-only"> of Scribe (opens in a new tab)</span>
-              </a>
-              <RepoButtons href="https://github.com/n8watkins/scribe" name="Scribe" className="w-full" halfClassName="h-10" />
-            </div>
+          <div className="mt-3">
+            <RepoButtons href="https://github.com/n8watkins/scribe" name="Scribe" className="w-full" halfClassName="h-10" />
           </div>
         </div>
       </Reveal>
