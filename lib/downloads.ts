@@ -60,6 +60,7 @@ interface OsDownload {
  */
 const DESKTOP: Record<string, Partial<Record<DesktopOs, OsDownload>>> = {
   // Scribe (owner, 2026-11-09: Windows, and macOS and Linux in beta). Windows 10 and 11, 64-bit only (its README).
+  // Linux is x86_64 only (AppImage and .deb, no Arm build); a browser can't reliably tell Arm Linux apart, so the facts say so in words (2026-11-30).
   scribe: {
     windows: { app: 'scribe', runsOn: 'Windows 10 and 11, 64-bit', beta: false },
     mac: {
@@ -68,7 +69,7 @@ const DESKTOP: Record<string, Partial<Record<DesktopOs, OsDownload>>> = {
       beta: true,
       note: 'Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway.',
     },
-    linux: { app: 'scribe-linux', runsOn: 'Linux, 64-bit AppImage', beta: true, alt: { app: 'scribe-deb', label: '.deb' } },
+    linux: { app: 'scribe-linux', runsOn: 'Linux, x64 (Intel or AMD, not Arm)', beta: true, alt: { app: 'scribe-deb', label: '.deb' } },
   },
   // Pulse is a native Windows tray app, Windows only (its README; its manifest says Windows 10 and 11).
   // An x64 build only, so the facts say x64, not "64-bit": Windows on Arm runs it through emulation.
