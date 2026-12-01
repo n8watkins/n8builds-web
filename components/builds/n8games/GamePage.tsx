@@ -8,7 +8,9 @@ import { N8GAMES_GAMES } from '@/data/n8games/games'
 import { THEMES, paletteVars } from '@/data/n8games/themes'
 import type { GameTheme, N8Game } from '@/data/n8games/types'
 import { media, mediaClip } from '@/lib/media'
-import { abril, anton, baloo, bowlby, cinzel, nunito } from './fonts'
+import { preload } from 'react-dom'
+import { baloo, nunito } from './fonts'
+import { GAME_FACES, gameFaceCss, gameFaceStack } from './gameFaces'
 import { BackArrow, MADE_ICONS } from './icons'
 import LoopVideo from './LoopVideo'
 import { CreditCard, Floaters, StatusChip } from './N8gamesPage'
@@ -16,13 +18,13 @@ import styles from './n8games.module.css'
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties
 
-/** Each game's heading face and its touch of style (n8games.module.css). */
-const LOOK: Record<GameTheme, { font: string; theme: string }> = {
-  cork: { font: abril.variable, theme: styles.themeCork },
-  potato: { font: anton.variable, theme: styles.themePotato },
-  who: { font: '', theme: styles.themeWho },
-  derby: { font: bowlby.variable, theme: styles.themeDerby },
-  masks: { font: cinzel.variable, theme: styles.themeMasks },
+/** Each game's touch of style (n8games.module.css); its heading face is in gameFaces.ts. */
+const LOOK: Record<GameTheme, string> = {
+  cork: styles.themeCork,
+  potato: styles.themePotato,
+  who: styles.themeWho,
+  derby: styles.themeDerby,
+  masks: styles.themeMasks,
 }
 
 /**
@@ -70,7 +72,9 @@ function Actions({ game, end = false }: { game: N8Game; end?: boolean }) {
  * on top of the n8games look (owner, 2026-11-16).
  */
 export default function GamePage({ game }: { game: N8Game }) {
-  const look = LOOK[game.theme]
+  const face = GAME_FACES[game.theme]
+  // This game's face only, from the <head>, so the heading paints in it rather than reflowing when it arrives.
+  if (face) preload(face.url, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
   const others = N8GAMES_GAMES.filter((g) => g.slug !== game.slug)
   const [first, ...rest] = game.name.split(' ')
   const phonePics = game.pictures[0].height > game.pictures[0].width
@@ -78,10 +82,15 @@ export default function GamePage({ game }: { game: N8Game }) {
     <main
       id="main-content"
       tabIndex={-1}
-      className={`${styles.n8g} ${look.theme} ${baloo.variable} ${nunito.variable} ${look.font} focus:outline-none`}
-      style={vars(paletteVars(THEMES[game.theme]))}
+      className={`${styles.n8g} ${LOOK[game.theme]} ${baloo.variable} ${nunito.variable} focus:outline-none`}
+      style={vars({ ...paletteVars(THEMES[game.theme]), ...(face && { [face.variable]: gameFaceStack(face) }) })}
       data-game={game.slug}
     >
+      {face && (
+        <style href={`n8g-face-${game.theme}`} precedence="default">
+          {gameFaceCss(face)}
+        </style>
+      )}
       <div className={styles.page}>
         <Floaters />
         <div className={`${styles.wrap} ${styles.backRow}`}>

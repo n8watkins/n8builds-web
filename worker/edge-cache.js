@@ -13,7 +13,7 @@
 //   video (worker/range.js answers byte ranges itself).
 // - The response: only what Next itself marks as the same for everyone, an
 //   ISR or static page (`s-maxage`) or a `public` answer with a max-age (the
-//   image optimizer). Anything else is marked no-store for the edge, so a
+//   image optimizer, given one by withImageCacheControl). Anything else is marked no-store for the edge, so a
 //   response without Cache-Control is never kept by the cache's default rules.
 //   A page OpenNext served stale (its revalidation is still running) is not
 //   kept either, so the cache never holds an old copy after a publish.
@@ -68,6 +68,41 @@ export function forCache(request) {
   const keyed = new Request(request)
   keyed.headers.set('accept', IMAGE_FORMATS.find((format) => accept.includes(format)) ?? '*/*')
   return keyed
+}
+
+/**
+ * How long a picture the image optimizer made may be kept, by browsers and the
+ * edge alike: next.config.mjs `images.minimumCacheTTL`, which OpenNext does not read.
+ */
+export const IMAGE_TTL_SECONDS = 86_400
+
+/**
+ * The browser's Cache-Control for such a picture, as `next start` sends it. No
+ * stale-while-revalidate: Firefox applies it itself (see forBrowsers in
+ * worker/index.js), so a file in public/ replaced under the same name would
+ * show its old picture for longer than the day. The edge still gets
+ * EDGE_STALE_SECONDS from forEdge(), since a deploy or a publish empties it.
+ */
+export const IMAGE_CACHE_CONTROL = `public, max-age=${IMAGE_TTL_SECONDS}, must-revalidate`
+
+/**
+ * The image optimizer's answer with the Cache-Control `next start` would give it.
+ * OpenNext (dist/cli/templates/images.js in @opennextjs/cloudflare) marks only
+ * a picture made from a content-hashed source (/_next/static/media/, immutable)
+ * or from an upstream that says immutable; one made from a public/ file or a
+ * Sanity URL comes back with no Cache-Control at all, so neither the edge
+ * (edgeTtl reads it as no-store) nor the browser could keep it. Only a
+ * picture gets one: a refusal or an upstream failure stays unmarked.
+ * @param {Request} request
+ * @param {Response} response
+ */
+export function withImageCacheControl(request, response) {
+  if (new URL(request.url).pathname !== '/_next/image') return response
+  if (response.status !== 200 || response.headers.has('cache-control')) return response
+  if (!response.headers.get('content-type')?.startsWith('image/')) return response
+  const marked = new Response(response.body, response)
+  marked.headers.set('Cache-Control', IMAGE_CACHE_CONTROL)
+  return marked
 }
 
 /**

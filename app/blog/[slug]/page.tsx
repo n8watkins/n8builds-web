@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { FiArrowLeft } from 'react-icons/fi'
 import Navbar from '@/components/layout/Navbar'
 import CoverBanner from '@/components/blog/CoverBanner'
 import PostCard from '@/components/blog/PostCard'
@@ -27,12 +26,13 @@ import NewsletterSignup from '@/components/blog/NewsletterSignup'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import PreviewBanner from '@/components/blog/PreviewBanner'
 import TocNav from '@/components/blog/TocNav'
-import ReadingProgress from '@/components/blog/ReadingProgress'
+import PostTitleBar from '@/components/blog/PostTitleBar'
 import HeadingAnchor from '@/components/blog/HeadingAnchor'
 import FollowOnX from '@/components/blog/FollowOnX'
 import Comments from '@/components/blog/Comments'
 import { commentsEnabledFor } from '@/lib/comments'
 import PostPager, { neighbours } from '@/components/blog/PostPager'
+import { X_PROFILE } from '@/lib/x-profile'
 
 export const revalidate = 21600
 
@@ -70,6 +70,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
 }
 
 const ARTICLE_ID = 'post-article'
+const TITLE_ID = 'post-title'
 
 export default async function PostPage({ params }: PostPageProps) {
   const { slug } = await params
@@ -101,7 +102,7 @@ export default async function PostPage({ params }: PostPageProps) {
         tabIndex={-1}
         className="relative min-h-screen bg-darkBlue text-slate-100 focus:outline-none"
       >
-        <ReadingProgress targetId={ARTICLE_ID} />
+        <PostTitleBar targetId={ARTICLE_ID} titleId={TITLE_ID} title={post.title} url={absoluteUrl(`/blog/${slug}`)} />
         {/* A soft cyan-to-blue wash behind the top of the note, fading into the
             page, so reading isn't flat black; the text keeps full contrast. */}
         <div
@@ -119,7 +120,7 @@ export default async function PostPage({ params }: PostPageProps) {
         <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 md:pt-32 lg:max-w-none lg:grid lg:grid-cols-[12rem_minmax(0,44rem)] lg:justify-center lg:gap-x-8 lg:px-6 xl:grid-cols-[12rem_minmax(0,50rem)_16rem] 2xl:grid-cols-[12rem_minmax(0,54rem)_16rem] 2xl:gap-x-12 3xl:grid-cols-[14rem_minmax(0,54rem)_18rem] 3xl:gap-x-16 4xl:grid-cols-[16rem_minmax(0,58rem)_20rem] 4xl:gap-x-20">
           <aside aria-label="Table of contents" className="hidden lg:block">
             {hasToc && (
-              <div className="sticky top-24">
+              <div className="sticky top-32">
                 <TocNav items={toc} variant="rail" />
               </div>
             )}
@@ -130,15 +131,22 @@ export default async function PostPage({ params }: PostPageProps) {
                 (no waiting on hydration for the heading or the cover, the LCP).
                 The body follows; the gallery and more notes fade in on scroll. */}
             <FadeIn>
-              <Link
-                href="/blog"
-                className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300"
-              >
-                <FiArrowLeft className="h-4 w-4" />
-                All notes
-              </Link>
+              {/* Wayfinding: back to the notes index. The topics are the chips just below. */}
+              <nav aria-label="Breadcrumb">
+                <ol className="flex items-center gap-2.5 text-sm font-semibold">
+                  <li>
+                    <Link
+                      href="/blog"
+                      className="-ml-1 inline-flex min-h-11 items-center gap-2.5 rounded-lg px-1 text-slate-200 transition-colors hover:text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    >
+                      <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="28px" className="h-[18px] w-auto" />
+                      N8&apos;s Notions
+                    </Link>
+                  </li>
+                </ol>
+              </nav>
 
-              <header className="mt-8">
+              <header className="mt-5">
                 {post.topics && post.topics.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {post.topics.map((t) => (
@@ -151,20 +159,32 @@ export default async function PostPage({ params }: PostPageProps) {
                     ))}
                   </div>
                 )}
-                <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-50 sm:text-[2.75rem]">
+                <h1 id={TITLE_ID} className="mt-4 scroll-mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-50 sm:text-[2.75rem]">
                   {post.title}
                 </h1>
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-slate-450">
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[0.95rem] text-slate-300">
                   {/* On a phone the byline takes its own line, so a wrapped line never ends on a dangling dot. */}
-                  <span className="w-full sm:w-auto">By {post.author || 'Nathan "n8" Watkins'}</span>
-                  <span aria-hidden className="hidden sm:inline">
+                  <span className="flex w-full items-center gap-2.5 sm:w-auto">
+                    <Image
+                      src={X_PROFILE.avatar}
+                      alt=""
+                      width={32}
+                      height={32}
+                      sizes="32px"
+                      className="size-8 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+                    />
+                    <span>By {post.author || 'Nathan "n8" Watkins'}</span>
+                  </span>
+                  <span aria-hidden className="hidden text-slate-475 sm:inline">
                     ·
                   </span>
-                  <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+                  <time dateTime={post.publishedAt} className="font-semibold text-slate-100">
+                    {formatPostDate(post.publishedAt)}
+                  </time>
                   {minutes !== null && (
                     <>
-                      <span aria-hidden>·</span>
+                      <span aria-hidden className="text-slate-475">·</span>
                       <span data-reading-time>{readingTimeLabel(minutes)}</span>
                     </>
                   )}
@@ -199,7 +219,6 @@ export default async function PostPage({ params }: PostPageProps) {
                 seed={post.slug.current}
                 topic={post.topics?.[0]}
                 priority
-                hideTopic
                 className="aspect-2/1 rounded-2xl border border-white/8"
               />
             </FadeIn>
@@ -249,7 +268,7 @@ export default async function PostPage({ params }: PostPageProps) {
           </article>
 
           <aside aria-label="Subscribe and follow" className="hidden xl:block">
-            <div className="sticky top-24 max-h-[calc(100dvh-7.5rem)] space-y-4 overflow-y-auto overscroll-contain p-1 -m-1">
+            <div className="sticky top-32 max-h-[calc(100dvh-9.5rem)] space-y-4 overflow-y-auto overscroll-contain p-1 -m-1">
               <NewsletterSignup variant="rail" turnstileSiteKey={turnstileSiteKey()} />
               <FollowOnX />
             </div>
