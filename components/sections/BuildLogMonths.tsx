@@ -168,7 +168,10 @@ export default function BuildLogMonths({
         key={`rows-${month.id}`}
         className={`relative p-3 sm:p-4 ${index ? 'log-month-in' : ''}`}
       >
-        <div className={showing ? 'invisible' : ''} data-latest>
+        {/* Hidden, not removed (it keeps the list's height), and inert so no Tab stop is left in
+            it: `invisible` alone lets a row keep focus while the visibility change is still
+            transitioning (WebKit, under reduced motion's near-instant transition, 2026-11-30). */}
+        <div className={showing ? 'invisible' : ''} inert={showing} data-latest>
           <BuildLogPages
             rows={month.rows}
             labels={month.labels}

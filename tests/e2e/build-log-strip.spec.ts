@@ -297,10 +297,11 @@ test("a day's rows stay put while focus is inside them, and the latest changes r
   await page.keyboard.press('Tab')
   await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
   await expect(dayRows).toBeVisible()
-  // Into the day's first row, before the return delay has run out. Focused directly, not with a
-  // second Tab: in WebKit that Tab lands on a row of the hidden
-  // paged list instead (seen 2026-11-30), so the Tab order there is not this test's subject.
-  await dayRows.locator('a').first().focus()
+  // Into the day's first row, before the return delay has run out. The hidden paged list is no
+  // Tab stop meanwhile (WebKit once stopped on one of its rows, 2026-11-30).
+  await page.keyboard.press('Tab')
+  const inLatest = () => page.evaluate(() => !!document.activeElement?.closest('[data-latest]'))
+  expect(await inLatest()).toBe(false)
   await expect(dayRows.locator('a:focus')).toHaveCount(1)
   // The return delay runs out with focus on that row: the row stays, and so does focus.
   await page.clock.runFor(1000)
@@ -308,7 +309,10 @@ test("a day's rows stay put while focus is inside them, and the latest changes r
   await expect(dayRows.locator('a:focus')).toHaveCount(1)
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
   // Tabbing on out of the day's rows lets the latest changes come back after the return delay.
-  for (let i = 0; i < 4 && (await dayRows.locator('a:focus').count()); i++) await page.keyboard.press('Tab')
+  for (let i = 0; i < 4 && (await dayRows.locator('a:focus').count()); i++) {
+    await page.keyboard.press('Tab')
+    expect(await inLatest()).toBe(false)
+  }
   await expect(dayRows.locator('a:focus')).toHaveCount(0)
   await page.clock.runFor(1000)
   await expect(dayRows).toHaveCount(0)
