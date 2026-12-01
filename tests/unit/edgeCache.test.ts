@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { EDGE_STALE_SECONDS, MAX_EDGE_TTL_SECONDS, edgeTtl, forCache, forEdge, mayUseEdgeCache } from '@/worker/edge-cache.js'
+import {
+  EDGE_STALE_SECONDS,
+  IMAGE_CACHE_CONTROL,
+  IMAGE_TTL_SECONDS,
+  MAX_EDGE_TTL_SECONDS,
+  edgeTtl,
+  forCache,
+  forEdge,
+  mayUseEdgeCache,
+  withImageCacheControl,
+} from '@/worker/edge-cache.js'
 import { MEDIA } from '@/worker/range.js'
 
 const site = { host: 'n8builds.dev', uncachedPaths: MEDIA }
@@ -75,6 +85,48 @@ describe('forEdge', () => {
     const picture = forEdge(response('public, max-age=315360000, immutable', { headers: { Vary: 'Accept' } }))
     expect(picture.headers.get('Cloudflare-CDN-Cache-Control')).toBe(`public, max-age=${MAX_EDGE_TTL_SECONDS}, stale-while-revalidate=${EDGE_STALE_SECONDS}`)
     expect(picture.headers.get('Cache-Control')).toBe('public, max-age=315360000, immutable')
+  })
+})
+
+describe('withImageCacheControl', () => {
+  const imageRequest = (source: string) => request(`/_next/image?url=${encodeURIComponent(source)}&w=1080&q=75`)
+  const picture = (cacheControl: string | null = null, init: ResponseInit = {}) =>
+    response(cacheControl, { ...init, headers: { 'Content-Type': 'image/avif', Vary: 'Accept', ...init.headers } })
+
+  it('gives a picture made from a public/ file or a Sanity URL a day, for browsers and the edge', () => {
+    // OpenNext marks only content-hashed sources; these come back with no Cache-Control at all.
+    for (const source of ['/n8games/hero.webp', 'https://cdn.sanity.io/images/abgyc32w/production/abc-1200x630.png']) {
+      const marked = forEdge(withImageCacheControl(imageRequest(source), picture()))
+      expect(marked.headers.get('Cache-Control')).toBe(IMAGE_CACHE_CONTROL)
+      expect(marked.headers.get('Cloudflare-CDN-Cache-Control')).toBe(
+        `public, max-age=${IMAGE_TTL_SECONDS}, stale-while-revalidate=${EDGE_STALE_SECONDS}`
+      )
+      expect(marked.headers.get('Vary')).toBe('Accept')
+    }
+  })
+
+  it('leaves a picture that already says how long to keep it as it is', () => {
+    const immutable = picture('public, max-age=315360000, immutable')
+    expect(withImageCacheControl(imageRequest('/_next/static/media/lap.0a1b2c3d.webp'), immutable)).toBe(immutable)
+  })
+
+  it('never marks a refusal, an upstream failure or a non-image as cacheable', () => {
+    const source = imageRequest('/missing.png')
+    for (const failed of [
+      new Response('"url" parameter is required', { status: 400 }),
+      new Response('"url" parameter is valid but upstream response is invalid', { status: 404 }),
+      new Response('"url" parameter is valid but upstream response timed out', { status: 504 }),
+      response(null, { headers: { 'Content-Type': 'text/plain' } }),
+    ]) {
+      const marked = withImageCacheControl(source, failed)
+      expect(marked).toBe(failed)
+      expect(forEdge(marked).headers.get('Cloudflare-CDN-Cache-Control')).toBe('no-store')
+    }
+  })
+
+  it('leaves every other path alone', () => {
+    const page = response(null, { headers: { 'Content-Type': 'image/png' } })
+    expect(withImageCacheControl(request('/icon.png'), page)).toBe(page)
   })
 })
 
