@@ -84,3 +84,32 @@ test('the build log months are public JSON: the card figures and day bars, newes
   const ids = body.months.slice(1).map((m) => m.id)
   expect(ids).toEqual([...ids].sort().reverse())
 })
+
+test("one month's rows are JSON for the homepage card, cached like the page, and an unknown month is a 404", async ({ request }) => {
+  const response = await request.get('/api/build-log/2026-07')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['cache-control']).toContain('s-maxage=21600')
+  const body = (await response.json()) as {
+    version: number
+    id: string
+    rows: { id: string; build: string; name: string; kind: string; day: string; dayLabel: string; title: string; href?: string }[]
+  }
+  expect(body).toMatchObject({ version: 1, id: '2026-07' })
+  expect(body.rows.length).toBeGreaterThan(0)
+  // Newest first, every row from that month, linking to its build in the full log.
+  const days = body.rows.map((r) => r.day)
+  expect(days).toEqual([...days].sort().reverse())
+  for (const row of body.rows) {
+    expect(row.day.startsWith('2026-07')).toBe(true)
+    expect(row.href).toBe(`/builds?build=${row.build}`)
+    expect(row.name.length).toBeGreaterThan(0)
+  }
+  // Only what the card shows: no unnamed work, no release notes in full.
+  expect(JSON.stringify(body)).not.toMatch(/other-work|"notes"/)
+
+  // The first month too (it comes with the page, but the answer is the same).
+  expect((await request.get('/api/build-log/2026-10')).status()).toBe(200)
+  for (const missing of ['2019-01', 'recent', 'nope', '2026-13']) {
+    expect((await request.get(`/api/build-log/${missing}`)).status(), missing).toBe(404)
+  }
+})

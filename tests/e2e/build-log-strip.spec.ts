@@ -177,6 +177,8 @@ test('the month arrows go back through the year and round, and the updates follo
   // Its own updates, from that month, beside it.
   const earlier = strip(page).getByRole('group', { name: 'Latest in July 2026' })
   await expect(earlier).toBeVisible()
+  // Its rows come on demand (fetched ahead as the pointer reached the arrow): wait for them.
+  await expect(earlier.locator('li[data-row]').first()).toBeAttached()
   // textContent: on phones the row's <time> is hidden (its day rides on the name line).
   const days = await earlier.locator('li time').allTextContents()
   expect(days.length).toBeGreaterThan(0)
@@ -197,6 +199,160 @@ test('the month arrows go back through the year and round, and the updates follo
   await expect(strip(page).getByRole('group', { name: 'Latest in November 2025' })).toBeVisible()
   await back.click()
   await expect(month).toHaveText('October 2026')
+})
+
+/**
+ * Only the first month's rows come with the page (2026-12-01): the whole
+ * year's, rendered, was most of the homepage's weight. An earlier month's
+ * load from /api/build-log/[month] when the visitor heads back to it.
+ */
+test.describe('earlier months load when asked for', () => {
+  /** A row's id names its build, day and kind: `n8builds:2026-10-26:change`. */
+  const rowIds = (text: string) => [...text.matchAll(/[a-z0-9-]+:(\d{4}-\d{2})-\d{2}:(?:change|release|highlight)/g)].map((m) => m[1])
+  const monthRequest = (url: string) => /\/api\/build-log\/[^/]+$/.test(new URL(url).pathname)
+
+  test("the page's HTML and its component payload carry only the first month's rows", async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    // The RSC payload a client-side visit (or the logo's prefetch) asks for.
+    const rsc = await (await request.get('/', { headers: { RSC: '1' } })).text()
+    for (const text of [html, rsc]) {
+      const months = new Set(rowIds(text))
+      expect([...months]).toEqual(['2026-10'])
+    }
+    // Every month's card is there all the same: the arrows know which months exist.
+    for (const month of ['July 2026', 'November 2025']) expect(html).toContain(`Latest in ${month}`)
+    // The current month's rows are links in the markup, for a crawler as much as anyone.
+    expect(html).toMatch(/<a [^>]*href="\/builds\?build=n8builds"/)
+  })
+
+  test('an earlier month is fetched ahead when its arrow is pointed at, and shows its rows', async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (r) => {
+      if (monthRequest(r.url())) asked.push(new URL(r.url()).pathname)
+    })
+    await page.goto('/')
+    await card(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+    expect(asked).toEqual([])
+
+    const back = card(page).getByRole('button', { name: 'Older month' })
+    await back.hover()
+    await expect.poll(() => asked).toEqual(['/api/build-log/2026-07'])
+    await back.click()
+    const earlier = strip(page).getByRole('group', { name: 'Latest in July 2026' })
+    await expect(earlier.getByRole('listitem').first()).toBeVisible()
+    const days = await earlier.locator('li[data-row] time').allTextContents()
+    expect(days.length).toBeGreaterThan(0)
+    expect(days.every((d) => d.toUpperCase().startsWith('JUL'))).toBe(true)
+    // Its rows link to their builds, as the first month's do.
+    await expect(earlier.getByRole('listitem').first().getByRole('link')).toHaveAttribute('href', /^\/builds\?build=[a-z0-9-]+$/)
+    // The move fetched the next month back too, so the next click is instant as well; nothing twice.
+    await expect.poll(() => asked).toEqual(['/api/build-log/2026-07', '/api/build-log/2026-06'])
+    await back.click()
+    await expect(strip(page).getByRole('group', { name: 'Latest in June 2026' }).getByRole('listitem').first()).toBeVisible()
+    // Back to the newest month, which never needed a request.
+    await card(page).getByRole('button', { name: 'Newer month' }).click()
+    await card(page).getByRole('button', { name: 'Newer month' }).click()
+    await expect(rows(page)).toHaveCount(3)
+    expect(asked.filter((p) => p.endsWith('/2026-10'))).toEqual([])
+    expect(new Set(asked).size).toBe(asked.length)
+  })
+
+  // Warming finds the card's arrows by their names (BuildLogMonths' ARROWS): if they are
+  // renamed, this fails instead of every switch quietly waiting on the network.
+  test('focusing either month arrow fetches the month it leads to, and re-renders nothing', async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (r) => {
+      if (monthRequest(r.url())) asked.push(new URL(r.url()).pathname)
+    })
+    await page.goto('/')
+    await card(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+    // Any change inside the updates while the arrows are focused would be a re-render under the keyboard.
+    await strip(page).locator('[data-latest]').evaluate((el) => {
+      const w = window as unknown as { __changes: number }
+      w.__changes = 0
+      new MutationObserver((records) => (w.__changes += records.length)).observe(el, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      })
+    })
+    await card(page).getByRole('button', { name: 'Older month' }).focus()
+    await expect.poll(() => asked).toEqual(['/api/build-log/2026-07'])
+    // Newer from the newest month goes round to the oldest.
+    await card(page).getByRole('button', { name: 'Newer month' }).focus()
+    await expect.poll(() => asked).toEqual(['/api/build-log/2026-07', '/api/build-log/2025-11'])
+    await page.waitForLoadState('networkidle')
+    expect(await page.evaluate(() => (window as unknown as { __changes: number }).__changes)).toBe(0)
+  })
+
+  test('while a month loads the list holds its place and height, and nothing moves when it arrives', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route(
+      (url) => monthRequest(url.href),
+      async (route) => {
+        await held
+        await route.continue()
+      },
+    )
+    await page.goto('/')
+    const box = strip(page).locator('[data-log-months]')
+    await card(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+    const height = () => box.evaluate((el) => el.getBoundingClientRect().height)
+    const before = await height()
+
+    await card(page).getByRole('button', { name: 'Older month' }).click()
+    await expect(card(page).locator('[data-month]')).toHaveText('July 2026')
+    const waiting = strip(page).getByRole('group', { name: 'Latest in July 2026' })
+    await expect(waiting).toHaveAttribute('aria-busy', 'true')
+    // Quiet placeholders once the wait is long enough to notice, in a page of row slots.
+    await expect(waiting.locator('[data-row-placeholder]')).toHaveCount(3)
+    expect(Math.abs((await height()) - before)).toBeLessThan(0.5)
+    // A day picked meanwhile says its entries are on their way, not that it has none.
+    await card(page).locator('[data-chart] button[tabindex="0"]').focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect(strip(page).locator('[data-day-empty="loading"]')).toHaveText("Loading that day's entries…")
+    await page.keyboard.press('Escape')
+    await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
+
+    release()
+    await expect(waiting.getByRole('listitem').first()).toBeVisible()
+    await expect(waiting).not.toHaveAttribute('aria-busy', 'true')
+    expect(Math.abs((await height()) - before)).toBeLessThan(0.5)
+  })
+
+  test("a month that can't be loaded says so, and Try again brings it", async ({ page }) => {
+    let fail = true
+    await page.route(
+      (url) => monthRequest(url.href),
+      (route) => (fail ? route.fulfill({ status: 503, body: 'down' }) : route.continue()),
+    )
+    await page.goto('/')
+    const box = strip(page).locator('[data-log-months]')
+    await card(page).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+    const before = await box.evaluate((el) => el.getBoundingClientRect().height)
+
+    await card(page).getByRole('button', { name: 'Older month' }).click()
+    const failed = strip(page).getByRole('group', { name: 'Latest in July 2026' })
+    await expect(failed.locator('[data-rows-error]')).toContainText("This month's updates couldn't be loaded.")
+    await expect(failed).not.toHaveAttribute('aria-busy', 'true')
+    expect(Math.abs((await box.evaluate((el) => el.getBoundingClientRect().height)) - before)).toBeLessThan(0.5)
+    // The card itself is whole: its month, figures and days came with the page.
+    await expect(card(page).locator('[data-changes]')).toHaveText('39')
+
+    fail = false
+    const retry = failed.getByRole('button', { name: 'Try again' })
+    await retry.focus()
+    await page.keyboard.press('Enter')
+    await expect(failed.getByRole('listitem').first()).toBeVisible()
+    // Focus, on the Try again that went with the failure, goes to the first row.
+    await expect(failed.getByRole('listitem').first().getByRole('link')).toBeFocused()
+  })
 })
 
 test('"See the full build log" goes to /builds', { tag: '@smoke' }, async ({ page }) => {
@@ -233,9 +389,14 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   const order: string[] = []
   for (let i = 0; i < rowCount; i++) {
     await page.keyboard.press('Tab')
-    order.push(await page.evaluate(() => document.activeElement?.getAttribute('href') ?? ''))
+    order.push(
+      await page.evaluate(() => {
+        const el = document.activeElement
+        return el?.getAttribute('href') ?? `<${el?.tagName.toLowerCase()} ${el?.getAttribute('aria-label') ?? ''}>`
+      }),
+    )
   }
-  expect(order.every((href) => href.startsWith('/builds?build='))).toBe(true)
+  expect(order.every((href) => href.startsWith('/builds?build=')), order.join(', ')).toBe(true)
   // Then the pages' arrows (no pause button under reduced motion): Enter pages on, and focus stays put.
   await page.keyboard.press('Tab')
   await expect(list(page).getByRole('button', { name: 'Previous updates' })).toBeFocused()
@@ -608,6 +769,8 @@ for (const width of [1280, 820, 390]) {
     expect(months).toBeGreaterThan(2)
     const seen: { month: string; card: number; rows: number[]; text: number[] }[] = []
     for (let i = 0; i < months; i++) {
+      // An earlier month's rows load on demand: measure them once they are in.
+      await expect(box.locator('[data-rows-status]')).toHaveCount(0)
       seen.push(
         await box.evaluate((el) => ({
           month: el.querySelector('[data-month]')!.textContent!,

@@ -9,7 +9,9 @@ import { latestEntry } from '@/lib/intersection'
 // The homepage strip's rows, a page at a time (BuildLogStrip.tsx): three rows
 // at every width, and every few seconds the page moves on, its rows fading
 // out to the right one after another as the next page's fade in behind them,
-// round the whole month. The rows arrive rendered on the server.
+// round the whole month. The rows arrive drawn (BuildLogMonths); an earlier
+// month's may still be on their way, or have failed (`status`), and meanwhile
+// the list keeps a page's height with placeholders, or says so with a Try again.
 //
 // Restored in round 9 of 2026-11-09 (owner: the earlier version "worked fine"
 // and he liked it) from main at 5eaa861 (#121, #136, #144), after rounds 7
@@ -41,6 +43,8 @@ const STAGGER_MS = 70
 const IN_AFTER_MS = FADE_MS
 /** Rows per page, at every width. */
 const PER_PAGE = 3
+/** How long a month's rows can take before their placeholders show. */
+const SLOW_MS = 250
 /** The room one row takes, so a month with fewer rows keeps the card's height (round 8 of 2026-11-09). */
 const ROW_SLOT = 'h-[4.8rem]'
 
@@ -61,12 +65,120 @@ export default function BuildLogPages({
   labels,
   label,
   held = false,
+  status,
+  onRetry,
 }: {
   rows: React.ReactNode[]
   labels: string[]
   label: string
   /** Holds the pages still: a day picked on the card is showing in their place (BuildLogMonths). */
   held?: boolean
+  /**
+   * The month's rows aren't here (BuildLogMonths loads an earlier month's on
+   * demand): on their way, or failed (`retrying` while tried again). The list
+   * keeps its height meanwhile, so nothing moves when they arrive.
+   */
+  status?: 'loading' | 'error' | 'retrying'
+  /** Tries a failed month again. */
+  onRetry?: () => void
+}) {
+  // Rows that arrive after a wait fade in, as a new month's do; after a Try again, focus
+  // (on the button, now gone) goes to the first of them.
+  const [waited, setWaited] = useState(!!status)
+  const [retried, setRetried] = useState(false)
+  if (status && !waited) setWaited(true)
+  if (status)
+    return (
+      <Waiting
+        label={label}
+        status={status}
+        onRetry={() => {
+          setRetried(true)
+          onRetry?.()
+        }}
+      />
+    )
+  return <Pages rows={rows} labels={labels} label={label} held={held} arrived={waited} focusFirst={retried} />
+}
+
+/** A page's worth of row slots, with what is happening to the month's rows. */
+function Waiting({
+  label,
+  status,
+  onRetry,
+}: {
+  label: string
+  status: 'loading' | 'error' | 'retrying'
+  onRetry?: () => void
+}) {
+  const failed = status !== 'loading'
+  // The row shapes show only once the wait is long enough to notice: a month fetched ahead
+  // arrives before then, and a flash of them would read as a flicker.
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_MS)
+    return () => clearTimeout(timer)
+  }, [])
+  return (
+    <div role="group" aria-label={label} aria-busy={status !== 'error'} data-rows-status={status} className="relative flex h-full flex-col">
+      <p className="mb-1.5 px-2 text-sm font-semibold text-emerald-300/90">Some of the latest changes I&apos;ve made</p>
+      <div className="relative flex-1">
+        <ul aria-hidden="true" className="grid grid-cols-1 content-start gap-y-0.5">
+          {Array.from({ length: PER_PAGE }, (_, i) => (
+            <li key={i} className={`${ROW_SLOT} flex items-start gap-3 px-2 py-2 sm:gap-3.5`} data-row-slot>
+              {/* Quiet shapes of a row while it loads, pulsing softly (still under reduced motion). */}
+              {!failed && slow && (
+                <span className="flex w-full items-start gap-3 motion-safe:animate-pulse sm:gap-3.5" data-row-placeholder>
+                  <span className="h-8 w-8 shrink-0 rounded-lg bg-white/6" />
+                  <span className="flex min-w-0 flex-1 flex-col gap-2 pt-0.5">
+                    <span className="h-2.5 w-24 rounded-full bg-white/6" />
+                    <span className="h-3.5 w-3/4 rounded-full bg-white/6" />
+                    <span className="h-3 w-1/2 rounded-full bg-white/4" />
+                  </span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        {failed && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center" data-rows-error>
+            <p className="text-sm text-[#9cadc5]">This month&apos;s updates couldn&apos;t be loaded.</p>
+            <button
+              type="button"
+              onClick={() => onRetry?.()}
+              aria-disabled={status === 'retrying'}
+              className="rounded-lg border border-white/12 bg-white/4 px-3 py-1.5 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/8 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 aria-disabled:cursor-wait aria-disabled:opacity-70"
+            >
+              {status === 'retrying' ? 'Trying again…' : 'Try again'}
+            </button>
+          </div>
+        )}
+      </div>
+      {/* The controls' room, as a page of rows keeps it. */}
+      <div aria-hidden="true" className="mt-2 h-8" data-pages-controls-room />
+      <p className="sr-only" aria-live="polite">
+        {status === 'loading' ? 'Loading the updates' : status === 'error' ? "The updates couldn't be loaded" : ''}
+      </p>
+    </div>
+  )
+}
+
+function Pages({
+  rows,
+  labels,
+  label,
+  held,
+  arrived,
+  focusFirst,
+}: {
+  rows: React.ReactNode[]
+  labels: string[]
+  label: string
+  held: boolean
+  /** The rows came after a wait: they fade in (not under reduced motion). */
+  arrived: boolean
+  /** Focus the first row when they come, if focus was left nowhere (the Try again it was on is gone). */
+  focusFirst: boolean
 }) {
   const count = rows.length
   const perPage = PER_PAGE
@@ -115,6 +227,16 @@ export default function BuildLogPages({
       setAnnounce(`${span}: ${onPage.map((r) => labels[r]).join('; ')}`)
     }
   }
+
+  // After a Try again: its button went with the wait, so focus would be left on the page itself.
+  useLayoutEffect(() => {
+    if (!focusFirst) return
+    const active = document.activeElement
+    if (active && active !== document.body) return
+    rowEls.current[0]?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true })
+    // Only when the rows first arrive.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const el = root.current
@@ -207,7 +329,7 @@ export default function BuildLogPages({
       // wait for it instead of guessing how long a loaded machine takes to hydrate.
       data-in-view={inView ? '' : undefined}
       data-page={page}
-      className="relative flex h-full flex-col"
+      className={`relative flex h-full flex-col ${arrived ? 'log-month-in' : ''}`}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
