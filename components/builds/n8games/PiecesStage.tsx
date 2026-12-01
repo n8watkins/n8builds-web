@@ -148,7 +148,6 @@ export default function PiecesStage({ pieces }: { pieces: Piece[] }) {
       <div className={styles.pieceCaption}>
         <p className={styles.pieceName}>{piece.name}</p>
         <p>{piece.line}</p>
-        {piece.soon && <p className={styles.pieceSoon}>{piece.soon}</p>}
       </div>
 
       <div className={styles.pieceRow} role="tablist" aria-label="The pieces">

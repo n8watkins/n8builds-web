@@ -634,8 +634,14 @@
 }
 
 .game .btn {
-  margin-top: 4px;
   white-space: nowrap;
+}
+
+.gameGo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 @container stage (min-width: 620px) {
@@ -732,12 +738,6 @@
 
 .n8g .pieceName {
   font: 800 22px/1.15 var(--display);
-}
-
-.n8g .pieceSoon {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--g-ink-soft);
 }
 
 .pieceRow {
@@ -875,6 +875,65 @@
   font-size: 15px;
   line-height: 1.4;
   color: var(--g-ink-soft);
+}
+
+.cardChip {
+  margin: 12px 4px 0;
+}
+
+.cardChip + h3 {
+  margin-top: 6px;
+}
+
+.moves {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 10px;
+  padding-inline: 4px;
+}
+
+.moves dt {
+  font: 800 17px/1.2 var(--display);
+}
+
+.moves dt span {
+  margin-left: 4px;
+  font: 800 11px/1 var(--text);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--g-ink-soft);
+}
+
+.moves dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--g-ink-soft);
+}
+
+.liveRooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liveRooms figure {
+  margin: 0;
+}
+
+.liveRooms figcaption {
+  margin-top: 4px;
+  font: 800 13px/1.2 var(--text);
+  text-align: center;
+}
+
+@container stage (min-width: 620px) {
+  .liveRooms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .rooms {
@@ -1057,6 +1116,28 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* The videos a credit cites, by their full titles, one to a line. */
+.videos {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.videos a {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 24px;
+  font: 800 15px/1.35 var(--text);
+  text-underline-offset: 3px;
+}
+
+.videos .yt {
+  margin-top: 1px;
 }
 
 .link {

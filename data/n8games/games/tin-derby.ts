@@ -1,9 +1,10 @@
+import { nickCredit } from '../nick'
 import type { N8Game } from '../types'
 
 /**
  * Tin Derby. Facts from its design notes (TIN-DERBY-DESIGN.md in the private ops
- * repo, 2026-11-15) and its README in the party room (floor/games/tin-derby in
- * github.com/n8watkins/n8-party-games, main on 2026-11-22). The clip and the
+ * repo, 2026-11-15) and its README in the party room (games/tin-derby in
+ * github.com/n8watkins/n8-party-games, main on 2026-11-30). The clip and the
  * pictures are a race in the party room on the live site (2026-11-22): two made-up
  * players (Noodle, the phone recorded, and Toast) and two house cars, with a big
  * screen; both phones' cars driven by the house's own driver through the page's
@@ -18,7 +19,7 @@ export const tinDerby: N8Game = {
   theme: 'derby',
   card: {
     line: 'Wind-up tin cars race laps round a breakfast table.',
-    meta: 'Up to 4 players, a phone each',
+    meta: '1 to 4 players, a phone each',
     tile: '/games/n8games/page/tile-derby.webp',
     tileAlt: "Tin Derby's poster: a red wind-up tin car with a big key races a teal one across a checked tablecloth.",
     tilt: -2,
@@ -26,7 +27,7 @@ export const tinDerby: N8Game = {
   intro: ['Wind-up tin cars race laps round a breakfast table.', 'You ride behind your own car, past the salt, the cereal box and the teapot, with your friends right behind you.'],
   // Raced in the party room: Go play starts a party (the front door's "In the room").
   play: { href: 'https://partygames.n8builds.dev/lobby/?start', live: true },
-  code: 'https://github.com/n8watkins/n8-party-games/tree/main/floor/games/tin-derby',
+  code: 'https://github.com/n8watkins/n8-party-games/tree/main/games/tin-derby',
   clip: {
     webm: `${D}/clip.webm`,
     mp4: `${D}/clip.mp4`,
@@ -76,25 +77,15 @@ export const tinDerby: N8Game = {
     { icon: 'layers', title: 'Cheap to draw', body: 'three.js with no shadow maps, no reflections and no bloom: one last pass for the grain and the dots.' },
     { icon: 'server', title: 'Built for the room', body: 'The party room runs the race and its word is final. Phones send only what the thumbs hold, and draw.' },
   ],
-  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/floor/games/tin-derby/README.md' },
+  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/tin-derby/README.md' },
   credits: [
-    {
-      heading: 'Nick Saraev',
-      avatar: 'nick',
-      body: [
+    nickCredit({
+      lines: [
         'The party games started from build prompts by Nick Saraev, published with two of his Claude Fable 5.2 videos. Each of his prompts is a single-player build; each game here takes one and remakes it for friends playing together on their phones.',
         'Tin Derby starts from his "Wind-up derby" prompt, from 13 INSANE Things You Can Build w/ Claude Fable 5.2.',
       ],
-      links: [
-        { label: '@nicksaraev', href: 'https://www.youtube.com/@nicksaraev', youtube: true },
-        { label: 'The video', href: 'https://www.youtube.com/watch?v=5mA9Hab09Do', youtube: true },
-        { label: 'Maker Zero, his free community', href: 'https://www.skool.com/maker-zero/about' },
-      ],
-      fine: [
-        "Nick's prompts and any wording taken from them remain his. This project is not affiliated with Nick Saraev or endorsed by him.",
-        'Also inside: three.js (MIT), and the typefaces Bowlby One and Barlow Condensed (SIL Open Font License).',
-      ],
-    },
+      fine: ['Also inside: three.js (MIT), and the typefaces Bowlby One and Barlow Condensed (SIL Open Font License).'],
+    }),
   ],
   share: `${D}/share.jpg`,
 }

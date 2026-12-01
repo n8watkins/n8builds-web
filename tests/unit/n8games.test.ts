@@ -5,7 +5,8 @@ import { GAMES } from '@/data/games'
 import { N8GAMES_AD, N8GAMES_URL } from '@/data/n8games'
 import { N8GAMES_GAMES, notLiveYet } from '@/data/n8games/games'
 import { BASE, THEMES, textPairs } from '@/data/n8games/themes'
-import { FLOATERS, HERO, NEXT, PIECES, floaterSrc } from '@/data/n8games/page'
+import { NICK_SKOOL, NICK_VIDEOS } from '@/data/n8games/nick'
+import { FLOATERS, HERO, MOVES, NEXT, NICK, PIECES, ROOMS, floaterSrc } from '@/data/n8games/page'
 import { media, mediaPaths } from '@/lib/media'
 
 /** WCAG 2 contrast ratio of two #rrggbb colours. */
@@ -83,6 +84,54 @@ describe('n8games: the games', () => {
   })
 })
 
+describe('n8games: the code and the credits', () => {
+  it("links each game's code to its folder in the party games repo (Cork & Bell to its own until it moves)", () => {
+    for (const g of N8GAMES_GAMES) {
+      const want = g.slug === 'cork-and-bell' ? 'https://github.com/n8watkins/cork-and-bell' : `https://github.com/n8watkins/n8-party-games/tree/main/games/${g.slug}`
+      expect(g.code, g.slug).toBe(want)
+    }
+  })
+
+  it('credits Nick Saraev the same way everywhere: the heading, his picture, both videos, his channel and Maker Zero', () => {
+    const nick = [NICK, ...N8GAMES_GAMES.flatMap((g) => g.credits.filter((c) => c.avatar === 'nick' || /Nick Saraev/.test(c.heading)))]
+    // The n8games page, Cork & Bell and Tin Derby (the two games that started from his prompts).
+    expect(nick).toHaveLength(3)
+    for (const c of nick) {
+      expect(c.heading).toBe('Inspired by Nick Saraev')
+      expect(c.avatar).toBe('nick')
+      expect(c.videos).toEqual(NICK_VIDEOS)
+      expect(c.links.map((l) => l.href)).toEqual(expect.arrayContaining(['https://www.youtube.com/@nicksaraev', NICK_SKOOL.href]))
+      expect(c.body).toContain('His prompt packs are free in Maker Zero, his community on Skool.')
+      expect(c.fine[0]).toBe("Nick's prompts and any wording taken from them remain his. This project is not affiliated with Nick Saraev or endorsed by him.")
+    }
+  })
+
+  it('says the player counts the games site says', () => {
+    const meta = Object.fromEntries(N8GAMES_GAMES.map((g) => [g.slug, g.card.meta]))
+    expect(meta['cork-and-bell']).toMatch(/^1 to 4 players/)
+    expect(meta['tin-derby']).toMatch(/^1 to 4 players/)
+    expect(meta['who-am-i']).toMatch(/^2 players/)
+    expect(meta['paper-masks']).toMatch(/^3 to 8 players/)
+    expect(meta['hot-potato']).toMatch(/^1 to 8 players/)
+  })
+})
+
+describe('n8games: the rooms', () => {
+  it("shows the party room's seven live rooms, in the picker's order, each with its picture", () => {
+    // ROOMS in n8-party-games lobby/shared/rooms.js (main on 2026-11-30).
+    expect(ROOMS.rooms.map((r) => [r.id, r.name])).toEqual([
+      ['bar', 'The bar'],
+      ['ship', 'The star lounge'],
+      ['arcade', 'The arcade'],
+      ['camp', 'The campfire'],
+      ['roof', 'The rooftop'],
+      ['navy', 'The studio'],
+      ['fair', 'The pier fair'],
+    ])
+    for (const r of ROOMS.rooms) expect(existsSync(mediaFile(r.src)), r.src).toBe(true)
+  })
+})
+
 describe('n8games: the pieces', () => {
   it('has the four pieces, each with a real clip', () => {
     expect(PIECES.map((p) => p.id)).toEqual(['pawn', 'ghost', 'robot', 'slime'])
@@ -95,7 +144,8 @@ describe('n8games: the pictures and clips are served content-hashed', () => {
     const named = [
       ...[HERO.clip.wide, HERO.clip.tall].flatMap((c) => [c.webm, c.mp4, c.poster]),
       ...FLOATERS.map((f) => floaterSrc(f.img)),
-      NEXT.coming.image.src,
+      MOVES.image.src,
+      ...ROOMS.rooms.map((r) => r.src),
       ...NEXT.rooms.images.map((r) => r.src),
       N8GAMES_AD.image.wide.src,
       N8GAMES_AD.image.close.src,
