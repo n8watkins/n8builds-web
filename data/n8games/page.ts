@@ -44,9 +44,9 @@ export interface Piece {
  * with the carousel going through each piece. If you hover over the piece, it
  * shows that piece moving around."). All four can be picked in the live room.
  * Every clip is from a real party room: the pawn's kick and the ghost's fade from the
- * live site's painted bar (2026-11-22), the robot and the slime from a local Worker on
- * the branch that added them before it merged (#63), walking and emoting. Their own
- * moves are live (n8-party-games #69, #95, #97); their clips do not show them yet.
+ * live site's painted bar (2026-11-22), the robot's and the slime's own moves from a
+ * local Worker of the games site's main (4377a6a, 2026-11-30), drawn in software one frame
+ * at a time (scripts/n8games-pieces/record.mjs).
  */
 export const PIECES: Piece[] = [
   {
@@ -74,7 +74,7 @@ export const PIECES: Piece[] = [
     face: `${P}/fl-robot.webp`,
     faceSize: { width: 180, height: 191 },
     clip: { webm: `${P}/piece-robot.webm`, mp4: `${P}/piece-robot.mp4`, poster: `${P}/piece-robot-poster.webp` },
-    alt: 'In the party room, a teal robot rolls across the floor and back beside a yellow slime, gives a thumbs up ("nice!") and claps.',
+    alt: 'In the party room, a teal robot throws a hook on a chain at a red pawn and pulls it across the floor to its side; then the robot shoots up on its legs, the pawn kicks and the kick swings through under it, and the pawn walks back.',
   },
   {
     id: 'slime',
@@ -83,7 +83,7 @@ export const PIECES: Piece[] = [
     face: `${P}/fl-slime.webp`,
     faceSize: { width: 180, height: 108 },
     clip: { webm: `${P}/piece-slime.webm`, mp4: `${P}/piece-slime.mp4`, poster: `${P}/piece-slime-poster.webp` },
-    alt: 'In the party room, a yellow slime oozes across the floor and back beside a teal robot, throws confetti ("yay!") and claps.',
+    alt: 'In the party room, a yellow slime turns hard and a red pawn kicks it, bounces off and is knocked back; the slime walks into the pawn and shoves it along the floor; then the slime goes soft, a teal robot throws its hook at it, the hook sticks and the robot is dragged over to the slime.',
   },
 ]
 
@@ -93,7 +93,7 @@ export const PIECES: Piece[] = [
  */
 export const MOVES = {
   title: "The robot's and the slime's own moves",
-  image: { src: `${P}/piece-robot-poster.webp`, width: 640, height: 400, alt: 'In the party room, a teal robot beside a yellow slime on the bar floor.' },
+  image: { src: `${P}/piece-robot-poster.webp`, width: 640, height: 400, alt: 'In the party room, a teal robot up on its long legs while a red pawn kicks and the kick swings through under it.' },
   moves: [
     { piece: 'Robot', name: 'Hook', line: 'It throws a hook on a chain, and whoever it catches is pulled across the floor to the robot.' },
     { piece: 'Robot', name: 'Stilts', line: 'It shoots up on its legs. A kick swings through under it, and a hook that lands drags the thrower to the robot instead.' },
