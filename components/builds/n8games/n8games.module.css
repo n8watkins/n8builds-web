@@ -435,14 +435,22 @@
   .hero h1 {
     font-size: clamp(46px, 7cqi, 80px);
   }
-  .tallOnly {
+}
+
+/*
+ * The hero's clip: the wide strip of floor from 760px, and on a phone the taller
+ * crop, closer on the pieces (reviewer's note). Viewport queries, the same
+ * strings as breakpoints.ts (HERO_WIDE, HERO_TALL), so the poster preloaded for
+ * a width is the one that shows at it.
+ */
+@media (width < 760px) {
+  .wideOnly {
     display: none;
   }
 }
 
-/* A phone gets the taller crop of the room, closer on the pieces (reviewer's note). */
-@container stage (max-width: 759px) {
-  .wideOnly {
+@media (width >= 760px) {
+  .tallOnly {
     display: none;
   }
 }
@@ -474,6 +482,13 @@
   width: 100%;
   height: auto;
   background: var(--clip-bg);
+}
+
+/* The poster of a clip shown only at some widths (LoopVideo's `media`), drawn as its background. */
+.clipVideoStill {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 .clipToggle {
