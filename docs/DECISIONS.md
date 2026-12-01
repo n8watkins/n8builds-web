@@ -772,5 +772,5 @@ Where these conflict with an older entry above, these win; the older entries are
   Readers sign in with GitHub inside the post and never leave it.
   The category is the announcement type, so only giscus and the owner can start a thread; giscus opens one per post, matched by path.
   giscus's script and frame load only when the comments are near the viewport (no third-party request on page load); `https://giscus.app` is allowed in `script-src` and `frame-src` only.
-  It starts on one post (`lib/comments.ts`, `COMMENTS_ENABLED_SLUGS`) until the owner has seen it; making it every post is the one line in `commentsEnabledFor`.
+  Comments are on every post (owner, 2026-12-01: "turn on comments for all posts").
   The giscus GitHub app must be installed on the comments repo, or the widget shows giscus's own "not installed" message.

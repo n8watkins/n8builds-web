@@ -14,13 +14,3 @@ export const GISCUS = {
   theme: 'transparent_dark',
   lang: 'en',
 } as const
-
-/**
- * Posts that have comments. To turn comments on for every post, replace the body
- * of `commentsEnabledFor` with `return true` (and delete this list).
- */
-const COMMENTS_ENABLED_SLUGS: readonly string[] = ['why-i-build-my-desktop-apps-native-first']
-
-export function commentsEnabledFor(slug: string): boolean {
-  return COMMENTS_ENABLED_SLUGS.includes(slug)
-}

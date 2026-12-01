@@ -269,7 +269,7 @@ export default function PrivacyPolicy() {
               <section id="comments" className="scroll-mt-24 space-y-3">
                 <h2 className="text-xl font-bold text-slate-100">Comments</h2>
                 <p>
-                  Some notes have comments, provided by{' '}
+                  Notes have comments, provided by{' '}
                   <a
                     href="https://giscus.app"
                     target="_blank"

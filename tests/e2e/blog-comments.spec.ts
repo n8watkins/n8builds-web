@@ -1,12 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * Comments under a post (giscus, stored as GitHub Discussions). They are on for the
- * posts in lib/comments.ts only, and giscus is not requested until the reader scrolls
+ * Comments under a post (giscus, stored as GitHub Discussions). They are on for
+ * every post (owner, 2026-12-01), and giscus is not requested until the reader scrolls
  * near them. giscus.app is stubbed here, so the tests never depend on it answering.
  */
 const WITH_COMMENTS = '/blog/why-i-build-my-desktop-apps-native-first'
-const WITHOUT_COMMENTS = '/blog/speed-beats-mastery'
+const ANOTHER_POST = '/blog/speed-beats-mastery'
 
 /** Record every request to giscus and answer with an empty script. */
 async function stubGiscus(page: Page): Promise<string[]> {
@@ -18,15 +18,14 @@ async function stubGiscus(page: Page): Promise<string[]> {
   return urls
 }
 
-test('the post with comments has the section, and another post does not', async ({ page }) => {
+test('every post has the comments section', async ({ page }) => {
   await stubGiscus(page)
-  await page.goto(WITH_COMMENTS)
-  const section = page.locator('article section#comments')
-  await expect(section).toHaveCount(1)
-  await expect(section.getByRole('heading', { level: 2, name: 'Comments' })).toBeVisible()
-
-  await page.goto(WITHOUT_COMMENTS)
-  await expect(page.locator('#comments')).toHaveCount(0)
+  for (const path of [WITH_COMMENTS, ANOTHER_POST]) {
+    await page.goto(path)
+    const section = page.locator('article section#comments')
+    await expect(section, path).toHaveCount(1)
+    await expect(section.getByRole('heading', { level: 2, name: 'Comments' })).toBeVisible()
+  }
 })
 
 test('giscus is not requested until the reader scrolls to the comments', async ({ page }) => {
