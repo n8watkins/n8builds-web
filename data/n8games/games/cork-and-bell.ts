@@ -1,3 +1,4 @@
+import { nickCredit } from '../nick'
 import type { N8Game } from '../types'
 
 /**
@@ -24,6 +25,7 @@ export const corkAndBell: N8Game = {
     'One stall on your own, or a battle of two to four stalls side by side.',
   ],
   play: { href: 'https://partygames.n8builds.dev/cork-and-bell/', live: true },
+  // Its own repository until it moves into the party games repo: then games/cork-and-bell there, as the others.
   code: 'https://github.com/n8watkins/cork-and-bell',
   clip: {
     webm: `${D}/clip.webm`,
@@ -76,24 +78,14 @@ export const corkAndBell: N8Game = {
   ],
   madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/cork-and-bell#readme' },
   credits: [
-    {
-      heading: 'Nick Saraev',
-      avatar: 'nick',
-      body: [
+    nickCredit({
+      lines: [
         'Cork & Bell is Nick Saraev\'s idea first. It started from "The cork gallery", one of the build prompts behind his video I Threw $1000 at Fable 5.2 to Build The Coolest Demos Possible.',
         'The battle mode and all the code in the Cork & Bell repository were made for this project.',
       ],
-      links: [
-        { label: '@nicksaraev', href: 'https://www.youtube.com/@nicksaraev', youtube: true },
-        { label: 'The video', href: 'https://www.youtube.com/watch?v=wpFw66kKixU', youtube: true },
-        { label: 'His own cork gallery, at 2:46', href: 'https://www.youtube.com/watch?v=wpFw66kKixU&t=166s', youtube: true },
-        { label: 'Maker Zero, his free community', href: 'https://www.skool.com/maker-zero/about' },
-      ],
-      fine: [
-        "Nick's prompts and the wording taken from them remain his. This project is not affiliated with Nick Saraev or endorsed by him.",
-        'Also inside: three.js (MIT), and the typefaces Abril Fatface and Playfair Display (SIL Open Font License).',
-      ],
-    },
+      links: [{ label: 'His own cork gallery, at 2:46', href: 'https://www.youtube.com/watch?v=wpFw66kKixU&t=166s', youtube: true }],
+      fine: ['Also inside: three.js (MIT), and the typefaces Abril Fatface and Playfair Display (SIL Open Font License).'],
+    }),
   ],
   share: `${D}/share.jpg`,
 }

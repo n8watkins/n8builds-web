@@ -1,8 +1,9 @@
 import type { N8Game } from '../types'
 
 /**
- * Hot Potato. Facts from one-device/hot-potato/README.md and shared/CREDITS.txt in
- * github.com/n8watkins/n8-party-games (main on 2026-11-16). The clip and the pictures
+ * Hot Potato. Facts from games/hot-potato/README.md and shared/CREDITS.txt in
+ * github.com/n8watkins/n8-party-games (main on 2026-11-30: 1 to 8 players, 1 is
+ * playing alone for your best score). The clip and the pictures
  * are a round of cities on a phone on the live site (2026-11-22, the potato big and
  * centred), with speech recognition replaced by the scripted stand-in the game's own
  * browser test uses.
@@ -15,14 +16,17 @@ export const hotPotato: N8Game = {
   theme: 'potato',
   card: {
     line: 'Say a word out loud and pass it on, before the potato bursts.',
-    meta: '2 to 8 players, one phone passed round',
+    meta: '1 to 8 players, one phone passed round',
     tile: '/games/n8games/page/tile-potato.webp',
     tileAlt: 'A deadpan cartoon potato strapped into a lab machine.',
     tilt: 2,
   },
-  intro: ['A word chain by voice, on one phone passed around a group of 2 to 8.', 'Your word must start with the last letter of the one before. Five misses and the potato bursts.'],
+  intro: [
+    'A word chain by voice, on one phone passed around a group of up to 8. Alone, you play for your best score.',
+    'Your word must start with the last letter of the one before. Five misses and the potato bursts.',
+  ],
   play: { href: 'https://partygames.n8builds.dev/one-device/hot-potato/', live: true },
-  code: 'https://github.com/n8watkins/n8-party-games/tree/main/one-device/hot-potato',
+  code: 'https://github.com/n8watkins/n8-party-games/tree/main/games/hot-potato',
   clip: {
     webm: `${D}/clip.webm`,
     mp4: `${D}/clip.mp4`,
@@ -57,7 +61,7 @@ export const hotPotato: N8Game = {
     },
   ],
   steps: [
-    'Pick a category (cities, countries, animals, food and drink, or anything) and 2 to 8 players.',
+    'Pick a category (cities, countries, animals, food and drink, or anything) and 1 to 8 players.',
     'The holder taps their button and says a word. The fuse burns: 10 seconds while the potato is calm, less as it gets worse.',
     'Right, and the letter moves on. Wrong or too slow, and the potato grows and strains, and passes on.',
     'Every verdict has one appeal, because recognisers mishear. The group has the last word.',
@@ -71,7 +75,7 @@ export const hotPotato: N8Game = {
     { icon: 'gauge', title: 'A stress ladder', body: 'A slow turn winds it up between lost lives: faster breaths, sweat, a shaking rig, lights going out.' },
     { icon: 'sound', title: 'Sound and buzz', body: 'Bell, knocks, clock and crack made with Web Audio, and a buzz where the phone can vibrate.' },
   ],
-  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/one-device/hot-potato/README.md' },
+  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/hot-potato/README.md' },
   credits: [
     {
       heading: 'The word lists',
@@ -83,7 +87,7 @@ export const hotPotato: N8Game = {
         { label: 'Open English WordNet', href: 'https://en-word.net/' },
         { label: 'FrequencyWords', href: 'https://github.com/hermitdave/FrequencyWords' },
         { label: 'SCOWL', href: 'http://wordlist.aspell.net/' },
-        { label: 'Every source', href: 'https://github.com/n8watkins/n8-party-games/blob/main/one-device/hot-potato/shared/CREDITS.txt' },
+        { label: 'Every source', href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/hot-potato/shared/CREDITS.txt' },
       ],
       fine: ['Also inside: the typeface Anton (SIL Open Font License).'],
     },

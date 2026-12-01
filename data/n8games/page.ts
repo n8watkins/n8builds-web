@@ -1,4 +1,5 @@
 import { N8GAMES_REPO, N8GAMES_URL } from '.'
+import { nickCredit } from './nick'
 
 /**
  * The n8games page (/builds/n8games): the owner-approved preview's words and
@@ -36,12 +37,7 @@ export interface Piece {
   faceSize: { width: number; height: number }
   clip: { webm: string; mp4: string; poster: string }
   alt: string
-  /** Its own move is still being built: in the room it kicks like the pawn until then. */
-  soon?: string
 }
-
-/** Said under the robot and the slime until their own moves land (the owner's line). */
-const OWN_MOVE_SOON = 'In the room now: it kicks like the pawn until its own move comes.'
 
 /**
  * The pieces (owner, 2026-11-16: "all the pieces ... the four pieces on the bottom
@@ -49,8 +45,8 @@ const OWN_MOVE_SOON = 'In the room now: it kicks like the pawn until its own mov
  * shows that piece moving around."). All four can be picked in the live room.
  * Every clip is from a real party room: the pawn's kick and the ghost's fade from the
  * live site's painted bar (2026-11-22), the robot and the slime from a local Worker on
- * the branch that added them before it merged (#63), walking and emoting (they are
- * re-recorded when their own moves land, n8-party-games #69).
+ * the branch that added them before it merged (#63), walking and emoting. Their own
+ * moves are live (n8-party-games #69, #95, #97); their clips do not show them yet.
  */
 export const PIECES: Piece[] = [
   {
@@ -74,35 +70,72 @@ export const PIECES: Piece[] = [
   {
     id: 'robot',
     name: 'Robot',
-    line: 'Its move will be a hook on a chain, fired from the chest, that drags a friend across the floor.',
+    line: 'The hook. It throws a hook on a chain, and whoever it catches is pulled across the floor to the robot. Its jump is stilts: up on its legs, a kick swings through under it.',
     face: `${P}/fl-robot.webp`,
     faceSize: { width: 180, height: 191 },
     clip: { webm: `${P}/piece-robot.webm`, mp4: `${P}/piece-robot.mp4`, poster: `${P}/piece-robot-poster.webp` },
     alt: 'In the party room, a teal robot rolls across the floor and back beside a yellow slime, gives a thumbs up ("nice!") and claps.',
-    soon: OWN_MOVE_SOON,
   },
   {
     id: 'slime',
     name: 'Slime',
-    line: 'Its move will be soft or hard: soft, a hook sinks in and turns around; hard, a kick bounces off.',
+    line: 'Hard or soft. Hard, a kick bounces off and a hook clangs off; soft, a hook sticks in it and drags the robot over. And it shoves whatever is in its way.',
     face: `${P}/fl-slime.webp`,
     faceSize: { width: 180, height: 108 },
     clip: { webm: `${P}/piece-slime.webm`, mp4: `${P}/piece-slime.mp4`, poster: `${P}/piece-slime-poster.webp` },
     alt: 'In the party room, a yellow slime oozes across the floor and back beside a teal robot, throws confetti ("yay!") and claps.',
-    soon: OWN_MOVE_SOON,
   },
 ]
 
-/** Where this is going: postcards of what is really coming (the Table itself is live). */
+/**
+ * The robot's and the slime's own moves, live in the room (n8-party-games #69, the
+ * counters #95 and #97; lobby/shared/robot.js, slime.js and counters.js, main on 2026-11-30).
+ */
+export const MOVES = {
+  title: "The robot's and the slime's own moves",
+  image: { src: `${P}/piece-robot-poster.webp`, width: 640, height: 400, alt: 'In the party room, a teal robot beside a yellow slime on the bar floor.' },
+  moves: [
+    { piece: 'Robot', name: 'Hook', line: 'It throws a hook on a chain, and whoever it catches is pulled across the floor to the robot.' },
+    { piece: 'Robot', name: 'Stilts', line: 'It shoots up on its legs. A kick swings through under it, and a hook that lands drags the thrower to the robot instead.' },
+    { piece: 'Slime', name: 'Harden', line: 'It turns hard. A kick bounces off and knocks the kicker back, and a hook clangs off.' },
+    { piece: 'Slime', name: 'Absorb', line: 'It goes soft. A hook sticks in it and drags the robot over, and a hard slime walking into a soft one gets swallowed.' },
+    { piece: 'Slime', name: 'Shove', line: 'It shoves the piece in front of it away.' },
+  ],
+  counters: 'And the counters: ride the hook (a pawn being pulled kicks in mid-air), cut the line, cannonball, tug of war and steal.',
+}
+
+/**
+ * The rooms a party can be in today, in the picker's order (ROOMS in lobby/shared/rooms.js,
+ * main on 2026-11-30). Each picture is the live site's posed room (/lobby/look3d/still.html,
+ * shot=vote), taken 2026-11-30 and cropped clear of its join code.
+ */
+export const ROOMS = {
+  title: 'Seven rooms',
+  line: 'The host picks the room, and the whole party moves there together.',
+  rooms: [
+    { id: 'bar', name: 'The bar', alt: 'The bar: four pawns on a wooden floor under red lamps, the game posters in small frames, a chalkboard and a jukebox.' },
+    { id: 'ship', name: 'The star lounge', alt: 'The star lounge: four pawns on a white deck, the game posters against a starry window, and a glowing globe.' },
+    { id: 'arcade', name: 'The arcade', alt: 'The arcade: four pawns on a confetti carpet, the game posters in neon frames, and a claw machine.' },
+    { id: 'camp', name: 'The campfire', alt: 'The campfire: four pawns on a forest floor under paper lanterns, with a tent and a fire.' },
+    { id: 'roof', name: 'The rooftop', alt: 'The rooftop: four pawns on a roof at night, the game posters against the city lights, and a fan box.' },
+    { id: 'navy', name: 'The studio', alt: 'The studio: four pawns on a blue grid floor under spotlights, and a prize wheel.' },
+    { id: 'fair', name: 'The pier fair', alt: 'The pier fair: four pawns on a boardwalk under bunting, before teal stripes, and a strength tester.' },
+  ].map((r) => ({ ...r, src: `${P}/room-${r.id}.webp`, width: 720, height: 405 })),
+}
+
+/**
+ * Where this is going: what is really planned. Flood and Fox Trouble hang on the room's
+ * wall as "Coming soon" and are "Planned" in the party games README's credit table; the three
+ * rooms are concepts on the live rooms page (/lobby/look3d/rooms/), not in the picker.
+ */
 export const NEXT = {
-  coming: {
-    title: 'Coming next',
-    line: "The robot's and the slime's own moves: a hook on a chain and stilt legs, and a slime that hardens, soaks up a hook and shoves.",
-    image: { src: `${P}/piece-robot-poster.webp`, width: 640, height: 400, alt: 'In the party room, a teal robot beside a yellow slime on the bar floor.' },
+  games: {
+    title: 'Two more games',
+    line: 'Flood: climb before the water rises. Fox Trouble: solve the room together, and cause trouble. Both hang on the wall already, as coming soon.',
   },
   rooms: {
-    title: 'More rooms',
-    line: 'Seven rooms to party in today. These three are still drawings.',
+    title: 'Three more rooms',
+    line: 'Still drawings, not in the room picker yet.',
     images: [
       { src: `${P}/room-alley.webp`, width: 560, height: 289, alt: 'The party room drawn as a night alley: two pawns on the dark cobbles, a black cat and a steaming food stall.', caption: 'An alley' },
       { src: `${P}/room-submarine.webp`, width: 560, height: 289, alt: 'The party room drawn inside a submarine: two pawns on a green grid floor under a brass porthole.', caption: 'A submarine' },
@@ -122,18 +155,12 @@ export const MAKE = {
   note: 'Open source, MIT License.',
 }
 
-/** Nick Saraev, as the party games README credits him (its "Credit" section). */
-export const NICK = {
-  avatar: 'nick' as const,
-  body: 'The party games started from build prompts by Nick Saraev, published with two of his Claude Fable 5.2 videos. Each of his prompts is a single-player build; each game here takes one and remakes it for friends playing together on their phones.',
-  links: [
-    { label: '@nicksaraev', href: 'https://www.youtube.com/@nicksaraev', youtube: true },
-    { label: 'The demos video', href: 'https://www.youtube.com/watch?v=wpFw66kKixU', youtube: true },
-    { label: 'The builds video', href: 'https://www.youtube.com/watch?v=5mA9Hab09Do', youtube: true },
-    { label: 'Maker Zero, his free community', href: 'https://www.skool.com/maker-zero/about' },
+/** Nick Saraev, as the party games README credits him (its "Credit" section), in the same card as the game pages (./nick.ts). */
+export const NICK = nickCredit({
+  lines: [
+    'The party games started from build prompts by Nick Saraev, published with two of his Claude Fable 5.2 videos. Each of his prompts is a single-player build; each game here takes one and remakes it for friends playing together on their phones.',
   ],
-  fine: "Nick's prompts and any wording taken from them remain his. This project is not affiliated with Nick Saraev or endorsed by him.",
-}
+})
 
 /** The room's sounds, from lobby/public/sounds/CREDITS.txt (main, 2026-11-16): Kenney's packs, then one recording page per Freesound recordist. */
 export const SOUNDS = {

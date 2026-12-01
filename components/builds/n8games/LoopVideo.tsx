@@ -23,6 +23,10 @@ const PHONE = '(max-width: 619px)'
  * screen, plays only while it is (and the tab is in front), and has a Pause
  * button. Under reduced motion it never plays by itself: it shows its still
  * with a Play button, and plays only when asked.
+ *
+ * `controls={false}` is a clip that just plays on a loop, with no button at
+ * all (the n8games page's "The real room", owner 2026-11-30). Under reduced
+ * motion it shows its still and never plays.
  */
 export default function LoopVideo({
   clip,
@@ -34,6 +38,7 @@ export default function LoopVideo({
   frameStyle,
   caption,
   badge,
+  controls = true,
 }: {
   clip: LoopClip
   alt: string
@@ -52,6 +57,8 @@ export default function LoopVideo({
   caption?: string
   /** Laid on the clip's corner, inside its frame (a tag such as "The real room"). */
   badge?: ReactNode
+  /** Play and Pause buttons. Without them the clip just loops, and under reduced motion shows its still. */
+  controls?: boolean
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   // `null` until the browser has said whether reduced motion is asked for.
@@ -117,7 +124,7 @@ export default function LoopVideo({
   }
 
   const name = playing ? `Pause the ${label}` : `Play the ${label}`
-  const button = (
+  const button = controls && (
     <button type="button" className={frameClassName ? styles.clipToggleBelow : styles.clipToggle} onClick={toggle} aria-label={name}>
       {playing ? <LuPause aria-hidden /> : <LuPlay aria-hidden />}
       <span aria-hidden>{playing ? 'Pause' : 'Play'}</span>
@@ -145,7 +152,7 @@ export default function LoopVideo({
   )
   // Under reduced motion, before it has played: the still, with a big Play in the middle. The
   // other button is the one for the keyboard and screen readers; this is a bigger target for a tap.
-  const bigPlay = still && !playing && (
+  const bigPlay = controls && still && !playing && (
     <button type="button" className={styles.clipBigPlay} onClick={toggle} tabIndex={-1} aria-hidden="true">
       <LuPlay aria-hidden />
     </button>
@@ -168,10 +175,12 @@ export default function LoopVideo({
         {bigPlay}
         {badge}
       </div>
-      <div className={styles.clipBar}>
-        {button}
-        {caption && <p className={styles.clipCaption}>{caption}</p>}
-      </div>
+      {(button || caption) && (
+        <div className={styles.clipBar}>
+          {button}
+          {caption && <p className={styles.clipCaption}>{caption}</p>}
+        </div>
+      )}
     </div>
   )
 }

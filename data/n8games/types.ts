@@ -45,6 +45,18 @@ export interface GameLink {
   youtube?: boolean
 }
 
+/** One credit card: on a game's page ("Credit") and on the n8games page ("Thank you"). */
+export interface Credit {
+  heading: string
+  /** A small round picture beside the heading: a key of AVATARS (components/builds/n8games/avatars.ts). */
+  avatar?: AvatarKey
+  body: string[]
+  /** Videos cited by their full titles, one to a line (Nick Saraev's: data/n8games/nick.ts). */
+  videos?: GameLink[]
+  links: GameLink[]
+  fine: string[]
+}
+
 export interface GamePicture {
   src: string
   width: number
@@ -107,14 +119,7 @@ export interface N8Game {
   made: { icon: MadeIcon; title: string; body: string }[]
   /** Where the facts in "How it's made" come from; no link where the source is private. */
   madeFrom: { label: string; href?: string }
-  credits: {
-    heading: string
-    /** A small round picture beside the heading: a key of AVATARS (components/builds/n8games/avatars.ts). */
-    avatar?: AvatarKey
-    body: string[]
-    links: GameLink[]
-    fine: string[]
-  }[]
+  credits: Credit[]
   /**
    * The share card's picture, 1200x630 JPEG (the card's words sit on its left): a file in
    * public/, read by its og.png route at build time, never sent to a browser.
