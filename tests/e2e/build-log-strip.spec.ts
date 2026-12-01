@@ -279,6 +279,39 @@ test('tabbing off a day the list followed puts the latest changes back at once',
   await expect(strip(page).locator('[data-latest] a:focus')).toHaveCount(1)
 })
 
+test("a day's rows stay put while focus is inside them, and the latest changes return once it leaves", { tag: '@cross-browser' }, async ({ page }) => {
+  // The page's timers run on a clock the test holds still, so the 160ms and the 320ms are stepped by
+  // hand, not raced against a loaded machine.
+  await page.clock.install()
+  await page.goto('/')
+  await strip(page).scrollIntoViewIfNeeded()
+  await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+  await page.clock.pauseAt(new Date(Date.now() + 60_000))
+  // A pointer resting on the build log (off the list and the chart, so it picks nothing) makes the
+  // list wait RETURN_MS before it goes back, which is the window a Tab can land in.
+  await strip(page).getByRole('link', { name: 'How it works' }).hover()
+  await card(page).getByRole('button', { name: /^Monday, October 26:/ }).focus()
+  await page.clock.runFor(200)
+  const dayRows = strip(page).locator('[data-day-rows]')
+  await expect(dayRows).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
+  // Into the day's first row, before the return delay has run out.
+  await page.keyboard.press('Tab')
+  await expect(dayRows.locator('a:focus')).toHaveCount(1)
+  // The return delay runs out with focus on that row: the row stays, and so does focus.
+  await page.clock.runFor(1000)
+  await expect(dayRows).toBeVisible()
+  await expect(dayRows.locator('a:focus')).toHaveCount(1)
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false)
+  // Tabbing on out of the day's rows lets the latest changes come back after the return delay.
+  for (let i = 0; i < 4 && (await dayRows.locator('a:focus').count()); i++) await page.keyboard.press('Tab')
+  await expect(dayRows.locator('a:focus')).toHaveCount(0)
+  await page.clock.runFor(1000)
+  await expect(dayRows).toHaveCount(0)
+  await expect(strip(page).locator('[data-latest]')).not.toHaveClass(/invisible/)
+})
+
 test('phones show three updates at a time too, with the date on the name line', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
