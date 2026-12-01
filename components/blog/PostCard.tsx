@@ -19,26 +19,26 @@ function ReadingTime({ post }: { post: Post }) {
 }
 
 /**
- * The line above a card's title: the first topic (with its cover accent as a
- * dot, so it still ties to the generated cover), then the date, then the
- * reading time. The date is the strongest thing on the line.
+ * The line above a card's title: the date and reading time (the date is the
+ * strongest thing on the line), and the first topic beside them with its cover
+ * accent as a dot, so it still ties to the generated cover.
  */
 function MetaLine({ post, className = '' }: { post: Post; className?: string }) {
   const topic = post.topics?.[0]
   return (
-    <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8rem] leading-5 ${className}`}>
-      {topic && (
-        <span className="inline-flex items-center gap-1.5 font-mono text-slate-300">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: coverAccent(topic, post.slug.current) }} />
-          {topic}
-        </span>
-      )}
+    <div className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.8rem] leading-5 ${className}`}>
       <span className="inline-flex items-center gap-x-2.5 font-mono text-slate-450">
         <time dateTime={post.publishedAt} className="font-semibold text-slate-200">
           {formatPostDate(post.publishedAt)}
         </time>
         <ReadingTime post={post} />
       </span>
+      {topic && (
+        <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[0.75rem] text-slate-300">
+          <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: coverAccent(topic, post.slug.current) }} />
+          <span className="truncate">{topic}</span>
+        </span>
+      )}
     </div>
   )
 }

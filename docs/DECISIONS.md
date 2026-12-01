@@ -597,6 +597,27 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Share image shown as it is** (owner, 2026-11-30): a share image that already carries its own text can be shown as it is, with no title drawn over it.
   It is the post's "Use the share image as it is" switch (off by default) and applies only to the uploaded share image, never the cover.
 
+## Blog interface, round 2 (owner, 2026-12-01)
+
+- **A slim title bar follows the reader** (`components/blog/PostTitleBar.tsx`): once the post's title has scrolled away, a bar under the navbar shows it on one line, with a copy-link button, and carries the reading-progress line (on every screen size).
+  Clicking the title goes back to the top.
+  The bar is 44px tall, so headings clear it (`scroll-mt-12`) and the rails stick at `top-32`.
+  The owner: "I wanna be able to see the title ... at the top. It's basically like a secondary nav bar that's just there, as I scroll down enough."
+- **The Follow on X card mirrors his real profile**: X's dark look, his own illustrated avatar (`public/brand/n8-x-avatar.jpg`, from his X profile), name `n8`, `@n8watkins`, the bio "using AI to making things I wish existed" in his exact wording, and the Following and Followers counts.
+  X has no free count API, so the counts are typed in `lib/x-profile.ts` with an "as of" date; update them there.
+  The owner: "you didn't really make it like similar to my profile."
+- **His avatar sits beside the byline** (the same X avatar): "I'd like to be able to see my avatar on Nate Watkins."
+- **Dates are more prominent** on the post byline and on every blog card: larger, brighter and semibold, no longer small uppercase grey.
+  The owner: "Those dates need to be a little bit more prominent."
+- **The top of a post has a breadcrumb, not "All notes"**: the n8 mark, "N8's Notions" (links to /blog), then the first topic as plain text (the index filters in the page, not by address).
+  The owner: "The all notes section is just a little bit weak."
+- **No chip on a cover image.** A card's topic is in its text, beside the date.
+  The owner first read the "ai" chip as an "AI-generated" label and disliked it.
+- **Links to known sources carry their icon** (`lib/source-icons.ts`, one map, tested): GitHub, X, Anthropic, Claude, YouTube, Tauri, Slint, Rust, and the n8 mark for this site.
+  Brand color where it has 3:1 contrast on the page, white otherwise (GitHub, X, Rust); decorative, with the underline on the text only.
+  The owner: "if these are GitHub links, we should have the GitHub icons there ... the appropriate icon associated with it, preferably with the same color."
+- **A tall image keeps its shape in the post**: a picture taller than wide is capped at 70% of the window height (640px at most) and centered; landscape pictures are unchanged, so a phone screenshot needs no padded backdrop in the file.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

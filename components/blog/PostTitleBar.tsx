@@ -92,7 +92,7 @@ export default function PostTitleBar({
       data-shown={shown}
       // Hidden (not just transparent) until shown, so its buttons are not in the tab order.
       inert={!shown}
-      className={`fixed inset-x-0 top-[68px] z-30 border-b border-white/[0.07] bg-darkBlue/92 backdrop-blur-2xl transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none ${
+      className={`fixed inset-x-0 top-[68px] z-30 border-b border-white/[0.07] bg-darkBlue/97 backdrop-blur-2xl transition-[opacity,translate,visibility] duration-200 motion-reduce:transition-none ${
         shown ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1.5 opacity-0'
       }`}
     >
