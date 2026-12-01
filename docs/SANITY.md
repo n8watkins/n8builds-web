@@ -52,23 +52,32 @@ This was needed on 2026-11-30: the secret had never been set on the Worker, so n
 
 ## YouTube videos in a post
 
-A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url` and `caption`), added in the Studio next to text and images.
+A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url`, `caption` and `autoplay`), added in the Studio next to text and images.
 The site reads the video id from a watch, youtu.be, embed or shorts link (`lib/youtube.ts`) and shows the privacy-enhanced player from `youtube-nocookie.com`.
 A link that is not a YouTube video renders nothing.
-The feed (`/blog/rss.xml`) shows the block as a plain link to the watch page, because feed readers drop iframes.
+"Autoplay, muted and looping" (`autoplay`, off by default) adds `autoplay=1&mute=1&loop=1&playlist=<id>&playsinline=1` to the embed address.
+YouTube loops a single video only when `playlist` is its own id, and browsers only autoplay muted video.
+The player stays lazy-loaded, so it starts when the reader scrolls near it, and the frame's `allow` list includes `autoplay`.
+The feed (`/blog/rss.xml`) shows the block as a plain link to the watch page, because feed readers drop iframes, with or without autoplay.
 The Content Security Policy already allows that frame origin (`LIVE_PLAYERS` in `lib/security/headers.mjs`), shared with the live player.
 
 ## X posts in a post
 
-A post body can hold an "X post" block (`_type` `tweet`, fields `url` and `caption`), added in the Studio next to text, images and videos.
-The site reads the post id from an x.com or twitter.com status link (`lib/tweet.ts`) and renders the card on the server with `react-tweet` (`components/blog/tweet-card.tsx`): avatar, name, handle, text, quoted post and media, with no X script on the page.
+A post body can hold an "X post" block (`_type` `tweet`, fields `url`, `caption` and `hideMedia`), added in the Studio next to text, images and videos.
+The site reads the post id from an x.com or twitter.com status link (`lib/tweet.ts`) and renders the card on the server (`components/blog/tweet-card.tsx`), with no X script on the page.
+Only the data comes from `react-tweet/api` (`getTweet`); the card markup is our own and copies how a post looks on x.com today: black card, avatar, name with the verified badge, handle, the X logo, the text, a quoted post in a bordered box, the date and a stats row.
+The card is black in both site themes, and the whole card links to the post on X in a new tab.
 The text comes from X's public syndication endpoint when the page is built or refreshed (posts refresh every 6 hours with the page).
 The request sends a User-Agent, because the endpoint answers 400 without one, which is what a Worker's fetch sends by default.
+The stats row shows only what the endpoint returns, which is replies and likes; reposts, bookmarks and views are not in the payload and are not shown.
+The date has no clock time, because the server does not know the reader's time zone.
+"Hide photos and video" (`hideMedia`, off by default) shows only the text of the post and of the quoted post.
+With it off, photos show, and a video shows as its poster with a duration pill; it does not play on the page and links to X.
 A link that is not a post renders nothing.
 A post that cannot be loaded (deleted, protected, endpoint down or slow) shows a plain link to it, using the caption as the link text.
-The card follows the `.dark` or `.light` class on `<html>`, and fills the post column.
 The feed (`/blog/rss.xml`) shows the block as a plain link to the post.
-The Content Security Policy allows only what the card needs: images from `pbs.twimg.com` (avatars, photos, video posters) and video from `video.twimg.com` (`X_MEDIA` in `lib/security/headers.mjs`).
+The Content Security Policy allows only what the card needs: images from `pbs.twimg.com` (avatars, photos, video posters) (`X_MEDIA` in `lib/security/headers.mjs`).
+No video is loaded from X, so `media-src` stays `'self'`.
 
 ## Draft previews
 
