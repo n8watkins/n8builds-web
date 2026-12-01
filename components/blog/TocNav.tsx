@@ -40,7 +40,7 @@ function useActiveHeading(items: TocItem[]) {
     const sync = () => {
       if (!lock.current) setActive(currentHeading(ids))
     }
-    const io = new IntersectionObserver(sync, { rootMargin: '-96px 0px -60% 0px' })
+    const io = new IntersectionObserver(sync, { rootMargin: '-128px 0px -60% 0px' })
     for (const id of ids) {
       const el = document.getElementById(id)
       if (el) io.observe(el)

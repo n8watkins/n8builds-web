@@ -1,48 +1,67 @@
 import Image from 'next/image'
 import { FaXTwitter } from 'react-icons/fa6'
+import { X_PROFILE } from '@/lib/x-profile'
 
-export const X_PROFILE_URL = 'https://x.com/n8watkins'
-// The site's own one-line bio (lib/seo.ts, the person's description).
-const BIO = 'Building software in public: apps, AI tools, Chrome extensions, and build logs.'
+export const X_PROFILE_URL = X_PROFILE.url
+
+const count = new Intl.NumberFormat('en-US')
 
 /**
- * A small "Follow on X" card: photo, name, handle, one line about me and a
- * button. No follower counts and no X script: it is a plain link.
+ * A profile card that mirrors his x.com profile in X's dark look (the same
+ * colors as the post cards in tweet-card.tsx): picture, name, handle, bio, and
+ * the Following and Followers counts. The numbers are typed in by hand in
+ * lib/x-profile.ts. It is a plain link, no X script.
  * `row` lays the button beside the text from 640 px (the end of a post).
  */
 export default function FollowOnX({ row = false, className = '' }: { row?: boolean; className?: string }) {
+  const p = X_PROFILE
+  const button = (
+    <a
+      href={p.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#eff3f4] px-5 text-[15px] font-bold text-[#0f1419] transition-colors hover:bg-[#d7dbdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d9bf0] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+        row ? '' : ''
+      }`}
+    >
+      <FaXTwitter className="h-3.5 w-3.5" aria-hidden="true" />
+      Follow on X
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  )
+  const stat = (n: number, label: string) => (
+    <span className="text-[15px] text-[#71767b]">
+      <strong className="font-bold text-[#e7e9ea]">{count.format(n)}</strong> {label}
+    </span>
+  )
+  // One grid, three items: picture, button, text. Stacked (the rail, and a phone):
+  // picture and button on one row, text under. A row from 640 px: picture, text, button.
   return (
     <section
       aria-label="Follow on X"
-      className={`rounded-2xl border border-white/10 bg-white/3 p-4 ${row ? 'sm:flex sm:items-center sm:gap-5 sm:p-5' : ''} ${className}`}
+      className={`rounded-2xl border border-[#2f3336] bg-black p-4 text-[#e7e9ea] ${row ? 'sm:p-5' : ''} ${className}`}
+      style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
     >
-      <div className={`flex items-center gap-3 ${row ? 'sm:min-w-0 sm:flex-1' : ''}`}>
+      <div className={`grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-3 ${row ? 'sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-5' : ''}`}>
         <Image
-          src="/hero/portrait.jpg"
+          src={p.avatar}
           alt=""
-          width={48}
-          height={48}
-          sizes="48px"
-          className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+          width={72}
+          height={72}
+          sizes="72px"
+          className="size-[72px] shrink-0 rounded-full bg-[#16181c] object-cover outline outline-1 outline-[#2f3336]"
         />
-        <div className="min-w-0">
-          <p className="truncate font-semibold leading-tight text-slate-100">Nathan Watkins</p>
-          <p className="truncate font-mono text-sm leading-snug text-slate-450">@n8watkins</p>
+        <div className={row ? 'sm:order-3' : ''}>{button}</div>
+        <div className={`col-span-2 min-w-0 ${row ? 'sm:order-2 sm:col-span-1' : ''}`}>
+          <p className="truncate text-xl font-extrabold leading-6">{p.name}</p>
+          <p className="truncate text-[15px] leading-5 text-[#71767b]">@{p.handle}</p>
+          <p className="mt-3 text-[15px] leading-5">{p.bio}</p>
+          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+            {stat(p.following, 'Following')}
+            {stat(p.followers, 'Followers')}
+          </p>
         </div>
       </div>
-      <p className={`mt-3 text-sm leading-relaxed text-[#9cadc5] ${row ? 'sm:mt-0 sm:flex-1' : ''}`}>{BIO}</p>
-      <a
-        href={X_PROFILE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`mt-4 inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/10 bg-white/4 px-4 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/[0.07] hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
-          row ? 'sm:mt-0 sm:w-auto sm:shrink-0' : ''
-        }`}
-      >
-        <FaXTwitter className="h-4 w-4" aria-hidden="true" />
-        Follow on X
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
     </section>
   )
 }
