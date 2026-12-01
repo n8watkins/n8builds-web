@@ -66,11 +66,12 @@ describe('buildContentSecurityPolicy', () => {
     expect(directive(buildContentSecurityPolicy(), 'script-src')).not.toMatch(/twitch|youtube/)
   })
 
-  it('allows giscus as a script and a frame, and nothing else from it', () => {
+  it('allows giscus as a script, a frame and a stylesheet, and nothing else from it', () => {
     const csp = buildContentSecurityPolicy()
     expect(directive(csp, 'script-src')).toContain('https://giscus.app')
     expect(directive(csp, 'frame-src')).toContain('https://giscus.app')
-    for (const name of ['connect-src', 'style-src', 'img-src', 'default-src']) {
+    expect(directive(csp, 'style-src')).toContain('https://giscus.app')
+    for (const name of ['connect-src', 'img-src', 'default-src']) {
       expect(directive(csp, name)).not.toContain('giscus')
     }
   })

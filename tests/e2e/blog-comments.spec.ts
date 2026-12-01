@@ -55,5 +55,5 @@ test('the comments section reserves its height and does not overflow a phone', a
   await expect(page.locator('#comments script')).toHaveCount(1)
   expect((await host.boundingBox())!.height).toBeGreaterThanOrEqual(before)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  expect(overflow).toBe(0)
+  expect(overflow, "no horizontal overflow").toBeLessThanOrEqual(0)
 })
