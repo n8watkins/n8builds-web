@@ -104,7 +104,8 @@ const dino = (page: Page) => page.locator('[data-dino]')
 // scroll position after load, and late content can shift the page).
 const showKit = (page: Page, selector: string) =>
   expect
-    .poll(() =>
+    .poll(
+      () =>
       page.locator(selector).evaluate((el) => {
         const box = el.getBoundingClientRect()
         // Near the middle with its top below the sticky header, or, if it is
@@ -122,7 +123,10 @@ const showKit = (page: Page, selector: string) =>
         el.scrollIntoView({ block: tall ? 'start' : 'center', behavior: 'instant' })
         if (tall) scrollBy(0, -88)
         return false
-      })
+      }),
+      // Eight browsers on one machine can take longer than the default 5s to
+      // lay the page out and settle the scroll.
+      { timeout: 15_000 }
     )
     .toBe(true)
 
@@ -481,7 +485,20 @@ test.describe('dino easter egg (motion allowed)', () => {
       const panel = el.closest('[data-dino-panel]')!
       const moves: Move[] = []
       ;(window as unknown as { dinoMoves: typeof moves }).dinoMoves = moves
-      const step = (t: number) => {
+      // One sample per frame the game itself drew: taken the moment its frame
+      // writes the dino's transform (a mutation observer runs right after the
+      // game's animation callback), and stamped with that frame's own time.
+      // Sampled from a callback of ours instead, the dino can be one frame
+      // old, whenever the game's callback runs after ours (it changes places
+      // each time the game stops and starts its loop again, as when a resize
+      // takes the panel off screen for a moment): a stalled frame's step (the
+      // game caps its clock at 50ms) then lands on the next, short frame of
+      // ours and looks like a teleport.
+      let lastT = -1
+      const sample = () => {
+        const t = document.timeline.currentTime as number
+        if (t === lastT) return
+        lastT = t
         const m = new DOMMatrix(getComputedStyle(el).transform)
         const box = panel.getBoundingClientRect()
         const rows = [...panel.querySelectorAll('[data-marquee-row]')]
@@ -491,10 +508,34 @@ test.describe('dino easter egg (motion allowed)', () => {
         const track = first ? first.getBoundingClientRect().left - box.left : null
         const period = first && second ? second.getBoundingClientRect().left - first.getBoundingClientRect().left : null
         moves.push({ x: m.m41, y: m.m42, w: box.width, h: box.height, mode: el.dataset.mode!, level: el.dataset.level!, tops, track, period, t, why: `reaction=${el.dataset.reaction} rainbow=${el.dataset.rainbow}` })
-        requestAnimationFrame(step)
       }
-      requestAnimationFrame(step)
+      new MutationObserver(sample).observe(el, { attributes: true, attributeFilter: ['style'] })
+      sample()
     })
+  // Gives the game time to react to what just happened (a new window size) and
+  // be caught if it jumps, counted in its own frames instead of a guess in
+  // milliseconds: waits for this many more of them. The game stops while its
+  // panel is off screen (a narrower window can lay the page out so), and has
+  // no frames to show then, so that ends the wait too.
+  const framesPassed = async (page: Page, frames: number) => {
+    const seen = () => page.evaluate(() => (window as unknown as { dinoMoves: unknown[] }).dinoMoves.length)
+    const from = await seen()
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            ([from, frames]) => {
+              const box = document.querySelector('[data-dino-panel]')!.getBoundingClientRect()
+              const onScreen = box.bottom > 0 && box.top < innerHeight
+              const seen = (window as unknown as { dinoMoves: unknown[] }).dinoMoves.length
+              return !onScreen || seen >= from + frames
+            },
+            [from, frames]
+          ),
+        { timeout: 30_000 }
+      )
+      .toBe(true)
+  }
   const teleports = async (page: Page) => {
     const moves = await page.evaluate(() => (window as unknown as { dinoMoves: Move[] }).dinoMoves)
     const seen = (m: Move) => m.mode !== 'away' && m.level !== '-1' && m.x >= 0 && m.x <= m.w - 48 && m.y >= 0 && m.y <= m.h
@@ -573,11 +614,14 @@ test.describe('dino easter egg (motion allowed)', () => {
   test('never teleports or gets flung when the window is resized', { tag: '@cross-browser' }, async ({ page, isMobile }) => {
     // A desktop window being resized: a phone's window doesn't resize like this.
     test.skip(isMobile, 'desktop windows only')
+    // Six resizes, each waited out in frames: where frames come slowly (a busy
+    // runner) they take longer than the 30s default.
+    test.setTimeout(90_000)
     await onTopRow(page)
     await recordMoves(page)
     for (const width of [1100, 1440, 1000, 1440, 1200, 1440]) {
       await page.setViewportSize({ width, height: 900 })
-      await page.waitForTimeout(700)
+      await framesPassed(page, 30)
     }
     expect(await teleports(page)).toEqual([])
   })
