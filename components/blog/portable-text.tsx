@@ -1,7 +1,31 @@
+import type { ComponentType } from 'react'
 import { PortableText } from '@portabletext/react'
 import { TweetCard } from '@/components/blog/tweet-card'
+import { withHeadingIds } from '@/lib/blog-toc'
 import { parseTweet } from '@/lib/tweet'
 import { parseYouTubeId, youTubeEmbedUrl } from '@/lib/youtube'
+
+/** A button after a heading's text that links to that section (the preview layout's copy-link). */
+export type HeadingAnchor = ComponentType<{ id: string; label: string }>
+
+function heading(Tag: 'h2' | 'h3', className: string, Anchor?: HeadingAnchor) {
+  return function Heading({ children, value }: any) {
+    const id: string | undefined = value?.headingId
+    const label = (value?.children ?? []).map((c: any) => c?.text ?? '').join('')
+    return (
+      <Tag id={id} className={`${className} scroll-mt-4${Anchor && id ? ' group/heading' : ''}`}>
+        {children}
+        {Anchor && id && <Anchor id={id} label={label} />}
+      </Tag>
+    )
+  }
+}
+
+const headingBlocks = (Anchor?: HeadingAnchor) => ({
+  h1: heading('h2', 'mb-4 mt-10 text-3xl font-bold tracking-tight text-slate-50', Anchor),
+  h2: heading('h2', 'mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-50', Anchor),
+  h3: heading('h3', 'mb-3 mt-8 text-xl font-bold tracking-tight text-slate-100', Anchor),
+})
 
 // Renders Sanity Portable Text in the n8builds.dev dark theme. Matches the post
 // schema: block styles normal/h1-h4/blockquote, bullet lists, strong/em/link
@@ -67,15 +91,9 @@ const components = {
     normal: ({ children }: any) => (
       <p className="mb-5 leading-relaxed text-slate-300">{children}</p>
     ),
-    h1: ({ children }: any) => (
-      <h2 className="mb-4 mt-10 text-3xl font-bold tracking-tight text-slate-50">{children}</h2>
-    ),
-    h2: ({ children }: any) => (
-      <h2 className="mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-50">{children}</h2>
-    ),
-    h3: ({ children }: any) => (
-      <h3 className="mb-3 mt-8 text-xl font-bold tracking-tight text-slate-100">{children}</h3>
-    ),
+    // h1-h3 carry an id (lib/blog-toc.ts) for links and the table of contents;
+    // `scroll-mt-4` adds a little air under the fixed header (html already pads 80px).
+    ...headingBlocks(),
     h4: ({ children }: any) => (
       <h4 className="mb-3 mt-6 text-lg font-semibold text-slate-100">{children}</h4>
     ),
@@ -117,6 +135,15 @@ const components = {
   },
 }
 
-export function PortableTextRenderer({ value }: { value: any[] }) {
-  return <PortableText value={value} components={components} />
+export function PortableTextRenderer({ value, headingAnchor }: { value: any[]; headingAnchor?: HeadingAnchor }) {
+  const withAnchors = headingAnchor
+    ? {
+        ...components,
+        block: {
+          ...components.block,
+          ...headingBlocks(headingAnchor),
+        },
+      }
+    : components
+  return <PortableText value={withHeadingIds(value)} components={withAnchors} />
 }
