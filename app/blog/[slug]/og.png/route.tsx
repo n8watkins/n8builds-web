@@ -4,6 +4,8 @@ import { getAllPosts, getPostBySlug } from '@/lib/sanity'
 // A post's share card: /blog/<slug>/og.png, the post title over its uploaded
 // SEO image or cover (or the generated cover art when it has neither). The
 // title matters: in a feed, a bare illustration doesn't say what the post is.
+// Exception: when the post sets "Use the share image as it is" and has an
+// uploaded SEO image, that image is the card, with nothing drawn over it.
 
 export const revalidate = 21600
 
@@ -16,6 +18,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params
   const post = await getPostBySlug(slug)
   if (!post) return new Response('Not found', { status: 404 })
+
+  if (post.seoOgAsIs && post.seoOgUrl) {
+    const asIs = await asIsCard(post.seoOgUrl)
+    if (asIs) return asIs
+  }
 
   return shareCard({
     background: await coverDataUrl(post.seoOgUrl || post.coverUrl),
@@ -40,5 +47,26 @@ async function coverDataUrl(url: string | undefined) {
     return `data:image/jpeg;base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`
   } catch {
     return undefined
+  }
+}
+
+/**
+ * The uploaded share image itself, cropped to card size by Sanity's CDN, as a
+ * PNG response with the headers the generated card gets. Null when the CDN
+ * request fails, so the caller falls back to the generated card.
+ */
+async function asIsCard(url: string) {
+  try {
+    const response = await fetch(`${url}?w=1200&h=630&fit=crop&fm=png`)
+    if (!response.ok) return null
+    return new Response(await response.arrayBuffer(), {
+      headers: {
+        'content-type': 'image/png',
+        'cache-control':
+          process.env.NODE_ENV === 'development' ? 'no-cache, no-store' : 'public, immutable, no-transform, max-age=31536000',
+      },
+    })
+  } catch {
+    return null
   }
 }
