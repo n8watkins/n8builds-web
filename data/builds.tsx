@@ -54,9 +54,8 @@ export interface AvailableOn {
   note?: string
   /**
    * A way to ask for a system the app doesn't run on (Pulse: "Mac and Linux
-   * versions are made on request"). Shown as a link when `href` is set.
-   * TODO (owner): the request form doesn't exist yet; when it does, set `href`
-   * on Pulse's entry in data/builds.tsx and the link appears.
+   * versions are made on request"). Shown as a link when `href` is set
+   * (Pulse: a new GitHub issue).
    */
   request?: { text: string; href?: string }
 }
@@ -333,12 +332,10 @@ export const builds: Build[] = [
         text: "Today's app (Tauri), works now",
         short: 'Works now (beta)',
         works: true,
-        here: 'Scribe works here, as a beta (AppImage and .deb).',
+        here: 'Scribe works here, as a beta (AppImage and .deb) for 64-bit Intel and AMD (x64) PCs, not Arm (such as a Raspberry Pi).',
       },
       note: 'On Windows the native build uses much less memory. On macOS and Linux the apps use the cross-platform version, and new features usually reach Windows first.',
     },
-    liveSite: 'https://scribe.n8builds.dev',
-    liveSiteIsLanding: true,
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.
     log: 'releases',
@@ -386,6 +383,7 @@ export const builds: Build[] = [
     ],
     tryIt: { label: 'Download for Windows', href: '/download/pulse', download: 'pulse' },
     github: 'https://github.com/n8watkins/pulse',
+    repo: 'n8watkins/pulse',
     availableOn: {
       windows: { text: 'Native app, works now', short: 'Works now', works: true, here: 'Pulse works here.' },
       mac: {
@@ -401,8 +399,11 @@ export const builds: Build[] = [
         here: 'Pulse is not available on Linux. Mac and Linux versions are made on request.',
       },
       note: 'Pulse is a Windows app, drawn natively for low memory.',
-      // TODO (owner): add the request form's link here as `href` when it exists; nothing links until then.
-      request: { text: 'Request a Mac or Linux version' },
+      // Requests are GitHub issues (owner, 2026-11-30: "we're just gonna link to GitHub issues").
+      request: {
+        text: 'Request a Mac or Linux version on GitHub',
+        href: 'https://github.com/n8watkins/pulse/issues/new?title=Request%3A%20Pulse%20for%20macOS%2FLinux',
+      },
     },
   },
   {
@@ -439,6 +440,8 @@ export const builds: Build[] = [
     images: [],
     tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
     github: 'https://github.com/n8watkins/n8tray',
+    // The repo is still named n8tray until the rename release.
+    repo: 'n8watkins/n8tray',
     availableOn: {
       windows: {
         text: 'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',

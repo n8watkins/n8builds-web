@@ -705,4 +705,15 @@ Where these conflict with an older entry above, these win; the older entries are
   Pulse's page describes the latest release (v0.5.0), not unreleased work on its main branch (hiding tiles is 0.6.0).
   2026-11-30: the owner removed Wren from the portfolio too, so `/builds/wren` now redirects (308) to `https://portfolio.n8builds.dev/projects`, not to the Wren page.
   The /loadout dev setup lists Traybay as a public tool linking its build page (it was "N8 Tray, private").
-  Pulse and Traybay are not in the build log yet (no `repo` in their data), because tracking them means a fresh capture of the log's test fixture (`node scripts/build-log-fixture.mjs --add`); that is a follow-up.
+  Pulse and Traybay joined the build log on 2026-11-30 (see below).
+
+- **No separate Scribe website; Pulse and Traybay in the log; Traybay's icon; request link; Linux wording** (owner, 2026-11-30):
+  **No Scribe website:** "I don't think we need a dedicated Scribe website outside of the Scribe build page."
+  Nothing on n8builds.dev links to scribe.n8builds.dev any more (the Lab row's "Landing page" button and `liveSite` on Scribe's build page are gone); Scribe's page here, /builds/scribe, is its home.
+  Retiring the scribe.n8builds.dev site itself (the scribe-web repo and its Cloudflare project) is a separate decision.
+  **Pulse and Traybay are in the build log** (`repo: 'n8watkins/pulse'` and `repo: 'n8watkins/n8tray'`; Traybay's repo keeps its old name until the rename release).
+  The test fixture got both through `node scripts/build-log-fixture.mjs --add`: they had no commits by the fixture's capture (2026-10-26), like n8games, so no pinned test moved.
+  **Traybay's icon** is the owner's chosen art (a blue U-shaped tray with a light square docking into it, on a near-black tile), traced to a vector in `public/builds/traybay/icon.svg`; it replaces the placeholder T.
+  **Pulse's request link:** "it's just gonna be a GitHub, we're just gonna link to GitHub issues."
+  Pulse's "Request a Mac or Linux version on GitHub" opens a new issue in n8watkins/pulse, titled "Request: Pulse for macOS/Linux".
+  **Scribe's Linux download is x86_64 only** (AppImage and .deb, no Arm build); a browser can't reliably tell Arm Linux apart, so the facts and the Linux line say "x64 (Intel or AMD, not Arm)" in words.

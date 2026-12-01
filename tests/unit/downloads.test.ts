@@ -52,7 +52,7 @@ describe('Scribe on every desktop OS (2026-11-09)', () => {
     expect(all.mac.facts).toMatch(/^macOS, Apple silicon and Intel · v0\.8\.0 · /)
     expect(all.mac.note).toBe('Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway.')
     expect(all.linux).toMatchObject({ href: '/download/scribe-linux', beta: true, alt: { href: '/download/scribe-deb', label: '.deb' } })
-    expect(all.linux.facts).toMatch(/^Linux, 64-bit AppImage · v0\.8\.0 · /)
+    expect(all.linux.facts).toMatch(/^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · /)
   })
 })
 
