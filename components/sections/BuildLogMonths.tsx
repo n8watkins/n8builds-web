@@ -104,13 +104,16 @@ export default function BuildLogMonths({
   /** The card's picked day right now, and whether the pointer is on the day's list (to open a row). */
   const picked = useRef<string | null>(null)
   const onList = useRef(false)
+  /** Keyboard focus is inside the day's list: its row must not be taken from under the visitor. */
+  const focusInList = useRef(false)
   /** The pointer is over the build log (a mouse or a finger): only then does a sweep need the list to wait. */
   const pointerIn = useRef(false)
   const schedule = (day: string | null) => {
     clearTimeout(follow.current)
     const apply = () => {
-      // A pointer that has left the chart for the day's list keeps the day showing.
-      if (!day && onList.current) return
+      // A pointer that has left the chart for the day's list, or focus that has tabbed into
+      // its rows, keeps the day showing.
+      if (!day && (onList.current || focusInList.current)) return
       setShownDay(day)
     }
     // Keyboard focus leaving the chart puts the latest changes back at once: they are
@@ -127,6 +130,10 @@ export default function BuildLogMonths({
   const dayCount = shownDay ? month.days.find((d) => d.day === shownDay) : undefined
   const showing = !!shownDay && !!dayCount
   const dayRows = showing ? month.rows.filter((_, i) => month.rowDays[i] === shownDay) : []
+  // The day's list going away (its day changed or the month moved on) takes its focus with it.
+  useEffect(() => {
+    if (!showing) focusInList.current = false
+  }, [showing])
 
   return (
     // No tap highlight on its controls (round 7 of 2026-11-09: a white box flashed on a tap);
@@ -161,7 +168,10 @@ export default function BuildLogMonths({
         key={`rows-${month.id}`}
         className={`relative p-3 sm:p-4 ${index ? 'log-month-in' : ''}`}
       >
-        <div className={showing ? 'invisible' : ''} data-latest>
+        {/* Hidden, not removed (it keeps the list's height), and inert so no Tab stop is left in
+            it: `invisible` alone lets a row keep focus while the visibility change is still
+            transitioning (WebKit, under reduced motion's near-instant transition, 2026-11-30). */}
+        <div className={showing ? 'invisible' : ''} inert={showing} data-latest>
           <BuildLogPages
             rows={month.rows}
             labels={month.labels}
@@ -182,6 +192,16 @@ export default function BuildLogMonths({
             }}
             onMouseLeave={() => {
               onList.current = false
+              if (!picked.current) schedule(null)
+            }}
+            onFocus={() => {
+              focusInList.current = true
+              clearTimeout(follow.current)
+            }}
+            onBlur={(e) => {
+              // Focus moving between the day's own rows keeps it.
+              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
+              focusInList.current = false
               if (!picked.current) schedule(null)
             }}
           >
