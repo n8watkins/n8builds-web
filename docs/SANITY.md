@@ -64,6 +64,15 @@ The player stays lazy-loaded, and the frame's `allow` list includes `autoplay`.
 The feed (`/blog/rss.xml`) shows the block as a plain link to the watch page, because feed readers drop iframes, with or without autoplay.
 The Content Security Policy already allows that frame origin (`LIVE_PLAYERS` in `lib/security/headers.mjs`), shared with the live player.
 
+## A share image shown as it is
+
+A post's share card (`/blog/<slug>/og.png`) normally draws the post title over its "Social share image" (or its cover).
+The "Use the share image as it is" switch (`seo.ogImageAsIs`, off by default) shows the uploaded share image with no title drawn over it.
+Use it only for an image that already says what the post is, such as a finished 1200x630 chart with its own text.
+It applies only to the uploaded "Social share image", never to the cover: with no share image uploaded, the switch does nothing.
+The site fetches the image from Sanity's CDN cropped to 1200x630 as a PNG and answers with it, with the same cache headers as the generated card.
+If that fetch fails, the route falls back to the normal generated card.
+
 ## X posts in a post
 
 A post body can hold an "X post" block (`_type` `tweet`, fields `url`, `caption` and `hideMedia`), added in the Studio next to text, images and videos.

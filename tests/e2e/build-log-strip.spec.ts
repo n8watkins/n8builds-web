@@ -223,6 +223,12 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   await expect(card(page).getByRole('button', { name: /^Monday, October 26:/ })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
+  // Resting on the chart's day picks it, and the list shows that day's entries after 160ms (the
+  // pages go invisible); leaving the chart puts the pages back after 320ms. A Tab pressed inside
+  // that window finds the day's one row (no page arrows) or a row that is about to be replaced,
+  // and how slow the runner is decides which (mobile-chrome on CI, 2026-12-01). So let it settle.
+  await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
+  await expect(strip(page).locator('[data-latest]')).not.toHaveClass(/invisible/)
   const order: string[] = []
   for (let i = 0; i < rowCount; i++) {
     await page.keyboard.press('Tab')
@@ -249,6 +255,28 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   // The whole row is its link, so the ring is its own outline.
   const ring = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle)
   expect(ring).not.toBe('none')
+})
+
+test('tabbing off a day the list followed puts the latest changes back at once', { tag: '@cross-browser' }, async ({ page }) => {
+  // The page's timers run on a clock the test holds still, so the 160ms the list waits to follow a
+  // day and the 320ms it waits to go back are stepped by hand, not raced against a loaded machine.
+  await page.clock.install()
+  await page.goto('/')
+  await strip(page).scrollIntoViewIfNeeded()
+  await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+  await page.clock.pauseAt(new Date(Date.now() + 60_000))
+  await card(page).getByRole('button', { name: /^Monday, October 26:/ }).focus()
+  // Resting on the day for the follow delay makes the list show that day's entries instead.
+  await page.clock.runFor(200)
+  await expect(strip(page).locator('[data-day-rows]')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
+  // Keyboard focus has left the chart: the latest changes are back with no time passing (a pointer
+  // would have the list wait the return delay, which the held clock never lets run out).
+  await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
+  // So the next Tab reaches the latest changes' first row, not the day's entries.
+  await page.keyboard.press('Tab')
+  await expect(strip(page).locator('[data-latest] a:focus')).toHaveCount(1)
 })
 
 test('phones show three updates at a time too, with the date on the name line', { tag: '@cross-browser' }, async ({ page }) => {
