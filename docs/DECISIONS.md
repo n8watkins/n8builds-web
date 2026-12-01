@@ -579,6 +579,21 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The hero portrait swaps with its watercolor version** (2026-10-26), borrowed from the dev portfolio: each look holds 3s, then they cross-fade over 0.8s. The photo stays the first paint and LCP; the watercolor (`public/hero/portrait-watercolor-*.webp`) loads after the page is idle, pauses off screen or in a hidden tab, and never runs under reduced motion.
 - **"Don't have a site? Use mine as a template!"** (2026-11-02, both sentences on one line, "Need help building your own?" removed; 2026-10-26 to 2026-11-02 "Don't have a site? Need help building your own? Use mine as a template.", was "Use this as a template"; the answer in the tagline's gradient, underlined, with checks under it: Open source, MIT-licensed, Tested on every pull request): a part of the Lab right after the featured builds (before the Chrome extensions), with two template cards side by side and no screenshots: "This site" (n8builds.dev, the N8 icon) and "My developer portfolio" (portfolio.n8builds.dev, a briefcase chip: the N8 mark belongs to n8builds.dev). Each card links its site under the title, says what you get if you fork it and what it is built with (pills; no testing tools or OpenPing as pills), then, on the n8builds card only, "How it is built and tested" (`/builds/n8builds`; the portfolio has no build page and its repo is already the GitHub half) and the shared Star | GitHub split button (`components/ui/RepoButtons.tsx`). No checked-points box in the cards, no release-kit line, no licence sentence. Hiring stays the PortfolioAd section's job, right after the Lab. The repo names (`n8builds-web`, `dev-portfolio`) are never shown as site names. _Superseded 2026-11-08: see "Homepage trim" below._
 
+## Videos and X posts in blog posts (owner, 2026-11-30)
+
+- **X posts are shown in X's own current dark look**, drawn by our own card (`components/blog/tweet-card.tsx`): black, `#2f3336` borders, `#e7e9ea` text, `#71767b` muted, `#1d9bf0` blue.
+  Never the old embed widget (no X script), and never a screenshot.
+  The owner: "lets be sure to make a note of this x art style".
+- **A video autoplays only while it is in view**: it starts when about half of it is on screen, pauses when it leaves and resumes when it returns, always muted, inline and looping.
+  It does not autoplay at all under reduced motion.
+  It is driven by YouTube's postMessage commands (`enablejsapi=1`), never a YouTube script tag, so the CSP is unchanged.
+  The owner: "it should only start playing when its in view".
+- **Posts cited as reactions use the comment variant.**
+  When posts react to something above them (a video, say), the `tweet` block's `variant` is `comment`: only the author's avatar, name, badge, handle and own words with likes and replies, no quoted post, no media, no date, no caption.
+  Consecutive comments render as one tight thread under a small "Comments from X" label, like the comment section of the block above.
+  The owner: "lets remove the added context since we know what these people are talking about lets just treat these as comments kinda to the video".
+- **A post that X's public data cuts off** (it flags a long post with `note_tweet` and ends its text mid-sentence) ends with an ellipsis, so it does not read as a finished sentence.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

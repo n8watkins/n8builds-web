@@ -1,5 +1,5 @@
 import { getTweet, type MediaDetails, type QuotedTweet, type Tweet } from 'react-tweet/api'
-import { formatCount, formatDuration, formatPostDate, formatShortDate, tweetSegments } from '@/lib/tweet-text'
+import { formatCount, formatDuration, formatPostDate, formatShortDate, isTruncated, tweetSegments } from '@/lib/tweet-text'
 
 type Data = Tweet
 
@@ -82,12 +82,12 @@ function Badges({ user, size }: { user: User; size: 'md' | 'sm' }) {
   )
 }
 
-function PostText({ tweet, quotedId }: { tweet: Tweet | QuotedTweet; quotedId?: string }) {
-  const segments = tweetSegments(tweet.text, tweet.display_text_range, tweet.entities, quotedId)
+function PostText({ tweet, quotedId, size = 'card' }: { tweet: Tweet | QuotedTweet; quotedId?: string; size?: 'card' | 'comment' }) {
+  const segments = tweetSegments(tweet.text, tweet.display_text_range, tweet.entities, quotedId, isTruncated(tweet))
   if (!segments.length) return null
   // Mentions and links are styled, not anchors: the whole card is one link to the post.
   return (
-    <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+    <p className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${size === 'comment' ? 'text-[15px] leading-[1.4]' : ''}`}>
       {segments.map((s, i) =>
         s.link ? (
           <span key={i} className="text-[#1d9bf0]">
@@ -160,9 +160,9 @@ function QuotedPost({ quote, hideMedia }: { quote: QuotedTweet; hideMedia: boole
   )
 }
 
-function Stat({ d, count, label }: { d: string; count: number; label: string }) {
+function Stat({ d, count, label, hover = '' }: { d: string; count: number; label: string; hover?: string }) {
   return (
-    <span className="flex items-center gap-2 text-[13px] text-[#71767b]">
+    <span className={`flex items-center gap-2 text-[13px] text-[#71767b] transition-colors ${hover}`}>
       <Icon d={d} className="size-[18.75px]" />
       <span aria-hidden="true">{formatCount(count)}</span>
       <span className="sr-only">
@@ -192,7 +192,7 @@ export function TweetCardView({
   const replies = typeof tweet.conversation_count === 'number' && tweet.conversation_count > 0 ? tweet.conversation_count : 0
   const likes = typeof tweet.favorite_count === 'number' && tweet.favorite_count > 0 ? tweet.favorite_count : 0
   return (
-    <figure className="my-7">
+    <figure className="post-tweet my-7">
       <article
         className={`relative rounded-2xl border ${BORDER} bg-black p-4 text-[17px] leading-6 text-[#e7e9ea] focus-within:outline-2 focus-within:outline-[#1d9bf0]`}
         style={{ fontFamily: FONT }}
@@ -232,6 +232,103 @@ export function TweetCardView({
   )
 }
 
+const likeCount = (tweet: Data) => (typeof tweet.favorite_count === 'number' && tweet.favorite_count > 0 ? tweet.favorite_count : 0)
+const replyCount = (tweet: Data) => (typeof tweet.conversation_count === 'number' && tweet.conversation_count > 0 ? tweet.conversation_count : 0)
+
+/**
+ * A post shown as a comment on what is above it: the author's avatar, name, badge,
+ * handle and own words, with likes and replies. No quoted post, no media, no date,
+ * no caption. A line under the avatar joins it to the next comment of the thread.
+ */
+function CommentRow({ tweet, url, connect, joined }: { tweet: Data; url: string; connect: boolean; joined: boolean }) {
+  const replies = replyCount(tweet)
+  const likes = likeCount(tweet)
+  return (
+    <article className="group/comment relative flex gap-3 px-4 pt-3 pb-3 text-[#e7e9ea] transition-colors duration-200 focus-within:bg-white/[0.04] focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[#1d9bf0] hover:bg-white/[0.03]">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 focus:outline-none">
+        <span className="sr-only">
+          View the comment by {tweet.user.name} (@{tweet.user.screen_name}) on X<span> (opens in a new tab)</span>
+        </span>
+      </a>
+      <div className="relative flex flex-col items-center">
+        {joined && <span aria-hidden="true" className="absolute -top-3 h-2 w-0.5 bg-[#2f3336]" />}
+        <Avatar user={tweet.user} size="md" />
+        {connect && <span aria-hidden="true" className="mt-1 -mb-3 w-0.5 flex-1 bg-[#2f3336]" />}
+      </div>
+      <div className="min-w-0 flex-1 text-[15px] leading-5">
+        <div className="flex items-center gap-1">
+          <span className="min-w-0 truncate font-bold">{tweet.user.name}</span>
+          <Badges user={tweet.user} size="sm" />
+          <span className="min-w-0 truncate text-[#71767b]">@{tweet.user.screen_name}</span>
+          <Icon d={X_LOGO} className="ml-auto size-4 shrink-0 text-[#71767b] transition-colors group-hover/comment:text-[#e7e9ea]" />
+        </div>
+        <div className="mt-0.5">
+          <PostText tweet={tweet} quotedId={tweet.quoted_tweet?.id_str} size="comment" />
+        </div>
+        {(replies > 0 || likes > 0) && (
+          <div className="mt-2 flex gap-5">
+            {replies > 0 && <Stat d={REPLY} count={replies} label="replies" hover="group-hover/comment:text-[#1d9bf0]" />}
+            {likes > 0 && <Stat d={LIKE} count={likes} label="likes" hover="group-hover/comment:text-[#f91880]" />}
+          </div>
+        )}
+      </div>
+    </article>
+  )
+}
+
+/** One comment that could not be loaded: a plain link row inside the thread. */
+function CommentLink({ url }: { url: string }) {
+  return (
+    <p className="px-4 py-3 text-sm">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="text-[#1d9bf0] underline underline-offset-4 hover:text-[#6cc4f7]">
+        View this post on X
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    </p>
+  )
+}
+
+/**
+ * Consecutive comment posts as one tight thread, like the comment section of what
+ * is above it. `items` are already fetched (a null post shows as a plain link).
+ */
+export function TweetThreadView({ items }: { items: { tweet: Data | null; url: string }[] }) {
+  if (!items.length) return null
+  return (
+    <section
+      aria-label="Comments from X"
+      className="post-tweet post-tweet-thread my-7 overflow-hidden rounded-2xl border border-[#2f3336] bg-black"
+      style={{ fontFamily: FONT }}
+    >
+      <div aria-hidden="true" className="h-px bg-gradient-to-r from-cyan-400/50 via-[#1d9bf0]/40 to-transparent" />
+      <p className="flex items-center gap-1.5 px-4 pt-3 pb-1 text-xs font-semibold tracking-wide text-[#71767b] uppercase">
+        <Icon d={X_LOGO} className="size-3" />
+        Comments from X
+      </p>
+      <div>
+        {items.map(({ tweet, url }, i) =>
+          tweet ? <CommentRow key={url} tweet={tweet} url={url} connect={i < items.length - 1} joined={i > 0} /> : <CommentLink key={url} url={url} />,
+        )}
+      </div>
+    </section>
+  )
+}
+
+const fetchPost = async (id: string): Promise<Data | null> => {
+  try {
+    return (await getTweet(id, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { 'User-Agent': USER_AGENT } })) ?? null
+  } catch (error) {
+    console.error('tweet fetch failed', id, error instanceof Error ? error.message : error)
+    return null
+  }
+}
+
+/** Consecutive `comment` posts, fetched together and drawn as one thread. */
+export async function TweetThread({ posts }: { posts: { id: string; url: string }[] }) {
+  const items = await Promise.all(posts.map(async (p) => ({ tweet: await fetchPost(p.id), url: p.url })))
+  return <TweetThreadView items={items} />
+}
+
 /**
  * An X post in a blog post, rendered on the server from X's public syndication
  * endpoint (no X script reaches the page). A deleted post, a protected account
@@ -248,11 +345,6 @@ export async function TweetCard({
   caption: string
   hideMedia?: boolean
 }) {
-  let tweet: Data | null = null
-  try {
-    tweet = (await getTweet(id, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { 'User-Agent': USER_AGENT } })) ?? null
-  } catch (error) {
-    console.error('tweet fetch failed', id, error instanceof Error ? error.message : error)
-  }
+  const tweet = await fetchPost(id)
   return <TweetCardView tweet={tweet} url={url} caption={caption} hideMedia={hideMedia} />
 }

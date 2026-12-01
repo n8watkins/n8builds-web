@@ -23,11 +23,14 @@ describe('PortableTextRenderer youtube block', () => {
     expect(html).toContain('allow="accelerometer; autoplay;')
   })
 
-  it('autoplays muted, looping and inline when autoplay is on, still lazy', () => {
+  it('autoplays muted, looping and inline when autoplay is on, still lazy, and only once in view', () => {
     const html = render({ _type: 'youtube', _key: 'v', url: 'https://youtu.be/vBDP--QD_Og', autoplay: true })
     expect(html).toContain(
-      'src="https://www.youtube-nocookie.com/embed/vBDP--QD_Og?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=vBDP--QD_Og&amp;playsinline=1"',
+      'src="https://www.youtube-nocookie.com/embed/vBDP--QD_Og?mute=1&amp;loop=1&amp;playlist=vBDP--QD_Og&amp;playsinline=1&amp;enablejsapi=1"',
     )
+    // The page starts it with a postMessage command while in view; the URL never starts it on load.
+    expect(html).not.toContain('autoplay=1')
+    expect(html).toContain('data-autoplay="in-view"')
     expect(html).toContain('loading="lazy"')
   })
 
