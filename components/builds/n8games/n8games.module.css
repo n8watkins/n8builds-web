@@ -930,9 +930,22 @@
   text-align: center;
 }
 
+/* Two to a row on a phone: the seventh sits in the middle of its row. */
+@container stage (max-width: 619px) {
+  .liveRooms li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 4px);
+  }
+}
+
 @container stage (min-width: 620px) {
   .liveRooms {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* Three to a row: the seventh sits in the middle of its row. */
+  .liveRooms li:last-child:nth-child(3n + 1) {
+    grid-column: 2;
   }
 }
 
