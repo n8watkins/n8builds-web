@@ -61,7 +61,9 @@ const components = {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`${value.url}?w=1400&q=80&auto=format`}
+              // fit=max never enlarges: a small picture or clip is served at
+              // its own size instead of being blown up to 1400px.
+              src={`${value.url}?w=1400&fit=max&q=80&auto=format`}
               alt={value.alt || ''}
               // The image's own size reserves its space, so the page doesn't
               // jump as lazy images load while the reader scrolls.
