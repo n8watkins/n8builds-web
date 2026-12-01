@@ -117,12 +117,12 @@ describe('POST /api/waitlist while the newsletter is on (Kit)', () => {
   })
 
   it('sends the sign-up to Kit with one tag per project, and keeps nothing here', async () => {
-    const response = await call(join, { ...valid, projects: ['feelium', 'fitflow7'] })
+    const response = await call(join, { ...valid, projects: ['feelium', 'pivot'] })
     expect(response).toEqual({ status: 200, json: { message: JOINED_MESSAGE } })
     expect(kit.subscriber('visitor@example.com')).toEqual({
       email: 'visitor@example.com',
       state: 'inactive',
-      tags: ['Waitlist: Feelium', 'Waitlist: FitFlow 7'],
+      tags: ['Waitlist: Feelium', 'Waitlist: Pivot'],
       forms: [FAKE_FORM_ID],
       // Origin and path only, as the stored referrer.
       referrer: 'https://feelium.n8builds.dev/pricing',

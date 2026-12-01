@@ -181,7 +181,7 @@ describe('tags', () => {
     expect(topicTags(['everything'])).toEqual(['Everything'])
     expect(topicTags(['notions', 'launches'])).toEqual(['n8 Notions posts', 'New launches'])
     expect(waitlistTag('feelium')).toBe('Waitlist: Feelium')
-    expect(waitlistTag('fitflow7')).toBe('Waitlist: FitFlow 7')
+    expect(waitlistTag('pivot')).toBe('Waitlist: Pivot')
   })
 })
 
