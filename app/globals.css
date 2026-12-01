@@ -20,6 +20,9 @@
 
 @theme {
   --breakpoint-1sm: 320px;
+  /* Big monitors (1920px and 2400px and up), for the wider post layout. */
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 150rem;
 
   --color-darkBlue: #050812;
 

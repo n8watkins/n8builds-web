@@ -77,12 +77,14 @@ export default async function PostLayoutPreview({ params }: PageProps) {
           className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(60%_480px_at_30%_0,rgb(34_211_238/0.10),transparent_100%),radial-gradient(50%_520px_at_80%_120px,rgb(37_99_235/0.10),transparent_100%),linear-gradient(to_bottom,rgb(12_74_110/0.18),transparent_900px)]"
         />
 
-        {/* Below 1024px: one column, as today. From 1024px: contents rail, post.
-            From 1280px: contents rail, post, subscribe rail. The tracks are
-            fixed (12rem, 44rem = today's text width, 16rem) and the group is
-            centered. The left track stays when a post has no headings, so the
-            post doesn't shift sideways. */}
-        <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 md:pt-32 lg:max-w-none lg:grid lg:grid-cols-[12rem_minmax(0,44rem)] lg:justify-center lg:gap-x-8 lg:px-6 xl:grid-cols-[12rem_minmax(0,44rem)_16rem]">
+        {/* Below 1024px: one column, as today. From 1024px: contents rail, post
+            (44rem, today's text width). From 1280px: contents rail, post, subscribe
+            rail, with the post up to 50rem (it shrinks to what fits just above
+            1280px), 54rem from 1536px and rails and gaps a size up from 1920px, so
+            a big monitor isn't left with a narrow strip (and from 2400px the post is 58rem). The group is centered.
+            The left track stays when a post has no headings, so the post doesn't
+            shift sideways. */}
+        <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 md:pt-32 lg:max-w-none lg:grid lg:grid-cols-[12rem_minmax(0,44rem)] lg:justify-center lg:gap-x-8 lg:px-6 xl:grid-cols-[12rem_minmax(0,50rem)_16rem] 2xl:grid-cols-[12rem_minmax(0,54rem)_16rem] 2xl:gap-x-12 3xl:grid-cols-[14rem_minmax(0,54rem)_18rem] 3xl:gap-x-16 4xl:grid-cols-[16rem_minmax(0,58rem)_20rem] 4xl:gap-x-20">
           <aside aria-label="Table of contents" className="hidden lg:block">
             {hasToc && (
               <div className="sticky top-24">
@@ -158,11 +160,17 @@ export default async function PostLayoutPreview({ params }: PageProps) {
                 seed={post.slug.current}
                 topic={post.topics?.[0]}
                 priority
+                hideTopic
                 className="aspect-2/1 rounded-2xl border border-white/8"
               />
             </FadeIn>
 
-            <FadeIn delay={0.1} className="mt-10">
+            {/* The text (and its headings, to keep them above it) steps up a size as the
+                column widens, so a line stays close to 85 characters or fewer. */}
+            <FadeIn
+              delay={0.1}
+              className="mt-10 xl:text-[1.25rem] xl:[&_h2]:text-3xl xl:[&_h3]:text-2xl xl:[&_h4]:text-xl 2xl:text-[1.375rem] 2xl:[&_h2]:text-4xl 2xl:[&_h3]:text-3xl 2xl:[&_h4]:text-2xl 4xl:text-[1.5rem] 4xl:[&_h2]:text-5xl 4xl:[&_h3]:text-4xl 4xl:[&_h4]:text-3xl"
+            >
               {post.body && <PortableTextRenderer value={post.body} headingAnchor={HeadingAnchor} />}
             </FadeIn>
 
@@ -206,7 +214,7 @@ export default async function PostLayoutPreview({ params }: PageProps) {
         </div>
 
         {related.length > 0 && (
-          <section className="mx-auto max-w-5xl px-5 pb-24 sm:px-8" aria-label="More notes">
+          <section className="mx-auto max-w-5xl px-5 pb-24 sm:px-8 2xl:max-w-7xl" aria-label="More notes">
             <Reveal>
               <h2 className="text-sm font-bold uppercase tracking-widest text-slate-450">More notes</h2>
             </Reveal>
