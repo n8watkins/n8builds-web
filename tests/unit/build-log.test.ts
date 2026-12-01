@@ -353,16 +353,18 @@ describe('merging, sorting and the builds index', () => {
   // recorded fixture captured its repo with nothing logged, so it stays out of these.
   // The developer portfolio's page (round 12 of 2026-11-09) has none in the fixture either.
   const inFixture = builds.filter((b) => b.slug !== 'release-kit' && b.slug !== 'portfolio')
+  /** Tracked builds whose repos had no commits yet at the fixture's capture. */
+  const NO_ENTRIES = ['n8games', 'pulse', 'traybay']
   const log = assembleLog(inFixture, snapshots, highlights)
 
   it('tracks the visible builds with a repo, and none of the hidden ones', () => {
     const tracked = builds.filter((b) => b.repo)
-    // n8games since 2026-11-26 (owner: "we should add n8games and nettrailers").
-    expect(tracked.map((b) => b.slug)).toEqual(['voicedock', 'tldw', 'tubevault', 'scribe', 'openping', 'solara', 'n8games', 'portfolio-rank', 'release-kit', 'portfolio', 'n8builds'])
+    // n8games since 2026-11-26 (owner: "we should add n8games and nettrailers"); Pulse and Traybay since 2026-11-30.
+    expect(tracked.map((b) => b.slug)).toEqual(['voicedock', 'tldw', 'tubevault', 'scribe', 'pulse', 'traybay', 'openping', 'solara', 'n8games', 'portfolio-rank', 'release-kit', 'portfolio', 'n8builds'])
     expect(tracked.every((b) => /^n8watkins\/[\w-]+$/.test(b.repo!))).toBe(true)
     expect(hiddenBuilds.every((b) => !b.repo)).toBe(true)
-    // Every tracked build has entries, but n8games: its repo had none yet at the fixture's capture.
-    expect(new Set(log.entries.map((e) => e.build))).toEqual(new Set(inFixture.filter((b) => b.repo && b.slug !== 'n8games').map((b) => b.slug)))
+    // Every tracked build has entries, but n8games, Pulse and Traybay: their repos had none yet at the fixture's capture.
+    expect(new Set(log.entries.map((e) => e.build))).toEqual(new Set(inFixture.filter((b) => b.repo && !NO_ENTRIES.includes(b.slug)).map((b) => b.slug)))
   })
 
   it("keeps this site's own busy repo to its releases and user-facing changes", () => {
@@ -483,16 +485,16 @@ describe('merging, sorting and the builds index', () => {
   })
 
   it('sorts builds by their latest activity and labels it as a month, never "ago"', () => {
-    // n8games' repo had nothing yet at the fixture's capture (2026-10-26), so it comes last, quiet.
-    expect(log.activity.map((a) => a.slug)).toEqual(['n8builds', 'solara', 'tldw', 'openping', 'scribe', 'portfolio-rank', 'tubevault', 'voicedock', 'n8games'])
-    expect(log.activity.map((a) => a.lastShippedLabel)).toEqual(['Oct 2026', 'Oct 2026', 'Jul 2026', 'Jul 2026', 'Jul 2026', 'Jun 2026', 'Jun 2026', 'Jun 2026', null])
+    // n8games', Pulse's and Traybay's repos had nothing yet at the fixture's capture (2026-10-26), so they come last, quiet.
+    expect(log.activity.map((a) => a.slug)).toEqual(['n8builds', 'solara', 'tldw', 'openping', 'scribe', 'portfolio-rank', 'tubevault', 'voicedock', 'pulse', 'traybay', 'n8games'])
+    expect(log.activity.map((a) => a.lastShippedLabel)).toEqual(['Oct 2026', 'Oct 2026', 'Jul 2026', 'Jul 2026', 'Jul 2026', 'Jun 2026', 'Jun 2026', 'Jun 2026', null, null, null])
     expect(log.activity.filter((a) => a.lastShipped).every((a) => a.latest.length === 2)).toBe(true)
   })
 
   it('sorts a build with no entries by its last push, after the active ones', () => {
     const quiet = { ...build('voicedock'), slug: 'quiet', repo: 'n8watkins/quiet' }
-    // (n8games, with no push at all in the fixture, sorts after it.)
-    const rows = buildActivity([quiet, ...inFixture.filter((b) => b.repo && b.slug !== 'n8games')], log.entries, { 'n8watkins/quiet': '2026-01-01T00:00:00Z' })
+    // (n8games, Pulse and Traybay, with no push at all in the fixture, sort after it.)
+    const rows = buildActivity([quiet, ...inFixture.filter((b) => b.repo && !NO_ENTRIES.includes(b.slug))], log.entries, { 'n8watkins/quiet': '2026-01-01T00:00:00Z' })
     expect(rows.at(-1)).toMatchObject({ slug: 'quiet', lastShipped: null, lastShippedLabel: null, latest: [] })
   })
 

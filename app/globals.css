@@ -1365,3 +1365,14 @@ html.modal-open {
   max-width: none;
   min-width: 0;
 }
+/* react-tweet colors the links inside the post text (mentions, hashtags, URLs)
+   and nothing else, so they are underlined like links in the post itself to
+   stay distinguishable without color. The header and action links stay plain. */
+.post-tweet .react-tweet-theme p a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.post-tweet .react-tweet-theme p a:hover {
+  text-decoration-thickness: 2px;
+}

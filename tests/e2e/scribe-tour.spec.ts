@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test'
  * Scribe's row shows the app, not its landing page (round 4 of 2026-11-02): a
  * silent, looping screen recording of someone using it (round 5), like a GIF, where the other rows
  * have screenshots. It plays only on screen, stays on its first frame under
- * reduced motion. Its landing page is on its build page (owner, 2026-11-08).
+ * reduced motion. It has no separate landing page (owner, 2026-11-30).
  */
 
 const tourOf = (page: Page, path: string) =>
@@ -88,17 +88,17 @@ for (const path of ['/loadout', '/']) {
   })
 }
 
-test("Scribe's row offers its download, its full story and GitHub; the landing page is on its build page", async ({ page }) => {
+test("Scribe's row offers its download, its full story and GitHub; there is no separate landing page", async ({ page }) => {
   await page.goto('/loadout')
   const row = page.locator('#tools-i-built').getByRole('article', { name: 'Scribe' })
   await expect(row.getByRole('link', { name: 'Download for Windows' })).toBeVisible()
   await expect(row.getByRole('link', { name: 'Full story of Scribe', exact: true })).toHaveAttribute('href', '/builds/scribe')
   await expect(row.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true })).toBeVisible()
-  await expect(row.locator('a[href="https://scribe.n8builds.dev"]')).toHaveCount(0)
+  // No separate Scribe website (owner, 2026-11-30): nothing on the site links to it.
+  await expect(row.locator('a[href*="scribe.n8builds.dev"]')).toHaveCount(0)
   await page.goto('/builds/scribe')
-  const landing = page.locator('main header').getByRole('link', { name: /^Visit the landing page/ })
-  await expect(landing).toHaveAttribute('href', 'https://scribe.n8builds.dev')
-  await expect(landing).toHaveAttribute('target', '_blank')
+  await expect(page.locator('a[href*="scribe.n8builds.dev"]')).toHaveCount(0)
+  await expect(page.locator('main header').getByRole('link', { name: /landing page/i })).toHaveCount(0)
 })
 
 test("the tour's files and its poster are served", async ({ request }) => {

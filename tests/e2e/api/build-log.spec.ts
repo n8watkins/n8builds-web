@@ -25,7 +25,7 @@ test('the build log describes its builds as an ItemList, most recently active fi
   // linking where the site shows it.
   // NetTrailers and n8games since 2026-11-26: NetTrailers' item is its page on the portfolio.
   // FitFlow 7 and Who Am I? went unlisted on 2026-11-26, so they are no items.
-  expect(items.map((i) => i.position)).toEqual(Array.from({ length: 19 }, (_, i) => i + 1))
+  expect(items.map((i) => i.position)).toEqual(Array.from({ length: 21 }, (_, i) => i + 1))
   expect(items.map((i) => i.url)).toContain('https://portfolio.n8builds.dev/projects/net-trailers')
   expect(items.map((i) => i.url)).toContain('https://n8builds.dev/builds/n8games')
   for (const slug of ['pivot', 'keysready']) expect(items.map((i) => i.url)).toContain(`https://n8builds.dev/upcoming#${slug}`)

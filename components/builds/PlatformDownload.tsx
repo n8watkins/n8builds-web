@@ -136,14 +136,16 @@ function Variant({
           </p>
         </div>
       ) : // No download for this system: the line above says so, and there is no button to a file that doesn't run here.
-      // TODO (owner): once the request form exists, set `request.href` in this app's data/builds.tsx
-      // (Pulse: "Mac and Linux versions are made on request") and the link appears here.
+      // The request link (Pulse: "Mac and Linux versions are made on request") is a GitHub issue.
       availableOn?.request?.href ? (
         <a
           href={availableOn.request.href}
+          target="_blank"
+          rel="noopener noreferrer"
           className="mt-2 text-sm font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 hover:text-cyan-200"
         >
           {availableOn.request.text}
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       ) : null}
       {/* The other systems that have a download share one line, quiet, wrapping on phones. */}

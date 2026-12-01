@@ -42,7 +42,7 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
     },
     linux: {
       works: true,
-      line: "You're on Linux. Scribe works here, as a beta (AppImage and .deb).",
+      line: "You're on Linux. Scribe works here, as a beta (AppImage and .deb) for 64-bit Intel and AMD (x64) PCs, not Arm (such as a Raspberry Pi).",
       download: { name: 'Download for Linux', href: '/download/scribe-linux' },
     },
   },
@@ -82,8 +82,14 @@ for (const [slug, perOs] of Object.entries(LINES)) {
         await expect(header.getByRole('button')).toHaveCount(0)
         // Only the system that has a download is linked, under it.
         await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', `/download/${slug}`)
-        // No request form yet (owner, 2026-11-29): nothing links to one.
-        await expect(header.getByRole('link', { name: /Request a/ })).toHaveCount(0)
+        // Pulse's request goes to a new GitHub issue (owner, 2026-11-30); Traybay has none.
+        const request = header.getByRole('link', { name: /Request a/ })
+        if (slug === 'pulse') {
+          await expect(request).toHaveText('Request a Mac or Linux version on GitHub (opens in a new tab)')
+          await expect(request).toHaveAttribute('href', /^https:\/\/github\.com\/n8watkins\/pulse\/issues\/new\?title=/)
+        } else {
+          await expect(request).toHaveCount(0)
+        }
       }
     })
   }
