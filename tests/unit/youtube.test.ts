@@ -45,4 +45,11 @@ describe('youTubeEmbedUrl', () => {
   it('uses the no-cookie embed origin', () => {
     expect(youTubeEmbedUrl(ID)).toBe(`https://www.youtube-nocookie.com/embed/${ID}`)
   })
+
+  it('adds muted, looping, inline autoplay (loop needs playlist=<id>) only when asked', () => {
+    expect(youTubeEmbedUrl(ID, { autoplay: false })).toBe(`https://www.youtube-nocookie.com/embed/${ID}`)
+    expect(youTubeEmbedUrl(ID, { autoplay: true })).toBe(
+      `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&mute=1&loop=1&playlist=${ID}&playsinline=1`,
+    )
+  })
 })
