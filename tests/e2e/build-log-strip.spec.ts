@@ -229,6 +229,7 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   // and how slow the runner is decides which (mobile-chrome on CI, 2026-12-01). So let it settle.
   await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
   await expect(strip(page).locator('[data-latest]')).not.toHaveClass(/invisible/)
+  await expect(strip(page).locator('[data-latest] a').first()).toHaveCSS('visibility', 'visible')
   const order: string[] = []
   for (let i = 0; i < rowCount; i++) {
     await page.keyboard.press('Tab')
@@ -275,6 +276,11 @@ test('tabbing off a day the list followed puts the latest changes back at once',
   // would have the list wait the return delay, which the held clock never lets run out).
   await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
   // So the next Tab reaches the latest changes' first row, not the day's entries.
+  // Wait for the rows to be drawn visible again, not just in the DOM: each row's own `visibility`
+  // follows the list's through a transition (reduced motion makes it 0.01ms, but a loaded browser
+  // still ends it a frame later), and a Tab pressed before then skips the rows.
+  await expect(strip(page).locator('[data-latest] a').first()).toHaveCSS('visibility', 'visible')
+  await expect(strip(page).locator('[data-latest]')).not.toHaveAttribute('inert')
   await page.keyboard.press('Tab')
   await expect(strip(page).locator('[data-latest] a:focus')).toHaveCount(1)
 })
@@ -294,6 +300,10 @@ test("a day's rows stay put while focus is inside them, and the latest changes r
   await page.clock.runFor(200)
   const dayRows = strip(page).locator('[data-day-rows]')
   await expect(dayRows).toBeVisible()
+  // The pointer is on the build log, so the hidden list is inert (and the browser has applied that:
+  // reading a layout value makes it settle its styles before the Tab picks its target).
+  await expect(strip(page).locator('[data-latest]')).toHaveAttribute('inert', '')
+  await page.evaluate(() => document.body.getBoundingClientRect())
   await page.keyboard.press('Tab')
   await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
   await expect(dayRows).toBeVisible()
