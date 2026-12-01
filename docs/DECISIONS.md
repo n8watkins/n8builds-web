@@ -766,3 +766,11 @@ Where these conflict with an older entry above, these win; the older entries are
   The preview route `/blog/preview-layout/<slug>` is gone (it now 404s).
   The real page kept its metadata, Open Graph and canonical, JSON-LD, reading time, and draft-preview banner.
   The cover on a post page hides its topic chip (the topics are listed right above it); blog cards still show it.
+
+- **Blog comments are GitHub Discussions through giscus** (owner, 2026-11-30: "let's do the comments").
+  The owner chose this over building our own sign-in and a comments database: readers are developers, they already have GitHub, and the threads live in the repo n8watkins/n8builds-comments, so they can be exported later.
+  Readers sign in with GitHub inside the post and never leave it.
+  The category is the announcement type, so only giscus and the owner can start a thread; giscus opens one per post, matched by path.
+  giscus's script and frame load only when the comments are near the viewport (no third-party request on page load); `https://giscus.app` is allowed in `script-src` and `frame-src` only.
+  Comments are on every post (owner, 2026-12-01: "turn on comments for all posts").
+  The giscus GitHub app must be installed on the comments repo, or the widget shows giscus's own "not installed" message.
