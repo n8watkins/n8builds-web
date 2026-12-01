@@ -658,6 +658,10 @@ Where these conflict with an older entry above, these win; the older entries are
   Every text pair on these pages is at least 4.5:1 (`data/n8games/themes.ts`, checked by `tests/unit/n8games.test.ts`).
   **Each data file's `live` flag decides what its card and page say**: "Playable" and Go play to the game while it is live; "Coming soon" and "See the games site" while it is not, so no page sends anyone to a game that is not there (review of #204).
   Tin Derby is the one not live yet (its room version is in review); flipping it is one edit in its own data file.
+  **Review of 2026-11-30** (owner): "The real room" clip has no Play or Pause ("it should just be automatically just playing on a loop"); under reduced motion it shows its still.
+  The robot's and the slime's own moves are live, so they are shown as live ("New in the room", with the seven live rooms, each named with a picture), and "Where this is going" keeps only what is planned.
+  Nick's credit is one card everywhere ("Inspired by Nick Saraev", his picture, his channel, both videos by title, and "His prompt packs are free in Maker Zero, his community on Skool"; `data/n8games/nick.ts`).
+  Every game links both its code (its folder in the party games repo; Cork & Bell its own repo until it moves) and its own page.
 - **Wren leaves the site, and four upcoming projects go unlisted** (owner, 2026-11-11).
   **Wren is removed from n8builds.dev** at the owner's request ("Wren should not be in my n8builds"): its Featured card, its build page, its row in the build log and its assets are gone, and the Wren entries above are history.
   Wren stays a featured project on the portfolio, so `/builds/wren` redirects permanently (308) to `https://portfolio.n8builds.dev/projects/wren` (`next.config.mjs`).

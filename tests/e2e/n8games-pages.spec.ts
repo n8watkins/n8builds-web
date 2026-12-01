@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { N8GAMES_PAGE, N8GAMES_URL, gamePage } from '../../data/n8games'
 import { N8GAMES_GAMES } from '../../data/n8games/games'
-import { HERO, PIECES } from '../../data/n8games/page'
+import { NICK_VIDEOS } from '../../data/n8games/nick'
+import { HERO, MOVES, NEXT, PIECES, ROOMS } from '../../data/n8games/page'
 import { hashedMedia, hashedMediaSelector } from './hashed-media'
 
 /**
@@ -21,6 +22,22 @@ async function expectPlaying(page: Page, selector: string) {
   await expect
     .poll(() => page.locator(selector).evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 15_000 })
     .toBe(true)
+}
+
+/**
+ * Nick Saraev's credit card, the same on every page that has it: "Inspired by Nick Saraev" with
+ * his picture beside it, both videos by their titles, his channel, Maker Zero on Skool, the fine print.
+ */
+async function expectNickCredit(main: Locator) {
+  const heading = main.getByRole('heading', { level: 3, name: 'Inspired by Nick Saraev' })
+  await expect(heading).toHaveCount(1)
+  await expect(heading.locator('xpath=..').locator('img')).toBeVisible()
+  const card = heading.locator('xpath=ancestor::div[.//ul][1]')
+  await expect(card).toContainText('His prompt packs are free in Maker Zero, his community on Skool.')
+  for (const v of NICK_VIDEOS) await expect(card.getByRole('link', { name: `${v.label} (opens in a new tab)` })).toHaveAttribute('href', v.href)
+  await expect(card.locator('a[href="https://www.youtube.com/@nicksaraev"]')).toHaveCount(1)
+  await expect(card.locator('a[href="https://www.skool.com/maker-zero/about"]')).toHaveCount(1)
+  await expect(card).toContainText('remain his. This project is not affiliated with Nick Saraev or endorsed by him.')
 }
 
 /** Waits until the page's entrance has finished (every animation that ends has ended; the looping ones go on). */
@@ -45,27 +62,55 @@ test.describe('the n8games page', () => {
     await expect(hero).toHaveAttribute('poster', hashedMedia(HERO.clip.wide.poster))
     await expect(hero.locator('source[type="video/webm"]')).toHaveAttribute('src', hashedMedia(HERO.clip.wide.webm))
     await expect(hero.locator('source[type="video/mp4"]')).toHaveAttribute('src', hashedMedia(HERO.clip.wide.mp4))
-    await expect.poll(() => hero.evaluate((v: HTMLVideoElement) => !v.paused && v.muted)).toBe(true)
-    await expect(main.getByRole('button', { name: 'Pause the clip of the party room' })).toBeVisible()
+    await expect.poll(() => hero.evaluate((v: HTMLVideoElement) => !v.paused && v.muted && v.loop && v.hasAttribute('playsinline'))).toBe(true)
+    // It just plays on a loop: no Play or Pause anywhere on it (owner, 2026-11-30).
+    await expect(main.locator('section').first().getByRole('button')).toHaveCount(0)
+    await expect(main.getByRole('button', { name: /the clip of the party room/ })).toHaveCount(0)
 
-    // The shelf: five games, each card to its own page, "Playable" only on a game that is live.
+    // The shelf: five games, each card to its own page and its code, "Playable" only on a game that is live.
     const shelf = page.locator('#games')
     for (const g of N8GAMES_GAMES) {
       const card = shelf.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3, name: g.name, exact: true }) })
       await expect(card.getByText(g.play.live ? 'Playable' : 'Coming soon', { exact: true })).toBeVisible()
       await expect(card.getByText(g.play.live ? 'Coming soon' : 'Playable', { exact: true })).toHaveCount(0)
+      await expect(card.getByText(g.card.meta, { exact: true })).toBeVisible()
       await expect(card.getByRole('link', { name: madeLink(g.name) })).toHaveAttribute('href', gamePage(g.slug))
+      await expect(card.getByRole('link', { name: `The code for ${g.name} on GitHub (opens in a new tab)` })).toHaveAttribute('href', g.code!)
     }
+    // The code: each game's folder in the party games repo; Cork & Bell's own repo until it moves.
+    for (const [name, href] of [
+      ['Cork & Bell', 'https://github.com/n8watkins/cork-and-bell'],
+      ['Hot Potato', 'https://github.com/n8watkins/n8-party-games/tree/main/games/hot-potato'],
+      ['Who Am I?', 'https://github.com/n8watkins/n8-party-games/tree/main/games/who-am-i'],
+      ['Tin Derby', 'https://github.com/n8watkins/n8-party-games/tree/main/games/tin-derby'],
+      ['Paper Masks', 'https://github.com/n8watkins/n8-party-games/tree/main/games/paper-masks'],
+    ]) {
+      await expect(shelf.getByRole('link', { name: `The code for ${name} on GitHub (opens in a new tab)` })).toHaveAttribute('href', href)
+    }
+    await expect(shelf.getByText('1 to 8 players, one phone passed round', { exact: true })).toBeVisible()
+    await expect(main).not.toContainText('2 to 8')
+
+    // New in the room: the robot's and the slime's own moves, live, and the seven live rooms.
+    const fresh = page.locator('#new')
+    await expect(fresh.getByRole('heading', { level: 3, name: MOVES.title })).toBeVisible()
+    await expect(fresh.getByText('In the room now', { exact: true })).toBeVisible()
+    for (const m of MOVES.moves) await expect(fresh.getByText(m.line, { exact: true })).toBeAttached()
+    const rooms = fresh.getByRole('article').filter({ has: page.getByRole('heading', { name: ROOMS.title }) })
+    await expect(rooms.getByText('Live', { exact: true })).toBeVisible()
+    await expect(rooms.getByRole('listitem')).toHaveCount(7)
+    await expect(rooms.locator('figcaption')).toHaveText(['The bar', 'The star lounge', 'The arcade', 'The campfire', 'The rooftop', 'The studio', 'The pier fair'])
+    // Where this is going: only what is still to come, marked as planned.
+    await expect(main).not.toContainText('Coming next')
+    await expect(main).not.toContainText('until its own move comes')
+    const next = main.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Where this is going' }) })
+    await expect(next.getByText('Planned', { exact: true })).toHaveCount(2)
+    await expect(next.locator('figcaption')).toHaveText(NEXT.rooms.images.map((r) => r.caption))
 
     // Make a game: the README, not setup steps.
     await expect(main.getByRole('link', { name: /Read the README/ })).toHaveAttribute('href', 'https://github.com/n8watkins/n8-party-games#how-a-game-gets-in')
 
-    // Thanks: Nick Saraev as the repository credits him, with his links, and the sounds.
-    await expect(main).toContainText('This project is not affiliated with Nick Saraev or endorsed by him.')
-    await expect(main.getByRole('heading', { level: 3, name: 'Nick Saraev' }).locator('xpath=..').locator('img')).toBeVisible()
-    for (const href of ['https://www.youtube.com/@nicksaraev', 'https://www.youtube.com/watch?v=wpFw66kKixU', 'https://www.youtube.com/watch?v=5mA9Hab09Do', 'https://www.skool.com/maker-zero/about']) {
-      await expect(main.locator(`a[href="${href}"]`)).toHaveCount(1)
-    }
+    // Thanks: inspired by Nick Saraev, with his picture, his channel, both videos and Maker Zero, and the sounds.
+    await expectNickCredit(main)
     await expect(main.locator('a[href="https://kenney.nl/assets/interface-sounds"]')).toHaveCount(1)
     await main.getByText('Show all sound credits').click()
     await expect(main.locator('a[href^="https://freesound.org/people/"]')).toHaveCount(19)
@@ -111,7 +156,8 @@ test.describe('the n8games page', () => {
       await tabs.nth(2).hover()
       await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true')
       await expect(page.locator('#piece-panel')).toContainText('From the real room')
-      await expect(page.getByText('In the room now: it kicks like the pawn until its own move comes.')).toBeVisible()
+      // The robot's own move, live (no more "until its own move comes").
+      await expect(page.getByText(PIECES[2].line, { exact: true })).toBeVisible()
       await page.waitForTimeout(6_500)
       await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true')
       await expectPlaying(page, '#piece-panel video[data-on="true"]')
@@ -204,7 +250,7 @@ test.describe('the game pages', () => {
         await expect(main.getByRole('heading', { level: 3, name: c.heading })).toBeVisible()
         for (const l of c.links) await expect(main.locator(`a[href="${l.href}"]`).first()).toBeAttached()
       }
-      if (g.credits.some((c) => c.heading === 'Nick Saraev')) await expect(main).toContainText('This project is not affiliated with Nick Saraev or endorsed by him.')
+      if (g.credits.some((c) => c.avatar === 'nick')) await expectNickCredit(main)
       for (const c of g.credits.filter((c) => c.avatar)) await expect(main.getByRole('heading', { level: 3, name: c.heading }).locator('xpath=..').locator('img')).toBeVisible()
 
       // The pictures load, with their words.
@@ -296,13 +342,32 @@ test('on a phone the heaviest clips play their smaller phone encode', async ({ p
   }
 })
 
-test('on a phone the hero clip\'s Pause sits under the clip, not over it', async ({ page }) => {
+test('on a phone a game clip\'s Pause sits under the clip, not over it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(N8GAMES_PAGE)
-  const clip = page.getByRole('main').locator('section').first().locator('video:visible')
-  const pause = page.getByRole('button', { name: 'Pause the clip of the party room' }).locator('visible=true')
+  const g = N8GAMES_GAMES[0]
+  await page.goto(gamePage(g.slug))
+  const clip = page.locator(`video${hashedMediaSelector('poster', g.clip.poster)}`)
+  const pause = page.getByRole('button', { name: `Pause the clip of ${g.name}` }).locator('visible=true')
+  await expect(pause).toBeVisible()
   const [v, b] = [await clip.boundingBox(), await pause.boundingBox()]
   expect(b!.y).toBeGreaterThanOrEqual(v!.y + v!.height)
+})
+
+test('on a phone the real room just loops with no button, and with reduced motion it is its still', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(N8GAMES_PAGE)
+  const hero = page.getByRole('main').locator('section').first()
+  const clip = hero.locator('video:visible')
+  await expectPlaying(page, `video${hashedMediaSelector('poster', HERO.clip.tall.poster)}`)
+  expect(await clip.evaluate((v: HTMLVideoElement) => v.muted && v.loop && v.hasAttribute('playsinline'))).toBe(true)
+  await expect(hero.getByRole('button')).toHaveCount(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await page.waitForTimeout(1_500)
+  await expect(clip).toHaveAttribute('poster', hashedMedia(HERO.clip.tall.poster))
+  expect(await clip.evaluate((v: HTMLVideoElement) => v.paused && v.currentTime === 0)).toBe(true)
+  await expect(hero.getByRole('button')).toHaveCount(0)
 })
 
 for (const width of [390, 1280]) {
