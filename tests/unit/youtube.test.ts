@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseYouTubeId, youTubeEmbedUrl } from '@/lib/youtube'
+import { parseYouTubeId, youTubeEmbedUrl, youTubeCommand, youTubePlayerState } from '@/lib/youtube'
 
 const ID = 'vBDP--QD_Og'
 
@@ -46,10 +46,30 @@ describe('youTubeEmbedUrl', () => {
     expect(youTubeEmbedUrl(ID)).toBe(`https://www.youtube-nocookie.com/embed/${ID}`)
   })
 
-  it('adds muted, looping, inline autoplay (loop needs playlist=<id>) only when asked', () => {
+  it('adds muted, looping, inline mode with the player API (loop needs playlist=<id>) only when asked, never autoplay=1', () => {
     expect(youTubeEmbedUrl(ID, { autoplay: false })).toBe(`https://www.youtube-nocookie.com/embed/${ID}`)
     expect(youTubeEmbedUrl(ID, { autoplay: true })).toBe(
-      `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1&mute=1&loop=1&playlist=${ID}&playsinline=1`,
+      `https://www.youtube-nocookie.com/embed/${ID}?mute=1&loop=1&playlist=${ID}&playsinline=1&enablejsapi=1`,
     )
+  })
+})
+
+describe('youTubeCommand and youTubePlayerState', () => {
+  it('builds the postMessage commands', () => {
+    expect(JSON.parse(youTubeCommand('playVideo'))).toEqual({ event: 'command', func: 'playVideo', args: [] })
+    expect(JSON.parse(youTubeCommand('pauseVideo')).func).toBe('pauseVideo')
+  })
+
+  it.each([
+    [JSON.stringify({ event: 'infoDelivery', info: { playerState: 1 } }), 1],
+    [JSON.stringify({ event: 'infoDelivery', info: { playerState: 2 } }), 2],
+    [JSON.stringify({ event: 'onStateChange', info: 1 }), 1],
+    [JSON.stringify({ event: 'infoDelivery', info: { currentTime: 3 } }), null],
+    [JSON.stringify({ event: 'onReady' }), null],
+    ['not json', null],
+    [42, null],
+    [null, null],
+  ])('reads the player state from %j', (data, expected) => {
+    expect(youTubePlayerState(data)).toBe(expected)
   })
 })
