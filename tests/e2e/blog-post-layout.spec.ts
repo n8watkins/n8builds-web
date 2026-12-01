@@ -1,9 +1,9 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
 
 /**
- * The unlisted preview of the new post layout (/blog/preview-layout/[slug]):
- * contents rail, subscribe rail, copy-link on headings. Out of search engines,
- * the sitemap and the feed; the real post page is unchanged.
+ * The post page layout: contents rail (1024px and up), subscribe rail (1280px
+ * and up), inline contents on a phone, copy-link on headings, and the
+ * previous and next pager.
  */
 
 async function postSlugs(request: APIRequestContext): Promise<string[]> {
@@ -16,26 +16,25 @@ async function postSlugs(request: APIRequestContext): Promise<string[]> {
 /** The first post whose body has headings, so the contents list is there. */
 async function slugWithHeadings(request: APIRequestContext): Promise<string> {
   for (const slug of await postSlugs(request)) {
-    const html = await (await request.get(`/blog/preview-layout/${slug}`)).text()
+    const html = await (await request.get(`/blog/${slug}`)).text()
     if (/aria-label="On this page"/.test(html)) return slug
   }
   test.skip(true, 'no post has two or more headings')
   return ''
 }
 
-test('the preview stays out of search engines, the sitemap and the feed', async ({ request }) => {
+test('the old preview address is gone and posts are indexable', async ({ request }) => {
   const [slug] = await postSlugs(request)
-  const html = await (await request.get(`/blog/preview-layout/${slug}`)).text()
-  expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/)
-  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('preview-layout')
-  expect(await (await request.get('/blog/rss.xml')).text()).not.toContain('preview-layout')
-  expect(await (await request.get('/blog')).text()).not.toContain('preview-layout')
+  expect((await request.get(`/blog/preview-layout/${slug}`)).status()).toBe(404)
+  const html = await (await request.get(`/blog/${slug}`)).text()
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/)
+  expect(html).not.toContain('Layout preview')
 })
 
 test('the contents list jumps to a section and follows the reader', async ({ page, request }) => {
   const slug = await slugWithHeadings(request)
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(`/blog/preview-layout/${slug}`)
+  await page.goto(`/blog/${slug}`)
   const rail = page.locator('aside nav[aria-label="On this page"]')
   const links = rail.getByRole('link')
   expect(await links.count()).toBeGreaterThanOrEqual(2)
@@ -53,11 +52,45 @@ test('the contents list jumps to a section and follows the reader', async ({ pag
   expect(railBox!.x + railBox!.width).toBeLessThanOrEqual(box!.x)
 })
 
+test('from 1280px the subscribe rail sits right of the post; at 1024px it is hidden', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(`/blog/${slug}`)
+  const rail = page.getByRole('complementary', { name: 'Subscribe and follow' })
+  await expect(rail).toBeVisible()
+  const box = await page.locator('#post-article').boundingBox()
+  const railBox = await rail.boundingBox()
+  expect(railBox!.x).toBeGreaterThanOrEqual(box!.x + box!.width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await expect(rail).toBeHidden()
+})
+
+test('the pager links to the neighbouring notes under /blog', async ({ page, request }) => {
+  const slugs = await postSlugs(request)
+  test.skip(slugs.length < 2, 'needs two posts')
+  let found = false
+  for (const slug of slugs) {
+    await page.goto(`/blog/${slug}`)
+    const pager = page.getByRole('navigation', { name: 'More notes in order' })
+    if (!(await pager.count())) continue
+    found = true
+    const hrefs = await pager.getByRole('link').evaluateAll((els) => els.map((e) => e.getAttribute('href')))
+    expect(hrefs.length).toBeGreaterThan(0)
+    for (const href of hrefs) expect(href).toMatch(/^\/blog\/[a-z0-9-]+$/)
+    await pager.getByRole('link').first().click()
+    await expect(page).toHaveURL(new RegExp(`${hrefs[0]}$`))
+    break
+  }
+  expect(found, 'some post has a previous or next note').toBe(true)
+})
+
 test('a heading has a copy-link button that says Copied', async ({ page, request, context, browserName }) => {
   const slug = await slugWithHeadings(request)
   if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(`/blog/preview-layout/${slug}`)
+  await page.goto(`/blog/${slug}`)
   const button = page.locator('article h2 button, article h3 button').first()
   await button.scrollIntoViewIfNeeded()
   await button.focus()
@@ -69,8 +102,9 @@ test('a heading has a copy-link button that says Copied', async ({ page, request
 test('on a phone: no rails, the contents list starts closed, nothing scrolls sideways', async ({ page, request }) => {
   const slug = await slugWithHeadings(request)
   await page.setViewportSize({ width: 360, height: 740 })
-  await page.goto(`/blog/preview-layout/${slug}`)
+  await page.goto(`/blog/${slug}`)
   await expect(page.locator('aside nav[aria-label="On this page"]')).toBeHidden()
+  await expect(page.getByRole('complementary', { name: 'Subscribe and follow' })).toBeHidden()
   const disclosure = page.locator('details', { has: page.getByText('On this page') })
   await expect(disclosure).toBeVisible()
   expect(await disclosure.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false)
