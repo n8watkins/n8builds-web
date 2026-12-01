@@ -223,6 +223,12 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   await expect(card(page).getByRole('button', { name: /^Monday, October 26:/ })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
+  // Resting on the chart's day picks it, and the list shows that day's entries after 160ms (the
+  // pages go invisible); leaving the chart puts the pages back after 320ms. A Tab pressed inside
+  // that window finds the day's one row (no page arrows) or a row that is about to be replaced,
+  // and how slow the runner is decides which (mobile-chrome on CI, 2026-12-01). So let it settle.
+  await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
+  await expect(strip(page).locator('[data-latest]')).not.toHaveClass(/invisible/)
   const order: string[] = []
   for (let i = 0; i < rowCount; i++) {
     await page.keyboard.press('Tab')
