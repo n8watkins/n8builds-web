@@ -30,8 +30,14 @@ export function parseYouTubeId(input: unknown): string | null {
   return id && ID.test(id) ? id : null
 }
 
-/** The privacy-enhanced embed address for a video id (allowed by the CSP's frame-src). */
-export const youTubeEmbedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}`
+/**
+ * The privacy-enhanced embed address for a video id (allowed by the CSP's frame-src).
+ * With `autoplay` it starts muted (browsers only allow muted autoplay), inline on
+ * phones, and loops; YouTube loops a single video only when `playlist` is its own id.
+ */
+export const youTubeEmbedUrl = (id: string, { autoplay = false }: { autoplay?: boolean } = {}) =>
+  `https://www.youtube-nocookie.com/embed/${id}` +
+  (autoplay ? `?autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1` : '')
 
 /** The public watch address for a video id. */
 export const youTubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`

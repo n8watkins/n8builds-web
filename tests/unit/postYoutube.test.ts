@@ -17,6 +17,20 @@ describe('PortableTextRenderer youtube block', () => {
     expect(html).toContain('Install it as an app')
   })
 
+  it('does not autoplay by default, and allows autoplay in the frame policy', () => {
+    const html = render({ _type: 'youtube', _key: 'v', url: 'https://youtu.be/vBDP--QD_Og' })
+    expect(html).not.toContain('autoplay=1')
+    expect(html).toContain('allow="accelerometer; autoplay;')
+  })
+
+  it('autoplays muted, looping and inline when autoplay is on, still lazy', () => {
+    const html = render({ _type: 'youtube', _key: 'v', url: 'https://youtu.be/vBDP--QD_Og', autoplay: true })
+    expect(html).toContain(
+      'src="https://www.youtube-nocookie.com/embed/vBDP--QD_Og?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=vBDP--QD_Og&amp;playsinline=1"',
+    )
+    expect(html).toContain('loading="lazy"')
+  })
+
   it('has a default title and no caption when none is given', () => {
     const html = render({ _type: 'youtube', _key: 'v', url: 'https://youtu.be/vBDP--QD_Og' })
     expect(html).toContain('title="YouTube video"')
