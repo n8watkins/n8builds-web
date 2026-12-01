@@ -1018,6 +1018,21 @@
   gap: 10px;
 }
 
+.thankHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--g-line);
+}
+
 .thank h3 {
   font: 800 24px/1.1 var(--display);
 }

@@ -11,6 +11,7 @@ import { baloo, nunito } from './fonts'
 import { YouTubeMark } from './icons'
 import LoopVideo from './LoopVideo'
 import PiecesStage from './PiecesStage'
+import { AVATARS } from './avatars'
 import styles from './n8games.module.css'
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties
@@ -217,7 +218,10 @@ export default function N8gamesPage() {
           </div>
           <div className={styles.thanks}>
             <div className={styles.thank}>
-              <h3>Nick Saraev</h3>
+              <div className={styles.thankHead}>
+                <Image className={styles.avatar} src={AVATARS[NICK.avatar]} alt="" width={48} height={48} sizes="48px" />
+                <h3>Nick Saraev</h3>
+              </div>
               <p>{NICK.body}</p>
               <div className={styles.links}>
                 {NICK.links.map((l) => (
