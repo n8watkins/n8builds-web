@@ -78,6 +78,7 @@ export const corkAndBell: N8Game = {
   credits: [
     {
       heading: 'Nick Saraev',
+      avatar: 'nick',
       body: [
         'Cork & Bell is Nick Saraev\'s idea first. It started from "The cork gallery", one of the build prompts behind his video I Threw $1000 at Fable 5.2 to Build The Coolest Demos Possible.',
         'The battle mode and all the code in the Cork & Bell repository were made for this project.',

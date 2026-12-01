@@ -124,6 +124,7 @@ export const MAKE = {
 
 /** Nick Saraev, as the party games README credits him (its "Credit" section). */
 export const NICK = {
+  avatar: 'nick' as const,
   body: 'The party games started from build prompts by Nick Saraev, published with two of his Claude Fable 5.2 videos. Each of his prompts is a single-player build; each game here takes one and remakes it for friends playing together on their phones.',
   links: [
     { label: '@nicksaraev', href: 'https://www.youtube.com/@nicksaraev', youtube: true },

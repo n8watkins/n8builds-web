@@ -12,6 +12,7 @@ import { abril, anton, baloo, bowlby, cinzel, nunito } from './fonts'
 import { BackArrow, MADE_ICONS } from './icons'
 import LoopVideo from './LoopVideo'
 import { Floaters, OutLink, StatusChip } from './N8gamesPage'
+import { AVATARS } from './avatars'
 import styles from './n8games.module.css'
 
 const vars = (v: Record<string, string | number>) => v as CSSProperties
@@ -202,7 +203,14 @@ export default function GamePage({ game }: { game: N8Game }) {
           <div className={styles.thanks}>
             {game.credits.map((c) => (
               <div key={c.heading} className={styles.thank}>
-                <h3>{c.heading}</h3>
+                {c.avatar ? (
+                  <div className={styles.thankHead}>
+                    <Image className={styles.avatar} src={AVATARS[c.avatar]} alt="" width={48} height={48} sizes="48px" />
+                    <h3>{c.heading}</h3>
+                  </div>
+                ) : (
+                  <h3>{c.heading}</h3>
+                )}
                 {c.body.map((b) => (
                   <p key={b}>{b}</p>
                 ))}

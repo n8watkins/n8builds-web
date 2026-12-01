@@ -62,6 +62,7 @@ test.describe('the n8games page', () => {
 
     // Thanks: Nick Saraev as the repository credits him, with his links, and the sounds.
     await expect(main).toContainText('This project is not affiliated with Nick Saraev or endorsed by him.')
+    await expect(main.getByRole('heading', { level: 3, name: 'Nick Saraev' }).locator('xpath=..').locator('img')).toBeVisible()
     for (const href of ['https://www.youtube.com/@nicksaraev', 'https://www.youtube.com/watch?v=wpFw66kKixU', 'https://www.youtube.com/watch?v=5mA9Hab09Do', 'https://www.skool.com/maker-zero/about']) {
       await expect(main.locator(`a[href="${href}"]`)).toHaveCount(1)
     }
@@ -204,6 +205,7 @@ test.describe('the game pages', () => {
         for (const l of c.links) await expect(main.locator(`a[href="${l.href}"]`).first()).toBeAttached()
       }
       if (g.credits.some((c) => c.heading === 'Nick Saraev')) await expect(main).toContainText('This project is not affiliated with Nick Saraev or endorsed by him.')
+      for (const c of g.credits.filter((c) => c.avatar)) await expect(main.getByRole('heading', { level: 3, name: c.heading }).locator('xpath=..').locator('img')).toBeVisible()
 
       // The pictures load, with their words.
       for (const p of g.pictures) {

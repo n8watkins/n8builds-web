@@ -8,6 +8,9 @@
  * that into a content-hashed URL); only `share` is a file in public/.
  */
 
+/** The people who have a picture beside their credit (components/builds/n8games/avatars.ts). */
+export type AvatarKey = 'nick'
+
 /** The icons a "How it's made" item can carry (components/builds/n8games/icons.tsx). */
 export type MadeIcon =
   | 'camera'
@@ -106,6 +109,8 @@ export interface N8Game {
   madeFrom: { label: string; href?: string }
   credits: {
     heading: string
+    /** A small round picture beside the heading: a key of AVATARS (components/builds/n8games/avatars.ts). */
+    avatar?: AvatarKey
     body: string[]
     links: GameLink[]
     fine: string[]

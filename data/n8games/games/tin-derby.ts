@@ -80,6 +80,7 @@ export const tinDerby: N8Game = {
   credits: [
     {
       heading: 'Nick Saraev',
+      avatar: 'nick',
       body: [
         'The party games started from build prompts by Nick Saraev, published with two of his Claude Fable 5.2 videos. Each of his prompts is a single-player build; each game here takes one and remakes it for friends playing together on their phones.',
         'Tin Derby starts from his "Wind-up derby" prompt, from 13 INSANE Things You Can Build w/ Claude Fable 5.2.',
