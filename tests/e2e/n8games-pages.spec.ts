@@ -77,9 +77,9 @@ test.describe('the n8games page', () => {
       await expect(card.getByRole('link', { name: madeLink(g.name) })).toHaveAttribute('href', gamePage(g.slug))
       await expect(card.getByRole('link', { name: `The code for ${g.name} on GitHub (opens in a new tab)` })).toHaveAttribute('href', g.code!)
     }
-    // The code: each game's folder in the party games repo; Cork & Bell's own repo until it moves.
+    // The code: each game's folder in the party games repo.
     for (const [name, href] of [
-      ['Cork & Bell', 'https://github.com/n8watkins/cork-and-bell'],
+      ['Cork & Bell', 'https://github.com/n8watkins/n8-party-games/tree/main/games/cork-and-bell'],
       ['Hot Potato', 'https://github.com/n8watkins/n8-party-games/tree/main/games/hot-potato'],
       ['Who Am I?', 'https://github.com/n8watkins/n8-party-games/tree/main/games/who-am-i'],
       ['Tin Derby', 'https://github.com/n8watkins/n8-party-games/tree/main/games/tin-derby'],
