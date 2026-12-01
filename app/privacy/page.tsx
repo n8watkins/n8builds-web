@@ -163,7 +163,7 @@ export default function PrivacyPolicy() {
                   <li>
                     <span className="text-slate-100">IP addresses.</span> Your IP address is used to
                     limit how often one connection can start or join a party and post a score. It
-                    also appears in the host&rsquo;s request logs, which are kept for about 7 days.
+                    also appears in the host&rsquo;s request logs, which are kept for a few days.
                   </li>
                   <li>
                     <span className="text-slate-100">Bot check.</span> Starting a party runs
@@ -184,8 +184,8 @@ export default function PrivacyPolicy() {
                     receives and keeps no audio.
                   </li>
                   <li>
-                    <span className="text-slate-100">Settings.</span> Sound and similar settings are
-                    kept only in your browser.
+                    <span className="text-slate-100">Settings.</span> Your nickname, sound and similar
+                    settings are remembered only in your browser.
                   </li>
                 </ul>
               </section>
