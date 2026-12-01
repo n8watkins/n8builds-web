@@ -766,3 +766,11 @@ Where these conflict with an older entry above, these win; the older entries are
   The preview route `/blog/preview-layout/<slug>` is gone (it now 404s).
   The real page kept its metadata, Open Graph and canonical, JSON-LD, reading time, and draft-preview banner.
   The cover on a post page hides its topic chip (the topics are listed right above it); blog cards still show it.
+
+- **The homepage build log loads an earlier month's updates when asked** (owner asked for the build log to be made more efficient, 2026-12-01).
+  The homepage's component payload carried every month's rows, rendered (about 250 rows, most of its weight in production), and every other page prefetched that payload through the logo, although the card shows only the current month until the visitor goes back.
+  Now the page carries each month's card (its figures and a bar per day, so the arrows know which months exist) and only the first month's rows, as compact data drawn by the same row (`components/log/LogRowView.tsx`, from `lib/log-row.ts`).
+  An earlier month's rows come from `/api/build-log/<month>` (`YYYY-MM`, or `recent`), a static answer regenerated every six hours like the page (`lib/log-months.ts`).
+  They are fetched ahead so a switch still feels instant: when a month arrow is pointed at, touched or focused, and after each move the next month the same way.
+  While a month loads the list keeps its height, with placeholders after a quarter second; if it fails it says so with a Try again (going to the month again also tries again).
+  The older months' rows were never links in the server HTML (only the month on screen was mounted), so crawlers lose nothing: /builds has the whole feed, every build's page is linked there and in the sitemap.

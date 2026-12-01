@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
-import { ReleaseBadge } from '@/components/log/LogEntryItem'
+import { ReleaseBadge } from '@/components/log/ReleaseBadge'
 import type { LogRowData } from '@/lib/log-row'
 
 // One compact row of the build log, drawn from its data (lib/log-row.ts): the

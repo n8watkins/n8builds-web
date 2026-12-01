@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
+import { ReleaseBadge } from '@/components/log/ReleaseBadge'
 import { RELEASE_NOTES_SHOWN } from '@/lib/build-log-display'
 import type { HighlightKind, LogEntry, ReleaseSection } from '@/lib/build-log'
 
@@ -215,15 +216,6 @@ export default function LogEntryItem({
         </div>
       )}
     </li>
-  )
-}
-
-/** "Release", beside a release's build and date: the same small badge on /builds, build pages and the homepage. */
-export function ReleaseBadge() {
-  return (
-    <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-px font-mono text-[0.6rem] font-bold tracking-wider text-cyan-300 uppercase">
-      Release
-    </span>
   )
 }
 
