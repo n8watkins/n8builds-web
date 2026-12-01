@@ -55,9 +55,12 @@ This was needed on 2026-11-30: the secret had never been set on the Worker, so n
 A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url`, `caption` and `autoplay`), added in the Studio next to text and images.
 The site reads the video id from a watch, youtu.be, embed or shorts link (`lib/youtube.ts`) and shows the privacy-enhanced player from `youtube-nocookie.com`.
 A link that is not a YouTube video renders nothing.
-"Autoplay, muted and looping" (`autoplay`, off by default) adds `autoplay=1&mute=1&loop=1&playlist=<id>&playsinline=1` to the embed address.
+"Autoplay, muted and looping" (`autoplay`, off by default) adds `mute=1&loop=1&playlist=<id>&playsinline=1&enablejsapi=1` to the embed address.
+The address has no `autoplay=1`: the video plays only while at least half of it is in view.
+It starts, pauses when it leaves the screen and resumes when it returns, through YouTube's postMessage commands (`components/blog/youtube-embed.tsx`), with no YouTube script on the page.
+With reduced motion switched on in the reader's system, it does not play at all.
 YouTube loops a single video only when `playlist` is its own id, and browsers only autoplay muted video.
-The player stays lazy-loaded, so it starts when the reader scrolls near it, and the frame's `allow` list includes `autoplay`.
+The player stays lazy-loaded, and the frame's `allow` list includes `autoplay`.
 The feed (`/blog/rss.xml`) shows the block as a plain link to the watch page, because feed readers drop iframes, with or without autoplay.
 The Content Security Policy already allows that frame origin (`LIVE_PLAYERS` in `lib/security/headers.mjs`), shared with the live player.
 
@@ -74,6 +77,11 @@ The date has no clock time, because the server does not know the reader's time z
 "Hide photos and video" (`hideMedia`, off by default) shows only the text of the post and of the quoted post.
 With it off, photos show, and a video shows as its poster with a duration pill; it does not play on the page and links to X.
 A link that is not a post renders nothing.
+"Show as" (`variant`, `card` by default) can be `comment`, for a post cited as a reaction to the block above it.
+A comment shows only the author's avatar, name, verified badge, handle and own words, with likes and replies, and one small X mark.
+It has no quoted post, no photos or video, no date and no caption, and "Hide photos and video" has nothing left to hide.
+Consecutive comment blocks render as one thread under a "Comments from X" label (`groupTweetComments` in `lib/tweet.ts`), and each still links to its post on X.
+X's public data cuts long posts off mid-sentence and flags them with `note_tweet`; the shown text then ends with an ellipsis.
 A post that cannot be loaded (deleted, protected, endpoint down or slow) shows a plain link to it, using the caption as the link text.
 The feed (`/blog/rss.xml`) shows the block as a plain link to the post.
 The Content Security Policy allows only what the card needs: images from `pbs.twimg.com` (avatars, photos, video posters) (`X_MEDIA` in `lib/security/headers.mjs`).

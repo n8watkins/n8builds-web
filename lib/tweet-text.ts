@@ -29,6 +29,7 @@ export function tweetSegments(
   range: Indices | undefined,
   entities: Entities | undefined,
   quotedId?: string,
+  truncated = false,
 ): TextSegment[] {
   const chars = Array.from(text)
   const [start, end] = range ?? [0, chars.length]
@@ -60,8 +61,24 @@ export function tweetSegments(
   push(chars.slice(at, end).join(''), false)
   const last = out[out.length - 1]
   if (last) last.text = last.text.trimEnd()
-  return out.filter((s) => s.text)
+  const shown = out.filter((s) => s.text)
+  // A cut-off long post ends with an ellipsis, so it does not read as a finished sentence.
+  if (truncated && shown.length) {
+    const tail = shown[shown.length - 1]
+    if (tail.link) shown.push({ text: TRUNCATION_MARK, link: false })
+    else tail.text += TRUNCATION_MARK
+  }
+  return shown
 }
+
+export const TRUNCATION_MARK = '\u2026'
+
+/**
+ * Whether X's public data cut the post short. The syndication payload carries
+ * the first ~280 characters of a long post and flags the rest with `note_tweet`
+ * (an id only, with no text), so that flag is the signal.
+ */
+export const isTruncated = (tweet: { note_tweet?: unknown }): boolean => Boolean(tweet.note_tweet)
 
 /** 4421 becomes "4.4K", 1532 "1.5K", 212 "212", 2100000 "2.1M" (X's short form). */
 export function formatCount(n: number): string {

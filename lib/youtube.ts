@@ -32,12 +32,41 @@ export function parseYouTubeId(input: unknown): string | null {
 
 /**
  * The privacy-enhanced embed address for a video id (allowed by the CSP's frame-src).
- * With `autoplay` it starts muted (browsers only allow muted autoplay), inline on
- * phones, and loops; YouTube loops a single video only when `playlist` is its own id.
+ * With `autoplay` the video is muted (browsers only allow muted autoplay), inline on
+ * phones, and loops (YouTube loops a single video only when `playlist` is its own id).
+ * It does not carry `autoplay=1`: the page starts and pauses it through YouTube's
+ * postMessage API (`enablejsapi=1`) while it is in view (components/blog/youtube-embed.tsx),
+ * so it never starts before the reader sees it.
  */
 export const youTubeEmbedUrl = (id: string, { autoplay = false }: { autoplay?: boolean } = {}) =>
   `https://www.youtube-nocookie.com/embed/${id}` +
-  (autoplay ? `?autoplay=1&mute=1&loop=1&playlist=${id}&playsinline=1` : '')
+  (autoplay ? `?mute=1&loop=1&playlist=${id}&playsinline=1&enablejsapi=1` : '')
+
+/** The postMessage command YouTube's embedded player understands, without its script tag. */
+export const youTubeCommand = (func: 'playVideo' | 'pauseVideo') => JSON.stringify({ event: 'command', func, args: [] })
+
+/** The handshake that makes the player post its state back (`infoDelivery`) to the page. */
+export const YOUTUBE_LISTENING = JSON.stringify({ event: 'listening', id: 1, channel: 'widget' })
+
+/** The player state in a message from the embed (1 playing, 2 paused), or null for any other message. */
+export function youTubePlayerState(data: unknown): number | null {
+  let msg: unknown = data
+  if (typeof data === 'string') {
+    try {
+      msg = JSON.parse(data)
+    } catch {
+      return null
+    }
+  }
+  if (!msg || typeof msg !== 'object') return null
+  const m = msg as { event?: unknown; info?: unknown }
+  if (m.event === 'onStateChange' && typeof m.info === 'number') return m.info
+  if (m.event === 'infoDelivery' && m.info && typeof m.info === 'object') {
+    const state = (m.info as { playerState?: unknown }).playerState
+    return typeof state === 'number' ? state : null
+  }
+  return null
+}
 
 /** The public watch address for a video id. */
 export const youTubeWatchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`

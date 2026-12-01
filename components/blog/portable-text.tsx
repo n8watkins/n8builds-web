@@ -1,8 +1,9 @@
 import type { ComponentType } from 'react'
 import { PortableText } from '@portabletext/react'
-import { TweetCard } from '@/components/blog/tweet-card'
+import { TweetCard, TweetThread } from '@/components/blog/tweet-card'
+import { AutoplayYouTube } from '@/components/blog/youtube-embed'
 import { withHeadingIds } from '@/lib/blog-toc'
-import { parseTweet } from '@/lib/tweet'
+import { groupTweetComments, parseTweet } from '@/lib/tweet'
 import { parseYouTubeId, youTubeEmbedUrl } from '@/lib/youtube'
 
 /** A button after a heading's text that links to that section (the preview layout's copy-link). */
@@ -60,18 +61,24 @@ const components = {
       const id = parseYouTubeId(value?.url)
       if (!id) return null
       const caption: string = value?.caption?.trim?.() ?? ''
+      const title = caption ? `YouTube video: ${caption}` : 'YouTube video'
       return (
         <figure className="my-7 overflow-hidden rounded-xl border border-white/8">
           <div className="aspect-video w-full bg-black">
-            <iframe
-              src={youTubeEmbedUrl(id, { autoplay: value?.autoplay === true })}
-              title={caption ? `YouTube video: ${caption}` : 'YouTube video'}
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-              className="h-full w-full border-0"
-            />
+            {value?.autoplay === true ? (
+              // Plays only while in view (and never under reduced motion).
+              <AutoplayYouTube src={youTubeEmbedUrl(id, { autoplay: true })} title={title} />
+            ) : (
+              <iframe
+                src={youTubeEmbedUrl(id)}
+                title={title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            )}
           </div>
           {caption && (
             <figcaption className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450">{caption}</figcaption>
@@ -84,8 +91,12 @@ const components = {
     tweet: ({ value }: any) => {
       const post = parseTweet(value?.url)
       if (!post) return null
+      // A comment on the block above (normally folded into a thread first, see below).
+      if (value?.variant === 'comment') return <TweetThread posts={[post]} />
       return <TweetCard id={post.id} url={post.url} caption={value?.caption?.trim?.() ?? ''} hideMedia={value?.hideMedia === true} />
     },
+    // Consecutive `comment` posts, folded into one block by groupTweetComments.
+    tweetThread: ({ value }: any) => <TweetThread posts={value.posts} />,
   },
   block: {
     normal: ({ children }: any) => (
@@ -145,5 +156,5 @@ export function PortableTextRenderer({ value, headingAnchor }: { value: any[]; h
         },
       }
     : components
-  return <PortableText value={withHeadingIds(value)} components={withAnchors} />
+  return <PortableText value={groupTweetComments(withHeadingIds(value))} components={withAnchors} />
 }
