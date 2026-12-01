@@ -104,16 +104,20 @@ export default function BuildLogMonths({
   /** The card's picked day right now, and whether the pointer is on the day's list (to open a row). */
   const picked = useRef<string | null>(null)
   const onList = useRef(false)
+  /** The pointer is over the build log (a mouse or a finger): only then does a sweep need the list to wait. */
+  const pointerIn = useRef(false)
   const schedule = (day: string | null) => {
     clearTimeout(follow.current)
-    follow.current = setTimeout(
-      () => {
-        // A pointer that has left the chart for the day's list keeps the day showing.
-        if (!day && onList.current) return
-        setShownDay(day)
-      },
-      day ? FOLLOW_MS : RETURN_MS
-    )
+    const apply = () => {
+      // A pointer that has left the chart for the day's list keeps the day showing.
+      if (!day && onList.current) return
+      setShownDay(day)
+    }
+    // Keyboard focus leaving the chart puts the latest changes back at once: they are
+    // where the next Tab goes, and a row focused in the day's list would be pulled out
+    // from under the visitor when it went back after RETURN_MS.
+    if (!day && !pointerIn.current) return apply()
+    follow.current = setTimeout(apply, day ? FOLLOW_MS : RETURN_MS)
   }
   const onDay = (day: string | null) => {
     picked.current = day
@@ -133,6 +137,8 @@ export default function BuildLogMonths({
         aside ? 'lg:grid-cols-[17rem_minmax(0,1fr)_17rem]' : ''
       }`}
       data-log-months={months.length}
+      onPointerEnter={() => (pointerIn.current = true)}
+      onPointerLeave={() => (pointerIn.current = false)}
     >
       <div
         className="flex flex-col border-b border-white/8 md:border-r md:border-b-0"
