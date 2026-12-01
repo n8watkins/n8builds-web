@@ -251,6 +251,23 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   expect(ring).not.toBe('none')
 })
 
+test('tabbing off a day the list followed puts the latest changes back at once', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.goto('/')
+  await strip(page).scrollIntoViewIfNeeded()
+  await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+  const day = card(page).getByRole('button', { name: /^Monday, October 26:/ })
+  await day.focus()
+  // Resting on the day long enough makes the list show that day's entries instead.
+  await expect(strip(page).locator('[data-day-rows]')).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
+  // The next Tab goes to the latest changes' first row, not into the day's entries (which would
+  // vanish from under focus a moment later, or leave focus on nothing).
+  await page.keyboard.press('Tab')
+  await expect(strip(page).locator('[data-latest] a:focus')).toHaveCount(1)
+  await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
+})
+
 test('phones show three updates at a time too, with the date on the name line', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
