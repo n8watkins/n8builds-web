@@ -23,6 +23,7 @@ export default function CoverBanner({
   priority = false,
   className = 'aspect-video',
   bare = false,
+  hideTopic = false,
   sizes = '(max-width: 768px) 100vw, 800px',
 }: {
   coverUrl?: string
@@ -33,9 +34,12 @@ export default function CoverBanner({
   className?: string
   /** A small thumbnail (the homepage's compact rows): the picture only, no topic chip or path. */
   bare?: boolean
+  /** No topic chip (and no fade behind it): the post page lists its topics as chips right above the cover. */
+  hideTopic?: boolean
   sizes?: string
 }) {
   const accent = coverAccent(topic, seed)
+  const showChip = !bare && !hideTopic
 
   if (coverUrl) {
     return (
@@ -48,8 +52,8 @@ export default function CoverBanner({
           sizes={sizes}
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
-        {!bare && <div className="absolute inset-0 bg-linear-to-t from-darkBlue/80 via-darkBlue/10 to-transparent" />}
-        {topic && !bare && <TopicChip topic={topic} accent={accent} />}
+        {!bare && !hideTopic && <div className="absolute inset-0 bg-linear-to-t from-darkBlue/80 via-darkBlue/10 to-transparent" />}
+        {topic && showChip && <TopicChip topic={topic} accent={accent} />}
       </div>
     )
   }
@@ -69,11 +73,11 @@ export default function CoverBanner({
       {!bare && (
         <>
           {/* Fade only the strip behind the topic chip into the card. */}
-          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-darkBlue to-transparent" />
+          {!hideTopic && <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-darkBlue to-transparent" />}
           <span className="absolute left-4 top-3 max-w-[85%] truncate font-mono text-[0.62rem] tracking-wider text-slate-300/70">
             ~/notions/{seed}.md
           </span>
-          {topic && <TopicChip topic={topic} accent={accent} />}
+          {topic && showChip && <TopicChip topic={topic} accent={accent} />}
         </>
       )}
     </div>
