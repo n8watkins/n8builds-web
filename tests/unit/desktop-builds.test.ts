@@ -34,15 +34,16 @@ describe('the desktop builds', () => {
     }
   })
 
-  it("says Pulse is Windows only, made for Mac and Linux on request, with no request link until the form exists", () => {
+  it("says Pulse is Windows only, made for Mac and Linux on request, with the request going to a new GitHub issue", () => {
     const a = getBuild('pulse')!.availableOn!
     expect(a.windows.works).toBe(true)
     for (const os of [a.mac, a.linux]) {
       expect(os.works).toBe(false)
       expect(os.text).toBe('Not available. Mac and Linux versions are made on request.')
     }
-    // TODO (owner): when the request form exists, this gets an href; until then nothing may link to a form that isn't there.
-    expect(a.request?.href).toBeUndefined()
+    // Owner, 2026-11-30: requests are GitHub issues.
+    expect(a.request?.text).toBe('Request a Mac or Linux version on GitHub')
+    expect(a.request?.href).toBe('https://github.com/n8watkins/pulse/issues/new?title=Request%3A%20Pulse%20for%20macOS%2FLinux')
   })
 
   it('says Traybay works on Windows under its old name, and is planned (not available) elsewhere', () => {
@@ -62,7 +63,7 @@ describe('the desktop builds', () => {
     expect(getBuild('traybay')!.name).toBe('Traybay')
   })
 
-  it("have an icon, and Traybay's placeholder is one file", () => {
+  it("have an icon, and Traybay's is one file", () => {
     for (const slug of desktop) expect(existsSync(`public${BUILD_ICONS[slug]}`), slug).toBe(true)
     expect(BUILD_ICONS.traybay).toBe('/builds/traybay/icon.svg')
   })
