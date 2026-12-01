@@ -44,26 +44,39 @@ const components = {
     image: ({ value }: any) =>
       value?.url ? (
         <figure
-          className={`my-7 overflow-hidden rounded-xl border border-white/8 ${isPortrait(value) ? 'mx-auto w-fit max-w-full bg-white/2' : ''}`}
+          className={`my-7 overflow-hidden rounded-xl border border-white/8 ${isPortrait(value) ? 'mx-auto bg-white/2' : ''}`}
+          // A portrait picture's box is set by CSS alone (width from the capped
+          // height, then its own ratio), so it is the same size before and after
+          // the image loads in every browser.
+          style={
+            isPortrait(value)
+              ? { width: `min(100%, calc(min(70vh, 640px) * ${value.width} / ${value.height}))` }
+              : undefined
+          }
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`${value.url}?w=1400&q=80&auto=format`}
-            alt={value.alt || ''}
-            // The image's own size reserves its space, so the page doesn't
-            // jump as lazy images load while the reader scrolls.
-            width={value.width}
-            height={value.height}
-            loading="lazy"
-            className={
-              isPortrait(value)
-                ? 'mx-auto h-auto max-h-[min(70vh,640px)] w-auto max-w-full'
-                : 'h-auto w-full'
+          <div
+            style={
+              isPortrait(value) ? { aspectRatio: `${value.width} / ${value.height}` } : undefined
             }
-          />
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${value.url}?w=1400&q=80&auto=format`}
+              alt={value.alt || ''}
+              // The image's own size reserves its space, so the page doesn't
+              // jump as lazy images load while the reader scrolls.
+              width={value.width}
+              height={value.height}
+              loading="lazy"
+              className={isPortrait(value) ? 'block h-full w-full' : 'h-auto w-full'}
+            />
+          </div>
           {/* The caption repeats the alt text, so screen readers skip it. */}
           {value.alt && (
-            <figcaption aria-hidden="true" className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450">
+            <figcaption
+              aria-hidden="true"
+              className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450"
+            >
               {value.alt}
             </figcaption>
           )}
@@ -95,7 +108,9 @@ const components = {
             )}
           </div>
           {caption && (
-            <figcaption className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450">{caption}</figcaption>
+            <figcaption className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450">
+              {caption}
+            </figcaption>
           )}
         </figure>
       )
@@ -107,7 +122,14 @@ const components = {
       if (!post) return null
       // A comment on the block above (normally folded into a thread first, see below).
       if (value?.variant === 'comment') return <TweetThread posts={[post]} />
-      return <TweetCard id={post.id} url={post.url} caption={value?.caption?.trim?.() ?? ''} hideMedia={value?.hideMedia === true} />
+      return (
+        <TweetCard
+          id={post.id}
+          url={post.url}
+          caption={value?.caption?.trim?.() ?? ''}
+          hideMedia={value?.hideMedia === true}
+        />
+      )
     },
     // Consecutive `comment` posts, folded into one block by groupTweetComments.
     tweetThread: ({ value }: any) => <TweetThread posts={value.posts} />,
@@ -178,7 +200,13 @@ const components = {
   },
 }
 
-export function PortableTextRenderer({ value, headingAnchor }: { value: any[]; headingAnchor?: HeadingAnchor }) {
+export function PortableTextRenderer({
+  value,
+  headingAnchor,
+}: {
+  value: any[]
+  headingAnchor?: HeadingAnchor
+}) {
   const withAnchors = headingAnchor
     ? {
         ...components,
