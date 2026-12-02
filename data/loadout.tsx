@@ -1,19 +1,20 @@
 import type { ReactElement } from 'react'
 import Image from 'next/image'
 import type { IconType } from 'react-icons'
-import { BsOpenai } from 'react-icons/bs'
-import { FaWindows } from 'react-icons/fa6'
+// The parts' own icons (the pills, the rail, the headings) stay inline: they sit
+// above the fold on /loadout. Every other mark comes from the icon sprite, a
+// cached file, instead of repeating its path data in the page (lib/icon-sprite).
+import { LuBot, LuHeadphones, LuLayers, LuSquareTerminal, LuWorkflow, LuWrench } from 'react-icons/lu'
 import {
-  LuBot,
+  BsOpenai,
+  FaWindows,
   LuChartColumn,
   LuCircuitBoard,
   LuCpu,
   LuGlobe,
   LuHardDrive,
-  LuHeadphones,
   LuKeyRound,
   LuKeyboard,
-  LuLayers,
   LuMemoryStick,
   LuMic,
   LuNetwork,
@@ -22,13 +23,9 @@ import {
   LuGauge,
   LuShieldCheck,
   LuShip,
-  LuSquareTerminal,
   LuTag,
   LuTrees,
-  LuWorkflow,
-  LuWrench,
-} from 'react-icons/lu'
-import {
+  VscVscode,
   SiAcer,
   SiAmd,
   SiBun,
@@ -50,8 +47,7 @@ import {
   SiUbuntu,
   SiVercel,
   SiZsh,
-} from 'react-icons/si'
-import { VscVscode } from 'react-icons/vsc'
+} from '@/lib/icon-sprite/icons.generated'
 import { GgmlMark } from '@/data/stack'
 import { BUILD_ICONS } from '@/lib/build-meta'
 import type { RailPart } from '@/components/ui/SectionRail'

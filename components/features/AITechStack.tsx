@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import Marquee from '@/components/magicui/marquee'
 import StackTile from '@/components/ui/StackTile'
+import { toSprite } from '@/lib/icon-sprite/toSprite'
 import DinoEasterEgg from '@/components/features/dino/DinoEasterEgg'
 import { ai_agents, ai_tools, dev_stack, rowDuration, stackLinkHref, type AIStackItem } from '@/data/stack'
 
@@ -10,7 +11,7 @@ const tile = (tech: AIStackItem) => (
   <StackTile
     key={tech.name}
     name={tech.name}
-    icon={tech.icon}
+    icon={toSprite(tech.icon)}
     description={tech.description}
     link={tech.link && { text: tech.link.text, ...stackLinkHref(tech.link, 'n8builds') }}
   />

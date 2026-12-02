@@ -37,8 +37,6 @@ import {
   LuShieldCheck,
   LuSparkles,
   LuTag,
-} from 'react-icons/lu'
-import {
   SiCloudflare,
   SiCloudflareworkers,
   SiDrizzle,
@@ -70,7 +68,7 @@ import {
   SiTypescript,
   SiVercel,
   SiVite,
-} from 'react-icons/si'
+} from '@/lib/icon-sprite/icons.generated'
 import { GgmlMark, PiperMark } from '@/data/stack'
 
 export interface BuildStack {
