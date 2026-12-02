@@ -31,9 +31,9 @@ The site runs on Cloudflare Workers as the `n8builds-web` Worker in the owner's 
   Every new blog post is emailed once: the 15-minute cron (`*/15 * * * *`) schedules a Kit broadcast for the next weekday 7:00 AM Pacific, to the "Everything" and "n8 Notions posts" tags (`lib/newsletter/posts.ts`, `newsletter_post_emails` in `docs/DATABASE.md`).
   It needs migration `0005_newsletter_post_emails.sql` applied (`npm run db:migrate`) before the deploy that ships it; until then the cron's post run fails without sending anything.
   A refused or unanswered broadcast is logged, reported to Sentry and never retried on its own; check Kit's broadcasts before retrying one by hand.
-  **Open check, to repeat once Kit approves the account:** on 2026-12-01 a never-sent draft (`POST /v4/broadcasts` with `send_at` null) got 403 "You do not have sufficient permissions to access this resource. Please contact support."
-  The account was still awaiting Kit's approval (Kit's banner said some features were disabled), so it is not known whether the 403 comes from the pending approval or from the Free plan.
-  Until that call works, every post the cron takes is recorded as `failed` with that 403 and is not sent; after approval, repeat the draft probe (and delete the draft in Kit) before relying on the per-post email.
+  Kit refuses broadcasts (403) until it has approved the account.
+  It approved this one on 2026-12-02, and creating a broadcast through the API works on the Free plan: `scripts/kit-draft-probe.mjs` creates a never-sent draft and deletes it (201, then 204).
+  Run it again if the per-post emails start failing with 403.
   It is live only while the owner's switch is on (stored in `n8builds-waitlist`, set from the admin over the `NewsletterAdmin` RPC entrypoint) and `KIT_API_KEY` is set; otherwise every newsletter form is hidden and the waitlist keeps its own double opt-in.
   Sending from updates@n8builds.dev needs n8builds.dev verified as a sending domain in Kit (Kit shows the DNS records to add in Cloudflare).
   The footer's postal address is Kit's own (Settings, Email), so no home address is printed: https://help.kit.com/en/articles/2502494-alternatives-for-your-physical-address
