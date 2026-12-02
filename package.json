@@ -52,7 +52,7 @@
     "@sanity/preview-url-secret": "^4.1.5",
     "@sanity/webhook": "^4.0.4",
     "@sentry/nextjs": "^11.21.0",
-    "@sentry/replay": "11.10.0",
+    "@sentry/replay": "11.21.0",
     "clsx": "^2.1.1",
     "lottie-react": "^3.1.2",
     "motion": "^14.9.0",
