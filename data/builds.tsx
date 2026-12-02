@@ -433,7 +433,7 @@ export const builds: Build[] = [
     ],
     process: [
       'The contract came first, alone: specification, schemas, fixtures and a conformance kit, before any tray code, so apps such as VoiceDock could build against something fixed.',
-      'Windows came first. The host core, measurement, the hub and self-update are done; checks and opt-in setup are next, and macOS and Linux are later.',
+      'Windows came first. The host core, measurement, the hub and self-update are done; checks and opt-in setup are next.',
       'A native Windows app, built with Slint, is coming for memory: in a measurement from the repo, the window used about 5 MB native against 66 MB in today\'s app.',
       'Traybay is the new name for N8 Tray. Released builds and the repository still say N8 Tray until the rename release.',
     ],
@@ -450,18 +450,23 @@ export const builds: Build[] = [
         here: 'Traybay works here.',
       },
       mac: {
-        text: "Planned (Tauri), not available yet",
-        short: 'Planned, not available yet',
+        text: 'Not available. Mac and Linux versions are made on request.',
+        short: 'Not available',
         works: false,
-        here: 'Traybay is not available on macOS yet. A Mac version is planned.',
+        here: 'Traybay is not available on macOS. Mac and Linux versions are made on request.',
       },
       linux: {
-        text: "Planned (Tauri), not available yet",
-        short: 'Planned, not available yet',
+        text: 'Not available. Mac and Linux versions are made on request.',
+        short: 'Not available',
         works: false,
-        here: 'Traybay is not available on Linux yet. A Linux version is planned.',
+        here: 'Traybay is not available on Linux. Mac and Linux versions are made on request.',
       },
-      note: 'On Windows the native build uses much less memory. On macOS and Linux the apps will use the cross-platform version, and new features usually reach Windows first.',
+      note: 'Traybay is a Windows app. On Windows the native build, coming next, will use much less memory.',
+      // Requests are GitHub issues (owner, 2026-11-30); Traybay is Windows-only since 2026-12-01. The repo keeps its old name until the rename release.
+      request: {
+        text: 'Request a Mac or Linux version on GitHub',
+        href: 'https://github.com/n8watkins/n8tray/issues/new?title=Request%3A%20Traybay%20for%20macOS%2FLinux',
+      },
     },
   },
   {
