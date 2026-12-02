@@ -714,16 +714,19 @@ Where these conflict with an older entry above, these win; the older entries are
   Both forms keep Turnstile, the honeypot and their rate limits; past the per-address limit the answer is the same and Kit isn't called.
   The site creates one kind of broadcast only, the per-post email below; the owner writes any other broadcast in Kit.
   The old `/newsletter/confirm` and `/newsletter/unsubscribe` pages redirect to /blog, without their token.
-- **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: 9 AM Pacific).
+- **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
   Each newly published N8's Notions post becomes one Kit broadcast, with nothing for the owner to do per email (`lib/newsletter/posts.ts`).
   Kit's own RSS campaigns and sequences are paid, so the site's 15-minute cron creates the broadcast through Kit's V4 API, scheduled rather than sent at once.
-  It goes at the first 9:00 AM Pacific (`America/Los_Angeles`, daylight saving included) at least an hour after the post was published and found, any day of the week, so there is time to fix a typo or cancel it in Kit.
-  Going back to "an hour after publishing" is one constant (`SEND_LOCAL_HOUR = null`).
+  It goes at the first 7:00 AM Pacific on a weekday, Monday to Friday (`America/Los_Angeles`, daylight saving included), at least an hour after the post was published and found, so there is time to fix a typo or cancel it in Kit.
+  A post from Friday after 6:00 AM or from the weekend goes on Monday.
+  The hour, the zone and the weekdays are constants in `lib/newsletter/posts.ts`; going back to "an hour after publishing" is one of them (`SEND_LOCAL_HOUR = null`).
   It goes only to subscribers tagged "Everything" or "n8 Notions posts"; while neither tag exists in Kit, a post is skipped for good rather than sent to the whole list.
   The email is the post's title as the subject, then its cover, title, excerpt and a link to it, in Kit's default template, which adds the unsubscribe link and postal address.
   Only posts published after the feature first runs with the newsletter on are ever emailed: posts already live then, and posts published while the newsletter is off, never are.
   Each post is emailed at most once, ever: it is claimed in D1 by its Sanity id before Kit is called, so editing or republishing it sends nothing, and a failed or interrupted attempt is never retried on its own.
-  At most one broadcast per cron run and two in any 24 hours, so a bulk publish or a bug cannot flood subscribers; a post that waited more than three days is skipped.
+  At most one broadcast per cron run, two claimed in any 24 hours and two sent on any one day, so a bulk publish or a bug cannot flood subscribers.
+  Posts held over a weekend share Monday: two at most, and a third moves on to Tuesday.
+  A post that waited more than three days before the cron could take it is skipped; the three days count to when it is taken, not to when it is sent, so Monday's posts from Friday still go.
 - **The portfolio's build log card comes to n8builds.dev** (owner, 2026-11-25: "the updated build log component we have in portfolio should also be available to n8builds, both on the main page on n8builds and also on the build logs page").
   The card is one file shared byte for byte with the portfolio: `components/build-log/BuildLogCard.tsx`, its styles `components/build-log/build-log-card.css` (imported by `app/globals.css`, every class `logcard-`) and its maths `lib/monthFacts.ts`; the portfolio's `npm run check:sync` fails when the copies differ, so change them in both repos together.
   What differs per site is passed in: where the months come from (here the same months `/builds/months.json` is built from, `getLogMonths` and `lib/log-card-months.ts`, never a fetch of the site's own feed), the links along its foot, its size, and what a picked day does.

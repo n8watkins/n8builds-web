@@ -92,7 +92,7 @@
   // worker/index.js: every day, the cleanup of expired rows in both databases
   // (lib/retention.ts); every 15 minutes, the next batch of a waitlist
   // announcement (lib/announce/) and the Kit broadcast of a new blog post
-  // (lib/newsletter/posts.ts; Kit sends it at 9 AM Pacific).
+  // (lib/newsletter/posts.ts; Kit sends it at 7 AM Pacific on weekdays).
   "triggers": { "crons": ["30 3 * * *", "*/15 * * * *"] },
   "vars": {
     // Replaces VERCEL_ENV: "production" here; unset locally and in tests.

@@ -8,10 +8,12 @@ import {
   POST_TAGS,
   PostEmails,
   SEND_LOCAL_HOUR,
+  SEND_WEEKDAYS,
   SEND_ZONE,
   renderPostEmail,
   sanityPosts,
   sendAtFor,
+  sendDay,
   type NewsletterPost,
   type PostEmailRow,
 } from '@/lib/newsletter/posts'
@@ -102,33 +104,49 @@ describe('sendAtFor', () => {
   // Found by the first run after publishing (a few minutes later).
   const at = (published: string, foundAfterMs = 5 * MIN) => sendAtFor(published, new Date(Date.parse(published) + foundAfterMs)).toISOString()
 
-  it('is 9:00 AM Pacific, at least an hour after publishing, any day of the week', () => {
-    expect([SEND_LOCAL_HOUR, SEND_ZONE, MIN_GAP_MS]).toEqual([9, 'America/Los_Angeles', HOUR])
-    // December is PST (UTC-8): 9:00 PT is 17:00 UTC.
-    expect(at('2026-12-02T10:00:00.000Z')).toBe('2026-12-02T17:00:00.000Z') // 02:00 PT: that morning
-    expect(at('2026-12-02T16:30:00.000Z')).toBe('2026-12-03T17:00:00.000Z') // 08:30 PT: the next morning
-    expect(at('2026-12-02T22:00:00.000Z')).toBe('2026-12-03T17:00:00.000Z') // 14:00 PT: the next morning
-    expect(at('2026-12-05T22:00:00.000Z')).toBe('2026-12-06T17:00:00.000Z') // a Saturday: Sunday morning
-    // Exactly an hour before: that morning; a minute less: the next.
-    expect(sendAtFor('2026-12-02T16:00:00.000Z', new Date('2026-12-02T16:00:00.000Z')).toISOString()).toBe('2026-12-02T17:00:00.000Z')
-    expect(sendAtFor('2026-12-02T16:01:00.000Z', new Date('2026-12-02T16:01:00.000Z')).toISOString()).toBe('2026-12-03T17:00:00.000Z')
+  it('is 7:00 AM Pacific on a weekday, at least an hour after publishing', () => {
+    expect([SEND_LOCAL_HOUR, SEND_ZONE, SEND_WEEKDAYS, MIN_GAP_MS]).toEqual([7, 'America/Los_Angeles', [1, 2, 3, 4, 5], HOUR])
+    // December is PST (UTC-8): 7:00 PT is 15:00 UTC. 2026-12-01 is a Tuesday.
+    expect(at('2026-12-01T13:00:00.000Z')).toBe('2026-12-01T15:00:00.000Z') // Tue 05:00 PT: Tue 07:00
+    expect(at('2026-12-01T14:30:00.000Z')).toBe('2026-12-02T15:00:00.000Z') // Tue 06:30 PT: Wed 07:00
+    expect(at('2026-12-01T22:00:00.000Z')).toBe('2026-12-02T15:00:00.000Z') // Tue 14:00 PT: Wed 07:00
+    expect(at('2026-12-04T22:00:00.000Z')).toBe('2026-12-07T15:00:00.000Z') // Fri 14:00 PT: Mon 07:00
+    expect(at('2026-12-05T08:01:00.000Z')).toBe('2026-12-07T15:00:00.000Z') // Sat 00:01 PT: Mon 07:00
+    expect(at('2026-12-05T18:00:00.000Z')).toBe('2026-12-07T15:00:00.000Z') // Sat 10:00 PT: Mon 07:00
+    expect(at('2026-12-07T07:50:00.000Z')).toBe('2026-12-07T15:00:00.000Z') // Sun 23:50 PT: Mon 07:00
+    expect(at('2026-12-07T14:30:00.000Z')).toBe('2026-12-08T15:00:00.000Z') // Mon 06:30 PT: Tue 07:00
+    // Exactly an hour before: that morning; a minute less: the next weekday.
+    expect(sendAtFor('2026-12-04T14:00:00.000Z', new Date('2026-12-04T14:00:00.000Z')).toISOString()).toBe('2026-12-04T15:00:00.000Z')
+    expect(sendAtFor('2026-12-04T14:01:00.000Z', new Date('2026-12-04T14:01:00.000Z')).toISOString()).toBe('2026-12-07T15:00:00.000Z')
   })
 
   it('counts from now when the post was found late, or is dated earlier', () => {
-    // Published 01:00 PT, found at 08:30 PT: not that morning, the next.
-    expect(sendAtFor('2026-12-02T09:00:00.000Z', new Date('2026-12-02T16:30:00.000Z')).toISOString()).toBe('2026-12-03T17:00:00.000Z')
-    expect(sendAtFor('not a date', new Date('2026-12-02T10:00:00.000Z')).toISOString()).toBe('2026-12-02T17:00:00.000Z')
+    // Published Tue 01:00 PT, found at 06:30 PT: not that morning, the next.
+    expect(sendAtFor('2026-12-01T09:00:00.000Z', new Date('2026-12-01T14:30:00.000Z')).toISOString()).toBe('2026-12-02T15:00:00.000Z')
+    expect(sendAtFor('not a date', new Date('2026-12-02T10:00:00.000Z')).toISOString()).toBe('2026-12-02T15:00:00.000Z')
   })
 
   it('follows daylight saving', () => {
-    // July is PDT (UTC-7): 9:00 PT is 16:00 UTC.
-    expect(at('2026-07-01T09:00:00.000Z')).toBe('2026-07-01T16:00:00.000Z')
-    // Spring forward (Sunday 2027-03-14): a post on Saturday afternoon PST goes at 9:00 PDT.
-    expect(at('2027-03-13T22:00:00.000Z')).toBe('2027-03-14T16:00:00.000Z')
-    // Fall back (Sunday 2026-11-01): Saturday afternoon PDT, 9:00 PST on Sunday.
-    expect(at('2026-10-31T21:00:00.000Z')).toBe('2026-11-01T17:00:00.000Z')
+    // July is PDT (UTC-7): 7:00 PT is 14:00 UTC (Wednesday 2026-07-01).
+    expect(at('2026-07-01T12:00:00.000Z')).toBe('2026-07-01T14:00:00.000Z')
+    // Spring forward (Sunday 2027-03-14): Friday afternoon PST goes Monday 7:00 PDT.
+    expect(at('2027-03-12T22:00:00.000Z')).toBe('2027-03-15T14:00:00.000Z')
+    // Fall back (Sunday 2026-11-01): Friday afternoon PDT goes Monday 7:00 PST.
+    expect(at('2026-10-30T21:00:00.000Z')).toBe('2026-11-02T15:00:00.000Z')
     // Published in the night of the change itself (01:30 PDT, the first time round).
-    expect(at('2026-11-01T08:30:00.000Z')).toBe('2026-11-01T17:00:00.000Z')
+    expect(at('2026-11-01T08:30:00.000Z')).toBe('2026-11-02T15:00:00.000Z')
+  })
+
+  it('refuses a schedule with no weekday', () => {
+    expect(() => sendAtFor('2026-12-01T13:00:00.000Z', T0, { weekdays: [] })).toThrow('no send weekday')
+  })
+
+  it('finds the Pacific day of a send time, 23 or 25 hours long around daylight saving', () => {
+    expect(sendDay(new Date('2026-12-07T15:00:00.000Z'))).toEqual({ start: new Date('2026-12-07T08:00:00.000Z'), end: new Date('2026-12-08T08:00:00.000Z') })
+    const fallBack = sendDay(new Date('2026-11-01T20:00:00.000Z'))
+    expect(fallBack.end.getTime() - fallBack.start.getTime()).toBe(25 * HOUR)
+    const springForward = sendDay(new Date('2027-03-14T20:00:00.000Z'))
+    expect(springForward.end.getTime() - springForward.start.getTime()).toBe(23 * HOUR)
   })
 
   it('is simply MIN_GAP_MS after publishing with no send hour', () => {
@@ -233,8 +251,8 @@ describe('PostEmails.run', () => {
     w.posts.push(post('p1', published))
 
     const report = await w.run()
-    // Found at 04:20 PST: 9:00 PST that morning.
-    const sendAt = '2026-12-01T17:00:00.000Z'
+    // Found Tuesday at 04:20 PST: 7:00 PST that morning.
+    const sendAt = '2026-12-01T15:00:00.000Z'
     expect(report).toMatchObject({ state: 'scheduled', postId: 'p1', slug: 'post-p1', sendAt })
     const [broadcast] = w.kit.broadcasts()
     expect(w.kit.broadcasts()).toHaveLength(1)
@@ -294,11 +312,42 @@ describe('PostEmails.run', () => {
     expect(await w.run()).toMatchObject({ state: 'capped' })
     expect(w.kit.broadcasts()).toHaveLength(2)
 
-    // A day after the first claim (04:20 PST the next day): the third goes, at 9:00 PST that morning.
+    // A day after the first claim (Wednesday 05:05 PST): the third goes, at 7:00 PST that morning.
     w.later(12 * HOUR)
     const report = await w.run()
-    expect(report).toMatchObject({ state: 'scheduled', postId: 'c', sendAt: '2026-12-02T17:00:00.000Z' })
+    expect(report).toMatchObject({ state: 'scheduled', postId: 'c', sendAt: '2026-12-02T15:00:00.000Z' })
     expect(w.kit.broadcasts()).toHaveLength(3)
+  })
+
+  it('holds weekend posts for Monday 7:00, two at most, the third on Tuesday; the age cutoff does not bite', async () => {
+    const w = setup({ start: new Date('2026-12-04T12:00:00.000Z') }) // Friday 04:00 PST
+    await w.on()
+    await w.run()
+
+    // Friday 06:01 PST: just misses Friday 7:00, so Monday 07:00 PST, almost 73 hours on.
+    w.posts.push(post('fri', new Date('2026-12-04T14:01:00.000Z')))
+    w.later(2 * HOUR + 15 * MIN)
+    const fri = await w.run()
+    expect(fri).toMatchObject({ state: 'scheduled', postId: 'fri', sendAt: '2026-12-07T15:00:00.000Z' })
+    // The cutoff is measured when the post is claimed (15 minutes after publishing), not at the send time.
+    expect(Date.parse('2026-12-07T15:00:00.000Z') - Date.parse('2026-12-04T14:01:00.000Z')).toBeGreaterThan(MAX_POST_AGE_MS)
+
+    // Saturday 10:00 PST: Monday too.
+    w.posts.push(post('sat', new Date('2026-12-05T18:00:00.000Z')))
+    w.later(28 * HOUR)
+    expect(await w.run()).toMatchObject({ state: 'scheduled', postId: 'sat', sendAt: '2026-12-07T15:00:00.000Z' })
+
+    // Sunday 16:00 PST: Monday is full, so Tuesday 07:00 PST.
+    w.posts.push(post('sun', new Date('2026-12-07T00:00:00.000Z')))
+    w.later(30 * HOUR) // Sunday 16:15 PST
+    expect(w.at().toISOString()).toBe('2026-12-07T00:15:00.000Z')
+    expect(await w.run()).toMatchObject({ state: 'scheduled', postId: 'sun', sendAt: '2026-12-08T15:00:00.000Z' })
+
+    expect(w.kit.broadcasts().map((b) => [b.subject, b.send_at])).toEqual([
+      ['Post fri', '2026-12-07T15:00:00.000Z'],
+      ['Post sat', '2026-12-07T15:00:00.000Z'],
+      ['Post sun', '2026-12-08T15:00:00.000Z'],
+    ])
   })
 
   it('counts a failed attempt toward the cap', async () => {

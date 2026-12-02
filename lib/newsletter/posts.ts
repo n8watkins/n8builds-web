@@ -22,13 +22,14 @@ import { topicTags } from '@/lib/newsletter/topics'
  *   A claimed post is never tried again: not after a crash between the two
  *   (the row stays 'claimed' for the owner to check in Kit), not after a
  *   refusal or timeout ('failed'), not when the post is edited or republished.
- * - A typo window and a set time. Kit sends it at the next 9:00 AM Pacific
- *   at least an hour after it was published and found (sendAtFor); until
- *   then the owner can fix or cancel it in Kit.
- * - No flood. At most one broadcast per run and DAILY_CAP in any 24 hours
- *   (so at most DAILY_CAP on any one morning, since every claim is at least
- *   MIN_GAP_MS before its send time);
- *   a post older than MAX_POST_AGE_MS by the time its turn comes is skipped.
+ * - A typo window and a set time. Kit sends it at the next weekday 7:00 AM
+ *   Pacific at least an hour after it was published and found (sendAtFor);
+ *   until then the owner can fix or cancel it in Kit.
+ * - No flood. At most one broadcast per run, DAILY_CAP claimed in any 24
+ *   hours, and DAILY_CAP sent on any one day: posts from a weekend all wait
+ *   for Monday, so a third one for the same morning moves to the next
+ *   weekday. A post older than MAX_POST_AGE_MS when its turn comes (when it
+ *   would be claimed, not when it is sent) is skipped.
  * - Only to those who asked for posts: subscribers tagged "Everything" or
  *   "n8 Notions posts". Neither tag in Kit yet means no one could want it:
  *   the post is skipped (no_audience), never sent to the whole list.
@@ -46,13 +47,19 @@ export const SITE = 'https://n8builds.dev'
  */
 export const MIN_GAP_MS = 60 * 60 * 1000
 /**
- * The hour of day emails go out, in SEND_ZONE (owner, 2026-12-01: 9 AM
- * Pacific, any day of the week). Set it to null to send MIN_GAP_MS after
- * publishing instead.
+ * The hour of day emails go out, in SEND_ZONE, on SEND_WEEKDAYS (owner,
+ * 2026-12-01: weekdays at 7 AM Pacific, his Kit default sending time). Set
+ * it to null to send MIN_GAP_MS after publishing instead, any day.
  */
-export const SEND_LOCAL_HOUR: number | null = 9
+export const SEND_LOCAL_HOUR: number | null = 7
 export const SEND_ZONE = 'America/Los_Angeles'
-/** Broadcasts (claims) in any 24 hours, whatever their outcome. */
+/** The days emails go out, as Date.getUTCDay() numbers of the SEND_ZONE date: Monday (1) to Friday (5). */
+export const SEND_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5]
+/**
+ * At most this many broadcasts claimed in any 24 hours, whatever their
+ * outcome, and at most this many sent on any one SEND_ZONE day (a third post
+ * for a full day moves on to the next slot).
+ */
 export const DAILY_CAP = 2
 /** A qualifying post older than this when its turn comes is skipped (an outage or a bulk publish never sends stale posts). */
 export const MAX_POST_AGE_MS = 3 * 24 * 60 * 60 * 1000
@@ -119,23 +126,48 @@ function zonedHour(year: number, month: number, day: number, hour: number, zone:
   return instant
 }
 
+export type SendSchedule = { hour?: number | null; zone?: string; weekdays?: readonly number[] }
+
 /**
- * When Kit should send a post's email: the first SEND_LOCAL_HOUR:00 in
- * SEND_ZONE at least MIN_GAP_MS after the later of publishedAt and now
- * (published at 02:00 Pacific: 09:00 that day; at 08:30 or 14:00: 09:00 the
- * next day). With SEND_LOCAL_HOUR null, simply MIN_GAP_MS after that.
+ * The first send slot at or after `earliest`: SEND_LOCAL_HOUR:00 in SEND_ZONE
+ * on one of SEND_WEEKDAYS. With the hour null, `earliest` itself.
  */
-export function sendAtFor(publishedAt: string, now: Date, { hour = SEND_LOCAL_HOUR, zone = SEND_ZONE } = {}): Date {
-  const published = Date.parse(publishedAt)
-  const earliest = Math.max(Number.isFinite(published) ? published : 0, now.getTime()) + MIN_GAP_MS
+export function nextSendSlot(earliest: number, { hour = SEND_LOCAL_HOUR, zone = SEND_ZONE, weekdays = SEND_WEEKDAYS }: SendSchedule = {}): Date {
   if (hour === null) return new Date(earliest)
   const local = new Date(wallClockMs(earliest, zone))
-  for (let days = 0; days <= 2; days++) {
-    const at = zonedHour(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + days, hour, zone)
+  // Eight days always reach an allowed weekday's slot after `earliest`.
+  for (let days = 0; days <= 8; days++) {
+    const date = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + days))
+    if (!weekdays.includes(date.getUTCDay())) continue
+    const at = zonedHour(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hour, zone)
     if (at >= earliest) return new Date(at)
   }
-  // Unreachable: some day within two has the hour after `earliest`.
-  return new Date(earliest)
+  throw new Error('no send weekday configured')
+}
+
+/**
+ * When Kit should send a post's email: the first weekday SEND_LOCAL_HOUR:00
+ * in SEND_ZONE at least MIN_GAP_MS after the later of publishedAt and now
+ * (Tuesday 05:00 Pacific: Tuesday 07:00; Tuesday 06:30: Wednesday 07:00;
+ * Friday 14:00 or any time at the weekend: Monday 07:00). With
+ * SEND_LOCAL_HOUR null, simply MIN_GAP_MS after that.
+ */
+export function sendAtFor(publishedAt: string, now: Date, schedule: SendSchedule = {}): Date {
+  const published = Date.parse(publishedAt)
+  return nextSendSlot(Math.max(Number.isFinite(published) ? published : 0, now.getTime()) + MIN_GAP_MS, schedule)
+}
+
+/** The SEND_ZONE calendar day an instant falls on, as [start, end) instants. */
+export function sendDay(instant: Date, zone = SEND_ZONE): { start: Date; end: Date } {
+  const local = new Date(wallClockMs(instant.getTime(), zone))
+  const [y, m, d] = [local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()]
+  return { start: new Date(zonedHour(y, m, d, 0, zone)), end: new Date(zonedHour(y, m, d + 1, 0, zone)) }
+}
+
+/** The next slot after a full send day: the next allowed slot, or (with no send hour) the same time a day later. */
+function slotAfterFullDay(sendAt: Date, dayEnd: Date, schedule: SendSchedule = {}): Date {
+  const hour = schedule.hour === undefined ? SEND_LOCAL_HOUR : schedule.hour
+  return hour === null ? new Date(sendAt.getTime() + DAY_MS) : nextSendSlot(dayEnd.getTime(), schedule)
 }
 
 export const postUrl = (slug: string) => `${SITE}/blog/${encodeURIComponent(slug)}`
@@ -322,8 +354,10 @@ export class PostEmails {
     }
 
     for (const post of current) {
-      const sendAt = sendAtFor(post.publishedAt, now).toISOString()
-      const claim = await this.claim(post, nowIso, sendAt, now)
+      const slot = await this.openSlot(sendAtFor(post.publishedAt, now))
+      if (!slot) return { state: 'capped', since }
+      const sendAt = slot.toISOString()
+      const claim = await this.claim(post, nowIso, slot, now)
       if (claim === 'taken') continue
       if (claim === 'capped') return { state: 'capped', since }
       logger.notice('Newsletter posts: claimed', JSON.stringify({ postId: post._id, slug: post.slug, sendAt }))
@@ -395,6 +429,21 @@ export class PostEmails {
     return row?.n ?? 0
   }
 
+  /** The first slot from `sendAt` on whose day has fewer than DAILY_CAP emails; null if none in two weeks (cannot happen with the claim cap). */
+  private async openSlot(sendAt: Date): Promise<Date | null> {
+    let slot = sendAt
+    for (let tries = 0; tries < 14; tries++) {
+      const day = sendDay(slot)
+      const row = await this.db
+        .prepare("SELECT COUNT(*) AS n FROM newsletter_post_emails WHERE status <> 'skipped' AND send_at >= ? AND send_at < ?")
+        .bind(day.start.toISOString(), day.end.toISOString())
+        .first<{ n: number }>()
+      if ((row?.n ?? 0) < DAILY_CAP) return slot
+      slot = slotAfterFullDay(slot, day.end)
+    }
+    return null
+  }
+
   private async knownIds(ids: string[]): Promise<Set<string>> {
     if (ids.length === 0) return new Set()
     const { results } = await this.db
@@ -405,19 +454,34 @@ export class PostEmails {
   }
 
   /**
-   * Claims a post before Kit is called. The cap is checked by the insert
-   * itself, so two runs at once can't both get past it, and the primary key
-   * makes a second claim of the same post a no-op.
+   * Claims a post before Kit is called. Both caps (claims in 24 hours, sends
+   * on the send day) are checked by the insert itself, so two runs at once
+   * can't both get past them, and the primary key makes a second claim of
+   * the same post a no-op.
    */
-  private async claim(post: NewsletterPost, nowIso: string, sendAt: string, now: Date): Promise<'claimed' | 'taken' | 'capped'> {
+  private async claim(post: NewsletterPost, nowIso: string, sendAt: Date, now: Date): Promise<'claimed' | 'taken' | 'capped'> {
+    const day = sendDay(sendAt)
     const result = await this.db
       .prepare(
         `INSERT INTO newsletter_post_emails (post_id, slug, title, published_at, status, claimed_at, send_at)
          SELECT ?, ?, ?, ?, 'claimed', ?, ?
          WHERE (SELECT COUNT(*) FROM newsletter_post_emails WHERE status <> 'skipped' AND claimed_at > ?) < ?
+           AND (SELECT COUNT(*) FROM newsletter_post_emails WHERE status <> 'skipped' AND send_at >= ? AND send_at < ?) < ?
          ON CONFLICT (post_id) DO NOTHING`
       )
-      .bind(post._id, post.slug, post.title.slice(0, 300), post.publishedAt, nowIso, sendAt, new Date(now.getTime() - DAY_MS).toISOString(), DAILY_CAP)
+      .bind(
+        post._id,
+        post.slug,
+        post.title.slice(0, 300),
+        post.publishedAt,
+        nowIso,
+        sendAt.toISOString(),
+        new Date(now.getTime() - DAY_MS).toISOString(),
+        DAILY_CAP,
+        day.start.toISOString(),
+        day.end.toISOString(),
+        DAILY_CAP
+      )
       .run()
     if (result.meta.changes > 0) return 'claimed'
     const exists = await this.db.prepare('SELECT 1 AS x FROM newsletter_post_emails WHERE post_id = ?').bind(post._id).first()
