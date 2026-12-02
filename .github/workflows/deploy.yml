@@ -76,6 +76,18 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx playwright install --with-deps chromium
 
+      # A deploy reaches Cloudflare's locations over a few seconds, and each
+      # Worker version has its own static asset list, so a check that starts at
+      # once can get new HTML and a 404 for its new /_next/static file
+      # (https://developers.cloudflare.com/workers/versions-and-deployments/version-skew/).
+      # Wait until the live site serves this build and all the files its home
+      # page references; fails (after 3 minutes) if it never does.
+      - name: Wait for the live site to serve this build
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          E2E_REMOTE_URL: https://n8builds.dev
+        run: node scripts/wait-for-deploy.mjs .open-next/assets/BUILD_ID
+
       - name: Live home page has no console errors
         if: env.CLOUDFLARE_API_TOKEN != ''
         env:
