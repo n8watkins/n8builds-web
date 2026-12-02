@@ -340,32 +340,50 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 760 }, hasTouch: true })
 
   test('the scroll-to-top button never covers the form or the contact email', { tag: '@cross-browser' }, async ({ page }) => {
-    // Two hundred steps of two frames each: a loaded mobile WebKit run needs more than 30s.
-    test.setTimeout(90_000)
     await page.goto('/')
     await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
+    // No step waits for a painted frame. An earlier version awaited two
+    // requestAnimationFrame calls per step (400 frames), and one CI run (2026-12-02)
+    // stopped getting frames from the headless browser for 86s and hit the 90s test
+    // timeout (trace: no frame after the first 4s of the loop). What is checked
+    // does not need paint: the button's state comes from the scroll event and the
+    // layout, so each step jumps (behavior 'instant', since the page's CSS smooth
+    // scrolling would otherwise animate it), fires the scroll event itself, and lets
+    // React flush its update on a timer before reading the geometry.
     const covered = await page.evaluate(async () => {
-      const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
       const email = document.querySelector<HTMLElement>('#contact form a[href="mailto:contact@n8builds.dev"]')!
       const send = document.querySelector<HTMLElement>('#contact button[type="submit"]')!
       const max = document.documentElement.scrollHeight - innerHeight
       const hits: string[] = []
+      let shown = 0
+      let aside = 0
       // Through the whole contact band, 10px at a time, to the very bottom.
       for (let y = max - 2000; y <= max; y += 10) {
-        window.scrollTo(0, y)
-        await frame()
+        window.scrollTo({ top: y, behavior: 'instant' })
+        window.dispatchEvent(new Event('scroll'))
+        await settle()
         const button = document.querySelector<HTMLElement>('button[aria-label="Scroll to top of page"]')
-        // Skip only while it is hidden or has stepped aside (the old button had no state, so it is checked).
-        if (!button || getComputedStyle(button).opacity === '0' || button.dataset.state === 'aside') continue
+        // Skip only while it is hidden or has stepped aside. Its opacity is not read: without
+        // painted frames its fade has not advanced, and a shown button must be checked.
+        if (!button) continue
+        if (button.dataset.state === 'aside') {
+          aside++
+          continue
+        }
+        shown++
         const b = button.getBoundingClientRect()
         for (const [name, el] of [['email', email], ['Send', send]] as const) {
           const r = el.getBoundingClientRect()
           if (r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) hits.push(`${name} at scrollY ${y}`)
         }
       }
-      return hits
+      return { hits, shown, aside }
     })
-    expect(covered).toEqual([])
+    expect(covered.hits).toEqual([])
+    // The walk really exercised both states: shown above and below the form, aside over it.
+    expect(covered.shown).toBeGreaterThan(0)
+    expect(covered.aside).toBeGreaterThan(0)
   })
 })
 
