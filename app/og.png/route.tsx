@@ -1,31 +1,25 @@
 import { dataUrl, shareCard } from '@/lib/family-card'
 import { readPublicFile } from '@/lib/publicFile'
+import { shareApps, type ShareApp } from '@/lib/share-apps'
 
 // The site-wide share card: /og.png (DEFAULT_PREVIEW in lib/seo.ts). The
 // n8builds family layout every app's card uses: the name, the accent line,
 // one body line and the n8builds.dev mark, with the apps' icons on the right.
+// The apps come from the site's own data (lib/share-apps.ts), so a retired
+// or new app changes the card without anyone editing it.
 
 export const dynamic = 'force-static'
 
-const APPS = [
-  ['scribe.png', 'image/png'],
-  ['feelium-tile.svg', 'image/svg+xml'],
-  ['p-tile.svg', 'image/svg+xml'],
-  ['fitflow7.svg', 'image/svg+xml'],
-  ['openping.svg', 'image/svg+xml'],
-  ['portfoliorank.svg', 'image/svg+xml'],
-  ['keysready.svg', 'image/svg+xml'],
-  ['whoami.svg', 'image/svg+xml'],
-  ['cutelyaskme.png', 'image/png'],
-] as const
+const mimeOf = (path: string) => (path.endsWith('.svg') ? 'image/svg+xml' : 'image/png')
 
 export async function GET() {
+  const apps = shareApps().filter((a): a is ShareApp & { mark: string } => Boolean(a.mark))
   // Inter (OFL, public/og/Inter-LICENSE.txt), the tab icon and the app icons, from public/.
   const [medium, extraBold, n8, ...icons] = await Promise.all([
     readPublicFile('/og/Inter-Medium.ttf'),
     readPublicFile('/og/Inter-ExtraBold.ttf'),
     readPublicFile('/tab/n8-icon-192.png'),
-    ...APPS.map(([file]) => readPublicFile(`/og/apps/${file}`)),
+    ...apps.map((a) => readPublicFile(a.mark)),
   ])
   const n8Icon = dataUrl(n8, 'image/png')
 
@@ -49,17 +43,31 @@ export async function GET() {
     name: 'n8builds',
     subheader: 'Think big. Ship fast.',
     tagline: 'Apps, AI tools and the build logs behind them.',
-    visual: <AppShelf icons={icons.map((bytes, i) => dataUrl(bytes, APPS[i][1]))} />,
+    visual: <AppShelf icons={icons.map((bytes, i) => ({ src: dataUrl(bytes, mimeOf(apps[i].mark)), zoom: apps[i].zoom ?? 1 }))} />,
   })
 }
 
-/** The lab's apps, three by three. */
-function AppShelf({ icons }: { icons: string[] }) {
-  const tile = 150
-  const gap = 26
+/** The lab's apps in a grid, four across, centered in the right half. */
+function AppShelf({ icons }: { icons: { src: string; zoom: number }[] }) {
+  const columns = icons.length > 9 ? 4 : 3
+  const rows = Math.ceil(icons.length / columns)
+  const tile = columns === 4 ? 112 : 150
+  const gap = columns === 4 ? 18 : 26
+  const width = tile * columns + gap * (columns - 1)
+  const height = tile * rows + gap * (rows - 1)
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap, position: 'absolute', left: 676, top: 62, width: tile * 3 + gap * 2 }}>
-      {icons.map((src, i) => (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap,
+        position: 'absolute',
+        left: 628 + Math.round((572 - width) / 2),
+        top: Math.round((630 - height) / 2),
+        width,
+      }}
+    >
+      {icons.map(({ src, zoom }, i) => (
         <div
           key={i}
           style={{
@@ -68,7 +76,7 @@ function AppShelf({ icons }: { icons: string[] }) {
             justifyContent: 'center',
             width: tile,
             height: tile,
-            borderRadius: 34,
+            borderRadius: Math.round(tile * 0.23),
             overflow: 'hidden',
             background: '#0d1424',
             border: '1.5px solid #1e2a44',
@@ -76,7 +84,7 @@ function AppShelf({ icons }: { icons: string[] }) {
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered by Satori, not the browser */}
-          <img src={src} width={tile - 2} height={tile - 2} alt="" style={{ borderRadius: 33 }} />
+          <img src={src} width={tile - 2} height={tile - 2} alt="" style={{ borderRadius: Math.round(tile * 0.22), transform: `scale(${zoom})` }} />
         </div>
       ))}
     </div>
