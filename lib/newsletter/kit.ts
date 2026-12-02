@@ -13,8 +13,12 @@
  *                   KIT_FORM_ID is needed only once there are several).
  *   confirmedCount  how many confirmed (active) subscribers there are.
  *   diagnostics     read-only setup check for the admin: account, forms, tags.
- *
- * Nothing here creates or sends a broadcast: the owner writes those in Kit.
+ *   existingTagIds  the ids of tags that already exist, by name, read-only
+ *                   (never creates one, unlike a sign-up).
+ *   createBroadcast schedules one broadcast. Only the per-post email
+ *                   (lib/newsletter/posts.ts) calls it, once per new blog
+ *                   post, from the cron; the owner can still write his own
+ *                   broadcasts in Kit.
  *
  * Only the API key authenticates (header X-Kit-Api-Key): a Worker secret,
  * KIT_API_KEY, never in code or logs. Errors never carry an address. Every
@@ -44,11 +48,37 @@ export type KitDiagnostics = {
   tags: { ok: true; tags: { id: string; name: string }[] } | { ok: false; error: string }
 }
 
+/**
+ * A broadcast to create (POST /v4/broadcasts). The template is the account's
+ * default; on a Classic template `content` is the body only and Kit adds the
+ * unsubscribe link and postal address when it sends.
+ */
+export type BroadcastInput = {
+  subject: string
+  /** HTML. */
+  content: string
+  /** Kit's internal name for it, shown in Kit's broadcast list. */
+  description: string
+  previewText: string
+  /** Shown on Kit's public web feed when true. */
+  public: boolean
+  /** ISO 8601. */
+  publishedAt: string
+  /** ISO 8601: when Kit sends it. Always set here, so it is scheduled, never a draft or sent at once. */
+  sendAt: string
+  thumbnailUrl?: string | null
+  thumbnailAlt?: string | null
+  /** Tag ids, at least one: the subscribers with any of them get it. */
+  tagIds: string[]
+}
+
 export type KitClient = {
   subscribe(email: string, options: { formId: string; tags: string[]; referrer?: string | null }): Promise<{ ok: true }>
   onlyForm(): Promise<string | null>
   confirmedCount(): Promise<number>
   diagnostics(): Promise<KitDiagnostics>
+  existingTagIds(names: string[]): Promise<Map<string, string>>
+  createBroadcast(input: BroadcastInput): Promise<{ id: string; status: string | null }>
 }
 
 /** Strips anything address-like from a message before it can reach a log. */
@@ -173,6 +203,34 @@ export function kitClient({
       const n = Number(data?.pagination?.total_count)
       if (!Number.isFinite(n)) throw new KitError('kit subscriber count missing', 0)
       return n
+    },
+
+    async existingTagIds(names) {
+      const wanted = new Set(names)
+      // Always read fresh: this runs at most once per cron run.
+      return new Map((await allTags()).filter((t) => wanted.has(t.name)).map((t) => [t.name, String(t.id)]))
+    },
+
+    async createBroadcast(input) {
+      const ids = input.tagIds.map(Number)
+      // Kit sends to every subscriber when the filter is empty: never let that happen.
+      if (ids.length === 0 || ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) throw new KitError('kit broadcast needs tag ids', 0)
+      if (!input.sendAt || Number.isNaN(Date.parse(input.sendAt))) throw new KitError('kit broadcast needs a send time', 0)
+      const data: { broadcast?: { id?: number | string; status?: string } } = await call('POST', '/broadcasts', {
+        subject: input.subject,
+        content: input.content,
+        description: input.description,
+        preview_text: input.previewText,
+        public: input.public,
+        published_at: input.publishedAt,
+        send_at: input.sendAt,
+        thumbnail_url: input.thumbnailUrl ?? null,
+        thumbnail_alt: input.thumbnailAlt ?? null,
+        // One filter group ("any"), one entry: subscribers with any of these tags.
+        subscriber_filter: [{ any: [{ type: 'tag', ids }] }],
+      })
+      if (data?.broadcast?.id == null) throw new KitError('kit broadcast id missing', 0)
+      return { id: String(data.broadcast.id), status: data.broadcast.status ?? null }
     },
 
     async diagnostics() {

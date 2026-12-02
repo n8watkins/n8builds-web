@@ -1,0 +1,494 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { kitClient } from '@/lib/newsletter/kit'
+import { fakeKit, type FakeKit } from '@/lib/newsletter/kitFake'
+import {
+  DAILY_CAP,
+  MAX_POST_AGE_MS,
+  MIN_GAP_MS,
+  POST_TAGS,
+  PostEmails,
+  SEND_LOCAL_HOUR,
+  SEND_ZONE,
+  renderPostEmail,
+  sanityPosts,
+  sendAtFor,
+  type NewsletterPost,
+  type PostEmailRow,
+} from '@/lib/newsletter/posts'
+import { setSwitch } from '@/lib/newsletter/switch'
+import { testDatabases, type TestDatabases } from './d1'
+
+/**
+ * The per-post newsletter email: the cron's run against a real local D1 and
+ * an in-memory Kit (lib/newsletter/kitFake.ts). Nothing here reaches Kit or
+ * Sanity.
+ */
+
+const logged = vi.hoisted(() => ({ info: vi.fn(), notice: vi.fn(), warn: vi.fn(), error: vi.fn() }))
+vi.mock('@/lib/logger', () => ({ logger: logged }))
+
+const MIN = 60_000
+const HOUR = 60 * MIN
+const DAY = 24 * HOUR
+const T0 = new Date('2026-12-01T12:00:00.000Z')
+
+let dbs: TestDatabases
+beforeAll(async () => {
+  dbs = await testDatabases()
+})
+afterAll(() => dbs.dispose())
+beforeEach(async () => {
+  await dbs.reset()
+  for (const fn of Object.values(logged)) fn.mockReset()
+})
+
+const post = (id: string, publishedAt: Date, extra: Partial<NewsletterPost> = {}): NewsletterPost => ({
+  _id: id,
+  title: `Post ${id}`,
+  slug: `post-${id}`,
+  publishedAt: publishedAt.toISOString(),
+  excerpt: `What ${id} is about.`,
+  coverUrl: `https://cdn.sanity.io/images/abgyc32w/production/${id}.png`,
+  coverAlt: `Cover of ${id}`,
+  ...extra,
+})
+
+/**
+ * A run's world: a clock, a fake Kit (optionally wrapped to fail), the posts
+ * Sanity would return (every post, unfiltered, so the service's own checks
+ * are what is tested), and the service.
+ */
+function setup({ start = T0, tags = POST_TAGS as readonly string[], key = 'kit_test_key' as string | null } = {}) {
+  let now = start
+  const kit: FakeKit = fakeKit()
+  for (const name of tags) kit.addTag(name)
+  let failWith: ((path: string) => Response | Error | null) | null = null
+  const f: typeof fetch = async (input, init) => {
+    const path = new URL(String(input)).pathname
+    const failure = failWith?.(path)
+    if (failure instanceof Error) throw failure
+    if (failure) return failure
+    return kit.fetch(input, init)
+  }
+  const posts: NewsletterPost[] = []
+  const service = () =>
+    new PostEmails({
+      db: dbs.waitlist,
+      kit: kitClient({ apiKey: key, base: 'https://kit.test/v4', fetch: f }),
+      posts: async () => posts.map((p) => ({ ...p })),
+      now: () => now,
+    })
+  return {
+    kit,
+    posts,
+    run: () => service().run(),
+    service,
+    at: () => now,
+    later: (ms: number) => (now = new Date(now.getTime() + ms)),
+    failBroadcasts(make: () => Response | Error) {
+      failWith = (path) => (path.endsWith('/broadcasts') ? make() : null)
+    },
+    heal: () => (failWith = null),
+    on: (by = 'owner') => setSwitch(dbs.waitlist, true, { by, now }),
+    off: () => setSwitch(dbs.waitlist, false, { by: 'owner', now }),
+  }
+}
+
+const rows = async () => (await dbs.waitlist.prepare('SELECT * FROM newsletter_post_emails ORDER BY claimed_at, post_id').all<PostEmailRow>()).results
+const settingsCount = async () => (await dbs.waitlist.prepare('SELECT COUNT(*) AS n FROM newsletter_settings').first<{ n: number }>())!.n
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+
+describe('sendAtFor', () => {
+  // Found by the first run after publishing (a few minutes later).
+  const at = (published: string, foundAfterMs = 5 * MIN) => sendAtFor(published, new Date(Date.parse(published) + foundAfterMs)).toISOString()
+
+  it('is 9:00 AM Pacific, at least an hour after publishing, any day of the week', () => {
+    expect([SEND_LOCAL_HOUR, SEND_ZONE, MIN_GAP_MS]).toEqual([9, 'America/Los_Angeles', HOUR])
+    // December is PST (UTC-8): 9:00 PT is 17:00 UTC.
+    expect(at('2026-12-02T10:00:00.000Z')).toBe('2026-12-02T17:00:00.000Z') // 02:00 PT: that morning
+    expect(at('2026-12-02T16:30:00.000Z')).toBe('2026-12-03T17:00:00.000Z') // 08:30 PT: the next morning
+    expect(at('2026-12-02T22:00:00.000Z')).toBe('2026-12-03T17:00:00.000Z') // 14:00 PT: the next morning
+    expect(at('2026-12-05T22:00:00.000Z')).toBe('2026-12-06T17:00:00.000Z') // a Saturday: Sunday morning
+    // Exactly an hour before: that morning; a minute less: the next.
+    expect(sendAtFor('2026-12-02T16:00:00.000Z', new Date('2026-12-02T16:00:00.000Z')).toISOString()).toBe('2026-12-02T17:00:00.000Z')
+    expect(sendAtFor('2026-12-02T16:01:00.000Z', new Date('2026-12-02T16:01:00.000Z')).toISOString()).toBe('2026-12-03T17:00:00.000Z')
+  })
+
+  it('counts from now when the post was found late, or is dated earlier', () => {
+    // Published 01:00 PT, found at 08:30 PT: not that morning, the next.
+    expect(sendAtFor('2026-12-02T09:00:00.000Z', new Date('2026-12-02T16:30:00.000Z')).toISOString()).toBe('2026-12-03T17:00:00.000Z')
+    expect(sendAtFor('not a date', new Date('2026-12-02T10:00:00.000Z')).toISOString()).toBe('2026-12-02T17:00:00.000Z')
+  })
+
+  it('follows daylight saving', () => {
+    // July is PDT (UTC-7): 9:00 PT is 16:00 UTC.
+    expect(at('2026-07-01T09:00:00.000Z')).toBe('2026-07-01T16:00:00.000Z')
+    // Spring forward (Sunday 2027-03-14): a post on Saturday afternoon PST goes at 9:00 PDT.
+    expect(at('2027-03-13T22:00:00.000Z')).toBe('2027-03-14T16:00:00.000Z')
+    // Fall back (Sunday 2026-11-01): Saturday afternoon PDT, 9:00 PST on Sunday.
+    expect(at('2026-10-31T21:00:00.000Z')).toBe('2026-11-01T17:00:00.000Z')
+    // Published in the night of the change itself (01:30 PDT, the first time round).
+    expect(at('2026-11-01T08:30:00.000Z')).toBe('2026-11-01T17:00:00.000Z')
+  })
+
+  it('is simply MIN_GAP_MS after publishing with no send hour', () => {
+    const now = new Date('2026-12-02T10:05:00.000Z')
+    expect(sendAtFor('2026-12-02T10:00:00.000Z', now, { hour: null }).toISOString()).toBe('2026-12-02T11:05:00.000Z')
+  })
+})
+
+describe('renderPostEmail', () => {
+  it('has the cover, title, excerpt and a link to the post, as plain HTML', () => {
+    const email = renderPostEmail(post('a', T0, { slug: 'my-post', title: 'Hello & <welcome>' }))
+    expect(email.subject).toBe('Hello & <welcome>')
+    expect(email.content).toContain('<img src="https://cdn.sanity.io/images/abgyc32w/production/a.png?w=1200&amp;h=630&amp;fit=crop&amp;fm=jpg"')
+    expect(email.content).toContain('<h1><a href="https://n8builds.dev/blog/my-post">Hello &amp; &lt;welcome&gt;</a></h1>')
+    expect(email.content).toContain('<p>What a is about.</p>')
+    expect(email.content).toContain('<a href="https://n8builds.dev/blog/my-post"><strong>Read the post on n8builds.dev</strong></a>')
+    // Kit's Classic template adds these; the body must not carry its own (or Liquid tags).
+    expect(email.content).not.toMatch(/unsubscribe|\{\{/i)
+    expect(email.content).not.toMatch(/<style|class=/)
+    expect(email.previewText).toBe('What a is about.')
+  })
+
+  it('leaves out a missing cover, a non-Sanity image and an empty excerpt', () => {
+    expect(renderPostEmail(post('b', T0, { coverUrl: null, excerpt: '' })).content).not.toContain('<img')
+    expect(renderPostEmail(post('c', T0, { coverUrl: 'javascript:alert(1)' })).content).not.toContain('<img')
+    const email = renderPostEmail(post('d', T0, { excerpt: null }))
+    expect(email.content).not.toContain('<p></p>')
+    expect(email.previewText).toBe("A new post on N8's Notions: Post d")
+  })
+
+  it('keeps the preview text short', () => {
+    expect(renderPostEmail(post('e', T0, { excerpt: 'x'.repeat(400) })).previewText.length).toBeLessThanOrEqual(150)
+  })
+})
+
+describe('PostEmails.run', () => {
+  it('does nothing while the switch is off: no start time, no claim, no Kit call', async () => {
+    const w = setup()
+    w.posts.push(post('new', new Date(T0.getTime() - MIN)))
+    expect(await w.run()).toEqual({ state: 'off', reason: 'switch_off' })
+    expect(await rows()).toEqual([])
+    expect(await settingsCount()).toBe(0)
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it('does nothing without a Kit key, even with the switch on', async () => {
+    const w = setup({ key: null })
+    await w.on()
+    w.later(MIN)
+    w.posts.push(post('new', w.at()))
+    expect(await w.run()).toEqual({ state: 'off', reason: 'no_key' })
+    expect(await rows()).toEqual([])
+  })
+
+  it('never sends a post that was live before the first run, nor one published while it was off', async () => {
+    const w = setup()
+    w.posts.push(post('old', new Date(T0.getTime() - 30 * DAY)), post('today', new Date(T0.getTime() - 5 * MIN)))
+    await w.on()
+    // The first run with it on writes the start time: nothing before it qualifies.
+    expect(await w.run()).toMatchObject({ state: 'idle', since: T0.toISOString() })
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+
+    // Off, a post, on again: the one published while off is never sent either.
+    await w.off()
+    w.later(HOUR)
+    w.posts.push(post('while-off', w.at()))
+    w.later(HOUR)
+    await w.on()
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+    expect(w.kit.broadcasts()).toEqual([])
+    expect(await rows()).toEqual([])
+  })
+
+  it('uses the start time even when the switch was turned on before this feature existed', async () => {
+    const w = setup()
+    await w.on() // long ago, before the feature: no start time yet
+    w.later(2 * DAY)
+    w.posts.push(post('before-feature', new Date(w.at().getTime() - HOUR)))
+    expect(await w.run()).toMatchObject({ state: 'idle', since: w.at().toISOString() })
+    expect(w.kit.broadcasts()).toEqual([])
+  })
+
+  it('never sends a post dated in the future until its date, nor a draft, even if the source returns them', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(15 * MIN)
+    w.posts.push(post('future', new Date(w.at().getTime() + DAY)), post('drafts.x', w.at()), { _id: 'bad' } as NewsletterPost)
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+    expect(w.kit.calls.filter((c) => c.method === 'POST')).toEqual([])
+    expect(await rows()).toEqual([])
+  })
+
+  it('schedules a new post once, to the posts and everything tags, and never again', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    const published = new Date(w.at().getTime() - 5 * MIN)
+    w.posts.push(post('p1', published))
+
+    const report = await w.run()
+    // Found at 04:20 PST: 9:00 PST that morning.
+    const sendAt = '2026-12-01T17:00:00.000Z'
+    expect(report).toMatchObject({ state: 'scheduled', postId: 'p1', slug: 'post-p1', sendAt })
+    const [broadcast] = w.kit.broadcasts()
+    expect(w.kit.broadcasts()).toHaveLength(1)
+    const tagIds = w.kit.tags().filter((t) => POST_TAGS.includes(t.name)).map((t) => Number(t.id))
+    expect(broadcast).toMatchObject({
+      subject: 'Post p1',
+      send_at: sendAt,
+      public: false,
+      published_at: published.toISOString(),
+      description: "N8's Notions post: post-p1 (p1)",
+      subscriber_filter: [{ any: [{ type: 'tag', ids: tagIds }] }],
+    })
+    expect(tagIds).toHaveLength(2)
+    expect(await rows()).toEqual([
+      expect.objectContaining({ post_id: 'p1', status: 'scheduled', broadcast_id: broadcast.id, send_at: sendAt, error: null }),
+    ])
+
+    // The next runs, an edit (new title, new date) and a republish: nothing more.
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+    w.posts[0] = { ...w.posts[0], title: 'Post p1, fixed', publishedAt: w.at().toISOString() }
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+    expect(w.kit.broadcasts()).toHaveLength(1)
+
+    // Logged without any address.
+    const lines = [...logged.notice.mock.calls, ...logged.error.mock.calls].flat().join(' ')
+    expect(lines).toContain('claimed')
+    expect(lines).toContain('scheduled')
+    expect(lines).not.toContain('@')
+  })
+
+  it('sends one post per run, oldest first', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    w.posts.push(post('second', new Date(w.at().getTime() - 2 * MIN)), post('first', new Date(w.at().getTime() - 4 * MIN)))
+    expect(await w.run()).toMatchObject({ state: 'scheduled', postId: 'first' })
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'scheduled', postId: 'second' })
+    expect(w.kit.broadcasts().map((b) => b.subject)).toEqual(['Post first', 'Post second'])
+  })
+
+  it(`sends at most ${DAILY_CAP} in any 24 hours, then the rest in turn`, async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    for (const id of ['a', 'b', 'c']) w.posts.push(post(id, new Date(w.at().getTime() - MIN)))
+    expect(await w.run()).toMatchObject({ state: 'scheduled' })
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'scheduled' })
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'capped' })
+    w.later(12 * HOUR)
+    expect(await w.run()).toMatchObject({ state: 'capped' })
+    expect(w.kit.broadcasts()).toHaveLength(2)
+
+    // A day after the first claim (04:20 PST the next day): the third goes, at 9:00 PST that morning.
+    w.later(12 * HOUR)
+    const report = await w.run()
+    expect(report).toMatchObject({ state: 'scheduled', postId: 'c', sendAt: '2026-12-02T17:00:00.000Z' })
+    expect(w.kit.broadcasts()).toHaveLength(3)
+  })
+
+  it('counts a failed attempt toward the cap', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    for (const id of ['a', 'b', 'c']) w.posts.push(post(id, new Date(w.at().getTime() - MIN)))
+    w.failBroadcasts(() => json(403, { errors: ['You do not have sufficient permissions to access this resource. Please contact support.'] }))
+    expect(await w.run()).toMatchObject({ state: 'failed', postId: 'a' })
+    w.heal()
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'scheduled', postId: 'b' })
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'capped' })
+  })
+
+  it.each([
+    ['a 403 (plan without permission)', () => json(403, { errors: ['You do not have sufficient permissions to access this resource. Please contact support.'] }), /403: You do not have sufficient permissions/],
+    ['a 422', () => json(422, { errors: ['Email template not found'] }), /422: Email template not found/],
+    ['a timeout', () => Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' }), /unreachable: TimeoutError/],
+  ])('leaves a post failed and visible after %s, and never tries it again', async (_, failure, message) => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    w.posts.push(post('p1', new Date(w.at().getTime() - MIN)))
+    w.failBroadcasts(failure)
+
+    const report = await w.run()
+    expect(report).toMatchObject({ state: 'failed', postId: 'p1' })
+    expect((report as { error: string }).error).toMatch(message)
+    const [row] = await rows()
+    expect(row).toMatchObject({ post_id: 'p1', status: 'failed', broadcast_id: null })
+    expect(row.error).toMatch(message)
+    expect(logged.error).toHaveBeenCalled()
+
+    // Kit healthy again: the failed post stays failed, no loop.
+    w.heal()
+    for (let i = 0; i < 4; i++) {
+      w.later(15 * MIN)
+      expect(await w.run()).toMatchObject({ state: 'idle' })
+    }
+    expect(w.kit.broadcasts()).toEqual([])
+    expect(w.kit.calls.filter((c) => c.method === 'POST' && c.path === '/broadcasts')).toEqual([])
+  })
+
+  it('never retries a post left claimed by a run that stopped before recording Kit’s answer', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    const p = post('p1', new Date(w.at().getTime() - MIN))
+    w.posts.push(p)
+    // What a crash between the claim and the update leaves behind.
+    await dbs.waitlist
+      .prepare("INSERT INTO newsletter_post_emails (post_id, slug, title, published_at, status, claimed_at, send_at) VALUES (?, ?, ?, ?, 'claimed', ?, ?)")
+      .bind(p._id, p.slug, p.title, p.publishedAt, w.at().toISOString(), w.at().toISOString())
+      .run()
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+    w.later(2 * DAY)
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+    expect(w.kit.broadcasts()).toEqual([])
+    expect(await rows()).toEqual([expect.objectContaining({ post_id: 'p1', status: 'claimed', broadcast_id: null })])
+    expect(await w.service().recent()).toEqual([expect.objectContaining({ post_id: 'p1', status: 'claimed' })])
+  })
+
+  it('skips, once and for good, a post that waited past MAX_POST_AGE_MS', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    w.posts.push(post('stale', new Date(w.at().getTime() - MIN)))
+    // The cron did not run for days (an outage).
+    w.later(MAX_POST_AGE_MS + HOUR)
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: ['stale'] })
+    expect(await rows()).toEqual([expect.objectContaining({ post_id: 'stale', status: 'skipped', error: 'too_old', send_at: null })])
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [] })
+    expect(w.kit.broadcasts()).toEqual([])
+  })
+
+  it('skips a post when no one could want it (neither tag exists in Kit yet), and never creates the tags', async () => {
+    const w = setup({ tags: [] })
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    w.posts.push(post('p1', new Date(w.at().getTime() - MIN)))
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: ['p1'] })
+    expect(await rows()).toEqual([expect.objectContaining({ post_id: 'p1', status: 'skipped', error: 'no_audience' })])
+    expect(w.kit.tags()).toEqual([])
+    expect(w.kit.calls.filter((c) => c.method === 'POST')).toEqual([])
+
+    // A sign-up creates the tags later: that post still never goes, the next one does.
+    for (const name of POST_TAGS) w.kit.addTag(name)
+    w.later(15 * MIN)
+    w.posts.push(post('p2', w.at()))
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'scheduled', postId: 'p2' })
+    expect(w.kit.broadcasts()).toHaveLength(1)
+  })
+
+  it('sends to the one tag that exists when the other does not', async () => {
+    const w = setup({ tags: ['n8 Notions posts', 'New launches'] })
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    w.posts.push(post('p1', new Date(w.at().getTime() - MIN)))
+    expect(await w.run()).toMatchObject({ state: 'scheduled' })
+    const notions = w.kit.tags().find((t) => t.name === 'n8 Notions posts')!
+    expect(w.kit.broadcasts()[0].subscriber_filter).toEqual([{ any: [{ type: 'tag', ids: [Number(notions.id)] }] }])
+  })
+
+  it('claims nothing when the posts or the tags cannot be read', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    const failing = new PostEmails({
+      db: dbs.waitlist,
+      kit: kitClient({ apiKey: 'k', base: 'https://kit.test/v4', fetch: w.kit.fetch }),
+      posts: async () => {
+        throw new Error('sanity query 500')
+      },
+      now: w.at,
+    })
+    expect(await failing.run()).toMatchObject({ state: 'error', error: 'sanity query 500' })
+
+    w.posts.push(post('p1', new Date(w.at().getTime() - MIN)))
+    const tagsDown = new PostEmails({
+      db: dbs.waitlist,
+      kit: kitClient({ apiKey: 'k', base: 'https://kit.test/v4', fetch: async () => json(503, { errors: ['down'] }) }),
+      posts: async () => w.posts,
+      now: w.at,
+    })
+    expect(await tagsDown.run()).toMatchObject({ state: 'error' })
+    expect(await rows()).toEqual([])
+    // Back up: it goes.
+    expect(await w.run()).toMatchObject({ state: 'scheduled', postId: 'p1' })
+  })
+
+  it('lets only one of two runs at once claim a post', async () => {
+    const w = setup()
+    await w.on()
+    await w.run()
+    w.later(20 * MIN)
+    w.posts.push(post('p1', new Date(w.at().getTime() - MIN)))
+    const reports = await Promise.all([w.run(), w.run()])
+    expect(reports.filter((r) => r.state === 'scheduled')).toHaveLength(1)
+    expect(w.kit.broadcasts()).toHaveLength(1)
+  })
+})
+
+describe('kitClient.createBroadcast', () => {
+  const client = (kit: FakeKit) => kitClient({ apiKey: 'k', base: 'https://kit.test/v4', fetch: kit.fetch })!
+  const input = { subject: 's', content: '<p>c</p>', description: 'd', previewText: 'p', public: false, publishedAt: T0.toISOString(), sendAt: T0.toISOString() }
+
+  it('refuses an empty audience (Kit would send to everyone)', async () => {
+    const kit = fakeKit()
+    await expect(client(kit).createBroadcast({ ...input, tagIds: [] })).rejects.toThrow('needs tag ids')
+    await expect(client(kit).createBroadcast({ ...input, tagIds: ['x'] })).rejects.toThrow('needs tag ids')
+    expect(kit.calls).toEqual([])
+  })
+
+  it('refuses a missing send time (Kit would keep a draft, or send at once)', async () => {
+    const kit = fakeKit()
+    await expect(client(kit).createBroadcast({ ...input, sendAt: '', tagIds: ['1'] })).rejects.toThrow('send time')
+    expect(kit.calls).toEqual([])
+  })
+})
+
+describe('sanityPosts', () => {
+  it('asks the published perspective for posts between the two times and returns them', async () => {
+    let asked = ''
+    const source = sanityPosts(async (url) => {
+      asked = String(url)
+      return json(200, { result: [post('p1', T0)] })
+    })
+    expect(await source('2026-12-01T00:00:00.000Z', T0.toISOString())).toEqual([post('p1', T0)])
+    const url = new URL(asked)
+    expect(url.host).toBe('abgyc32w.api.sanity.io')
+    expect(url.pathname).toBe('/v2024-07-01/data/query/production')
+    expect(url.searchParams.get('perspective')).toBe('published')
+    expect(url.searchParams.get('$since')).toBe('"2026-12-01T00:00:00.000Z"')
+    expect(url.searchParams.get('query')).toContain('dateTime(publishedAt) > dateTime($since)')
+  })
+
+  it('throws on an error or an unexpected answer', async () => {
+    await expect(sanityPosts(async () => json(500, {}))('a', 'b')).rejects.toThrow('sanity query 500')
+    await expect(sanityPosts(async () => json(200, {}))('a', 'b')).rejects.toThrow('no result')
+  })
+})

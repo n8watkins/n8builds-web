@@ -15,10 +15,15 @@ import { purgeExpired } from '../lib/retention'
 import { WaitlistStore } from '../lib/waitlist/store'
 import { kitClient } from '../lib/newsletter/kit'
 import { readSwitch, setSwitch, switchLog } from '../lib/newsletter/switch'
+import { PostEmails, sanityPosts } from '../lib/newsletter/posts'
 import { Announcements as AnnouncementService } from '../lib/announce/service'
 import { EMAIL_CONFIG } from '../lib/email/config'
 
-/** wrangler.jsonc triggers: every 15 minutes, the next batch of an announcement (lib/announce/service.ts). */
+/**
+ * wrangler.jsonc triggers: every 15 minutes, the next batch of an announcement
+ * (lib/announce/service.ts) and the newsletter email of a new blog post
+ * (lib/newsletter/posts.ts).
+ */
 const ANNOUNCE_CRON = '*/15 * * * *'
 
 // The Durable Objects (wrangler.jsonc durable_objects): the ISR revalidation
@@ -194,7 +199,23 @@ export class NewsletterAdmin extends WorkerEntrypoint {
       }
     }
     const state = await readSwitch(db)
-    return { ...state, live: state.on && kitStatus.configured, log: await switchLog(db, 10), kit: kitStatus }
+    const emails = postEmails(this.env)
+    /** @type {{ since: string | null, recent: import('../lib/newsletter/posts').PostEmailRow[] } | { error: string }} */
+    let posts
+    try {
+      posts = { since: await emails.start(), recent: await emails.recent(20) }
+    } catch (error) {
+      // Before migration 0005 is applied the table isn't there.
+      posts = { error: error instanceof Error ? error.message : 'error' }
+    }
+    return {
+      ...state,
+      live: state.on && kitStatus.configured,
+      log: await switchLog(db, 10),
+      kit: kitStatus,
+      // The per-post emails: the start time and the latest rows ('claimed' = check Kit by hand).
+      posts,
+    }
   }
 
   /**
@@ -228,6 +249,22 @@ async function runAnnouncements(env) {
       Sentry.captureMessage(`Announcement ${report.id} paused: ${report.stoppedAt}`, 'warning')
     }
   }
+}
+
+/** @param {Env} env */
+const postEmails = (env) => new PostEmails({ db: env.WAITLIST_DB, kit: kitClient({ apiKey: env.KIT_API_KEY }), posts: sanityPosts() })
+
+/**
+ * Schedules the newsletter email of a new blog post, if there is one
+ * (lib/newsletter/posts.ts). A refusal from Kit, or a post left claimed,
+ * goes to Sentry as a warning, so the owner sees it.
+ * @param {Env} env
+ */
+async function runPostEmails(env) {
+  const report = await postEmails(env).run()
+  console.log(JSON.stringify({ message: 'newsletter post run', ...report }))
+  if (report.state === 'failed') Sentry.captureMessage(`Newsletter post ${report.slug} not scheduled: ${report.error}`, 'warning')
+  if (report.state === 'error') Sentry.captureMessage(`Newsletter post run failed: ${report.error}`, 'warning')
 }
 
 /**
@@ -306,14 +343,21 @@ const worker = {
 
   /**
    * The Cron Triggers (wrangler.jsonc). Every 15 minutes: the next batch of
-   * an announcement that is sending (lib/announce/service.ts). Daily: deletes what has expired in
-   * both databases (lib/retention.ts; counts only in the log). The
-   * newsletter has no cron: the owner sends it from Kit.
+   * an announcement that is sending (lib/announce/service.ts), and the
+   * newsletter email of a new blog post, scheduled in Kit
+   * (lib/newsletter/posts.ts). Daily: deletes what has expired in both
+   * databases (lib/retention.ts; counts only in the log).
    * @param {ScheduledController} controller
    * @param {Env} env
    */
   async scheduled(controller, env) {
-    if (controller.cron === ANNOUNCE_CRON) return runAnnouncements(env)
+    if (controller.cron === ANNOUNCE_CRON) {
+      // Each runs whatever happens to the other; a failure still fails the run.
+      const results = await Promise.allSettled([runAnnouncements(env), runPostEmails(env)])
+      const failed = results.find((r) => r.status === 'rejected')
+      if (failed) throw failed.reason
+      return
+    }
     const deleted = await purgeExpired({ waitlist: env.WAITLIST_DB, analytics: env.ANALYTICS_DB })
     console.log(JSON.stringify({ message: 'retention cleanup', deleted }))
   },

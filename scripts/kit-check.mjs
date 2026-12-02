@@ -31,3 +31,14 @@ console.log('active subscribers:', subs.status, subs.body?.pagination?.total_cou
 
 const tags = await get('/tags?per_page=100')
 console.log('tags:', tags.status, (tags.body?.tags ?? []).map((t) => t.name).join(', ') || 'none')
+
+// The per-post emails (lib/newsletter/posts.ts) go out with the account's default template.
+const templates = await get('/email_templates?per_page=50')
+console.log('email templates:', templates.status, templates.body?.errors ?? '')
+for (const t of templates.body?.email_templates ?? []) {
+  console.log('  -', JSON.stringify({ id: t.id, name: t.name, is_default: t.is_default, category: t.category }))
+}
+
+// Read-only: whether the key may see broadcasts at all (creating one is not tried here).
+const broadcasts = await get('/broadcasts?per_page=5')
+console.log('broadcasts:', broadcasts.status, broadcasts.body?.errors ?? '', `count ${(broadcasts.body?.broadcasts ?? []).length}`)

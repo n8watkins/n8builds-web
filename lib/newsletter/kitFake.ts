@@ -4,9 +4,10 @@
  * the site uses it instead of Kit, so the E2E tests can sign up without
  * anything leaving the machine. /api/test/kit reads what it holds.
  *
- * It keeps only what the site uses: subscribers (state, tags, forms), tags
- * and one double opt-in form (id 4242). An address at kit-down.example gets a
- * 503, for the "Kit is down" paths.
+ * It keeps only what the site uses: subscribers (state, tags, forms), tags,
+ * one double opt-in form (id 4242) and the broadcasts created (kept, never
+ * sent). An address at kit-down.example gets a 503, for the "Kit is down"
+ * paths.
  */
 
 export const FAKE_FORM_ID = '4242'
@@ -14,12 +15,17 @@ export const KIT_DOWN_DOMAIN = 'kit-down.example'
 
 export type FakeSubscriber = { email: string; state: 'inactive' | 'active'; tags: string[]; forms: string[]; referrer: string | null }
 export type FakeCall = { method: string; path: string }
+/** A broadcast as it was posted (POST /broadcasts), with the id the fake gave it. */
+export type FakeBroadcast = { id: string } & Record<string, unknown>
 
 export type FakeKit = {
   fetch: typeof globalThis.fetch
   calls: FakeCall[]
   subscriber(email: string): FakeSubscriber | null
   tags(): { id: string; name: string }[]
+  broadcasts(): FakeBroadcast[]
+  /** Creates a tag directly, as a sign-up would have. */
+  addTag(name: string): string
   /** Kit's confirm link being clicked. */
   confirm(email: string): void
 }
@@ -32,6 +38,14 @@ export function fakeKit({ forms = [{ id: FAKE_FORM_ID, name: 'n8builds' }] }: { 
   const tags = new Map<string, string>() // id -> name
   let nextId = 100
   const calls: FakeCall[] = []
+  const broadcasts: FakeBroadcast[] = []
+  const addTag = (name: string) => {
+    const found = [...tags].find(([, n]) => n === name)
+    if (found) return found[0]
+    const id = String(nextId++)
+    tags.set(id, name)
+    return id
+  }
 
   const handle = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
@@ -86,6 +100,15 @@ export function fakeKit({ forms = [{ id: FAKE_FORM_ID, name: 'n8builds' }] }: { 
       const active = [...subscribers.values()].filter((s) => s.state === 'active').length
       return json(200, { subscribers: [], pagination: { total_count: active } })
     }
+    if (method === 'POST' && path === '/broadcasts') {
+      if (!body.subject || !body.content || !Array.isArray(body.subscriber_filter)) return json(422, { errors: ['Subject and content are required'] })
+      if (body.subscriber_filter.length !== 1) return json(422, { errors: ['Only a single filter group is supported. Use one of `all`, `any`, or `none`.'] })
+      const id = String(nextId++)
+      broadcasts.push({ id, ...body })
+      return json(201, {
+        broadcast: { id: Number(id), subject: body.subject, send_at: body.send_at ?? null, status: body.send_at ? 'scheduled' : 'draft', email_template: { id: 1, name: 'Text only' } },
+      })
+    }
     if (method === 'GET' && path === '/account') {
       return json(200, { account: { name: 'n8builds', plan_type: 'newsletter', primary_email_address: 'updates@n8builds.dev' } })
     }
@@ -100,6 +123,8 @@ export function fakeKit({ forms = [{ id: FAKE_FORM_ID, name: 'n8builds' }] }: { 
       return s ? { email, state: s.state, tags: [...s.tags].sort(), forms: [...s.forms], referrer: s.referrer } : null
     },
     tags: () => [...tags].map(([id, name]) => ({ id, name })),
+    broadcasts: () => broadcasts.map((b) => ({ ...b })),
+    addTag,
     confirm(email) {
       const s = subscribers.get(email)
       if (s) s.state = 'active'
