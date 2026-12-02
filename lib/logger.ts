@@ -34,6 +34,15 @@ export const logger = {
   },
 
   /**
+   * Log a notable event that is not a problem (always logged, unlike info):
+   * for things the owner may need to trace later, such as a newsletter email
+   * being scheduled. Never pass personal data.
+   */
+  notice: (...args: unknown[]) => {
+    console.log(...args)
+  },
+
+  /**
    * Log warnings (always logged)
    * Sanitizes error objects in production
    */

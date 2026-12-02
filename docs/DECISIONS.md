@@ -646,9 +646,9 @@ Where these conflict with an older entry above, these win; the older entries are
   Chromium and Firefox handle the transform correctly and need those anchors right after a jump, so the rule is gated with `@supports (hanging-punctuation: first)`, a feature-detection proxy that only WebKit passes today.
   If Chromium or Firefox ship `hanging-punctuation`, the rule starts applying to them: re-check the Pull Request Post's recording test (`tests/e2e/loadout-dev-tools.spec.ts`) in those browsers and narrow the gate if it regresses.
 - **Every email goes through mailroom** (2026-11-11): Cloudflare Email bills past 3,000 a month and the owner never pays, so the site has no `send_email` binding of its own.
-  Contact, quote and waitlist email go through the shared mailroom Worker as the app `n8builds-web` (`MAILROOM`), from contact@n8builds.dev; the blog newsletter as `n8builds-news` (`MAILROOM_NEWS`), from news@n8builds.dev.
+  Contact, quote and waitlist email go through the shared mailroom Worker as the app `n8builds-web` (`MAILROOM`), from contact@n8builds.dev. (The blog newsletter went through mailroom as `n8builds-news` until 2026-11-13; it runs on Kit now.)
   mailroom caps every send and fails closed: a refused send is a failure, never retried.
-- **The blog newsletter** (2026-11-11): N8's Notions by email, signed up for on /blog and at the end of every post (email only, Turnstile and a honeypot), on its own list apart from the waitlist.
+- **The blog newsletter** (2026-11-11; _superseded 2026-11-13: it runs on Kit, see "The newsletter runs on Kit" below_): N8's Notions by email, signed up for on /blog and at the end of every post (email only, Turnstile and a honeypot), on its own list apart from the waitlist.
   Double opt-in with a single-use confirm link that expires in 7 days; unconfirmed addresses are deleted after that, and new and existing addresses get the same answer.
   Every email has a one-click unsubscribe link and List-Unsubscribe headers; unsubscribing needs no login and deletes the address.
   One weekly digest, only in weeks with a new post, inside mailroom's slice (40 a day, 150 a month, 3 per address a day): a week that would pass it is skipped with a note for the owner (`docs/DATABASE.md`).
@@ -703,6 +703,30 @@ Where these conflict with an older entry above, these win; the older entries are
   It never names them: no card in the builds index, no filter chip, no row in the feed, no link to `/upcoming#<slug>`, and they are left out of "builds touched" and "busiest build" (`unlisted` in `data/logBuilds.ts`, `counted` in `lib/build-log.ts`).
   Wren's work no longer counts, so the month's total drops by Wren's share only: about 24 of November 2026's 412 changes when this was written.
   **A project taken out of `data/upcoming.ts` altogether** (none of these four) is refused by the waitlist like any unknown project, its stored rows are left in place and never read, and an announcement still going for it waits without sending and without holding the others up.
+- **The newsletter runs on Kit** (owner-approved design, 2026-11-13; replaces the self-sent blog newsletter of 2026-11-11).
+  One Kit list for n8builds, sent as "Nate from n8builds" <updates@n8builds.dev>.
+  Kit sends the double opt-in confirm email and every broadcast, and handles unsubscribes, bounces and complaints; the site stores no address beyond the rate limits' hashed keys.
+  Readers pick topics at sign-up, each a Kit tag: "Everything" (the default), "n8 Notions posts" (shown as "n8 Notions"; `lib/newsletter/topics.ts` holds both, the one place they are defined) and "New launches"; picking Everything clears the others and the other way round (`lib/newsletter/topics.ts`).
+  Each upcoming project's waitlist is a Kit tag too ("Waitlist: Feelium"); the site creates a missing tag by its exact name, so a tag renamed in Kit must be renamed in `topics.ts` as well.
+  **An admin switch, "Turn newsletter on/off", off by default** (stored in `newsletter_settings`, every change logged with the owner's login; set over the `NewsletterAdmin` entrypoint).
+  Off: no newsletter form anywhere, the newsletter API answers "closed", and the waitlist keeps its own double opt-in and mailroom emails, as before.
+  On (and `KIT_API_KEY` set): the forms show on /blog and at the end of every post, and waitlist sign-ups go to Kit with their project tags instead of the waitlist database and mailroom; the waitlist form says Kit sends the email.
+  Both forms keep Turnstile, the honeypot and their rate limits; past the per-address limit the answer is the same and Kit isn't called.
+  The site creates one kind of broadcast only, the per-post email below; the owner writes any other broadcast in Kit.
+  The old `/newsletter/confirm` and `/newsletter/unsubscribe` pages redirect to /blog, without their token.
+- **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
+  Each newly published N8's Notions post becomes one Kit broadcast, with nothing for the owner to do per email (`lib/newsletter/posts.ts`).
+  Kit's own RSS campaigns and sequences are paid, so the site's 15-minute cron creates the broadcast through Kit's V4 API, scheduled rather than sent at once.
+  It goes at the first 7:00 AM Pacific on a weekday, Monday to Friday (`America/Los_Angeles`, daylight saving included), at least an hour after the post was published and found, so there is time to fix a typo or cancel it in Kit.
+  A post from Friday after 6:00 AM or from the weekend goes on Monday.
+  The hour, the zone and the weekdays are constants in `lib/newsletter/posts.ts`; going back to "an hour after publishing" is one of them (`SEND_LOCAL_HOUR = null`).
+  It goes only to subscribers tagged "Everything" or "n8 Notions posts"; while neither tag exists in Kit, a post is skipped for good rather than sent to the whole list.
+  The email is the post's title as the subject, then its cover, title, excerpt and a link to it, in Kit's default template, which adds the unsubscribe link and postal address.
+  Only posts published after the feature first runs with the newsletter on are ever emailed: posts already live then, and posts published while the newsletter is off, never are.
+  Each post is emailed at most once, ever: it is claimed in D1 by its Sanity id before Kit is called, so editing or republishing it sends nothing, and a failed or interrupted attempt is never retried on its own.
+  At most one broadcast per cron run, two claimed in any 24 hours and two sent on any one day, so a bulk publish or a bug cannot flood subscribers.
+  Posts held over a weekend share Monday: two at most, and a third moves on to Tuesday.
+  A post that waited more than three days before the cron could take it is skipped; the three days count to when it is taken, not to when it is sent, so Monday's posts from Friday still go.
 - **The portfolio's build log card comes to n8builds.dev** (owner, 2026-11-25: "the updated build log component we have in portfolio should also be available to n8builds, both on the main page on n8builds and also on the build logs page").
   The card is one file shared byte for byte with the portfolio: `components/build-log/BuildLogCard.tsx`, its styles `components/build-log/build-log-card.css` (imported by `app/globals.css`, every class `logcard-`) and its maths `lib/monthFacts.ts`; the portfolio's `npm run check:sync` fails when the copies differ, so change them in both repos together.
   What differs per site is passed in: where the months come from (here the same months `/builds/months.json` is built from, `getLogMonths` and `lib/log-card-months.ts`, never a fetch of the site's own feed), the links along its foot, its size, and what a picked day does.

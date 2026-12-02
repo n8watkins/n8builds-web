@@ -67,6 +67,33 @@ test('from 1280px the subscribe rail sits right of the post; at 1024px it is hid
   await expect(rail).toBeHidden()
 })
 
+test('the subscribe rail holds the newsletter card only while the newsletter is on', async ({ page, context, baseURL, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const rail = page.getByRole('complementary', { name: 'Subscribe and follow' })
+  const follow = rail.getByRole('region', { name: 'Follow on X' })
+
+  // Off (the default): the rail is the Follow on X card alone, with no empty box or gap above it.
+  await page.goto(`/blog/${slug}`)
+  await expect(rail).toBeVisible()
+  await expect(follow).toBeVisible()
+  await expect(page.locator('[data-newsletter]')).toHaveCount(0)
+  const first = await rail.boundingBox()
+  const card = await follow.boundingBox()
+  expect(card!.y - first!.y).toBeLessThanOrEqual(8)
+
+  // On: the newsletter card leads the rail, above Follow on X, and ends the post as well.
+  await context.addCookies([{ name: 'n8-newsletter-test', value: 'on', url: baseURL! }])
+  await page.goto(`/blog/${slug}`)
+  const signup = rail.locator('[data-newsletter="rail"]')
+  await expect(signup).toBeVisible()
+  await expect(page.locator('[data-newsletter="post"]')).toHaveCount(1)
+  const s = await signup.boundingBox()
+  const f = await follow.boundingBox()
+  expect(s!.y + s!.height).toBeLessThanOrEqual(f!.y)
+  expect(s!.width).toBeLessThanOrEqual(16 * 16 + 1)
+})
+
 test('the pager links to the neighbouring notes under /blog', async ({ page, request }) => {
   const slugs = await postSlugs(request)
   test.skip(slugs.length < 2, 'needs two posts')

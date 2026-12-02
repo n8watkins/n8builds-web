@@ -46,6 +46,14 @@ Last checked: 2026-11-02.
 - [ ] **YouTube Data API key** (5 minutes): console.cloud.google.com, new project `n8builds-live`, enable "YouTube Data API v3", Credentials, Create credentials, API key, restrict it to YouTube Data API v3. Then `! vercel env add YOUTUBE_API_KEY production`.
 - [ ] **X:** confirm you'll stream from @n8watkins.
 - [ ] **X developer account** (only if you choose automatic posting to X): developer.x.com, a small prepaid credit, and its keys added to Vercel the same way.
+- [ ] **Kit for the n8builds newsletter (new 2026-11-13; about 20 minutes, in the n8builds Kit account):** the site side is built and off until you switch it on (`docs/DECISIONS.md`, "The newsletter runs on Kit").
+  1. Sender: Settings, Email, set the sender to "Nate from n8builds" <updates@n8builds.dev> and click the confirmation link Kit emails to that address (route updates@ to your inbox first with Cloudflare Email Routing if it isn't yet).
+  2. Sending domain: Settings, Email, add n8builds.dev as a verified sending domain and add the DNS records Kit shows (CNAMEs for DKIM and the return path, and a DMARC record if there is none) in Cloudflare DNS, proxy off; wait for Kit to show it verified.
+  3. Postal address: every email needs a physical address (CAN-SPAM). Use Kit's own, offered free to Kit users who don't want to print a home address: Settings, Email, set the address to Kit's (600 1st Ave, Ste 330 PMB 92768, Seattle, WA 98104-2246). It is for compliance only: Kit doesn't monitor it or forward mail, and it can be used only for email sent through Kit. Source: https://help.kit.com/en/articles/2502494-alternatives-for-your-physical-address
+  4. One form: Grow, Landing Pages & Forms, create one inline form (name it "n8builds"), turn on double opt-in in its settings (Incentive: "Send incentive email"), and write the confirm email; keep it the only active form, or give its id to Claude as `KIT_FORM_ID`.
+  5. Tags (optional: the site creates any that are missing on the first sign-up): "Everything", "n8 Notions posts", "New launches", and "Waitlist: <project>" for each upcoming project, spelled exactly so.
+  6. Key: the V4 key is in pass-env as `n8builds-web/KIT_API_KEY` (`pass-env set n8builds-web/KIT_API_KEY`); Claude sets it as the Worker secret `KIT_API_KEY` on deploy.
+  7. Order: Kit ready (steps 1 to 6), merge the newsletter PR (it removes the current self-sent newsletter form and Thursday digest until the switch is on), then the admin's switch UI (n8builds-admin#68), then turn it on from the admin's Newsletter page once its switch ships there (until then it stays off).
 
 ### B2. Small cleanups only you can do (2026-10-25)
 

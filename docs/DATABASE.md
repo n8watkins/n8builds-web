@@ -151,24 +151,25 @@ D1 runs a `batch()` as one transaction, and each statement below is a single tra
 - Expired tokens and used confirm tokens are purged by the daily cleanup.
 - Leaving deletes the row and everything with it at once, as the privacy page promises, so no "left" timestamp is kept.
 
-### The newsletter: `newsletter_subscribers`, `newsletter_digests`, `newsletter_deliveries`
+### The newsletter: `newsletter_settings`, `newsletter_switch_log`, `newsletter_post_emails`
 
-The blog newsletter (N8's Notions by email, double opt-in), in the same database but in its own tables (`migrations/waitlist/0002_newsletter.sql`), so unsubscribing never touches the waitlist and leaving the waitlist never touches the newsletter.
-Its rules live in `lib/newsletter/store.ts` and `lib/newsletter/digest.ts`; the routes are `app/api/newsletter/**`, the pages `app/newsletter/**`.
+The newsletter runs on Kit (`lib/newsletter/kit.ts`, since 2026-11-13): Kit keeps the addresses, sends the double opt-in confirm email and handles unsubscribes, so this database holds no newsletter address.
+While the switch is on, waitlist sign-ups go to Kit as well (tagged per project) and add nothing to the waitlist tables.
 
-- `newsletter_subscribers`: one row per address (`id` is the first 32 hex characters of the SHA-256 of the address, as the waitlist's).
-  `confirm_hash` holds the SHA-256 of the newest confirm link's token, cleared when it is used, so a confirm link works once; a new sign-up replaces it.
-  Unconfirmed rows carry `expires_at` (7 days after the last confirm email); confirmed ones have `confirmed_at` instead.
-  `unsubscribe_token` is kept as is, because every digest needs it for its links and headers; all it can do is delete its own row.
-- `newsletter_digests`: one row per weekly digest, with the posts it carries and its status (`sending`, `sent`, `skipped`), the number of recipients, and a note for the owner when it was skipped or paused. No personal data.
-- `newsletter_deliveries`: which subscriber has had which digest, so a run that stops at a mailroom refusal resumes where it left off.
+- `newsletter_settings` (`migrations/waitlist/0004_newsletter_switch.sql`): one row per setting: `switch` (`1` on, `0` off), with when and by whom (no row means off), and `posts_since`, the start time of the per-post emails, written once by the first cron run with the newsletter on (`updated_by` `cron`).
+- `newsletter_switch_log`: every change of the switch, with the admin's login. No personal data beyond that login.
+- `newsletter_post_emails` (`migrations/waitlist/0005_newsletter_post_emails.sql`, `lib/newsletter/posts.ts`): one row per blog post the per-post email has dealt with, keyed by the post's Sanity `_id`, so no post is ever emailed twice.
+  It holds the slug, title and `publishedAt`, the `status`, when it was claimed, the `send_at` given to Kit, Kit's `broadcast_id` and the error or skip reason. No personal data.
+  `claimed` is written before Kit is called and replaced by `scheduled` (with the broadcast id) or `failed` (with Kit's error) once Kit answers.
+  A row left `claimed` means a run stopped in between: Kit may or may not have the broadcast, so check Kit's broadcasts (the description names the post's slug and id) before doing anything.
+  `failed` after a timeout can also mean Kit has it.
+  Neither is retried on its own; to send a post again by hand, check Kit first, then delete its row (`wrangler d1 execute`), and the next cron run picks it up if it is still under three days old.
+  `skipped` (`too_old`, `no_audience`) is final.
+  Only posts with `publishedAt` after the later of `posts_since` and the switch's last turn on qualify; the rows are kept (they are what stops a resend), and the daily cleanup leaves them alone.
+  The admin's `NewsletterAdmin.status()` returns `posts_since` and the latest 20 rows.
 
-Email goes through mailroom as the app `n8builds-news` (`MAILROOM_NEWS`): 40 a day, 150 a month, 3 per address a day.
-The weekly cron (Thursday 16:00 UTC) starts a digest only when a post was published since the last one, and skips the week (status `skipped`, a warning in the logs and Sentry) when the month's digests would pass 120 emails, keeping 30 of the 150 for confirm emails.
-Each run sends at most 30 and stops at the first refusal; the daily cron finishes an unfinished digest.
-An address mailroom has suppressed (a bounce or a complaint) is deleted.
-
-Retention: unconfirmed rows are purged by the daily cleanup once `expires_at` passes, unsubscribing deletes the row and its deliveries at once, and deliveries are purged 30 days after their digest finished.
+The self-sent newsletter's tables (`newsletter_subscribers`, `newsletter_digests`, `newsletter_deliveries`, `migrations/waitlist/0002_newsletter.sql`) are no longer written.
+They stay until the admin's Newsletter page stops reading them; the daily cleanup still purges their expired rows, and a later migration drops them.
 
 ## n8builds-analytics
 
