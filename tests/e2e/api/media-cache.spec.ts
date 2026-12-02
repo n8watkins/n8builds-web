@@ -15,6 +15,7 @@ import { test, expect, type APIRequestContext } from '@playwright/test'
  */
 
 const YEAR = 31_536_000
+const DAY = 86_400
 const WORKER = !!process.env.E2E_WORKER
 const GAME = '/builds/n8games/tin-derby'
 
@@ -42,6 +43,18 @@ test('a picture answer may be kept for a year', async ({ request }) => {
   expect(response.status()).toBe(200)
   expect(response.headers()['cache-control']).toMatch(/\bpublic\b/)
   expect(maxAge(response.headers()['cache-control'])).toBeGreaterThanOrEqual(YEAR)
+})
+
+test('a picture made from a public/ file may be kept for a day, by browsers and the edge', async ({ request }) => {
+  // OpenNext gives such a picture no Cache-Control of its own; the Worker adds
+  // next.config.mjs's minimumCacheTTL (worker/edge-cache.js withImageCacheControl).
+  const response = await request.get('/_next/image?url=%2Fpeople%2Fnick-saraev.webp&w=128&q=75', {
+    headers: { Accept: 'image/avif,image/webp,*/*' },
+  })
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toMatch(/^image\//)
+  expect(response.headers()['cache-control']).toMatch(/\bpublic\b/)
+  expect(maxAge(response.headers()['cache-control'])).toBeGreaterThanOrEqual(DAY)
 })
 
 test('a clip answers a range with 206 and the same Cache-Control, and a current copy with 304', async ({ request }) => {
@@ -76,6 +89,12 @@ test.describe('Worker', () => {
     const posted = await request.post(clip)
     expect(posted.status()).toBe(405)
     expect(posted.headers()['allow']).toBe('GET, HEAD')
+  })
+
+  test('an image optimizer refusal says nothing a cache could keep', async ({ request }) => {
+    const missing = await request.get('/_next/image?url=%2Fpeople%2Fnobody.webp&w=128&q=75')
+    expect(missing.status()).toBeGreaterThanOrEqual(400)
+    expect(missing.headers()['cache-control']).toBeUndefined()
   })
 
   test('a stale If-Range gets the whole clip', async ({ request }) => {

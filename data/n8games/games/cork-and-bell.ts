@@ -2,8 +2,8 @@ import { nickCredit } from '../nick'
 import type { N8Game } from '../types'
 
 /**
- * Cork & Bell. Facts from the game's own README (github.com/n8watkins/cork-and-bell,
- * main on 2026-11-16). The clip is the game's own attract mode (/cork-and-bell/?auto=1,
+ * Cork & Bell. Facts from the game's own README (then github.com/n8watkins/cork-and-bell,
+ * main on 2026-11-16; the game moved to games/cork-and-bell in n8-party-games on 2026-11-30). The clip is the game's own attract mode (/cork-and-bell/?auto=1,
  * the house bot playing a solo round), recorded on a local run of the party site;
  * the pictures are its battle view (?view=four), an attack (?state=jam) and the start board.
  */
@@ -25,8 +25,7 @@ export const corkAndBell: N8Game = {
     'One stall on your own, or a battle of two to four stalls side by side.',
   ],
   play: { href: 'https://partygames.n8builds.dev/cork-and-bell/', live: true },
-  // Its own repository until it moves into the party games repo: then games/cork-and-bell there, as the others.
-  code: 'https://github.com/n8watkins/cork-and-bell',
+  code: 'https://github.com/n8watkins/n8-party-games/tree/main/games/cork-and-bell',
   clip: {
     webm: `${D}/clip.webm`,
     mp4: `${D}/clip.mp4`,
@@ -76,7 +75,7 @@ export const corkAndBell: N8Game = {
     { icon: 'sound', title: 'Sound from nothing', body: 'Every sound is made in WebAudio, and it stays off until you turn it on.' },
     { icon: 'plug', title: 'It plugs into the party', body: 'The game is its own repository. The party room mounts it over itself for a round, then takes it away.' },
   ],
-  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/cork-and-bell#readme' },
+  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/cork-and-bell/README.md' },
   credits: [
     nickCredit({
       lines: [

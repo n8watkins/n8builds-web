@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { FiCheck, FiLink } from 'react-icons/fi'
 import { FaXTwitter } from 'react-icons/fa6'
+import { copyText } from '@/lib/copy-text'
 import { useHydrated } from '@/hooks/useHydrated'
 
 /** The X compose link for a post: its title, its link and a credit to @n8watkins. */
@@ -22,20 +23,7 @@ export default function ShareBar({ title, url }: { title: string; url: string })
   const hydrated = useHydrated()
 
   const copy = async () => {
-    let ok = true
-    try {
-      await navigator.clipboard.writeText(url)
-    } catch {
-      const field = document.createElement('textarea')
-      field.value = url
-      field.setAttribute('readonly', '')
-      field.style.position = 'fixed'
-      field.style.opacity = '0'
-      document.body.appendChild(field)
-      field.select()
-      ok = document.execCommand('copy')
-      field.remove()
-    }
+    const ok = await copyText(url)
     // Only claim success when a copy actually happened.
     setCopied(ok ? 'copied' : 'failed')
     window.setTimeout(() => setCopied('idle'), 2500)

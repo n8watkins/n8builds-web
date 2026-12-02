@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { preload } from 'react-dom'
 import { LuPause, LuPlay } from 'react-icons/lu'
 import styles from './n8games.module.css'
 
@@ -27,6 +28,16 @@ const PHONE = '(max-width: 619px)'
  * `controls={false}` is a clip that just plays on a loop, with no button at
  * all (the n8games page's "The real room", owner 2026-11-30). Under reduced
  * motion it shows its still and never plays.
+ *
+ * `priority` (above the fold) preloads the poster from the page's <head> at high
+ * priority, so it is the first thing in the frame. `media` is for a clip the
+ * page shows only at some widths (the n8games hero's wide and tall crops): its
+ * poster is preloaded only where the query matches, and is drawn as the
+ * video's background instead of `poster`, since a browser fetches a poster
+ * even for a hidden video but never the background of one. Such a clip gets
+ * its sources only once the query matches (WebKit fetches a hidden video's
+ * source even with preload="none"), loads nothing until it plays, and a hidden
+ * one never plays (it is never on screen).
  */
 export default function LoopVideo({
   clip,
@@ -34,6 +45,7 @@ export default function LoopVideo({
   label,
   className,
   priority = false,
+  media,
   frameClassName,
   frameStyle,
   caption,
@@ -45,8 +57,10 @@ export default function LoopVideo({
   /** What the buttons call it: "Pause the clip of Cork & Bell". */
   label: string
   className?: string
-  /** Above the fold: fetch the poster early. */
+  /** Above the fold: preload the poster, at high priority. */
   priority?: boolean
+  /** The viewport query where the page shows this clip (breakpoints.ts); its CSS hides it elsewhere. */
+  media?: string
   /**
    * The clip's own frame. With one, Pause sits under the frame beside the
    * caption, so it never covers the game's own buttons; without, it sits on
@@ -60,10 +74,15 @@ export default function LoopVideo({
   /** Play and Pause buttons. Without them the clip just loops, and under reduced motion shows its still. */
   controls?: boolean
 }) {
+  // A <link rel="preload"> in the page's <head> (React hoists it there and keeps one per URL).
+  if (priority) preload(clip.poster, { as: 'image', fetchPriority: 'high', ...(media && { media }) })
   const ref = useRef<HTMLVideoElement>(null)
   // `null` until the browser has said whether reduced motion is asked for.
   const [still, setStill] = useState<boolean | null>(null)
   const [playing, setPlaying] = useState(false)
+  // A clip with `media` has no sources until the page shows it (some engines fetch a hidden
+  // video's source even with preload="none"); once shown, it keeps them.
+  const [shown, setShown] = useState(!media)
   // A choice made with the button wins over scrolling: paused stays paused.
   const chosen = useRef<'play' | 'pause' | null>(null)
   const seen = useRef(false)
@@ -78,8 +97,17 @@ export default function LoopVideo({
   }, [])
 
   useEffect(() => {
+    if (!media) return
+    const query = window.matchMedia(media)
+    const update = () => setShown((was) => was || query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [media])
+
+  useEffect(() => {
     const video = ref.current
-    if (!video || still === null) return
+    if (!video || still === null || !shown) return
     video.muted = true
     const wanted = () => seen.current && !document.hidden && (chosen.current === 'play' || (!still && chosen.current !== 'pause'))
     const sync = () => {
@@ -114,7 +142,7 @@ export default function LoopVideo({
       video.removeEventListener('play', onPlay)
       video.removeEventListener('pause', onPause)
     }
-  }, [still])
+  }, [still, shown])
 
   const toggle = () => {
     chosen.current = playing ? 'pause' : 'play'
@@ -133,21 +161,22 @@ export default function LoopVideo({
   const video = (
     <video
         ref={ref}
-        className={styles.clipVideo}
+        className={media ? `${styles.clipVideo} ${styles.clipVideoStill}` : styles.clipVideo}
+        style={media ? { backgroundImage: `url("${clip.poster}")` } : undefined}
         width={clip.width}
         height={clip.height}
-        poster={clip.poster}
+        poster={media ? undefined : clip.poster}
         muted
         loop
         playsInline
-        preload={priority ? 'metadata' : 'none'}
+        preload={priority && !media ? 'metadata' : 'none'}
         disablePictureInPicture
         aria-label={alt}
       >
-        {clip.phone && <source src={clip.phone.webm} type="video/webm" media={PHONE} />}
-        {clip.phone && <source src={clip.phone.mp4} type="video/mp4" media={PHONE} />}
-        <source src={clip.webm} type="video/webm" />
-        <source src={clip.mp4} type="video/mp4" />
+        {shown && clip.phone && <source src={clip.phone.webm} type="video/webm" media={PHONE} />}
+        {shown && clip.phone && <source src={clip.phone.mp4} type="video/mp4" media={PHONE} />}
+        {shown && <source src={clip.webm} type="video/webm" />}
+        {shown && <source src={clip.mp4} type="video/mp4" />}
     </video>
   )
   // Under reduced motion, before it has played: the still, with a big Play in the middle. The

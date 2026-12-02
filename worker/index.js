@@ -7,7 +7,7 @@ import openNext from '../.open-next/worker.js'
 import { dataCollection } from '../lib/sentry-data-collection'
 import { scrubContactBody } from '../lib/sentry-scrub'
 import { MEDIA, fetchWithRanges } from './range.js'
-import { forCache, forEdge, mayUseEdgeCache } from './edge-cache.js'
+import { forCache, forEdge, mayUseEdgeCache, withImageCacheControl } from './edge-cache.js'
 import { refuseGameOrigin } from './game-gate.js'
 import { missingFileResponse } from './missing-file.js'
 import { TUNNEL_PATH, forwardEnvelope } from '../lib/sentry/tunnel'
@@ -239,7 +239,8 @@ async function runAnnouncements(env) {
 export class CachedPages extends WorkerEntrypoint {
   /** @param {Request} request */
   async fetch(request) {
-    return forBrowsers(request, forEdge(await openNext.fetch(request, this.env, this.ctx)))
+    const response = withImageCacheControl(request, await openNext.fetch(request, this.env, this.ctx))
+    return forBrowsers(request, forEdge(response))
   }
 
   /**
@@ -273,7 +274,7 @@ async function uncached(request, env, ctx) {
     // A missing video gets the site's own 404 page.
     if (response.status !== 404) return response
   }
-  return forBrowsers(request, await openNext.fetch(request, env, ctx))
+  return forBrowsers(request, withImageCacheControl(request, await openNext.fetch(request, env, ctx)))
 }
 
 const worker = {

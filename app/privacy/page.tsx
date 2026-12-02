@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
   path: '/privacy',
 })
 
-const UPDATED = 'November 30, 2026'
+const UPDATED = 'December 1, 2026'
 
 export default function PrivacyPolicy() {
   return (
@@ -136,6 +136,61 @@ export default function PrivacyPolicy() {
                 </ul>
               </section>
 
+              <section id="party-games" className="scroll-mt-24 space-y-3">
+                <h2 className="text-xl font-bold text-slate-100">Party games</h2>
+                <p>
+                  The party games at{' '}
+                  <a
+                    href="https://partygames.n8builds.dev"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                  >
+                    partygames.n8builds.dev
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>{' '}
+                  work a little differently from the rest of the site.
+                </p>
+                <ul className="list-disc pl-5 space-y-2 marker:text-cyan-400/60">
+                  <li>
+                    <span className="text-slate-100">No accounts, no ads.</span> Nobody signs in, and
+                    the games show no ads.
+                  </li>
+                  <li>
+                    <span className="text-slate-100">Parties.</span> A party keeps the nicknames
+                    players type and their game moves only while it is open, four hours at most.
+                    Then they are deleted. Joining uses a four-digit code that expires.
+                  </li>
+                  <li>
+                    <span className="text-slate-100">IP addresses.</span> Your IP address is used to
+                    limit how often one connection can start or join a party and post a score. It
+                    also appears in the host&rsquo;s request logs, which are kept for a few days.
+                  </li>
+                  <li>
+                    <span className="text-slate-100">Bot check.</span> Starting a party runs
+                    Cloudflare Turnstile, a bot check (see{' '}
+                    <a href="#third-party" className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
+                      Third-party services
+                    </a>
+                    ).
+                  </li>
+                  <li>
+                    <span className="text-slate-100">High scores.</span> A high score keeps three
+                    initials, the score and the time. It has no end date.
+                  </li>
+                  <li>
+                    <span className="text-slate-100">Hot Potato voice mode.</span> Voice uses your
+                    browser&rsquo;s built-in speech recognition, which may send audio to the
+                    browser&rsquo;s maker (Google for Chrome, Apple for Safari). The game itself
+                    receives and keeps no audio.
+                  </li>
+                  <li>
+                    <span className="text-slate-100">Settings.</span> Your nickname, sound and similar
+                    settings are remembered only in your browser.
+                  </li>
+                </ul>
+              </section>
+
               <section className="space-y-3">
                 <h2 className="text-xl font-bold text-slate-100">How I use it</h2>
                 <p>
@@ -145,7 +200,7 @@ export default function PrivacyPolicy() {
                 </p>
               </section>
 
-              <section className="space-y-3">
+              <section id="third-party" className="scroll-mt-24 space-y-3">
                 <h2 className="text-xl font-bold text-slate-100">Third-party services</h2>
                 <ul className="list-disc pl-5 space-y-2 marker:text-cyan-400/60">
                   <li>
@@ -276,6 +331,28 @@ export default function PrivacyPolicy() {
                   (also in the footer of every page). Declining removes the Google Analytics cookies already
                   set. Advertising use is always denied. You can also block or delete cookies in your
                   browser settings or with an extension without affecting the rest of the site.
+                </p>
+              </section>
+            </Reveal>
+
+            <Reveal>
+              <section id="comments" className="scroll-mt-24 space-y-3">
+                <h2 className="text-xl font-bold text-slate-100">Comments</h2>
+                <p>
+                  Notes have comments, provided by{' '}
+                  <a
+                    href="https://giscus.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                  >
+                    giscus
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>{' '}
+                  and stored on GitHub as discussions. Nothing is loaded from giscus or GitHub until
+                  you scroll down to the comments. Signing in is with GitHub, it is optional, and you
+                  only need it to write a comment or react; GitHub&rsquo;s privacy statement covers
+                  what it does with your account.
                 </p>
               </section>
             </Reveal>

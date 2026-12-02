@@ -57,8 +57,8 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
       line: "You're on Windows. Traybay works here.",
       download: { name: 'Download for Windows', href: '/download/traybay' },
     },
-    mac: { works: false, line: "You're on macOS. Traybay is not available on macOS yet. A Mac version is planned." },
-    linux: { works: false, line: "You're on Linux. Traybay is not available on Linux yet. A Linux version is planned." },
+    mac: { works: false, line: "You're on macOS. Traybay is not available on macOS. Mac and Linux versions are made on request." },
+    linux: { works: false, line: "You're on Linux. Traybay is not available on Linux. Mac and Linux versions are made on request." },
   },
 }
 
@@ -82,11 +82,12 @@ for (const [slug, perOs] of Object.entries(LINES)) {
         await expect(header.getByRole('button')).toHaveCount(0)
         // Only the system that has a download is linked, under it.
         await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', `/download/${slug}`)
-        // Pulse's request goes to a new GitHub issue (owner, 2026-11-30); Traybay has none.
+        // Pulse's and Traybay's requests go to a new GitHub issue (owner, 2026-11-30 and 2026-12-01).
         const request = header.getByRole('link', { name: /Request a/ })
-        if (slug === 'pulse') {
+        if (slug === 'pulse' || slug === 'traybay') {
+          const repo = slug === 'pulse' ? 'pulse' : 'n8tray'
           await expect(request).toHaveText('Request a Mac or Linux version on GitHub (opens in a new tab)')
-          await expect(request).toHaveAttribute('href', /^https:\/\/github\.com\/n8watkins\/pulse\/issues\/new\?title=/)
+          await expect(request).toHaveAttribute('href', new RegExp(`^https://github\\.com/n8watkins/${repo}/issues/new\\?title=`))
         } else {
           await expect(request).toHaveCount(0)
         }
@@ -155,8 +156,8 @@ const TABLES: Record<string, string[]> = {
   pulse: ['Native app, works now', 'Not available. Mac and Linux versions are made on request.', 'Not available. Mac and Linux versions are made on request.'],
   traybay: [
     'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',
-    'Planned (Tauri), not available yet',
-    'Planned (Tauri), not available yet',
+    'Not available. Mac and Linux versions are made on request.',
+    'Not available. Mac and Linux versions are made on request.',
   ],
 }
 
@@ -204,7 +205,7 @@ test('/builds groups the desktop builds, with what runs on each system', async (
   const cards = group.locator('[data-desktop-build]')
   expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-desktop-build')))).toEqual(['scribe', 'pulse', 'traybay'])
   await expect(cards.nth(1).locator('dd')).toHaveText(['Works now', 'Not available', 'Not available'])
-  await expect(cards.nth(2).locator('dd')).toHaveText(['Works now', 'Planned, not available yet', 'Planned, not available yet'])
+  await expect(cards.nth(2).locator('dd')).toHaveText(['Works now', 'Not available', 'Not available'])
   await expect(cards.nth(0).locator('dd')).toHaveText(['Works now', 'Works now (beta)', 'Works now (beta)'])
   await expect(group.getByRole('link', { name: 'Pulse' })).toHaveAttribute('href', '/builds/pulse')
   await expect(group.getByRole('link', { name: 'Traybay' })).toHaveAttribute('href', '/builds/traybay')

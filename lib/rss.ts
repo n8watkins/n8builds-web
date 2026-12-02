@@ -41,7 +41,7 @@ export function bodyToHtml(body: Post['body']): string {
       types: {
         image: ({ value }) =>
           value?.url
-            ? `<figure><img src="${xmlEscape(`${value.url}?w=1400&q=80&auto=format`)}" alt="${xmlEscape(value.alt || '')}"${
+            ? `<figure><img src="${xmlEscape(`${value.url}?w=1400&fit=max&q=80&auto=format`)}" alt="${xmlEscape(value.alt || '')}"${
                 value.width && value.height ? ` width="${value.width}" height="${value.height}"` : ''
               } />${value.alt ? `<figcaption>${xmlEscape(value.alt)}</figcaption>` : ''}</figure>`
             : '',

@@ -17,6 +17,18 @@ const madeLink = (name: string) => new RegExp(`^How it's made\\s+for ${name.repl
 
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
+/**
+ * The still a hero crop shows before it plays: its background, not a `poster`
+ * (LoopVideo's `media`: a browser fetches a poster even for the hidden crop).
+ */
+async function expectHeroStill(video: Locator, path: string) {
+  await expect(video).not.toHaveAttribute('poster')
+  expect(await video.evaluate((v: HTMLVideoElement) => /^url\("?([^")]+)"?\)$/.exec(v.style.backgroundImage)?.[1])).toMatch(hashedMedia(path))
+}
+
+/** A hero crop by its still (a substring of its style). */
+const heroCrop = (path: string) => `video[style*="${path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.'))}."]`
+
 /** Waits until a video is really playing (its clock moves). */
 async function expectPlaying(page: Page, selector: string) {
   await expect
@@ -56,10 +68,10 @@ test.describe('the n8games page', () => {
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('n8games')
     await expect(main.getByRole('link', { name: 'Go play (opens in a new tab)' })).toHaveAttribute('href', N8GAMES_URL)
 
-    // The hero clip: the wide crop on a computer, with its poster, playing by itself.
+    // The hero clip: the wide crop on a computer, with its still, playing by itself.
     const hero = main.locator('section').first().locator('video:visible')
     await expect(hero).toHaveCount(1)
-    await expect(hero).toHaveAttribute('poster', hashedMedia(HERO.clip.wide.poster))
+    await expectHeroStill(hero, HERO.clip.wide.poster)
     await expect(hero.locator('source[type="video/webm"]')).toHaveAttribute('src', hashedMedia(HERO.clip.wide.webm))
     await expect(hero.locator('source[type="video/mp4"]')).toHaveAttribute('src', hashedMedia(HERO.clip.wide.mp4))
     await expect.poll(() => hero.evaluate((v: HTMLVideoElement) => !v.paused && v.muted && v.loop && v.hasAttribute('playsinline'))).toBe(true)
@@ -77,9 +89,9 @@ test.describe('the n8games page', () => {
       await expect(card.getByRole('link', { name: madeLink(g.name) })).toHaveAttribute('href', gamePage(g.slug))
       await expect(card.getByRole('link', { name: `The code for ${g.name} on GitHub (opens in a new tab)` })).toHaveAttribute('href', g.code!)
     }
-    // The code: each game's folder in the party games repo; Cork & Bell's own repo until it moves.
+    // The code: each game's folder in the party games repo.
     for (const [name, href] of [
-      ['Cork & Bell', 'https://github.com/n8watkins/cork-and-bell'],
+      ['Cork & Bell', 'https://github.com/n8watkins/n8-party-games/tree/main/games/cork-and-bell'],
       ['Hot Potato', 'https://github.com/n8watkins/n8-party-games/tree/main/games/hot-potato'],
       ['Who Am I?', 'https://github.com/n8watkins/n8-party-games/tree/main/games/who-am-i'],
       ['Tin Derby', 'https://github.com/n8watkins/n8-party-games/tree/main/games/tin-derby'],
@@ -135,8 +147,35 @@ test.describe('the n8games page', () => {
     await page.goto(N8GAMES_PAGE)
     const hero = page.getByRole('main').locator('section').first().locator('video:visible')
     await expect(hero).toHaveCount(1)
-    await expect(hero).toHaveAttribute('poster', hashedMedia(HERO.clip.tall.poster))
+    await expectHeroStill(hero, HERO.clip.tall.poster)
   })
+
+  for (const { width, height, shown, hidden } of [
+    { width: 390, height: 844, shown: HERO.clip.tall, hidden: HERO.clip.wide },
+    { width: 1280, height: 720, shown: HERO.clip.wide, hidden: HERO.clip.tall },
+  ]) {
+    test(`at ${width}px only the crop that shows is preloaded and fetched`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      const fetched: string[] = []
+      page.on('request', (r) => fetched.push(new URL(r.url()).pathname))
+      await page.goto(N8GAMES_PAGE)
+      // Both stills are preloaded from the <head> at high priority, each only at its own widths.
+      const preloads = await page.locator('head link[rel="preload"][as="image"]').evaluateAll((links) =>
+        links.map((l) => `${l.getAttribute('href')} ${l.getAttribute('media')} ${l.getAttribute('fetchpriority')}`),
+      )
+      expect(preloads).toEqual([
+        expect.stringMatching(new RegExp(`${hashedMedia(HERO.clip.wide.poster).source.slice(0, -1)} \\(width >= 760px\\) high$`)),
+        expect.stringMatching(new RegExp(`${hashedMedia(HERO.clip.tall.poster).source.slice(0, -1)} \\(width < 760px\\) high$`)),
+      ])
+      await expectPlaying(page, heroCrop(shown.poster))
+      await page.waitForLoadState('load')
+      const hero = (path: string) => fetched.filter((p) => hashedMedia(path).test(p))
+      expect(hero(shown.poster)).toHaveLength(1)
+      expect(fetched.filter((p) => hashedMedia(shown.webm).test(p) || hashedMedia(shown.mp4).test(p)).length).toBeGreaterThan(0)
+      // The hidden crop costs nothing: neither its still nor any of its clip.
+      for (const path of [hidden.poster, hidden.webm, hidden.mp4]) expect(hero(path), path).toEqual([])
+    })
+  }
 
   test.describe('the pieces', () => {
     test('cycle by themselves, hover holds a piece, and the arrow keys move along the row', async ({ page }) => {
@@ -358,14 +397,14 @@ test('on a phone the real room just loops with no button, and with reduced motio
   await page.goto(N8GAMES_PAGE)
   const hero = page.getByRole('main').locator('section').first()
   const clip = hero.locator('video:visible')
-  await expectPlaying(page, `video${hashedMediaSelector('poster', HERO.clip.tall.poster)}`)
+  await expectPlaying(page, heroCrop(HERO.clip.tall.poster))
   expect(await clip.evaluate((v: HTMLVideoElement) => v.muted && v.loop && v.hasAttribute('playsinline'))).toBe(true)
   await expect(hero.getByRole('button')).toHaveCount(0)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
   await page.waitForTimeout(1_500)
-  await expect(clip).toHaveAttribute('poster', hashedMedia(HERO.clip.tall.poster))
+  await expectHeroStill(clip, HERO.clip.tall.poster)
   expect(await clip.evaluate((v: HTMLVideoElement) => v.paused && v.currentTime === 0)).toBe(true)
   await expect(hero.getByRole('button')).toHaveCount(0)
 })
@@ -396,7 +435,10 @@ test.describe('the pictures and clips are cached', () => {
       await page.goto(path)
       const urls = await page.getByRole('main').evaluate((main) => [
         ...[...main.querySelectorAll('img')].map((img) => img.getAttribute('src') ?? ''),
-        ...[...main.querySelectorAll('video')].map((video) => video.getAttribute('poster') ?? ''),
+        // A poster, or a hero crop's still (its background).
+        ...[...main.querySelectorAll('video')].map(
+          (video) => video.getAttribute('poster') ?? /^url\("?([^")]+)"?\)$/.exec(video.style.backgroundImage)?.[1] ?? '',
+        ),
         ...[...main.querySelectorAll('video source')].map((source) => source.getAttribute('src') ?? ''),
       ])
       expect(urls.length, path).toBeGreaterThan(10)

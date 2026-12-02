@@ -597,6 +597,27 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Share image shown as it is** (owner, 2026-11-30): a share image that already carries its own text can be shown as it is, with no title drawn over it.
   It is the post's "Use the share image as it is" switch (off by default) and applies only to the uploaded share image, never the cover.
 
+## Blog interface, round 2 (owner, 2026-12-01)
+
+- **A slim title bar follows the reader** (`components/blog/PostTitleBar.tsx`): once the post's title has scrolled away, a bar under the navbar shows it on one line, with a copy-link button, and carries the reading-progress line (on every screen size).
+  Clicking the title goes back to the top.
+  The bar is 44px tall, so headings clear it (`scroll-mt-12`) and the rails stick at `top-32`.
+  The owner: "I wanna be able to see the title ... at the top. It's basically like a secondary nav bar that's just there, as I scroll down enough."
+- **The Follow on X card mirrors his real profile**: X's dark look, his own illustrated avatar (`public/brand/n8-x-avatar.jpg`, from his X profile), name `n8`, `@n8watkins`, the bio "using AI to making things I wish existed" in his exact wording, and the Following and Followers counts.
+  X has no free count API, so the counts are typed in `lib/x-profile.ts` with an "as of" date; update them there.
+  The owner: "you didn't really make it like similar to my profile."
+- **His avatar sits beside the byline** (the same X avatar): "I'd like to be able to see my avatar on Nate Watkins."
+- **Dates are more prominent** on the post byline and on every blog card: larger, brighter and semibold, no longer small uppercase grey.
+  The owner: "Those dates need to be a little bit more prominent."
+- **The top of a post has a breadcrumb, not "All notes"**: the n8 mark, "N8's Notions" (links to /blog), then the first topic as plain text (the index filters in the page, not by address).
+  The owner: "The all notes section is just a little bit weak."
+- **No chip on a cover image.** A card's topic is in its text, beside the date.
+  The owner first read the "ai" chip as an "AI-generated" label and disliked it.
+- **Links to known sources carry their icon** (`lib/source-icons.ts`, one map, tested): GitHub, X, Anthropic, Claude, YouTube, Tauri, Slint, Rust, and the n8 mark for this site.
+  Brand color where it has 3:1 contrast on the page, white otherwise (GitHub, X, Rust); decorative, with the underline on the text only.
+  The owner: "if these are GitHub links, we should have the GitHub icons there ... the appropriate icon associated with it, preferably with the same color."
+- **A tall image keeps its shape in the post**: a picture taller than wide is capped at 70% of the window height (640px at most) and centered; landscape pictures are unchanged, so a phone screenshot needs no padded backdrop in the file.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
@@ -732,7 +753,7 @@ Where these conflict with an older entry above, these win; the older entries are
   A phone, a tablet, ChromeOS, a crawler or a browser without script gets the neutral line ("Pulse is a desktop app for Windows.") and the Windows download.
   A system with no download gets that line in place of the button, never a download for another system and never a disabled-looking button; the systems that do have one stay linked, quiet.
   Pulse and Traybay are x64 builds: their facts say "Windows 10 and 11, x64" (Windows on Arm runs them through emulation; a browser cannot tell Arm apart before paint).
-  Support as of this decision: Scribe works on all three (Windows native app coming, Mac and Linux betas). Pulse is Windows only, native; Mac and Linux versions are made on request (the owner adds the request form; until `request.href` is set in Pulse's data nothing links to one). Traybay works on Windows, with released builds still installing as N8 Tray until the rename release; macOS and Linux are planned (Tauri), not available.
+  Support as of this decision: Scribe works on all three (Windows native app coming, Mac and Linux betas). Pulse is Windows only, native; Mac and Linux versions are made on request (the owner adds the request form; until `request.href` is set in Pulse's data nothing links to one). Traybay works on Windows, with released builds still installing as N8 Tray until the rename release; macOS and Linux were planned (Tauri); on 2026-12-01 the owner made Traybay Windows-only, so the page now says so and links a GitHub issue request like Pulse's (n8watkins/n8tray).
   Downloads are the newest GitHub release's real file (`/download/scribe`, `/download/pulse`, `/download/traybay`, `lib/downloads.ts`), falling back to the repo's releases page.
   The site calls it Traybay ("n8 tray is dead"). Its icon is a neutral placeholder, a plain slate tile with a T (`public/builds/traybay/icon.svg`, set in `BUILD_ICONS` in `lib/build-meta.ts`), until the redesign; the owner rejected the socket-strip drafts, so the placeholder must not look like a chosen design. Swapping it is that one file. Pulse and Scribe use their real app icons.
   Pulse's page describes the latest release (v0.5.0), not unreleased work on its main branch (hiding tiles is 0.6.0).
@@ -756,3 +777,19 @@ Where these conflict with an older entry above, these win; the older entries are
   The preview route `/blog/preview-layout/<slug>` is gone (it now 404s).
   The real page kept its metadata, Open Graph and canonical, JSON-LD, reading time, and draft-preview banner.
   The cover on a post page hides its topic chip (the topics are listed right above it); blog cards still show it.
+
+- **The homepage build log loads an earlier month's updates when asked** (owner asked for the build log to be made more efficient, 2026-12-01).
+  The homepage's component payload carried every month's rows, rendered (about 250 rows, most of its weight in production), and every other page prefetched that payload through the logo, although the card shows only the current month until the visitor goes back.
+  Now the page carries each month's card (its figures and a bar per day, so the arrows know which months exist) and only the first month's rows, as compact data drawn by the same row (`components/log/LogRowView.tsx`, from `lib/log-row.ts`).
+  An earlier month's rows come from `/api/build-log/<month>` (`YYYY-MM`, or `recent`), a static answer regenerated every six hours like the page (`lib/log-months.ts`).
+  They are fetched ahead so a switch still feels instant: when a month arrow is pointed at, touched or focused, and after each move the next month the same way.
+  While a month loads the list keeps its height, with placeholders after a quarter second; if it fails it says so with a Try again (going to the month again also tries again).
+  The older months' rows were never links in the server HTML (only the month on screen was mounted), so crawlers lose nothing: /builds has the whole feed, every build's page is linked there and in the sitemap.
+
+- **Blog comments are GitHub Discussions through giscus** (owner, 2026-11-30: "let's do the comments").
+  The owner chose this over building our own sign-in and a comments database: readers are developers, they already have GitHub, and the threads live in the repo n8watkins/n8builds-comments, so they can be exported later.
+  Readers sign in with GitHub inside the post and never leave it.
+  The category is the announcement type, so only giscus and the owner can start a thread; giscus opens one per post, matched by path.
+  giscus's script and frame load only when the comments are near the viewport (no third-party request on page load); `https://giscus.app` is allowed in `script-src` and `frame-src` only.
+  Comments are on every post (owner, 2026-12-01: "turn on comments for all posts").
+  The giscus GitHub app must be installed on the comments repo, or the widget shows giscus's own "not installed" message.

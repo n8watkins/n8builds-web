@@ -5,10 +5,8 @@ import { formatStars, repoStars } from '@/lib/github-stars'
 import Reveal from '@/components/ui/Reveal'
 import LabSubheader from '@/components/sections/LabSubheader'
 import { ScrollIcon } from '@/components/ui/PartIcons'
-import BuildLogMonths, { LogMonthProvider, type LogMonth } from '@/components/sections/BuildLogMonths'
-import LogRow from '@/components/log/LogRow'
-import { allBuilds, dayKey, getBuildLog, isWholeMonth, monthLabel, type LogEntry } from '@/lib/build-log'
-import { dailyCounts, shippedStats } from '@/lib/log-stats'
+import BuildLogMonths, { LogMonthProvider } from '@/components/sections/BuildLogMonths'
+import { getLogMonthRows, getLogMonths } from '@/lib/log-months'
 
 // The homepage's compact build log: the newest month of /builds at a glance.
 // The build log card (components/build-log/, shared with the portfolio; owner,
@@ -17,44 +15,13 @@ import { dailyCounts, shippedStats } from '@/lib/log-stats'
 // round 9 of 2026-11-09), and the release-kit ad (BuildLogMonths; /builds leads
 // with the same card). Rendered on the server from the same hourly-cached GitHub log
 // as /builds (lib/build-log.ts), so the page stays static; only the pages' and
-// the figures' timers run in the browser. If the log can't be read at all, the
-// strip is left out; it never breaks the page.
+// the figures' timers run in the browser. The page carries the first month's
+// rows only: an earlier month's are fetched when the visitor heads back to it
+// (2026-12-01; BuildLogMonths). If the log can't be read at all, the strip is
+// left out; it never breaks the page.
 //
 // It sits right under "What I'm working on" (2026-11-08), in its own green wash.
 // It reads as a log (mono dates, build icons), not an ad.
-
-/** A quiet month's card covers this many days back instead. */
-const QUIET_DAYS = 30
-
-const names = Object.fromEntries(allBuilds.map((b) => [b.slug, b.name]))
-
-/** A month this busy gets a "This month" strip; a quieter one shows the latest from every build. */
-const MONTH_MIN = 3
-
-/** The rows, newest first: with `latestOnly`, each build's newest entry (the latest from every build). */
-function pickRows(entries: LogEntry[], latestOnly = false): LogEntry[] {
-  const seen = new Set<string>()
-  const rows: LogEntry[] = []
-  for (const e of [...entries].sort((a, b) => b.date.localeCompare(a.date))) {
-    if (latestOnly && seen.has(e.build)) continue
-    seen.add(e.build)
-    rows.push(e)
-  }
-  return rows
-}
-
-/** `YYYY-MM-DD`, `days` days before `day`. */
-function daysBefore(day: string, days: number): string {
-  const d = new Date(`${day}T12:00:00Z`)
-  d.setUTCDate(d.getUTCDate() - days)
-  return d.toISOString().slice(0, 10)
-}
-
-/** The last day of a `YYYY-MM` month, as `YYYY-MM-DD`. */
-function lastDayOf(month: string): string {
-  const [y, m] = month.split('-').map(Number)
-  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
-}
 
 const RELEASE_KIT = 'https://github.com/n8watkins/release-kit'
 
@@ -167,80 +134,12 @@ async function ReleaseKitAd() {
   )
 }
 
-/**
- * The build log's months for the card (and the homepage's latest rows): this
- * month (or a quiet month's last 30 days), then each month before it with
- * something shipped, back to the feed's 12-month window. Null when the log
- * can't be read or is empty. Shared with /builds, which shows the same card.
- */
-export async function getLogMonths(): Promise<LogMonth[] | null> {
-  // `entries` is everything the totals count, unlisted projects' unnamed work included
-  // (`counted`); the rows shown are picked from the named ones only (`shown`).
-  let entries: LogEntry[]
-  let asOf: string
-  let recentFrom: string | null
-  let incompleteBefore: string | null
-  try {
-    ;({ counted: entries, asOf, recentFrom, incompleteBefore } = await getBuildLog())
-  } catch {
-    // GitHub unreachable with nothing cached: leave the strip out.
-    return null
-  }
-  if (entries.length === 0) return null
-
-  const current = dayKey(asOf).slice(0, 7)
-  const thisMonth = entries.filter((e) => e.month === current)
-  const isThisMonth = thisMonth.length >= MONTH_MIN
-  const today = dayKey(asOf)
-  const shown = (list: LogEntry[]) => list.filter((e) => !e.unnamed)
-  const view = (rows: LogEntry[]) => ({
-    rows: rows.map((entry) => <LogRow key={entry.id} entry={entry} twoLines />),
-    labels: rows.map((entry) => `${names[entry.build] ?? entry.build}, ${entry.title}`),
-    // Each row's day, so a day picked on the card can show its own (owner, 2026-11-25).
-    rowDays: rows.map((entry) => entry.day),
-  })
-
-  // The first view: this month, or in a quiet one the last 30 days (the latest from every build).
-  const cutoff = daysBefore(today, QUIET_DAYS - 1)
-  const firstPeriod = isThisMonth ? thisMonth : entries.filter((e) => e.day >= cutoff)
-  const first: LogMonth = {
-    id: isThisMonth ? current : 'recent',
-    // With its year, so the arrows' wrap from the oldest month to the newest is plain (round 4 of 2026-11-08).
-    period: isThisMonth ? monthLabel(current) : `Last ${QUIET_DAYS} days`,
-    name: isThisMonth ? monthLabel(current) : `the last ${QUIET_DAYS} days`,
-    stats: shippedStats(firstPeriod, entries, asOf, names),
-    // Every day of the month (the days still to come as empty slots), or a quiet month's last 30 days.
-    days: isThisMonth
-      ? dailyCounts(firstPeriod, `${current}-01`, lastDayOf(current), today)
-      : dailyCounts(firstPeriod, cutoff, today, today),
-    ...view(isThisMonth ? pickRows(shown(thisMonth)) : pickRows(shown(entries), true)),
-    listLabel: isThisMonth ? 'Latest this month' : 'Latest updates',
-  }
-  // Then each month before it with something shipped, back to the /builds feed's 12-month window
-  // (round 5 of 2026-11-02): the same card and rows, for that whole month. Never a month the
-  // log could not read whole (2026-11-26): the month a repo's reading stopped in, and older.
-  const earlier = [...new Set(entries.map((e) => e.month))]
-    .filter((m) => m < current && (!recentFrom || m >= recentFrom) && isWholeMonth(m, incompleteBefore))
-    .sort((x, y) => y.localeCompare(x))
-    .map((m): LogMonth => {
-      const period = entries.filter((e) => e.month === m)
-      return {
-        id: m,
-        period: monthLabel(m),
-        name: monthLabel(m),
-        stats: shippedStats(period, entries, asOf, names, { streak: false }),
-        days: dailyCounts(period, `${m}-01`, lastDayOf(m), today),
-        ...view(pickRows(shown(period))),
-        listLabel: `Latest in ${monthLabel(m)}`,
-      }
-    })
-
-  return [first, ...earlier]
-}
-
 export default async function BuildLogStrip() {
+  // The card's months (small), and only the first month's rows: an earlier month's load when
+  // the visitor goes back to it (lib/log-months.ts, /api/build-log/[month]).
   const months = await getLogMonths()
-  if (!months) return null
+  const firstRows = months ? await getLogMonthRows(months[0].id) : null
+  if (!months || !firstRows) return null
 
   return (
     // A full-bleed band under "What I'm working on" (owner, 2026-11-08) in its own green
@@ -268,7 +167,7 @@ export default async function BuildLogStrip() {
             </div>
 
             {/* Month card | its updates | release-kit, side by side from 1024px. */}
-            <BuildLogMonths months={months} aside={<ReleaseKitAd />} />
+            <BuildLogMonths months={months} firstRows={firstRows} aside={<ReleaseKitAd />} />
           </Reveal>
         </div>
       </section>

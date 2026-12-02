@@ -29,9 +29,10 @@ const nextConfig = {
   // lib/media.ts imports the files in media/ with `?url`: each one is emitted
   // to /_next/static/media/ under a name with its content hash, and the import
   // is that URL. A file re-recorded under the same name gets a new URL, so
-  // browsers and the edge may keep every one of them for a year.
+  // browsers and the edge may keep every one of them for a year. The n8games
+  // game faces (components/builds/n8games/gameFaces.ts) are imported the same way.
   turbopack: {
-    rules: Object.fromEntries(['*.webp', '*.mp4', '*.webm'].map((glob) => [glob, { condition: { query: '?url' }, type: 'asset' }])),
+    rules: Object.fromEntries(['*.webp', '*.mp4', '*.webm', '*.woff2'].map((glob) => [glob, { condition: { query: '?url' }, type: 'asset' }])),
   },
   experimental: {
     optimizePackageImports: ['motion/react', 'react-icons'],

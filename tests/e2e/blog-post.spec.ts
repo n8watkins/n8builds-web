@@ -45,3 +45,19 @@ test("N8's Notions offers its RSS feed as a button you can't miss", async ({ pag
   // Feed readers find it too.
   await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute('href', /\/blog\/rss\.xml$/)
 })
+
+/**
+ * The cover is the largest paint on a post and on the blog index. Next 16's
+ * `priority` preloaded it at low priority, behind the scripts; the preload
+ * must ask for it at high priority.
+ */
+test('the cover is preloaded at high priority on a post and on the blog index', async ({ request }) => {
+  const index = await (await request.get('/blog')).text()
+  const path = index.match(/href="(\/blog\/[a-z0-9-]+)"/)?.[1]
+  expect(path, 'blog index links to at least one post').toBeTruthy()
+  for (const html of [index, await (await request.get(path!)).text()]) {
+    const preloads = html.match(/<link rel="preload" as="image"[^>]*>/g) ?? []
+    expect(preloads.length, 'the page preloads its cover').toBeGreaterThan(0)
+    expect(preloads[0]).toMatch(/fetchpriority="high"/i)
+  }
+})
