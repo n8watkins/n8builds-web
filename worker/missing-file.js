@@ -20,13 +20,19 @@ const DOTTED_ROUTES = new Set([
   '/.well-known/security.txt', // public/.well-known/
   '/blog/rss.xml', // app/blog/rss.xml/route.ts
   '/builds/months.json', // app/builds/months.json/route.ts
-  '/builds/og.png', // app/builds/og.png/route.ts
-  '/games/og.png', // app/games/og.png/route.ts
+  '/og.png', // app/og.png/route.tsx
+  '/builds/og.png', // app/builds/og.png/route.tsx
+  '/games/og.png', // app/games/og.png/route.tsx
 ])
 
-/** Dynamic routes with a dot: the share images and the generated blog covers. */
+/**
+ * Dynamic routes with a dot: the share images and the generated blog covers.
+ * tests/unit/missingFile.test.ts reads app/ and fails when a route with a dot
+ * in its path is missing from this file.
+ */
 const DOTTED_PATTERNS = [
   /^\/(?:blog|builds)\/[^/]+\/og\.png$/, // app/{blog,builds}/[slug]/og.png
+  /^\/builds\/[^/]+\/[^/]+\/og\.png$/, // app/builds/[slug]/[game]/og.png
   /^\/notions-cover\/[^/]+\/[^/]+\/[^/]+\.svg$/, // app/notions-cover/[version]/[topic]/[file]
 ]
 

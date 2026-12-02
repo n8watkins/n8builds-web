@@ -88,6 +88,14 @@ jobs:
           E2E_REMOTE_URL: https://n8builds.dev
         run: node scripts/wait-for-deploy.mjs .open-next/assets/BUILD_ID
 
+      # The Worker answers a plain 404 for a dotted path it does not know
+      # (worker/missing-file.js), and only the deployed Worker runs that filter.
+      - name: Live share images load
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          E2E_REMOTE_URL: https://n8builds.dev
+        run: node scripts/check-live-share-images.mjs
+
       - name: Live home page has no console errors
         if: env.CLOUDFLARE_API_TOKEN != ''
         env:

@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs'
+import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { isMissingFile, missingFileResponse } from '@/worker/missing-file.js'
 
@@ -23,14 +25,35 @@ describe('isMissingFile', () => {
       '/.well-known/security.txt',
       '/blog/rss.xml',
       '/builds/months.json',
+      '/og.png',
       '/builds/og.png',
       '/games/og.png',
       '/builds/portfolio/og.png',
+      '/builds/n8games/hot-potato/og.png',
       '/blog/some-post/og.png',
       '/notions-cover/v1/design/some-post.svg',
     ]) {
       expect(isMissingFile(path), path).toBe(false)
     }
+  })
+
+  // A route handler whose path has a dot (app/og.png/route.tsx) is answered
+  // with the plain 404 unless worker/missing-file.js names it, and nothing in
+  // a local run shows it: the filter only runs in the deployed Worker.
+  it('lets every route handler in app/ with a dot in its path through', () => {
+    const appDir = join(process.cwd(), 'app')
+    const dotted = (readdirSync(appDir, { recursive: true }) as string[])
+      .map((file) => file.split(sep).join('/'))
+      .filter((file) => /(^|\/)route\.tsx?$/.test(file))
+      .map((file) => '/' + file.replace(/\/?route\.tsx?$/, ''))
+      // Route groups, "(site)", are not part of the address.
+      .map((route) => route.replace(/\/\([^/]+\)/g, ''))
+      .filter((route) => route.includes('.'))
+      // A dynamic segment, "[slug]", stands for any one name.
+      .map((route) => route.replace(/\[[^\]/]+\]/g, 'some-name'))
+
+    expect(dotted).toContain('/og.png')
+    for (const path of dotted) expect(isMissingFile(path), path).toBe(false)
   })
 
   it('refuses file-like paths that are not routes', () => {
