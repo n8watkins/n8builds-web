@@ -44,6 +44,7 @@
     "**/*.md",
     "docs/**",
     "LICENSE",
+    "osv-scanner.toml",
     "tests/unit/**",
     "scripts/**",
     "worker/**",

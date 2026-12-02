@@ -65,6 +65,21 @@ export function setFilter({ kind = null, build = null }: { kind?: LogKind | null
   // null (or app-owned) state: a state carrying Next's own router internals is
   // taken as Next's own call and not synced, and the filter would never apply.
   window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
+  // Told directly too: Next patches replaceState only once its router has mounted, so a click
+  // that lands first changes the URL and nothing else (the card and chips never showed it picked,
+  // the feed never filtered). The listeners below never depend on that patch.
+  for (const listener of filterListeners) listener(build, kind)
+}
+
+const filterListeners = new Set<(build: string | null, kind: string | null) => void>()
+
+/** Listens for filters set with setFilter, whether or not Next has synced them to useSearchParams yet. */
+export function useFilterListener(listener: (build: string | null, kind: string | null) => void) {
+  // In the layout phase, so a click right after hydration is already heard.
+  useLayoutEffect(() => {
+    filterListeners.add(listener)
+    return () => void filterListeners.delete(listener)
+  }, [listener])
 }
 
 export default function LogFeed({ entries, builds, months }: FeedProps) {
@@ -90,6 +105,7 @@ export default function LogFeed({ entries, builds, months }: FeedProps) {
     },
     [bySlug],
   )
+  useFilterListener(onUrl)
   // The URL's filter has applied: show what the inline script hid.
   useLayoutEffect(() => {
     if (synced) delete document.documentElement.dataset.logFiltered

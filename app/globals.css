@@ -343,14 +343,26 @@
 
   /* Reduced motion: stop decorative CSS animation (marquees, aurora, pulses,
      spinners) site-wide. Each animation runs one near-instant iteration, so
-     anything that animates in still lands on its final state. */
+     anything that animates in still lands on its final state (and its
+     animationend still fires).
+     Transitions are removed outright, never shortened. The old rule set
+     `transition-duration: 0.01ms` on every element, but an element's default
+     `transition-property` is `all`, so that made every property of every
+     element transition, including the inherited `visibility`. Showing a
+     container hidden with `invisible` then ran a visibility transition down
+     each level of its subtree, about a frame per level, and on a slow device
+     its links and buttons stayed `hidden` for up to a second, which makes
+     WebKit drop keyboard focus from them and Tab skip them (2026-12-02). The
+     site has no `transitionend` listeners, nothing waits on one, and state
+     changes landing at once is what reduced motion asks for. `transition`
+     also resets the delay. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition: none !important;
     }
   }
 
