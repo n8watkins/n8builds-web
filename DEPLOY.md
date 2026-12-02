@@ -50,7 +50,7 @@ Secrets are set once with `npx wrangler secret put <NAME>` (it reads the value f
 | `GITHUB_TOKEN` | the build log, stars and downloads when pages revalidate |
 | `SANITY_WEBHOOK_SECRET` | checks the signature on Sanity's publish webhook ([docs/SANITY.md](docs/SANITY.md)) |
 | `SANITY_VIEWER_TOKEN` | a Sanity robot token (Viewer role) that checks Studio preview links and reads drafts during a preview; without it previews are off ([docs/SANITY.md](docs/SANITY.md)) |
-| `KIT_API_KEY` | a Kit V4 API key (pass-env `n8builds-web/KIT_API_KEY`): newsletter and waitlist sign-ups to Kit; without it the newsletter stays off |
+| `KIT_API_KEY` | a Kit V4 API key (pass-env `n8builds/KIT_API_KEY`): newsletter and waitlist sign-ups to Kit; without it the newsletter stays off |
 | `KIT_FORM_ID` (optional) | the Kit double opt-in form to sign people up to; without it the account's only active form is used |
 
 Build-time values (inlined into the pages) are public and set in the deploy workflow (`.github/workflows/deploy.yml`): the site URL, the Sanity project, the GA ID, the Turnstile site key and the Sentry DSN, plus `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` from a repository variable.
