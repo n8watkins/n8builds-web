@@ -441,6 +441,52 @@ test('tabbing off a day the list followed puts the latest changes back at once',
   await expect(strip(page).locator('[data-latest] a:focus')).toHaveCount(1)
 })
 
+/**
+ * 2026-12-02: the latest changes were hidden with `visibility` while a day showed. Visibility is
+ * inherited, and under reduced motion every element transitions every property (globals.css), so
+ * bringing the list back ran a visibility transition down each level of it, a frame per level: its
+ * links and arrows still read `hidden` for a while, and on a loaded WebKit one that had been focused
+ * lost focus to the page (or Tab skipped them). Measured the moment the list is back, so no load is
+ * needed: the old version had 6 to 11 of them hidden here on every engine, every time.
+ */
+test('the latest changes are focusable the moment they come back from a day', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.goto('/')
+  await strip(page).scrollIntoViewIfNeeded()
+  await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+  await card(page).getByRole('button', { name: /^Monday, October 26:/ }).focus()
+  await expect(strip(page).locator('[data-day-rows]')).toBeVisible()
+  // Read in the same task the list stops being inert (a MutationObserver's callback), and on each
+  // frame for a second after.
+  await strip(page).locator('[data-latest]').evaluate((latest) => {
+    const seen = { hidden: 0, visibilityTransitions: 0, back: false }
+    ;(window as unknown as { __back: typeof seen }).__back = seen
+    const look = () => {
+      const hidden = [...latest.querySelectorAll('a, button')].filter((el) => getComputedStyle(el).visibility !== 'visible').length
+      const moving = document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'visibility' && latest.contains((a.effect as KeyframeEffect).target as Node)).length
+      seen.hidden = Math.max(seen.hidden, hidden)
+      seen.visibilityTransitions = Math.max(seen.visibilityTransitions, moving)
+    }
+    new MutationObserver(() => {
+      if (latest.hasAttribute('inert') || seen.back) return
+      seen.back = true
+      look()
+      const until = performance.now() + 1000
+      requestAnimationFrame(function frame() {
+        look()
+        if (performance.now() < until) requestAnimationFrame(frame)
+      })
+    }).observe(latest, { attributes: true, attributeFilter: ['inert'] })
+  })
+  // Off the chart by keyboard: the latest changes come back at once.
+  await page.keyboard.press('Tab')
+  await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __back: { back: boolean } }).__back.back)).toBe(true)
+  await page.waitForTimeout(1100)
+  expect(await page.evaluate(() => (window as unknown as { __back: unknown }).__back)).toEqual({ hidden: 0, visibilityTransitions: 0, back: true })
+})
+
 test("a day's rows stay put while focus is inside them, and the latest changes return once it leaves", { tag: '@cross-browser' }, async ({ page }) => {
   // The page's timers run on a clock the test holds still, so the 160ms and the 320ms are stepped by
   // hand, not raced against a loaded machine.
