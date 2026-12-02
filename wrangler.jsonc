@@ -61,8 +61,9 @@
     // (lib/email/send.ts, lib/announce/service.ts), from
     // contact@n8builds.dev through the shared mailroom Worker
     // (n8watkins/mailroom), which caps every send and fails closed.
-    // The newsletter needs no binding: Kit keeps the list and sends it
-    // (lib/newsletter/kit.ts, the KIT_API_KEY secret).
+    // The newsletter needs no binding: Kit keeps the list and sends it,
+    // including the per-post broadcasts the cron schedules
+    // (lib/newsletter/kit.ts, lib/newsletter/posts.ts, the KIT_API_KEY secret).
     { "binding": "MAILROOM", "service": "mailroom", "entrypoint": "Mailroom", "props": { "app": "n8builds-web" } }
   ],
   // The edge flood limit on the contact form (worker/index.js): 10 posts a
@@ -90,7 +91,8 @@
   ],
   // worker/index.js: every day, the cleanup of expired rows in both databases
   // (lib/retention.ts); every 15 minutes, the next batch of a waitlist
-  // announcement (lib/announce/). The newsletter has none: it is sent from Kit.
+  // announcement (lib/announce/) and the Kit broadcast of a new blog post
+  // (lib/newsletter/posts.ts; Kit sends it at 9 AM Pacific).
   "triggers": { "crons": ["30 3 * * *", "*/15 * * * *"] },
   "vars": {
     // Replaces VERCEL_ENV: "production" here; unset locally and in tests.
