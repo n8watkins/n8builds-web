@@ -16,11 +16,12 @@ export const SITE_NAME = 'n8builds'
 
 export type PreviewImage = { url: string; width?: number; height?: number; alt?: string }
 
+// The site-wide share card, generated at build time by app/og.png/route.tsx.
 export const DEFAULT_PREVIEW: PreviewImage = {
-  url: '/tab/preview.png',
+  url: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'n8builds: building software in public',
+  alt: 'n8builds: think big, ship fast. Apps, AI tools and the build logs behind them.',
 }
 
 export function pageMetadata({
