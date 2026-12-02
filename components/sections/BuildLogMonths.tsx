@@ -267,10 +267,21 @@ export default function BuildLogMonths({
         key={`rows-${month.id}`}
         className={`relative p-3 sm:p-4 ${index ? 'log-month-in' : ''}`}
       >
-        {/* Hidden, not removed (it keeps the list's height), and inert so no Tab stop is left in
-            it: `invisible` alone lets a row keep focus while the visibility change is still
-            transitioning (WebKit, under reduced motion's near-instant transition, 2026-11-30). */}
-        <div className={showing ? 'invisible' : ''} inert={showing} data-latest>
+        {/* Hidden, not removed (it keeps the list's height): see-through, inert (no Tab stop, no
+            pointer) and aria-hidden (out of the accessibility tree, for tools that skip inert).
+            Never `invisible`: visibility is inherited, and under reduced motion the site gives
+            every element a near-instant transition of every property (globals.css), so showing
+            the list again ran a visibility transition down each level of it, a frame per level.
+            On a slow frame rate that left a focused row or page arrow `hidden` for most of a
+            second, long after it was shown and focused, and WebKit took focus away from it
+            (dropping it to the page), or Tab skipped rows not yet visible (2026-12-02).
+            Opacity is not inherited, so only this element changes. */}
+        <div
+          className={showing ? 'pointer-events-none opacity-0' : ''}
+          inert={showing}
+          aria-hidden={showing || undefined}
+          data-latest
+        >
           <BuildLogPages
             rows={view.rows}
             labels={view.labels}
