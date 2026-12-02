@@ -380,12 +380,11 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   await page.keyboard.press('Tab')
   await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
   // Resting on the chart's day picks it, and the list shows that day's entries after 160ms (the
-  // pages go invisible); leaving the chart puts the pages back after 320ms. A Tab pressed inside
-  // that window finds the day's one row (no page arrows) or a row that is about to be replaced,
-  // and how slow the runner is decides which (mobile-chrome on CI, 2026-12-01). So let it settle.
+  // pages go inert); leaving the chart puts the pages back. A Tab pressed before then finds the
+  // day's one row (no page arrows) or a row that is about to be replaced, and how slow the runner
+  // is decides which (mobile-chrome on CI, 2026-12-01). So let it settle.
   await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
-  await expect(strip(page).locator('[data-latest]')).not.toHaveClass(/invisible/)
-  await expect(strip(page).locator('[data-latest] a').first()).toHaveCSS('visibility', 'visible')
+  await expect(strip(page).locator('[data-latest]')).not.toHaveAttribute('inert')
   const order: string[] = []
   for (let i = 0; i < rowCount; i++) {
     await page.keyboard.press('Tab')
@@ -437,13 +436,55 @@ test('tabbing off a day the list followed puts the latest changes back at once',
   // would have the list wait the return delay, which the held clock never lets run out).
   await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
   // So the next Tab reaches the latest changes' first row, not the day's entries.
-  // Wait for the rows to be drawn visible again, not just in the DOM: each row's own `visibility`
-  // follows the list's through a transition (reduced motion makes it 0.01ms, but a loaded browser
-  // still ends it a frame later), and a Tab pressed before then skips the rows.
-  await expect(strip(page).locator('[data-latest] a').first()).toHaveCSS('visibility', 'visible')
   await expect(strip(page).locator('[data-latest]')).not.toHaveAttribute('inert')
   await page.keyboard.press('Tab')
   await expect(strip(page).locator('[data-latest] a:focus')).toHaveCount(1)
+})
+
+/**
+ * 2026-12-02: the latest changes were hidden with `visibility` while a day showed. Visibility is
+ * inherited, and under reduced motion every element transitions every property (globals.css), so
+ * bringing the list back ran a visibility transition down each level of it, a frame per level: its
+ * links and arrows still read `hidden` for a while, and on a loaded WebKit one that had been focused
+ * lost focus to the page (or Tab skipped them). Measured the moment the list is back, so no load is
+ * needed: the old version had 6 to 11 of them hidden here on every engine, every time.
+ */
+test('the latest changes are focusable the moment they come back from a day', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.goto('/')
+  await strip(page).scrollIntoViewIfNeeded()
+  await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
+  await card(page).getByRole('button', { name: /^Monday, October 26:/ }).focus()
+  await expect(strip(page).locator('[data-day-rows]')).toBeVisible()
+  // Read in the same task the list stops being inert (a MutationObserver's callback), and on each
+  // frame for a second after.
+  await strip(page).locator('[data-latest]').evaluate((latest) => {
+    const seen = { hidden: 0, visibilityTransitions: 0, back: false }
+    ;(window as unknown as { __back: typeof seen }).__back = seen
+    const look = () => {
+      const hidden = [...latest.querySelectorAll('a, button')].filter((el) => getComputedStyle(el).visibility !== 'visible').length
+      const moving = document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition && a.transitionProperty === 'visibility' && latest.contains((a.effect as KeyframeEffect).target as Node)).length
+      seen.hidden = Math.max(seen.hidden, hidden)
+      seen.visibilityTransitions = Math.max(seen.visibilityTransitions, moving)
+    }
+    new MutationObserver(() => {
+      if (latest.hasAttribute('inert') || seen.back) return
+      seen.back = true
+      look()
+      const until = performance.now() + 1000
+      requestAnimationFrame(function frame() {
+        look()
+        if (performance.now() < until) requestAnimationFrame(frame)
+      })
+    }).observe(latest, { attributes: true, attributeFilter: ['inert'] })
+  })
+  // Off the chart by keyboard: the latest changes come back at once.
+  await page.keyboard.press('Tab')
+  await expect(strip(page).locator('[data-day-rows]')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __back: { back: boolean } }).__back.back)).toBe(true)
+  await page.waitForTimeout(1100)
+  expect(await page.evaluate(() => (window as unknown as { __back: unknown }).__back)).toEqual({ hidden: 0, visibilityTransitions: 0, back: true })
 })
 
 test("a day's rows stay put while focus is inside them, and the latest changes return once it leaves", { tag: '@cross-browser' }, async ({ page }) => {
@@ -464,6 +505,11 @@ test("a day's rows stay put while focus is inside them, and the latest changes r
   // The pointer is on the build log, so the hidden list is inert (and the browser has applied that:
   // reading a layout value makes it settle its styles before the Tab picks its target).
   await expect(strip(page).locator('[data-latest]')).toHaveAttribute('inert', '')
+  // Hidden by opacity, never by `visibility`: visibility is inherited, and under reduced motion
+  // every element transitions every property (globals.css), so bringing the list back ran a
+  // visibility transition down it a level a frame, and on a loaded WebKit a focused row or page
+  // arrow read `hidden` for most of a second and lost focus to the page (2026-12-02).
+  expect(await strip(page).locator('[data-latest]').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible')
   await page.evaluate(() => document.body.getBoundingClientRect())
   await page.keyboard.press('Tab')
   await expect(card(page).getByRole('link', { name: 'Full build log' })).toBeFocused()
@@ -487,7 +533,7 @@ test("a day's rows stay put while focus is inside them, and the latest changes r
   await expect(dayRows.locator('a:focus')).toHaveCount(0)
   await page.clock.runFor(1000)
   await expect(dayRows).toHaveCount(0)
-  await expect(strip(page).locator('[data-latest]')).not.toHaveClass(/invisible/)
+  await expect(strip(page).locator('[data-latest]')).not.toHaveAttribute('inert')
 })
 
 test('phones show three updates at a time too, with the date on the name line', { tag: '@cross-browser' }, async ({ page }) => {

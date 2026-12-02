@@ -445,7 +445,8 @@ test.describe('on a touch screen', () => {
     const box = (await card.boundingBox())!
     await page.touchscreen.tap(2, box.y + box.height / 2)
     await expect(strip.locator('[data-day-rows]')).toHaveCount(0)
-    await expect(strip.locator('[data-latest]')).toBeVisible()
+    await expect(strip.locator('[data-latest]')).toHaveCSS('opacity', '1')
+    await expect(strip.locator('[data-latest]')).not.toHaveAttribute('inert')
   })
 })
 
@@ -479,7 +480,12 @@ test.describe('on the homepage, the list follows a picked day', () => {
     const rows = list.locator('[data-day-row]')
     expect(await rows.count()).toBeGreaterThan(0)
     for (const row of await rows.all()) await expect(row).toContainText(/Oct 22/i)
-    await expect(strip.locator('[data-latest]')).toBeHidden()
+    // The latest changes stay in place (they hold the height) but are gone for the visitor:
+    // see-through, no Tab stop or pointer, out of the accessibility tree (BuildLogMonths).
+    const latest = strip.locator('[data-latest]')
+    await expect(latest).toHaveCSS('opacity', '0')
+    await expect(latest).toHaveAttribute('inert', '')
+    await expect(latest).toHaveAttribute('aria-hidden', 'true')
     // The pages beside it hold still while the day shows.
     await expect(
       strip.getByRole('group', { name: /^Latest/, includeHidden: true })
@@ -491,7 +497,8 @@ test.describe('on the homepage, the list follows a picked day', () => {
     // Off the chart, the latest changes come back.
     await page.mouse.move(2, 2)
     await expect(strip.locator('[data-day-rows]')).toHaveCount(0)
-    await expect(strip.locator('[data-latest]')).toBeVisible()
+    await expect(latest).toHaveCSS('opacity', '1')
+    await expect(latest).not.toHaveAttribute('inert')
     expect(await listBox(page)).toBe(before)
   })
 

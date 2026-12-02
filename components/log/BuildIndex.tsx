@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Suspense, useLayoutEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { FiArrowUpRight, FiFilter } from 'react-icons/fi'
-import { setFilter } from '@/components/log/LogFeed'
+import { setFilter, useFilterListener } from '@/components/log/LogFeed'
 import type { BuildActivity } from '@/lib/build-log'
 import { BUILD_ICONS } from '@/lib/build-meta'
 
@@ -26,6 +26,7 @@ function UrlBuild({ onChange }: { onChange: (build: string | null) => void }) {
 
 export default function BuildIndex({ activity }: { activity: BuildActivity[] }) {
   const [active, setActive] = useState<string | null>(null)
+  useFilterListener(setActive)
   const pick = (slug: string) => {
     setFilter({ build: active === slug ? null : slug })
     const feed = document.getElementById('activity')

@@ -107,6 +107,37 @@ test('a build card filters the activity below to that build, shows it is picked,
   await expect(card).not.toHaveAttribute('data-selected')
 })
 
+test('a build card clicked before Next syncs the URL still shows it is picked and filters the feed', { tag: '@cross-browser' }, async ({ page }) => {
+  // Next patches history.replaceState when its router mounts, and a click that lands before
+  // then (the old flake) changes the URL without useSearchParams ever hearing of it. Ignoring
+  // Next's patch from the first script on makes that race certain instead of rare.
+  await page.addInitScript(() => {
+    Object.defineProperty(window.history, 'replaceState', {
+      configurable: true,
+      get: () => History.prototype.replaceState,
+      set: () => {},
+    })
+  })
+  await page.goto('/builds')
+  const card = page.getByRole('list', { name: 'Builds by latest activity' }).locator('[data-build="openping"]')
+  const button = card.getByRole('button', { name: /^OpenPing/ })
+  await expect(button).toBeEnabled()
+  // Retried: a click before hydration does nothing.
+  await expect(async () => {
+    await button.click()
+    await expect(page).toHaveURL(/\/builds\?build=openping$/, { timeout: 2000 })
+  }).toPass({ timeout: 20_000 })
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect(card).toHaveAttribute('data-selected', '')
+  const builds = await feedEntries(page).evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute('data-build')))])
+  expect(builds).toEqual(['openping'])
+  await expect(chip(page, 'OpenPing')).toHaveAttribute('aria-pressed', 'true')
+  // The same for a chip, and for clearing.
+  await chip(page, 'OpenPing').click()
+  await expect(page).toHaveURL(/\/builds$/)
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+})
+
 test('the feed groups entries by month, with highlights pinned and releases shown as versions', async ({ page }) => {
   await page.goto('/builds')
   const months = feed(page).getByRole('heading', { level: 3 })

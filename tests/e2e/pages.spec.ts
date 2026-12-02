@@ -14,12 +14,20 @@ const STATIC_PAGES = ['/', '/blog', '/builds', '/loadout', '/privacy', '/builds/
  */
 const SETTLE_MS = 2000
 
-/** Collect uncaught exceptions and console errors for the life of the page. */
+/**
+ * Collect uncaught exceptions and console errors for the life of the page.
+ * The browser's own "Failed to load resource ... 404" console line never says
+ * which file failed, so every error response is listed with its URL and status
+ * too (each failure then shows up as a console line and an `http` line).
+ */
 function trackErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+  })
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(`http: ${response.status()} ${response.request().method()} ${response.url()}`)
   })
   return errors
 }
