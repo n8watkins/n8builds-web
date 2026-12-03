@@ -62,7 +62,8 @@ const SITEMAP: { heading: string; links: { label: string; href: string; mark?: R
 const ICON_SIZE: Record<Social['size'], string> = { sm: 'h-4.5 w-4.5', md: 'h-5 w-5', lg: 'h-6 w-6' }
 
 const SiteFooter = () => (
-  <footer className="relative z-10 border-t border-white/8 bg-darkBlue">
+  // data-site-footer: the networking card's pages hide it (app/card/layout.tsx).
+  <footer data-site-footer="" className="relative z-10 border-t border-white/8 bg-darkBlue">
     {/* Fades up as it scrolls into view, like the sections above it. */}
     <Reveal className="mx-auto max-w-site px-5 pb-10 pt-12 sm:px-8">
       <nav aria-label="Sitemap" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
