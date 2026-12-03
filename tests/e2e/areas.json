@@ -309,6 +309,10 @@
         "components/sections/NotionsStrip.tsx"
       ]
     },
+    "card": {
+      "specs": ["tests/e2e/api/card.spec.ts"],
+      "sources": ["app/card/**", "app/api/card/**", "components/card/**"]
+    },
     "seo": {
       "specs": ["tests/e2e/api/seo.spec.ts", "tests/e2e/api/image-optimizer.spec.ts"],
       "sources": [
