@@ -649,7 +649,7 @@ Account-side, post-launch (needs Nate, not code):
 - **Email test recipe** (dev server up, real sends via Gmail SMTP):
   `curl -X POST http://localhost:3737/api/contact -H 'Content-Type:
   application/json' -d '{"name":"Nathan Watkins","email":
-  "nathancwatkins23@gmail.com","subject":"consulting","message":"ten chars
+  "visitor@example.com","subject":"consulting","message":"ten chars
   min","honeypot":"","turnstile":"dev-test"}'` — `turnstile` must be non-empty
   (the zod field; verification is skipped in dev), `honeypot` must be empty. Subjects:
   `project_opportunity` | `consulting` | `networking`. Rate limit clears on

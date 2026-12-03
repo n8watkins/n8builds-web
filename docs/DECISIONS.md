@@ -632,6 +632,14 @@ Where these conflict with an older entry above, these win; the older entries are
   Only `/card/show`, on the owner's own screen, also offers a code with the contact itself.
 - **Unlisted for now**: both pages are `noindex`, out of the sitemap and out of every menu, and nothing else on the site links to them.
 
+## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
+
+- **Form notifications (contact, quote, card, announcements) are sent to `contact@n8builds.dev`**, which Cloudflare Email Routing forwards to the owner's inbox.
+  His personal address is out of `wrangler.jsonc` and `lib/email/config.ts` (owner: "remove my personal email address in the public file and use contact@n8builds.dev").
+  It remains in the repository's git history.
+- This reverses the older rule that notifications must skip `contact@`.
+  That rule existed because the site once sent through Gmail SMTP, and Gmail hid mail it already had in Sent; mail now goes through mailroom on Cloudflare.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
