@@ -1,0 +1,86 @@
+import { LINKEDIN_URL } from '@/lib/links'
+import { X_PROFILE } from '@/lib/x-profile'
+
+/**
+ * The networking card (/card, /card/show and the .vcf), one config for all of
+ * them (owner, 2026-12-02; docs/DECISIONS.md, "Networking card").
+ *
+ * Only professional details belong here. `phone` stays unset until the owner
+ * has a professional number: Call and Text appear, and the vCard gets a TEL
+ * line, only once it is set.
+ */
+export interface CardConfig {
+  firstName: string
+  lastName: string
+  /** The line under the name: the homepage hero's whoami, word for word. */
+  line: string
+  email: string
+  site: string
+  /** A professional number in E.164 form (+15551234567); unset hides Call and Text. */
+  phone?: string
+  socials: { label: string; url: string; handle: string }[]
+}
+
+export const CARD: CardConfig = {
+  firstName: 'Nathan',
+  lastName: 'Watkins',
+  // The hero's whoami (data/loadout.tsx), joined; tests/unit/card.test.ts keeps them the same.
+  line: 'AI-first software developer. I build apps and tools I wish existed.',
+  email: 'nate@n8builds.dev',
+  site: 'https://n8builds.dev',
+  socials: [
+    { label: 'LinkedIn', url: LINKEDIN_URL, handle: 'in/n8watkins' },
+    { label: 'GitHub', url: 'https://github.com/n8watkins', handle: 'n8watkins' },
+    { label: 'X', url: X_PROFILE.url, handle: `@${X_PROFILE.handle}` },
+  ],
+}
+
+export const fullName = (card: CardConfig) => `${card.firstName} ${card.lastName}`
+
+/** Where a /card visit came from: the printed card's QR, the owner's phone, or a shared link. */
+export const CARD_SOURCES = ['card', 'phone', 'link'] as const
+export type CardSource = (typeof CARD_SOURCES)[number]
+
+export function cardSource(value: string | null | undefined): CardSource | null {
+  return (CARD_SOURCES as readonly string[]).includes(value ?? '') ? (value as CardSource) : null
+}
+
+/** The card's address with its source tag, as the QR codes and Share use it. */
+export const cardUrl = (source: CardSource, site = CARD.site) => `${site}/card?src=${source}`
+
+/** The served contact file (app/card/nathan-watkins.vcf/route.ts). */
+export const VCARD_PATH = '/card/nathan-watkins.vcf'
+export const VCARD_FILENAME = 'nathan-watkins.vcf'
+
+export type PrimaryAction = 'save' | 'send' | 'email' | 'call' | 'text'
+
+/** The card's primary actions, in order. Call and Text only when a phone number is set. */
+export function primaryActions(card: CardConfig): PrimaryAction[] {
+  return card.phone ? ['save', 'call', 'text', 'send', 'email'] : ['save', 'send', 'email']
+}
+
+/** Escapes a vCard 3.0 text value (RFC 2426 section 4). */
+function escapeText(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
+}
+
+/**
+ * The contact as vCard 3.0 text, CRLF line endings. Each profile is a labeled
+ * URL (itemN.URL plus X-ABLabel, which iOS shows as the label and Android
+ * imports as a website). No photo, so the same text fits in a QR code.
+ */
+export function buildVCard(card: CardConfig): string {
+  const lines = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `N:${escapeText(card.lastName)};${escapeText(card.firstName)};;;`,
+    `FN:${escapeText(fullName(card))}`,
+    `TITLE:${escapeText(card.line.split('.')[0])}`,
+    `EMAIL;TYPE=INTERNET,WORK:${card.email}`,
+    ...(card.phone ? [`TEL;TYPE=CELL,VOICE:${card.phone}`] : []),
+    `URL:${card.site}`,
+    ...card.socials.flatMap((s, i) => [`item${i + 1}.URL:${s.url}`, `item${i + 1}.X-ABLabel:${escapeText(s.label)}`]),
+    'END:VCARD',
+  ]
+  return `${lines.join('\r\n')}\r\n`
+}

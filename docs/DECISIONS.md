@@ -618,6 +618,19 @@ Where these conflict with an older entry above, these win; the older entries are
   The owner: "if these are GitHub links, we should have the GitHub icons there ... the appropriate icon associated with it, preferably with the same color."
 - **A tall image keeps its shape in the post**: a picture taller than wide is capped at 70% of the window height (640px at most) and centered; landscape pictures are unchanged, so a phone screenshot needs no padded backdrop in the file.
 
+## Networking card (owner, 2026-12-02)
+
+- **n8builds.dev/card is the owner's digital networking card**: the page someone reaches from the QR on his printed card, from his phone in person, or from a shared link.
+  Its job is connection (save his contact, reach him, send him yours), not a second portfolio.
+  One config, `lib/card.ts`, feeds the page, the contact file (`/card/nathan-watkins.vcf`) and the QR codes on `/card/show`.
+- **The card uses `nate@n8builds.dev`**, on the page, in the contact file and in the contact QR code.
+- **Phone and text stay hidden until a professional number exists.**
+  The config's `phone` is unset; Call, Text and the vCard's TEL line appear only once it is set.
+  No personal number or personal address goes anywhere in the repo, the pages or the contact file.
+- **The printed card's QR points at `/card` (as `/card?src=card`), never at embedded contact data**, so the details can change without reprinting.
+  Only `/card/show`, on the owner's own screen, also offers a code with the contact itself.
+- **Unlisted for now**: both pages are `noindex`, out of the sitemap and out of every menu, and nothing else on the site links to them.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
