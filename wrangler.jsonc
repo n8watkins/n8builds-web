@@ -97,7 +97,8 @@
   "vars": {
     // Replaces VERCEL_ENV: "production" here; unset locally and in tests.
     "APP_ENV": "production",
-    "CONTACT_EMAIL_TO": "nathancwatkins23@gmail.com",
+    // The public address; Email Routing forwards it to the owner's inbox.
+    "CONTACT_EMAIL_TO": "contact@n8builds.dev",
     // The Kit double opt-in form named "n8builds" (lib/newsletter/server.ts).
     // Public: it is an id, not a key. Needed because the Kit account has a
     // second, built-in form ("Newsletter site").

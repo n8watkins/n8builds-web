@@ -227,7 +227,7 @@ Every free check runs before the first rate-limit counter, so requests without a
   Server error messages are shown to the visitor.
   The success confetti is lazily loaded and has its own error boundary: if its chunk fails, the confetti is dropped and the success message stays.
 - **Emails** (`lib/email/`): the shared mailroom Worker's `MAILROOM` service binding (app `n8builds-web`), from contact@n8builds.dev (`lib/email/send.ts`, see `DEPLOY.md`). A refused send is a failure, never retried.
-  Notifications go straight to the Gmail inbox (`CONTACT_EMAIL_TO`), never to contact@n8builds.dev, which forwards back to the same Gmail and gets deduped.
+  Notifications go to contact@n8builds.dev (`CONTACT_EMAIL_TO`), which Cloudflare Email Routing forwards to the owner's inbox, so no personal address is in the public repo (2026-12-03).
   All user input is HTML-escaped exactly once at template time.
   Regenerate the signature icons with `node scripts/gen-email-icons.mjs`.
 - **Testing by hand:** `CONTACT_TEST_MODE=1` with the test secret `1x0000000000000000000000000000000AA` exercises the real API on a production build without sending email.

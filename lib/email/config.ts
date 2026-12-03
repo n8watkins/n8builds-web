@@ -6,11 +6,11 @@ import { LINKEDIN_URL } from '@/lib/links'
 const publicEmail = process.env.CONTACT_EMAIL_FROM || 'contact@n8builds.dev'
 
 export const EMAIL_CONFIG = {
-  // IMPORTANT: notifications must go straight to the Gmail inbox, NOT to
-  // contact@n8builds.dev - that address forwards back to this same Gmail
-  // account, and Gmail dedupes mail it already has in Sent, so submissions
-  // would never surface in the inbox.
-  to: process.env.CONTACT_EMAIL_TO || 'nathancwatkins23@gmail.com',
+  // Notifications go to the public address, which Cloudflare Email Routing
+  // forwards to the owner's inbox, so no personal address sits in this public
+  // repo (owner, 2026-12-03). The old reason to avoid it (Gmail deduping mail
+  // it had in Sent) ended when sending moved from Gmail SMTP to mailroom.
+  to: process.env.CONTACT_EMAIL_TO || publicEmail,
   fromName: 'Nathan Watkins',
   from: publicEmail,
   siteUrl: process.env.SITE_URL || 'https://n8builds.dev',
