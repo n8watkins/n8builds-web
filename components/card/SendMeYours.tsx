@@ -84,7 +84,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
           const data = (await response.json().catch(() => ({}))) as { error?: unknown }
           if (response.ok) {
             trackEvent('card_send', { event_category: 'Card', source: source ?? 'direct' })
-            setState({ kind: 'done', name: n })
+            setState({ kind: 'done', name: n.split(' ')[0] })
             requestAnimationFrame(() => doneHeading.current?.focus())
             return
           }

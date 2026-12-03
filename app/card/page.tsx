@@ -116,7 +116,7 @@ export default function CardPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[0.95rem] font-semibold">See my work</span>
-                  <span className="block truncate text-[0.8rem] text-slate-400">Apps and tools I&rsquo;ve built, on n8builds.dev</span>
+                  <span className="block truncate text-[0.8rem] text-slate-400">Apps and tools I&rsquo;ve built</span>
                 </span>
               </Link>
             </li>
