@@ -1,8 +1,8 @@
 # Plan: the `/builds` log (auto-fed from GitHub)
 
 Written 2026-10-23.
-Status: built on `feat/build-log` (steps 1-3 and 5-8; see HANDOFF "Build log" for how it works).
-Step 4, the Studio's `logEntry` schema, is still to do; until then the log runs without highlights.
+Status: built and live (see HANDOFF "Build log" for how it works today).
+The Studio's `logEntry` schema (step 4) was deployed on 2026-10-24; with no highlight posted, the log simply has none.
 
 ## Goal
 
@@ -104,8 +104,8 @@ Estimated effort: one working session.
 ## What the owner needs to do
 
 1. **GitHub token: done 2026-10-23.**
-   A fine-grained token (`n8builds-web build log`, read-only Contents on `scribe`, `solara`, `portfolio-rank`, `tl-dw`, `tube-vault`, `piper-tts`) is set as `GITHUB_TOKEN` in Vercel (Production and Preview) and in the local `.env.local`.
-   It expires in a year; regenerate it then (same name and access) and update both places.
+   A fine-grained token (`n8builds-web build log`, read-only Contents on `scribe`, `solara`, `portfolio-rank`, `tl-dw`, `tube-vault`, `piper-tts`) is set as the Worker secret `GITHUB_TOKEN` and in the local `.env.local` (it was in Vercel until the move to Cloudflare on 2026-11-03).
+   It expires in a year; regenerate it then (same name and access) and update both places (`docs/OWNER_TODO.md`, "Keys").
 2. **Decide:** Solara's repo is public again (it was private on 2026-10-22, which is why its GitHub link was removed). Should the link come back?
 3. **On hold (2026-10-23):** the Chrome Extension Launch Kit is off the site and out of the log while the owner decides what to do with it.
 4. **Optional:** post one highlight in the Studio after launch, so the feed has a hand-written entry to show the style.

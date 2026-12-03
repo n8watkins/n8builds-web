@@ -6,6 +6,9 @@ Each project keeps its own detailed plans in its repo; this file points to them.
 The owner's manual steps live in `docs/OWNER_TODO.md`.
 Since 2026-10-27 every project repo also has its own start-here section in `docs/HANDOFF.md`, so a session started in that repo's folder has what it needs.
 
+> Status note (2026-12-03): the items below about other projects are the 2026-10-28 snapshot and have not been rechecked against those repos since, so open each repo's own handoff before acting on one.
+> What changed for this site since then: n8builds.dev and the admin left Vercel for Cloudflare Workers (2026-11), Vercel Analytics was replaced by Cloudflare Web Analytics, and Strollz and VibeLog were archived and are no longer hosted (2026-12-02).
+
 ## Security: outdated Next.js and Node on live sites (found October 27, 2026; owner will address)
 Checked against GitHub's advisory database on 2026-10-27.
 Four live public sites run Next.js versions with critical advisories, including unauthenticated remote code execution (`use cache`, Image Optimization, `next/og`).
@@ -30,8 +33,8 @@ All are fixed in Next.js 16.4.1 and later.
 - [ ] **Portfolio Rank** - Verify Gemini API key configuration without exposing secrets; restore reliable continuous portfolio ELO scoring, automatic refresh, persistence, and error handling.
   - Blocked on the owner's new Gemini key (grading has been off since July). The "AI reviews" claim stays on n8builds.dev and the portfolio until then, by the owner's call (2026-10-27).
 - [ ] **Dino game stats** - Built (n8builds-web #73, dev-portfolio #14, n8builds-admin #2): plays, unique players (cookie-free), attempts and high scores per site and overall, by country, in the admin dashboard.
-  Its data moved to Cloudflare D1 on 2026-11-04 (`docs/DATABASE.md`); the admin's Cloudflare Worker reads it, the Vercel copy of the admin shows "not connected".
-- [x] **Vercel Analytics** - Live on n8builds.dev since n8builds-web #76 (2026-10-28), alongside GA4 (cookie-free, so it also counts visitors who decline cookies).
+  Its data moved to Cloudflare D1 on 2026-11-04 (`docs/DATABASE.md`); the admin's Cloudflare Worker reads it (the admin left Vercel too).
+- [x] **Vercel Analytics** - Went live on n8builds.dev in n8builds-web #76 (2026-10-28), alongside GA4; replaced by Cloudflare Web Analytics (also cookie-free) when the site moved to Cloudflare on 2026-11-03.
 - [ ] **Projects audit follow-ups** - Report: https://claude.ai/artifact/8noJtJsWvWBefJ9jBE2qwu. Em dashes in the live titles of Portfolio Rank, Echo and Scout; Scribe has had no release since v0.8.0; Solara isn't on release-kit yet.
 
 ## Security and CI follow-ups (added October 26, 2026)

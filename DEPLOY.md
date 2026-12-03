@@ -29,12 +29,12 @@ The site runs on Cloudflare Workers as the `n8builds-web` Worker in the owner's 
 - The newsletter runs on Kit (kit.com, `lib/newsletter/kit.ts`): Kit keeps the list, sends the double opt-in confirm email and every broadcast, and handles unsubscribes.
   The site signs people up (with their topic or waitlist tags) and needs no email binding for it.
   Every new blog post is emailed once: the 15-minute cron (`*/15 * * * *`) schedules a Kit broadcast for the next weekday 7:00 AM Pacific, to the "Everything" and "n8 Notions posts" tags (`lib/newsletter/posts.ts`, `newsletter_post_emails` in `docs/DATABASE.md`).
-  It needs migration `0005_newsletter_post_emails.sql` applied (`npm run db:migrate`) before the deploy that ships it; until then the cron's post run fails without sending anything.
+  It uses the table from migration `0005_newsletter_post_emails.sql`; as with every migration, apply new ones (`npm run db:migrate`) before the deploy that needs them.
   A refused or unanswered broadcast is logged, reported to Sentry and never retried on its own; check Kit's broadcasts before retrying one by hand.
   Kit refuses broadcasts (403) until it has approved the account.
   It approved this one on 2026-12-02, and creating a broadcast through the API works on the Free plan: `scripts/kit-draft-probe.mjs` creates a never-sent draft and deletes it (201, then 204).
   Run it again if the per-post emails start failing with 403.
-  It is live only while the owner's switch is on (stored in `n8builds-waitlist`, set from the admin over the `NewsletterAdmin` RPC entrypoint) and `KIT_API_KEY` is set; otherwise every newsletter form is hidden and the waitlist keeps its own double opt-in.
+  It is live only while the owner's switch is on (tables `newsletter_settings` and `newsletter_switch_log` in `n8builds-waitlist`, set from `admin.n8builds.dev/newsletter` over the admin's `NEWSLETTER` service binding to the `NewsletterAdmin` RPC entrypoint; on since 2026-12-03) and `KIT_API_KEY` is set; otherwise every newsletter form is hidden and the waitlist keeps its own double opt-in.
   Sending from updates@n8builds.dev needs n8builds.dev verified as a sending domain in Kit (Kit shows the DNS records to add in Cloudflare).
   The footer's postal address is Kit's own (Settings, Email), so no home address is printed: https://help.kit.com/en/articles/2502494-alternatives-for-your-physical-address
 - Announcements to the waitlist send through `MAILROOM` as the kind `announce`: the admin's Announcements page starts one over the `Announcements` RPC entrypoint (a service binding), and a cron every 15 minutes (`*/15 * * * *`) sends the next batch (`lib/announce/`, `docs/DATABASE.md`).
@@ -57,7 +57,8 @@ Secrets are set once with `npx wrangler secret put <NAME>` (it reads the value f
 | `SANITY_WEBHOOK_SECRET` | checks the signature on Sanity's publish webhook ([docs/SANITY.md](docs/SANITY.md)) |
 | `SANITY_VIEWER_TOKEN` | a Sanity robot token (Viewer role) that checks Studio preview links and reads drafts during a preview; without it previews are off ([docs/SANITY.md](docs/SANITY.md)) |
 | `KIT_API_KEY` | a Kit V4 API key (pass-env `n8builds/KIT_API_KEY`): newsletter and waitlist sign-ups to Kit, and the per-post broadcasts; without it the newsletter stays off |
-| `KIT_FORM_ID` (optional) | the Kit double opt-in form to sign people up to; without it the account's only active form is used |
+
+`KIT_FORM_ID` is not a secret: it is a plain `vars` value in `wrangler.jsonc` (`10272595`, the Kit double opt-in form named "n8builds"), needed because the Kit account has a second built-in form.
 
 Build-time values (inlined into the pages) are public and set in the deploy workflow (`.github/workflows/deploy.yml`): the site URL, the Sanity project, the GA ID, the Turnstile site key and the Sentry DSN, plus `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` from a repository variable.
 `/upcoming` is prerendered and shows its waitlist form when the `WAITLIST_DB` binding exists, which the build sees through wrangler's local simulation of `wrangler.jsonc`.
@@ -75,7 +76,7 @@ See [docs/DATABASE.md](docs/DATABASE.md#migrations).
 
 `.github/workflows/deploy.yml` builds and deploys on every push to `main`, and on demand from the Actions tab.
 It needs a `CLOUDFLARE_API_TOKEN` repository secret: a Cloudflare API token made from the "Edit Cloudflare Workers" template, limited to the owner's account.
-Until that secret exists, the workflow builds and then skips the deploy with a notice.
+The secret is set (docs/OWNER_TODO.md, "Keys"); without it the workflow builds and then skips the deploy with a notice.
 
 ## Deploy by hand
 
@@ -96,11 +97,12 @@ Run `npx wrangler rollback` to return to the previous version, or `npx wrangler 
 Static assets are versioned with the Worker, so a rollback restores the old pages too.
 Fix forward afterwards by reverting the commit and deploying again, so the repository matches what is live.
 
-## Moving n8builds.dev over
+## How n8builds.dev moved over (historical)
 
+The site moved from Vercel to Workers on 2026-11-03.
 Attaching the custom domains needed the old Vercel records gone first: `wrangler deploy` refuses a hostname that already has DNS records it doesn't manage.
 The owner deleted the apex `A 76.76.21.21` and `www CNAME cname.vercel-dns.com` in the Cloudflare dashboard, then this config was deployed.
-The Vercel project stays for a week as a rollback (remove the `routes`, deploy, and re-add the two records to point the domain back at it), then is deleted.
+The Vercel project was kept for a week as a rollback; that window is long over, so a rollback now means the Worker rollback above.
 
 ## Taking it down
 

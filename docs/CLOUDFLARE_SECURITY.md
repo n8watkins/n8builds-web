@@ -1,10 +1,21 @@
 # Cloudflare Security Insights - triage & rationale
 
 _Reference for the recurring Cloudflare "Security Insights" findings on
-**n8builds.dev**. Read this before acting on any Cloudflare security alert -
-several of them assume Cloudflare is proxying our traffic, which it is **not**._
+**n8builds.dev**._
 
-Last triaged: **2026-06-25** (export `Cloudflare_…_SecurityInsights_20260625_2017.csv`).
+> **Out of date since 2026-11-03.**
+> Everything below the line was triaged on 2026-06-25, when the site ran on Vercel and Cloudflare was DNS-only.
+> The site now runs on Cloudflare Workers (`DEPLOY.md`): `n8builds.dev` and `www.n8builds.dev` are Workers custom domains, so Cloudflare serves and sits in front of every request, and their DNS records are managed by the Worker's `routes`.
+> That reverses the main conclusion below: findings about proxying, "exposed origin" IPs and edge features no longer follow from "we're on Vercel".
+> The Vercel WAF rule on `POST /api/contact` is gone too; the Worker's `CONTACT_RATE_LIMITER` binding does its job (`DEPLOY.md`).
+> Judge each new finding on its own merits instead of using the quick reference at the end.
+> Email is sent through the shared mailroom Worker with Cloudflare Email Service (not Gmail SMTP), so the SPF, DKIM and DMARC notes also need a fresh look; this file has not been rechecked against the live DNS records.
+> `public/.well-known/security.txt` and the `/security.txt` redirect are still in the repo.
+> The November follow-ups (DMARC reports, a stricter DMARC policy, two-factor sign-in for the Cloudflare account) are tracked in `docs/NEXT_STEPS.md`.
+
+---
+
+Triaged: **2026-06-25** (export `Cloudflare_…_SecurityInsights_20260625_2017.csv`).
 
 ---
 
@@ -39,7 +50,7 @@ proxied (orange-cloud) traffic, and we can't proxy without breaking Vercel.
 
 ### What we actually changed
 - **DNS (Cloudflare, manual):** added a `TXT` record at host `_dmarc` →
-  `v=DMARC1; p=none; rua=mailto:nathancwatkins23@gmail.com; fo=1`
+  `v=DMARC1; p=none; rua=mailto:&lt;the owner's inbox&gt;; fo=1`
 - **Repo:** `public/.well-known/security.txt` + a permanent `/security.txt`
   redirect in `next.config.mjs` (commit `456e4e3`).
 

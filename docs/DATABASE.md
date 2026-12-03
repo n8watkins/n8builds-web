@@ -257,7 +257,7 @@ It holds no visitor data.
   Restoring the waitlist can bring back people who left since: after a restore, ask whether any leave or deletion happened in between and repeat it.
 - A copy: `npx wrangler d1 export <database> --remote --output <file>.sql`.
   An export of `n8builds-waitlist` is personal data: keep it off shared drives and delete it when done.
-- A nightly copy of `n8builds-waitlist` (the waitlist and newsletter sign-ups, the only personal data) is made by `.github/workflows/d1-backup.yml` at 04:20 UTC.
+- A nightly copy of `n8builds-waitlist` (the waitlist sign-ups, the only personal data; the newsletter's addresses are in Kit, and `newsletter_subscribers` is the old self-sent list's table, which is empty of new rows) is made by `.github/workflows/d1-backup.yml` at 04:20 UTC.
   It runs `wrangler d1 export`, compresses the dump, and uploads it to the private R2 bucket `n8builds-sanity-backups` as `d1/n8builds-waitlist/<YYYY-MM-DD>.sql.gz`.
   It then reads the object back and fails unless it is non-empty, identical to what was uploaded, and creates `waitlist_subscribers`, `waitlist_tokens` and `newsletter_subscribers`.
   The bucket's `keep-30-days` lifecycle rule has no prefix filter, so these dumps expire after 30 days like the Sanity backups; do not change that rule without checking both.

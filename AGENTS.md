@@ -26,7 +26,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Bundler: Turbopack everywhere
 
 - Dev servers and tests run on Turbopack; never add `--webpack` to `next dev`, and never cap the heap (`NODE_OPTIONS=--max-old-space-size`): a capped heap makes Next restart and fail requests instead of saving memory.
-- The production build (`npm run build`, Playwright's test build, Lighthouse, Vercel) runs on Turbopack too (owner decision, 2026-11-01, in `docs/DECISIONS.md`).
+- The production build (`npm run build`, Playwright's test build, Lighthouse, the OpenNext Worker build) runs on Turbopack too (owner decision, 2026-11-01, in `docs/DECISIONS.md`).
   Add `--webpack` back only for something that genuinely needs it, and write the reason here.
 - Webpack-only settings do nothing under Turbopack, so use the ones both bundlers read:
   the bundle analyzer is `npm run analyze` (`next analyze`), not `@next/bundle-analyzer`, and Sentry's `webpack` options are ignored.

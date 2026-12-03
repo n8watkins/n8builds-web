@@ -42,7 +42,7 @@ Not recommended: automatic import through a scraper (paid, breaks without warnin
 ## What I need from you
 
 - Which way you want to work: site first (recommended) or X first.
-- If you want automatic posting: an X developer account (developer.x.com) with a small prepaid credit, and its API keys added to Vercel.
+- If you want automatic posting: an X developer account (developer.x.com) with a small prepaid credit, and its API keys added as Worker secrets.
 
 ## Article source material
 
