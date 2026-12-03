@@ -52,7 +52,7 @@ When `NEXT_PUBLIC_GA_ID` is set, all metrics are automatically sent to Google An
 - Event name: `web_vital`
 - Parameters: metric name, value, rating, ID
 
-> **Note:** `NEXT_PUBLIC_GA_ID` is set in Vercel's Production environment (`G-JZQGKY9Q37`), so production sends these events.
+> **Note:** `NEXT_PUBLIC_GA_ID` is set at build time in the deploy workflow (`.github/workflows/deploy.yml`, `G-JZQGKY9Q37`), so production sends these events.
 > Locally and in tests it is blank, the gtag scripts in `app/layout.tsx` are not loaded, and `trackWebVital` (in `lib/analytics.ts`) sends nothing.
 
 ### 3. Visual HUD (Development Only)
@@ -71,9 +71,10 @@ A real-time visual heads-up display shows Web Vitals metrics as they're collecte
 - Full metric names and descriptions
 - Keyboard shortcut toggle
 
-### 4. Vercel Speed Insights
+### 4. Cloudflare Web Analytics
 
-Integrated with Vercel's Speed Insights for production monitoring.
+Production monitoring goes through Cloudflare Web Analytics (`components/WebAnalytics.tsx`), loaded once `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set at build time.
+It replaced Vercel Speed Insights when the site moved to Cloudflare.
 
 ## Usage
 

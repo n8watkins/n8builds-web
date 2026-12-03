@@ -4,7 +4,7 @@ The working checklist for n8builds.dev.
 Part 1 is everything only you can do; Part 2 is everything Claude can build, and which of it can start right now.
 Tick an item off by changing `[ ]` to `[x]`.
 
-Written 2026-10-23, revised 2026-10-25 (evening).
+Written 2026-10-23, revised 2026-12-03 (Part 1 brought up to date; the done log below stops at 2026-10-28, so read `CHANGELOG.md` and `git log` for later work).
 The owner's standing decisions are in [DECISIONS.md](DECISIONS.md).
 Detailed plans: [BUILDS_LOG_PLAN.md](BUILDS_LOG_PLAN.md), [LIVE_STREAM_PLAN.md](LIVE_STREAM_PLAN.md), [X_ARTICLES_PLAN.md](X_ARTICLES_PLAN.md), and the release standard in `~/n8builds/release-kit` (STANDARD.md).
 
@@ -14,7 +14,7 @@ Everything here needs your accounts, logins, money or judgement, so only you can
 No secrets go in this file: keys live in pass-env (entries `n8builds-web/<NAME>`) and in the Worker's secrets (`DEPLOY.md`), and this file names only the entries.
 The cross-project list of keys to rotate is `SECURITY-TODO.md` in the private [secret-handling-review](https://github.com/n8watkins/secret-handling-review/blob/main/SECURITY-TODO.md) repo.
 Older open items with full steps (the real contact-form send, OpenPing's deploy, Portfolio Rank's Gemini key, the rank, trailers and echo subdomains, Scribe) are in [OWNER_TODO.md](OWNER_TODO.md) section 5e.
-Last checked: 2026-11-02.
+Last checked: 2026-12-03 (stale items fixed or ticked; items I could not verify are left as they were).
 
 ### A. Decisions (one-line answers to Claude; about 10 minutes in total)
 
@@ -27,11 +27,9 @@ Last checked: 2026-11-02.
 - [x] **Release-kit on GitHub:** public at https://github.com/n8watkins/release-kit (2026-10-25), released through its own workflow (v1.0.0 to v1.0.3).
 - [x] **Release train:** Mondays 16:00 UTC confirmed (2026-10-25).
 - [x] **Articles and X:** always site first; reposting to X is separate (2026-10-25, in [DECISIONS.md](DECISIONS.md)).
-- [ ] **/upcoming and its waitlist (new 2026-11-01, PR `feat/upcoming-waitlist`):** review the preview screenshots in the PR, then say merge or what to change.
-  No key or account is needed: sign-ups use the analytics database and Gmail sender already in Vercel, so the waitlist is live as soon as it merges.
-  The homepage Lab now ends with a small "What's cookin'" part, also in the Lab menu and rail (your call, 2026-11-01).
-  Questions while you look: are the project colours right (Relink orange, Strollz green, VibeLog pink), and is VibeLog's line "An early version runs on my machine; not released" OK to say publicly?
-  Sign-ups show on the admin dashboard's Waitlist page (its own PR in n8builds-admin; merge both).
+- [x] **/upcoming and its waitlist:** merged and live (2026-11).
+  The homepage Lab ends with a small "What's cookin'" part, also in the Lab menu and rail, and sign-ups show on the admin dashboard's Waitlist page.
+  The list has changed since: Relink was retired (2026-11-11), Strollz and VibeLog are gone (2026-12-02), and it now lists Feelium, Pivot, Cutely Ask Me, Tend and KeysReady (`data/upcoming.ts`).
 - [ ] **Live player defaults** (or keep these): bottom-right corner, Twitch first when live on several platforms, player on every page.
 
 ### B. Accounts and keys (do these yourself; never paste secrets in chat)
@@ -41,32 +39,35 @@ Last checked: 2026-11-02.
   Until then the daily Actions minutes check skips.
 - [ ] **Delete the old reCAPTCHA key** at https://www.google.com/recaptcha/admin (the old portfolio site entry). It leaked in git history in 2025; it's unused, and deleting it makes the leak worthless. 1 minute.
   Only the owner can do it (it's in their Google account). No replacement is needed: the contact form uses Cloudflare Turnstile, not reCAPTCHA.
-- [ ] **Twitch developer app** (for live detection; 2 minutes): dev.twitch.tv, Your Console, Register Your Application. Name `n8builds.dev`, OAuth Redirect URL `http://localhost`, category Website Integration, client type Confidential. In the project folder run `! vercel env add TWITCH_CLIENT_ID production` and `! vercel env add TWITCH_CLIENT_SECRET production` and paste the values at the prompts.
+- [ ] **Twitch developer app** (for live detection; 2 minutes): dev.twitch.tv, Your Console, Register Your Application. Name `n8builds.dev`, OAuth Redirect URL `http://localhost`, category Website Integration, client type Confidential. Then store both as Worker secrets with `pass-env` (`pass-env set n8builds-web/TWITCH_CLIENT_ID`, then `pass-env pipe n8builds-web/TWITCH_CLIENT_ID -- npx wrangler secret put TWITCH_CLIENT_ID`, the same for `TWITCH_CLIENT_SECRET`).
 - [ ] **YouTube channel:** tell Claude its handle or URL; in YouTube Studio, enable live streaming (can take 24 hours the first time) and leave embedding on for your streams.
-- [ ] **YouTube Data API key** (5 minutes): console.cloud.google.com, new project `n8builds-live`, enable "YouTube Data API v3", Credentials, Create credentials, API key, restrict it to YouTube Data API v3. Then `! vercel env add YOUTUBE_API_KEY production`.
+- [ ] **YouTube Data API key** (5 minutes): console.cloud.google.com, new project `n8builds-live`, enable "YouTube Data API v3", Credentials, Create credentials, API key, restrict it to YouTube Data API v3. Then store it as the Worker secret `YOUTUBE_API_KEY` the same way.
 - [ ] **X:** confirm you'll stream from @n8watkins.
-- [ ] **X developer account** (only if you choose automatic posting to X): developer.x.com, a small prepaid credit, and its keys added to Vercel the same way.
-- [ ] **Kit for the n8builds newsletter (new 2026-11-13; about 20 minutes, in the n8builds Kit account):** the site side is built and off until you switch it on (`docs/DECISIONS.md`, "The newsletter runs on Kit").
+- [ ] **X developer account** (only if you choose automatic posting to X): developer.x.com, a small prepaid credit, and its keys added as Worker secrets the same way.
+- [x] **Kit for the n8builds newsletter: done.** The newsletter went live when the owner switched it on from the admin on 2026-12-03 (form id 10272595, Kit approved the account on 2026-12-02; see `DEPLOY.md`).
+  The steps below are kept as the record of how it was set up (original note: "the site side is built and off until you switch it on"); `docs/DECISIONS.md`, "The newsletter runs on Kit", has the design.
   1. Sender: Settings, Email, set the sender to "Nate from n8builds" <updates@n8builds.dev> and click the confirmation link Kit emails to that address (route updates@ to your inbox first with Cloudflare Email Routing if it isn't yet).
   2. Sending domain: Settings, Email, add n8builds.dev as a verified sending domain and add the DNS records Kit shows (CNAMEs for DKIM and the return path, and a DMARC record if there is none) in Cloudflare DNS, proxy off; wait for Kit to show it verified.
   3. Postal address: every email needs a physical address (CAN-SPAM). Use Kit's own, offered free to Kit users who don't want to print a home address: Settings, Email, set the address to Kit's (600 1st Ave, Ste 330 PMB 92768, Seattle, WA 98104-2246). It is for compliance only: Kit doesn't monitor it or forward mail, and it can be used only for email sent through Kit. Source: https://help.kit.com/en/articles/2502494-alternatives-for-your-physical-address
   4. One form: Grow, Landing Pages & Forms, create one inline form (name it "n8builds"), turn on double opt-in in its settings (Incentive: "Send incentive email"), and write the confirm email; keep it the only active form, or give its id to Claude as `KIT_FORM_ID`.
   5. Tags (optional: the site creates any that are missing on the first sign-up): "Everything", "n8 Notions posts", "New launches", and "Waitlist: <project>" for each upcoming project, spelled exactly so.
   6. Key: the V4 key is in pass-env as `n8builds-web/KIT_API_KEY` (`pass-env set n8builds-web/KIT_API_KEY`); Claude sets it as the Worker secret `KIT_API_KEY` on deploy.
-  7. Order: Kit ready (steps 1 to 6), merge the newsletter PR (it removes the current self-sent newsletter form and Thursday digest until the switch is on), then the admin's switch UI (n8builds-admin#68), then turn it on from the admin's Newsletter page once its switch ships there (until then it stays off).
+  7. Order, as it went: Kit ready (steps 1 to 6), the newsletter PR (n8builds-web#202), the admin's switch (n8builds-admin#68), then the owner turned it on from the admin's Newsletter page.
 
 ### B2. Small cleanups only you can do (2026-10-25)
 
 - [ ] **Rotate the build log's GitHub token now** (`n8builds-web build log`, `GITHUB_TOKEN`; 5 minutes).
   Why: it appeared in agent session logs on 2026-10-23/24 and still works (SECURITY-TODO.md, "Keys found in agent logs").
-  Steps: [OWNER_TODO.md](OWNER_TODO.md) section 5c (regenerate on GitHub, replace it in Vercel Production and Preview and in `.env.local`, redeploy); afterwards keep it in pass-env as `n8builds-web/GITHUB_TOKEN`.
+  Steps: [OWNER_TODO.md](OWNER_TODO.md) section 5c (regenerate on GitHub, set it as the Worker secret `GITHUB_TOKEN` and in `.env.local`, redeploy); afterwards keep it in pass-env as `n8builds-web/GITHUB_TOKEN`.
   Unblocks: closes the leak; the new token's expiry replaces the 2027-10-23 date.
 
 - [ ] **GitGuardian incident 39011681:** mark it a false positive. A local Lighthouse run left a throwaway headless-Chrome profile in a PR #39 commit (its Preferences hold a random value); the files were removed before the squash merge, so main never had them.
 
 ### B3. Email, Cloudflare and Tech for Pros (2026-11-01, refreshed 2026-11-02)
 
-- [ ] **Send the contact emails through Resend** (about 5 minutes; then Claude does the code, Part 2 #10).
+- [x] **Send the contact emails through Resend: dropped, replaced by mailroom.**
+  The site now sends through the shared mailroom Worker with Cloudflare Email Service (2026-11-03 and 2026-11-11, #187), so no Resend account or key is needed.
+  The record of the original plan follows.
   Why: the site sends as contact@n8builds.dev through Gmail, which n8builds.dev's DNS doesn't authorize, so the emails fail authenticity checks and can land in spam (Cloudflare's "DMARC Record Error").
   Resend is only set up for appturnity.com today.
   Steps:
@@ -109,8 +110,8 @@ Portfolio Rank's starts with rotating its invalid Gemini API key (nothing has be
 
 ## Part 2: What Claude builds
 
-**In review 2026-11-01:** `/upcoming` (Relink, Strollz, VibeLog) and a small "What's cookin'" part at the end of the homepage Lab, with a double opt-in waitlist stored in the analytics database (`lib/waitlist/`), the leave page, the privacy page's Waitlist section, and the admin's Waitlist page; waits on the owner's look at the preview (Part 1 A).
-**Next session:** start from [prompts/next-session-2026-10-27b.md](prompts/next-session-2026-10-27b.md); its in-flight items are done (see the 2026-10-27 done log) except the Scribe and OpenPing landing previews, which wait on the owner.
+**Shipped since (2026-11 and 2026-12):** the move to Cloudflare Workers (2026-11-03), `/upcoming` and its waitlist (`lib/waitlist/`), the newsletter on Kit with the per-post email (#202, live 2026-12-03), the networking card (#273), and Tend plus the desktop-apps and dev-tools groups (#274).
+**Next session:** start from `docs/HANDOFF.md`; [prompts/next-session-2026-10-27b.md](prompts/next-session-2026-10-27b.md) is the old starting prompt and its in-flight items are done.
 **Done 2026-10-26 (evening):** the homepage refresh (#48), the WebKit marquee fix (#47), cookie banner v2 (#49) and the security backlog note (#50); dev-portfolio's security update (dev-portfolio #6).
 **Owner, new 2026-10-26:** run the v1.2.0 release (`gh workflow run release-train.yml -f bump=auto -f dry-run=false`) or let Monday's run do it; the admin dashboard's setup steps (its Setup page); Appturnity's Actions minutes are used up until Nov 1; more Chrome extension screenshots; review the Appturnity card's "Coming soon" list.
 **Done 2026-10-26:** the review of the 2026-10-25 work and the homepage speed refactor (see the done log).
@@ -139,7 +140,7 @@ Suggested order: 1 and 2 now (they need nothing), 4 next, then 6-9 as your answe
 
 - **Going live on X (or anywhere the site can't detect):** open the Sanity Studio (the app works on a phone), tap "Live status", switch "Live now" on, pick the platform, paste the stream or post link, add a title, Publish. The corner player, the navbar dot and n8builds.dev/live switch on within a minute. Switch it off and Publish when you're done; it also turns itself off after 12 hours.
 - **A build log highlight:** in the Studio, "Build log highlight", pick the build, write one line, Publish. It's pinned at the top of its month on n8builds.dev/builds within a minute (the publish webhook).
-- **Twitch and YouTube** are detected automatically once their keys are in Vercel (Part 1 B); until then, use the switch for them too.
+- **Twitch and YouTube** are detected automatically once their keys are Worker secrets (Part 1 B); until then, use the switch for them too.
 
 ## On hold
 
@@ -149,6 +150,8 @@ Suggested order: 1 and 2 now (they need nothing), 4 next, then 6-9 as your answe
 
 ## Done recently (2026-10-22 to 2026-10-28)
 
+This log stops at 2026-10-28: for later work see `CHANGELOG.md` and `git log`.
+It was written while the site ran on Vercel, so its mentions of Vercel are history (the move to Cloudflare was on 2026-11-03).
 Everything here is merged and live.
 To review it later, paste [prompts/review-2026-10-24-changes.md](prompts/review-2026-10-24-changes.md) into a fresh session.
 

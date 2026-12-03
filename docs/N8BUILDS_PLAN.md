@@ -1,9 +1,8 @@
 # n8builds - The Big Plan
 
-> Status: shipped and live at n8builds.dev (Next.js 16 + React 19 on Vercel, Cloudflare DNS).
-> Sections 0-2 are the vision; sections 3 and 5-9 describe the site as it is now.
-> Last updated: 2026-10-23.
-> Current state and decisions in detail: `docs/HANDOFF.md`.
+> Status: shipped and live at n8builds.dev (Next.js 16 + React 19 on Cloudflare Workers through OpenNext).
+> Sections 0-2 are the vision; the rest was written on 2026-10-23 and is a historical snapshot of the site then.
+> The site has moved on since (the build log, the live player, What's cookin', the newsletter, the networking card, n8games): the current state is in `docs/HANDOFF.md` and the owner's decisions in `docs/DECISIONS.md`.
 
 ---
 
@@ -49,7 +48,7 @@ Three sub-loadouts:
    - e.g. *Claude Code - my pair-programmer; I build basically everything here now.*
    - e.g. *Next.js - every web app. App Router by default.*
    - e.g. *Tauri - when it needs to be a real desktop app (see Scribe).*
-   - e.g. *Cursor / VS Code, Vercel, Supabase/Turso, Firebase, OpenAI/Gemini, OBS…*
+   - e.g. *Cursor / VS Code, Cloudflare, Supabase/Turso, Firebase, OpenAI/Gemini, OBS…*
 2. **The Rig** (battlestation) - the PC hardware build. This is where "my computer build"
    lives - a build is literally a loadout. Specs + why each part.
 3. **Desk / Peripherals** - keyboard, mic, cam, monitors. Optional, adds texture.
@@ -72,7 +71,7 @@ what I was last doing.
 4. **Loadout** (`/loadout`): Tech Loadout, The Rig and Desk.
 5. **N8's Notions** (`/blog`, `/blog/[slug]`): the Sanity-backed blog (nav label "Notions").
 
-**Not yet built:** the `/builds` Log index (a newest-first journal of all builds); only the detail pages exist.
+The `/builds` page is now the build log (a month-by-month feed from GitHub; `docs/BUILDS_LOG_PLAN.md`).
 
 ### Top nav (`components/layout/Navbar.tsx`)
 
@@ -142,10 +141,10 @@ have projects/extensions/tools/experiments all derive from it.
 
 **Next** (the backlog in `docs/HANDOFF.md` is authoritative):
 
-- [ ] `/builds` Log index page and a "Log" nav item.
+- [x] `/builds` Log index page and a "Log" nav item (built).
 - [ ] Real screenshots for TL;DW and Scribe; a real mark for Portfolio Rank.
 - [x] ~~Bring VibeLog back from `hiddenBuilds` when it comes off hiatus.~~ Dropped 2026-12-02: VibeLog is not hosted on n8builds.
-- [ ] A live/offline status layer (manual flag first, stream API later).
+- [x] A live/offline status layer (built: the Sanity switch, Twitch and YouTube detection once their keys are set).
 
 ---
 
@@ -153,12 +152,13 @@ have projects/extensions/tools/experiments all derive from it.
 
 **Featured web apps:** Portfolio Rank, Solara, and n8builds.dev itself (`/builds/n8builds`, the site as a case study: CI, Lighthouse, security headers, the contact-form defenses, the CLS fix).
 **Chrome extensions:** Piper TTS, TL;DW, TubeVault.
-**Tools:** Scribe, a local Windows dictation app (Tauri + whisper.cpp).
+**Tools:** Scribe, a local Windows dictation app (Tauri + whisper.cpp), now also shown as one of the desktop apps with Pulse and Traybay (`data/builds.tsx` is the current list).
 **Hidden (on hold, records kept):** the Chrome Extension Launch Kit, in `hiddenBuilds`. VibeLog was there too until 2026-12-02, when the owner decided not to host it on n8builds.
 **Not a build page:** Appturnity is the "What I'm working on" card; `/builds/appturnity` redirects to appturnity.com.
 
 Dropped from the site (do not re-add unless asked): CanIHost, FreeStack, APIScout (2026-10-21; retired 2026-11-01: sites taken down, Vercel projects deleted, repos archived on GitHub); Suggestion Box, Repo Steward, Sprite Arsenal, Quizmatic, Asset Arsenal, JobSignal (2026-10-22).
 Their old `/builds/<slug>` URLs redirect to `/#lab`.
+VibeLog and Strollz are not hosted on n8builds either (2026-12-02).
 
 ---
 

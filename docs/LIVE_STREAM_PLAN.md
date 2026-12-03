@@ -1,7 +1,7 @@
 # Plan: live streams on n8builds.dev (Twitch, YouTube and X)
 
 Written 2026-10-23, revised 2026-10-24.
-Status: part 1 built (2026-10-23): the player, `/live`, the navbar dot, the Studio switch and the test mode; Twitch and YouTube detection are in the code and switch on once their credentials are in Vercel (see HANDOFF, "Live streams").
+Status: part 1 built (2026-10-23): the player, `/live`, the navbar dot, the Studio switch and the test mode; Twitch and YouTube detection are in the code and switch on once their credentials are set as Worker secrets (see HANDOFF, "Live streams"; the site runs on Cloudflare Workers now, and this plan was written when it ran on Vercel, so "Vercel" below means the Worker's secrets).
 
 ## Recommendation in one paragraph
 
@@ -40,7 +40,7 @@ Leave chat on the platforms for now; an embedded chat can come later if people a
 | Twitch live check | Twitch Helix API, `GET /streams?user_login=n8watkins`, with a token from a free Twitch developer app | Free (limit 800 requests a minute; we use 1) |
 | YouTube player | YouTube's embed of the live video (`youtube-nocookie.com/embed/<video id>`) | Free |
 | YouTube live check | YouTube Data API with an API key: list the channel's newest uploads (`playlistItems.list`, 1 unit), then check whether one is live (`videos.list`, 1 unit) | 2 units a check; once a minute is about 2,900 of the 10,000 free daily units |
-| `/api/live` | One route on the site asks both platforms and caches the answer for 60 seconds, so visitors never call Twitch or YouTube directly | Within Vercel's free tier |
+| `/api/live` | One route on the site asks both platforms and caches the answer for 60 seconds, so visitors never call Twitch or YouTube directly | Within the Workers plan |
 
 The player's code and the platform iframes load only when `/api/live` says you're live, so offline page loads cost nothing extra.
 
@@ -52,13 +52,13 @@ The player's code and the platform iframes load only when `/api/live` says you'r
 | Detection is polled | The player appears up to about two minutes after you go live (usually within one), and lingers up to two minutes after you stop | 60-second cache; good enough for streams that last hours |
 | YouTube can lag in listing a new live stream | The YouTube side may take a few extra minutes to appear | Accept it; Twitch shows immediately, and /live falls back to your channel's live page |
 | A YouTube stream must allow embedding | If embedding is off, or the stream is age-restricted or "made for kids", YouTube refuses to play it on other sites | Keep embedding on in YouTube Studio; if the embed fails, the player shows a "Watch on YouTube" card instead |
-| Twitch embeds only work on listed domains | Preview deployments (`*.vercel.app`) won't play Twitch | Production and localhost are listed; previews show the "Watch on Twitch" card |
+| Twitch embeds only work on listed domains | Hosts other than production and localhost (previews, `workers.dev`) won't play Twitch | Production and localhost are listed; previews show the "Watch on Twitch" card |
 | Chat, follows, subs and Super Chats happen on the platforms | The site's player is watch-only | The "Watch on" buttons; an embedded chat is a later option (see below) |
 | Ads and viewer counts | Platform ads can play in embeds; embedded viewers count toward your viewer numbers on both platforms | Nothing to do |
 | Third-party cookies and privacy | The Twitch and YouTube players set their own cookies | YouTube uses the no-cookie domain; the privacy page gets a short "live streams" paragraph |
 | Performance while live | The players are heavy (about 1-2 MB) | Loaded only while live, and only after the page itself has finished loading |
 | iPhone fullscreen | Expanding the YouTube player on iOS opens the native fullscreen player | Expected iOS behavior |
-| API keys can be abused if exposed | Someone could burn your YouTube quota | Keys stay server-side in Vercel and are restricted to the YouTube Data API; the 60-second cache caps usage |
+| API keys can be abused if exposed | Someone could burn your YouTube quota | Keys stay server-side in the Worker's secrets and are restricted to the YouTube Data API; the 60-second cache caps usage |
 
 ## X (streaming on X)
 
@@ -89,10 +89,10 @@ The recommendation: **a "Go live" switch in the Sanity Studio**, which works for
 
 1. **Twitch developer app** (about 2 minutes): dev.twitch.tv, Your Console, Register Your Application.
    Name `n8builds.dev`, OAuth Redirect URL `http://localhost`, category Website Integration, client type Confidential.
-   Then add the Client ID and a new Client Secret in Vercel as `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` (Production and Preview), or hand them to Claude to add.
+   Then add the Client ID and a new Client Secret as the Worker secrets `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET`, or hand them to Claude to add.
 2. **YouTube channel:** the channel you'll stream from (its handle or URL), with live streaming enabled in YouTube Studio (enabling it can take up to 24 hours the first time) and embedding left on for your streams.
 3. **YouTube API key** (about 5 minutes): console.cloud.google.com, create a project `n8builds-live`, enable "YouTube Data API v3", Credentials, Create credentials, API key, then restrict it to the YouTube Data API v3.
-   Add it in Vercel as `YOUTUBE_API_KEY`.
+   Add it as the Worker secret `YOUTUBE_API_KEY`.
 4. **X:** confirm you stream from @n8watkins (already linked in the hero), and when you go live on X, flip the "Live status" switch in the Studio.
 5. **Choices** (defaults in brackets): the default corner [bottom-right]; the preferred platform when live on both [Twitch]; player on every page or the homepage only [every page].
 
@@ -105,6 +105,6 @@ The recommendation: **a "Go live" switch in the Sanity Studio**, which works for
 5. CSP (allow the players as frames), privacy page paragraph.
 6. Tests: live on Twitch, on YouTube, on both, on neither; embed refused; phone; keyboard; reduced motion; Lighthouse on an offline page load stays unchanged.
 7. With you: a real test stream on each platform before the first public stream.
-   An API key only sees public videos, so for an unlisted YouTube test, `/api/live` accepts a temporary `LIVE_YOUTUBE_VIDEO_ID` override in Vercel; Twitch tests work as they are.
+   An API key only sees public videos, so for an unlisted YouTube test, `/api/live` accepts a temporary `LIVE_YOUTUBE_VIDEO_ID` override (a Worker variable); Twitch tests work as they are.
 
 Estimated effort: one working session once the credentials are in.

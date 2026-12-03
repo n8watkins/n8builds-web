@@ -94,6 +94,7 @@ When the owner decides something new, add it here (with the date) in the same ch
   **Feelium joins /upcoming** (owner, 2026-11-03): status "Concept" (the app runs at feelium.n8builds.dev, opening to the waitlist first), interest value `feelium`, accent `#a3a3a3` (its brand is black and white), repo n8watkins/feelium; its landing page's waitlist button links to `/upcoming?interest=feelium#feelium`. It is on /upcoming, in both waitlist forms and in the build log, but not in the homepage grid (`homepage: false`), which fits five projects beside the waitlist on a laptop screen; the owner can swap it in for another project.
   The landing pages: Relink https://relink.n8builds.dev, Strollz https://strollz.n8builds.dev, VibeLog https://vibelogs.dev, KeysReady https://keysready.n8builds.dev (signal red #ff5a4e on this dark site, #c81e1e on light backgrounds), Asset Arsenal https://assetarsenal.n8builds.dev, linked from the homepage items and the /upcoming cards.
   VibeLog stays hidden as a build (`hiddenBuilds`, no Lab row or build page) while it is listed here as an upcoming project.
+  _Note (2026-12-03): later decisions reversed the list above. Relink was retired on 2026-11-11, Strollz, VibeLog and Asset Arsenal were unlisted, and on 2026-12-02 the owner dropped VibeLog and Strollz hosting for good (`strollz.n8builds.dev` and `vibelogs.dev` are gone, and the repos are archived). /upcoming now lists Feelium, Pivot, Cutely Ask Me, Tend and KeysReady (`data/upcoming.ts`)._
   Sign-ups are stored for real, in the analytics database (keys `waitlist:*`, `lib/waitlist/store.ts`), with double opt-in: joining emails a confirm link (Gmail SMTP, like the contact form), nothing is kept unconfirmed past 7 days, every email carries a leave link that deletes the entry, and `/upcoming/leave` emails that link to anyone who asks.
   The form has a honeypot and Turnstile, and its own rate limits (5 an hour per IP, 3 emails a day per address, `WAITLIST_DAILY_LIMIT` emails a day site-wide, default 100).
   The owner reads the list on the admin dashboard's Waitlist page.
@@ -727,6 +728,7 @@ Where these conflict with an older entry above, these win; the older entries are
   Both forms keep Turnstile, the honeypot and their rate limits; past the per-address limit the answer is the same and Kit isn't called.
   The site creates one kind of broadcast only, the per-post email below; the owner writes any other broadcast in Kit.
   The old `/newsletter/confirm` and `/newsletter/unsubscribe` pages redirect to /blog, without their token.
+  _Note (2026-12-03): the owner turned the switch on on 2026-12-03, so the newsletter is live. The form in use is Kit form id 10272595 ("n8builds", double opt-in), set as the `KIT_FORM_ID` var in `wrangler.jsonc`._
 - **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
   Each newly published N8's Notions post becomes one Kit broadcast, with nothing for the owner to do per email (`lib/newsletter/posts.ts`).
   Kit's own RSS campaigns and sequences are paid, so the site's 15-minute cron creates the broadcast through Kit's V4 API, scheduled rather than sent at once.
@@ -791,6 +793,7 @@ Where these conflict with an older entry above, these win; the older entries are
   **No Scribe website:** "I don't think we need a dedicated Scribe website outside of the Scribe build page."
   Nothing on n8builds.dev links to scribe.n8builds.dev any more (the Lab row's "Landing page" button and `liveSite` on Scribe's build page are gone); Scribe's page here, /builds/scribe, is its home.
   Retiring the scribe.n8builds.dev site itself (the scribe-web repo and its Cloudflare project) is a separate decision.
+  _Note (2026-12-03): that decision was made. `scribe.n8builds.dev` is retired for good, and Scribe lives at `n8builds.dev/builds/scribe`._
   **Pulse and Traybay are in the build log** (`repo: 'n8watkins/pulse'` and `repo: 'n8watkins/n8tray'`; Traybay's repo keeps its old name until the rename release).
   The test fixture got both through `node scripts/build-log-fixture.mjs --add`: they had no commits by the fixture's capture (2026-10-26), like n8games, so no pinned test moved.
   **Traybay's icon** is the owner's chosen art (a blue U-shaped tray with a light square docking into it, on a near-black tile), traced to a vector in `public/builds/traybay/icon.svg`; it replaces the placeholder T.

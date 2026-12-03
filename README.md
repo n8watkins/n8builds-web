@@ -13,7 +13,8 @@ The owner to-do list (what only the owner can do: keys, accounts, links) is Part
 - Tailwind CSS 4 (configured in `app/globals.css`), Motion (`motion/react`)
 - React Hook Form + Zod
 - Sanity (read-only CDN client) for the N8's Notions blog
-- Cloudflare Email Service, Cloudflare Turnstile, rate limits in Durable Objects, Cloudflare D1 for the waitlist and the anonymous counters ([docs/DATABASE.md](docs/DATABASE.md))
+- Email through the shared mailroom Worker (Cloudflare Email Service underneath), Cloudflare Turnstile, rate limits in Durable Objects, Cloudflare D1 for the waitlist and the anonymous counters ([docs/DATABASE.md](docs/DATABASE.md))
+- Kit for the newsletter and its per-post emails ([DEPLOY.md](DEPLOY.md))
 - Sentry (on in production; inert without `NEXT_PUBLIC_SENTRY_DSN`), GA4, Cloudflare Web Analytics
 - Vitest (unit), Playwright + axe (E2E and accessibility), Lighthouse budgets
 
@@ -23,24 +24,29 @@ The site is dark-only and honors `prefers-reduced-motion` everywhere.
 
 ```
 app/
-  api/contact/route.ts      Contact form API
-  api/health/route.ts       Liveness ping
+  api/                      contact, card, newsletter, waitlist, game, live, build-log, sanity (revalidate webhook), draft-mode, health
   blog/, blog/[slug]/       N8's Notions (ISR, hourly)
-  builds/[slug]/            Build detail pages
+  builds/, builds/[slug]/   The build log and the build detail pages
+  card/, card/show/         The unlisted networking card (and its .vcf)
+  games/, upcoming/, live/  n8games, What's cookin' (with the waitlist), the live stream redirect
   loadout/, privacy/        Static pages
   layout.tsx, page.tsx      Root layout and homepage
   globals.css               Tailwind theme and global styles
 components/
-  sections/                 Homepage sections (Hero, NowBuilding, FeaturedProjects, ShelfSection, ...)
-  layout/                   Navbar, Footer (contact card)
+  sections/                 Homepage sections (Hero, NowBuilding, FeaturedProjects, Loadout, ...)
+  layout/                   Navbar, Footer (contact card), SiteFooter
   ContactForm/              Form UI and useContactFormSubmit
-  blog/, ui/, features/, magicui/
-data/                       builds.tsx (single source of truth for builds), shelves, loadout, stacks
-hooks/                      usePrefersReducedMotion, useHydrated, analytics tracking hooks
+  blog/, build-log/, card/, live/, upcoming/, ui/, features/, magicui/
+data/                       builds.tsx (single source of truth for builds), upcoming.ts (What's cookin'), shelves, loadout, stacks
+hooks/                      usePrefersReducedMotion, useHydrated, useNewsletterOn, analytics tracking hooks
 lib/
   security/                 headers.mjs (CSP), rateLimiter, turnstile, validation, testMode
-  email/                    smtp, sender, templates, icons (generated)
+  email/                    send (the mailroom binding), sender, templates, icons (generated)
+  newsletter/               Kit client, the on/off switch, the per-post emails
+  card.ts                   The networking card's config
   validations/contact.ts    Zod schema shared by client and server
+worker/                     The Worker's entry point (index.js), edge cache, range requests, rate-limit counters
+migrations/                 D1 migrations (waitlist/, analytics/)
 tests/
   unit/                     Vitest
   e2e/                      Playwright (api/, pages, contact form, reduced motion, security headers)
@@ -71,6 +77,9 @@ Under `next dev`, Turnstile verification is skipped and the rate limits are kept
 | `npm run test:unit` | Vitest |
 | `npm run test:e2e` | Playwright (contact API + Chromium) against a production build |
 | `npm run test:e2e:all` | Playwright on Chromium, Firefox, WebKit and mobile |
+| `npm run test:affected` | Playwright specs of only the areas a branch changes (`tests/e2e/areas.json`) |
+| `npm run build:worker` / `npm run preview` / `npm run deploy` | OpenNext build for Cloudflare / local Worker preview / deploy ([`DEPLOY.md`](DEPLOY.md)) |
+| `npm run db:migrate` | Apply the D1 migrations to both remote databases |
 | `npm test` | Unit + E2E |
 | `npm run lighthouse` | Lighthouse budgets on the production build (build first; see below) |
 | `npm run analyze` | Turbopack bundle analyzer (`next analyze`; no build output) |
@@ -108,6 +117,21 @@ If Turnstile has not issued a token yet, the button shows "Verifying..." and sen
 
 To exercise the real API locally, run a production build with `CONTACT_TEST_MODE=1` and the test secret `1x0000000000000000000000000000000AA`.
 Test mode sends no email, always uses an in-memory rate limiter, and is ignored on a deployed site (`APP_ENV` set).
+
+## Newsletter
+
+The newsletter runs on Kit (double opt-in form `10272595`, the `KIT_FORM_ID` var in `wrangler.jsonc`; the V4 key is the Worker secret `KIT_API_KEY`).
+Kit keeps the list, sends the confirm email and handles unsubscribes, so the site stores no newsletter addresses.
+Every new blog post becomes one Kit broadcast, which the 15-minute cron schedules for the next weekday at 7 AM Pacific (`lib/newsletter/posts.ts`).
+An on/off switch decides whether any of it is live: it is stored in the `n8builds-waitlist` D1 database (`newsletter_settings`, with every change in `newsletter_switch_log`) and set from `admin.n8builds.dev/newsletter` over the `NEWSLETTER` service binding, which reaches the `NewsletterAdmin` entrypoint in `worker/index.js`.
+The switch has been on since 2026-12-03.
+[DEPLOY.md](DEPLOY.md) has the operations and [docs/DATABASE.md](docs/DATABASE.md) the tables.
+
+## Networking card
+
+`/card` is an unlisted page (no index, not in the sitemap or any menu) for saving the owner's contact, reaching out, or sending your own details.
+`/card/show` shows the card's QR codes, `/card/nathan-watkins.vcf` is the contact file, and `POST /api/card` ("Send me yours") applies the contact form's layers (size cap, Turnstile, rate limits) and emails the owner.
+Everything about the card (name, line, address, socials, optional phone) comes from `lib/card.ts`; the decision is in [`docs/DECISIONS.md`](docs/DECISIONS.md) ("Networking card").
 
 ## Security
 

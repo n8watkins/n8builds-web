@@ -1,41 +1,40 @@
 # HANDOFF - n8builds (n8builds-web)
 
-_Last updated: 2026-10-24._
-## Current state and open work (2026-10-27): start here
+_Last updated: 2026-12-03._
 
-This section is current; the sections below it date from 2026-10-24 and are kept for detail.
+## Current state and open work (2026-12-03): start here
+
 This repo also covers the admin dashboard's context (its own repo `n8watkins/n8builds-admin` has a matching handoff).
+The sections below this one describe how each area works; where a date inside them is older, trust `docs/DECISIONS.md` and the code.
 
 ### Read first
 
-1. `docs/DECISIONS.md` (rounds 10 to 13 and the dino entries are the newest calls).
-2. `PROJECT_BACKLOG.md`: the one backlog for every project, including other repos' security findings (outdated Next.js on four live sites, GeminiGPT's keys, Render problems).
-3. `docs/OWNER_TODO.md`, "Pending as of 2026-10-27": what only the owner can do.
-4. Gotchas: rebuild from a clean `.next` before previews or E2E (stale Tailwind CSS from `.next/cache`); kill stale servers on the E2E port; commit headers at most 100 characters; `npm run test` also runs E2E, use `npm run test:unit` for unit tests.
+1. `docs/DECISIONS.md`: the owner's standing decisions, newest at the end of each part (the networking card and the December desktop-apps and dev-tools entries are the newest calls).
+2. `docs/NEXT_STEPS.md`: the owner's to-dos and the done log.
+3. `docs/OWNER_TODO.md`, "Keys": what only the owner can do.
+4. Gotchas: rebuild from a clean `.next` before previews or E2E (stale Tailwind CSS from `.next/cache`); kill stale servers on the E2E port; commit headers at most 100 characters; `npm run test` also runs E2E, use `npm run test:unit` for unit tests, and `npm run test:affected` for the specs of what you changed.
 
 ### State
 
-- Live on `main`: homepage rounds 11 to 13 (#69), My Loadout, levelled-up build pages and /builds with patch notes, dino fixes (#68, #71), release-kit 2 (#67; the `main` rule requires "check / check" and "CI result"), test stabilisation (#74), dino game stats (`POST /api/game`, #73), the Lab rail fix for Safari (#75).
-- Docs-only and Dependabot changes skip Vercel builds (#77).
-- Backlog updates #72, #78, #79, #80 (merged).
-- Vercel's free plan allows 100 deployments per rolling 24 hours across the account; it was exhausted on 2026-10-27, so a PR's Vercel check can fail with "Deployment rate limited". Vercel isn't a required check.
-- Vercel Web Analytics is switched on in the dashboard, but the site doesn't load it yet.
+- Live at https://n8builds.dev on Cloudflare Workers through OpenNext, deployed from `main` (`DEPLOY.md`).
+  The typo domain `n8build.dev` redirects to n8builds.dev.
+  Email goes through the shared mailroom Worker, never SES or Resend.
+- The newsletter runs on Kit with a per-post email (cron, weekdays at 7 AM Pacific) behind an on/off switch kept in D1 and controlled from the admin's Newsletter page; the switch has been on since 2026-12-03 (`DEPLOY.md`, `docs/DATABASE.md`).
+- The unlisted networking card is live: `/card`, `/card/show`, `/card/nathan-watkins.vcf` and `POST /api/card`, configured in `lib/card.ts` ("Networking card" in `docs/DECISIONS.md`).
+- The site content since 2026-12-02: Tend is on What's cookin' (`data/upcoming.ts`, slug `tend`); the Loadout and the homepage have "Desktop apps I've built" (Scribe, Pulse, Traybay) and "Dev tools I rely on daily"; VibeLog is not a build any more.
+- Retired for good: `scribe.n8builds.dev` (Scribe lives at `n8builds.dev/builds/scribe`), `strollz.n8builds.dev`, `vibelogs.dev` and every VibeLog Worker.
+  The repos `n8watkins/strollz` and `n8watkins/vibelog` are archived.
+  Nothing on the site links to those addresses.
 
 ### Next
 
-1. Add `@vercel/analytics` (`<Analytics />` in `app/layout.tsx`, next to Speed Insights), keep GA4; record the decision in `docs/DECISIONS.md`.
-2. Intermittent E2E failures in CI's WebKit and mobile Safari shards: the Lab rail tests and `navigation-scroll.spec.ts` ("a post opened from the homepage starts at its top"). Reproduce, then fix the cause, not with retries.
-3. When the owner sets up subdomains (rank, trailers, echo), update the links (list: https://claude.ai/artifact/8noJtJsWvWBefJ9jBE2qwu).
-4. The Lab says Solara needs "no sign-up" while Solara has a Pro plan; change it to "free to start".
-5. Once GeminiGPT moves to Gemini 3.5 Flash Lite (GeminiGPT #3), update any copy here that names its model.
-6. Local housekeeping: about 48 stale local branches; before deleting `fix/ci-*` and `preview/all`, confirm their changes reached `main` (the rest were squash-merged).
-7. Content: the audit's article ideas and stale-source fixes (https://claude.ai/artifact/2YNW1cpd8uvMzGwmuHUTH1); the blog's last post was 19 June.
+Work that is still open (the full owner list is in `docs/NEXT_STEPS.md`):
 
-### Blocked on the owner
-
-- The Sentry read token for the admin dashboard; one sign-in at admin.n8builds.dev.
-- Vercel retention (previews 7 days) for n8builds-web, portfolio and portfolio-rank.
-- Subdomain DNS for rank, trailers and echo.
+1. Live streams, part 2: the Twitch and YouTube credentials as Worker secrets (the code reads them; see `docs/OWNER_TODO.md`, "Keys"), a real test stream on each platform, then the YouTube link back in the navbar.
+2. The "How I build" paragraph on the Loadout is a draft waiting for the owner's approval (`buildPhilosophy` in `data/loadout.tsx`).
+3. Tend's landing page should link back to `/upcoming?interest=tend#tend` (a change in the tend repo).
+4. Real screenshots for TL;DW and Scribe, and a real mark for Portfolio Rank.
+5. Keep the loadout data current.
 
 This file describes the current state only.
 Session-by-session history up to 2026-06-25 lives in `docs/archive/HANDOFF-2026-06.md`.
@@ -49,7 +48,7 @@ Manual steps that need the owner (logins, dashboards) live in `docs/OWNER_TODO.m
 |---|---|---|
 | **n8builds** (this repo) | audience and attention ("building software in public") | https://n8builds.dev, github.com/n8watkins/n8builds-web (public) |
 | dev-portfolio | developer credibility | https://portfolio.n8builds.dev, github.com/n8watkins/dev-portfolio (public), `~/n8builds/dev-portfolio` |
-| Tech for Pros | the owner's SaaS for service businesses (took over from Appturnity, 2026-11-01) | https://techforpros.com (not live yet: `lib/techForPros.ts`) |
+| Tech for Pros | the owner's SaaS for service businesses (took over from Appturnity, 2026-11-01) | https://techforpros.com (links in `lib/techForPros.ts`) |
 
 n8builds feeds the other two through bridge links and never replaces them.
 Strategy and IA: `docs/N8BUILDS_PLAN.md`.
@@ -57,12 +56,10 @@ Strategy and IA: `docs/N8BUILDS_PLAN.md`.
 ## Current state
 
 - Live at https://n8builds.dev on Cloudflare Workers (the `n8builds-web` Worker, built by OpenNext), deploying from `main` (`DEPLOY.md`).
-  The Vercel project `n8builds-web` (team natkins23s-projects) no longer deploys and stays a week as a rollback.
-- Stack: Next.js 16 (App Router, Turbopack for dev, tests and the production build), React 19, TypeScript, Tailwind 4 (configured in `app/globals.css`; there is no `tailwind.config`), Motion (`motion/react`; not framer-motion), Sanity (blog), Cloudflare Email Service, Cloudflare Turnstile, Durable Objects (rate limits), Cloudflare D1 (waitlist and counters), Sentry, GA4, Cloudflare Web Analytics.
-- Pages: `/` (hero, "What I'm working on", the Lab, notions, stack, work-with-me, contact, each in its own full-width band), `/blog` + `/blog/[slug]` (N8's Notions, ISR hourly), `/builds` (the build log, ISR hourly), `/builds/[slug]`, `/loadout`, `/privacy`, `/live` (redirects to the live stream, else lists the channels).
-- **Status (2026-10-24):** everything is merged and live, including the build log, the live player and the n8builds case study (PRs #10 to #15). Work now goes through pull requests (`docs/BUILD_PLAN.md`); what's left and what's needed from the owner is in `docs/NEXT_STEPS.md`.
-  The review of the 2026-10-22/23 work (`docs/prompts/review-2026-10-22-changes.md`) ran on 2026-10-23; its fixes (Solara's private-repo link, 320px hero, modal mobile menu, em-dash sweep, blog fact fixes) are shipped.
-- **Next session:** work through `docs/NEXT_STEPS.md`, the step-by-step checklist of what's left and what's needed from the owner.
+  It moved off Vercel on 2026-11-03; the admin left Vercel too.
+- Stack: Next.js 16 (App Router, Turbopack for dev, tests and the production build), React 19, TypeScript, Tailwind 4 (configured in `app/globals.css`; there is no `tailwind.config`), Motion (`motion/react`; not framer-motion), Sanity (blog), email through the mailroom Worker (Cloudflare Email Service underneath), Kit (newsletter), Cloudflare Turnstile, Durable Objects (rate limits), Cloudflare D1 (waitlist and counters), Sentry, GA4, Cloudflare Web Analytics.
+- Pages: `/` (hero, "What I'm working on", the Lab, notions, stack, work-with-me, contact, each in its own full-width band), `/blog` + `/blog/[slug]` (N8's Notions, ISR hourly), `/builds` (the build log, ISR hourly), `/builds/[slug]`, `/loadout`, `/privacy`, `/upcoming` (What's cookin' and its waitlist), `/games` (n8games), `/card` and `/card/show` (unlisted), `/live` (redirects to the live stream, else lists the channels).
+- **Status:** everything is merged and live, including the build log, the live player and the n8builds case study. Work goes through pull requests (`docs/BUILD_PLAN.md`); what's left and what's needed from the owner is in `docs/NEXT_STEPS.md`.
 - **Feed:** `/blog/rss.xml` is RSS 2.0 with every post's full text (`lib/rss.ts`, `app/blog/rss.xml/route.ts`), linked under the /blog heading, and every page advertises it for reader auto-discovery (`pageMetadata` in `lib/seo.ts`).
 - **Sharing posts:** every post ends with "Share this note": "Share on X" opens X compose with the title, the canonical link and `via=n8watkins` (free; no X API), and "Copy link" copies the canonical URL (`components/blog/ShareBar.tsx`).
   Automatic posting to X is a separate, paid option (`docs/X_ARTICLES_PLAN.md`).
@@ -188,7 +185,7 @@ While Nathan is live, every page shows a floating corner player, the navbar's Tw
 
 ## Releases
 
-This repo follows the n8 release standard (`RELEASING.md`; the kit is public at https://github.com/n8watkins/release-kit, adopted 2026-10-25; installed as a dev dependency pinned to a release tag, now v2.0.0; Dependabot opens the update PR when the kit releases, and `npm run release:check` warns if it falls behind).
+This repo follows the n8 release standard (`RELEASING.md`; the kit is public at https://github.com/n8watkins/release-kit, adopted 2026-10-25; installed as a dev dependency pinned to a release tag, see `release-kit` in `package.json` for the current tag; Dependabot opens the update PR when the kit releases, and `npm run release:check` warns if it falls behind).
 - Commit messages are Conventional Commits, checked by `.husky/commit-msg` and the "Commit messages" workflow on every push and PR.
 - Every merge to `main` deploys; a release is a milestone on top of that, and the **release train** cuts it so nobody has to remember.
 - **Release train** (`.github/workflows/release-train.yml`, settings in `.release.json` `train`): every Monday at 16:00 UTC (9:00 in Los Angeles in summer, 8:00 in winter) it looks at the commits since the last tag.
@@ -275,7 +272,7 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
   Add any new remote image host there.
 - Unknown `/blog/<slug>` URLs return a 404 status with `noindex`, but Next 16 renders the 404 body client-side (it does this for any `notFound()` thrown from a page).
   `/builds/<slug>` uses `dynamicParams = false`, so its 404 is fully server-rendered; the blog can't, since new posts must work without a deploy.
-- `www.n8builds.dev` and `n8builds-web.vercel.app` redirect (308) to `n8builds.dev` through Vercel domain settings while the domain is on Vercel; on Cloudflare a `next.config.mjs` redirect does it for `www` (with the custom domains, `DEPLOY.md`).
+- `www.n8builds.dev` redirects (308) to `n8builds.dev` through a `next.config.mjs` redirect (both are Workers custom domains, `DEPLOY.md`); the old `n8builds-web.vercel.app` address went away with the Vercel project.
 - The navbar shows the desktop links from `lg` (1024px) up; below that, the menu button and overlay menu (scroll lock, backdrop, Escape).
   Between 768px and ~1000px the desktop row didn't fit and pushed the Appturnity CTA off-screen.
 - One build or Playwright run per checkout at a time: they share `.next/` and `test-results/`, and a second one breaks the first (a running `next start` serves mismatched chunks; Playwright wipes `test-results/` mid-run).
@@ -296,15 +293,17 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
   `components/HomePage.tsx` is a server component: every section renders on the server, each wrapped in `SectionErrorBoundary`, and only the interactive parts are client components (islands): the navbar, the hero's grid and wire meter (`HeroGrid`, `HeroChainMeter`), the carousels (`NowCarousel`, `ExtensionsCarousel`), the Lab rows' gallery and Details dialog (`FeaturedProjectIslands`), the scroll reveals, the contact form, and `HomeEffects` (analytics and the ambient glows).
   Keep it that way: a section that turns into a client component ships all its code to every phone ("Speed first" in DECISIONS.md).
 - `app/layout.tsx`: site-wide metadata defaults, GA (gated on `NEXT_PUBLIC_GA_ID`), Cloudflare Web Analytics (gated on `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`), providers.
-- `app/api/contact/route.ts`, `app/api/health/route.ts` (liveness ping), `app/api/live/route.ts` (live status).
+- `app/api/contact/route.ts`, `app/api/card/route.ts` ("Send me yours"), `app/api/health/route.ts` (liveness ping), `app/api/live/route.ts` (live status), `app/api/newsletter/`, `app/api/waitlist/`.
+- `lib/card.ts`, `app/card/`, `components/card/`: the networking card.
+- `lib/newsletter/`, `worker/index.js` (`NewsletterAdmin`, `Announcements` and `WaitlistAdmin` entrypoints, and the crons): the newsletter, its switch and the per-post emails.
 - `lib/live.ts`, `lib/live-shared.ts`, `components/live/`, `app/live/page.tsx`: live streams (see "Live streams").
-- `components/sections/`: `Hero`, `NowBuilding`, `FeaturedProjects`, `ShelfSection`, `LabSubheader`, `ExtensionsShowcase`, `HomeStack`, `NotionsStrip`, `WorkWithMe`, `Loadout` (with `LoadoutDevTools`: tools I use, people I follow, tools I built), `BuildStacks`, `TechStackBento`, `BuildCard`.
+- `components/sections/`: `Hero`, `NowBuilding`, `FeaturedProjects`, `LabSubheader`, `ExtensionsShowcase`, `UpcomingStrip` (What's cookin'), `BuildLogStrip`, `HomeStack`, `HomePeople`, `NotionsStrip`, `PortfolioAd`, `N8gamesAd`, `Loadout` (with `LoadoutDevTools`: tools I use, people I follow, desktop apps and dev tools I built), `BuildStacks`.
 - `components/layout/`: `Navbar` (`labMenu[]` drives the Lab dropdown), `Footer` (contact card and form).
 - `components/ContactForm/`: form UI and `useContactFormSubmit` (submission and Turnstile handling).
 - `components/blog/`, `lib/sanity.ts`, `lib/blog-utils.ts`: N8's Notions.
   Posts without a cover image get a generated "signal" cover: `lib/blog-cover.ts` (art and topic colours), served as cached SVG files by `app/notions-cover/[version]/[topic]/[file]/route.ts`.
   The files are cached forever, so bump `COVER_VERSION` whenever the drawing changes.
-- `data/`: `builds.tsx` (source of truth), `shelves.ts`, `loadout.tsx`, `stack.tsx` (shared with the portfolio), `buildStacks.tsx`, `techStack.tsx`, `projects.tsx`.
+- `data/`: `builds.tsx` (source of truth), `shelves.ts`, `loadout.tsx`, `stack.tsx` (shared with the portfolio), `buildStacks.tsx`, `upcoming.ts` (What's cookin'), `games.ts`, `logBuilds.ts`, `socials.ts`.
 - `lib/security/`: `rateLimiter.ts`, `turnstile.ts` (server check), `turnstileGate.ts` (when a form runs its challenge), `validation.ts`, `testMode.ts`.
 - `lib/email/`: `config.ts` (`EMAIL_CONFIG`), `send.ts` (mailroom), `sender.ts`, `templates.ts`, `icons.ts` (generated).
 - `lib/seo.ts`: `pageMetadata()`, `summarize()`, JSON-LD builders; `lib/og-card.tsx`: share-card renderer.
@@ -316,7 +315,7 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
   The server SDK sends no stack-frame locals and drops contact-route request bodies (`lib/sentry-scrub.ts`).
 - `tests/unit/`, `tests/e2e/`, `playwright.config.ts`, `vitest.config.mts`.
 - `public/builds/<slug>/`: build icons and screenshots (`n8builds/` holds this site's own); `public/tab/`: favicons and OG image, generated from `public/brand/n8-mark.png` by `node scripts/gen-brand-icons.mjs` (rerun it after changing the mark, then `node scripts/gen-email-icons.mjs` for the emails' logo).
-- `docs/`: this file, `OWNER_TODO.md`, `prompts/review-and-improve.md` (ready-to-paste prompt for the next review pass), `prompts/review-2026-10-22-changes.md` (the 2026-10-22/23 review prompt, already run), `prompts/review-2026-10-24-changes.md` (the next review, not yet run), `N8BUILDS_PLAN.md` (vision, IA and content inventory), `NEXT_STEPS.md` (the checklist), `BUILDS_LOG_PLAN.md`, `LIVE_STREAM_PLAN.md`, `X_ARTICLES_PLAN.md`, `CLOUDFLARE_SECURITY.md`, `archive/` (old handoffs, the blog implementation record).
+- `docs/`: this file, `OWNER_TODO.md`, `prompts/review-and-improve.md` (ready-to-paste prompt for the next review pass), `prompts/review-2026-10-22-changes.md` (the 2026-10-22/23 review prompt, already run), `prompts/review-2026-10-24-changes.md` (a review prompt; its range is long past, so treat it as a template), `N8BUILDS_PLAN.md` (vision, IA and content inventory), `NEXT_STEPS.md` (the checklist), `BUILDS_LOG_PLAN.md`, `LIVE_STREAM_PLAN.md`, `X_ARTICLES_PLAN.md`, `CLOUDFLARE_SECURITY.md`, `archive/` (old handoffs, the blog implementation record).
 - `docs/WEB_VITALS.md`: Web Vitals reporting, the dev HUD and GA events.
 
 ## Backlog
@@ -325,6 +324,5 @@ Feature work, roughly in priority order:
 
 1. Real screenshots for TL;DW and Scribe in `public/builds/<slug>/`; a real mark for Portfolio Rank.
 2. Keep the loadout data current.
-3. ~~Bring VibeLog back from `hiddenBuilds`~~: dropped on 2026-12-02 (the owner does not want VibeLog hosted on n8builds; its hidden entry is gone).
-4. Live streams, part 2: add the Twitch and YouTube credentials as Worker secrets, test with a real stream on each platform, then re-add YouTube to the navbar and `sameAs` once its channel is live (part 1 is built; see "Live streams").
-5. Fire the GA tag from the portfolio subdomain deploy for cross-subdomain tracking.
+3. Live streams, part 2: add the Twitch and YouTube credentials as Worker secrets, test with a real stream on each platform, then re-add YouTube to the navbar and `sameAs` once its channel is live (part 1 is built; see "Live streams").
+4. Fire the GA tag from the portfolio subdomain deploy for cross-subdomain tracking.

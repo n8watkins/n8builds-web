@@ -1,5 +1,7 @@
 # Build plan: parallel workstreams
 
+> Historical: the five workstreams below all merged in October 2026 (PRs #10 to #15). The "How work flows" rules still hold; for what is open now, read `docs/NEXT_STEPS.md` and `docs/HANDOFF.md`.
+
 How the "Ready now" builds from [NEXT_STEPS.md](NEXT_STEPS.md) get built in parallel without stepping on each other.
 Written 2026-10-24.
 
@@ -8,7 +10,7 @@ Written 2026-10-24.
 - Every workstream is its own branch and pull request against `main`; nothing in this plan is pushed straight to `main`.
 - GitHub Actions runs the full CI on every pull request: lint, types and unit tests, then the E2E suite on all six Playwright projects (API, Chromium, Firefox, WebKit, Pixel 7, iPhone 14) as parallel jobs, and the Lighthouse budgets. The repo is public, so Actions minutes are free.
 - Local runs are for quick feedback only: lint, type-check, unit tests, and at most one targeted E2E spec. Full browser runs happen in Actions. (Running several production builds and browser suites at once on the dev machine ran it out of memory on 2026-10-23.)
-- A pull request merges when CI is green and Claude has reviewed the diff and screenshots; merging deploys to production through Vercel.
+- A pull request merges when CI is green and Claude has reviewed the diff and screenshots; merging deploys to production (the deploy workflow publishes the Worker to Cloudflare; see `DEPLOY.md`).
 - The nightly workflow keeps running the full suite against `main` once a day, since blog content in Sanity can change without a commit.
 
 ## Workstreams
