@@ -36,6 +36,11 @@ const headingBlocks = (Anchor?: HeadingAnchor) => ({
  */
 const isPortrait = (v: any) => Number(v?.height) > Number(v?.width)
 
+const hasCaption = (v: any) => typeof v?.caption === 'string' && v.caption.trim() !== ''
+
+/** The text under an image: its own `caption`, else its `alt` (the older behavior). */
+const imageCaption = (v: any): string => (hasCaption(v) ? v.caption.trim() : (v?.alt ?? ''))
+
 // Renders Sanity Portable Text in the n8builds.dev dark theme. Matches the post
 // schema: block styles normal/h1-h4/blockquote, bullet lists, strong/em/link
 // marks, inline images, YouTube videos and X posts. No `prose` plugin - every element is hand-styled.
@@ -73,13 +78,14 @@ const components = {
               className={isPortrait(value) ? 'block h-full w-full' : 'h-auto w-full'}
             />
           </div>
-          {/* The caption repeats the alt text, so screen readers skip it. */}
-          {value.alt && (
+          {/* A separate `caption` is real content for screen readers. Without one,
+              the alt text is shown instead and repeats the alt, so it is hidden from them. */}
+          {imageCaption(value) && (
             <figcaption
-              aria-hidden="true"
+              aria-hidden={hasCaption(value) ? undefined : true}
               className="bg-white/2 px-4 py-2 text-center text-xs text-slate-450"
             >
-              {value.alt}
+              {imageCaption(value)}
             </figcaption>
           )}
         </figure>
