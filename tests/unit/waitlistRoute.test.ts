@@ -217,7 +217,7 @@ describe('POST /api/waitlist', () => {
     expect(saved()).toMatchObject({ interest: '', referrer: '' })
   })
 
-  it.each(['keysready'])('accepts %s as a project and as an interest, and emails its confirm link', async (slug) => {
+  it.each(['keysready', 'tend'])('accepts %s as a project and as an interest, and emails its confirm link', async (slug) => {
     const response = await call(join, { ...valid, projects: [slug], source: { interest: slug } })
     expect(response.status).toBe(200)
     expect(saved()).toMatchObject({ requested: [slug], interest: slug })

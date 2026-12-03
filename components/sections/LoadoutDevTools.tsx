@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { FiGitPullRequest, FiPackage, FiPlay, FiPlusSquare } from 'react-icons/fi'
 import { LuExternalLink, LuGlobe, LuUsers } from 'react-icons/lu'
 import { SiGithub, SiSubstack, SiX, SiYoutube } from 'react-icons/si'
+import { DesktopAppCard, desktopApps } from '@/components/builds/DesktopBuilds'
 import {
+  buildPhilosophy,
   devSetup,
   devSetupVideo,
   loadoutPart,
@@ -149,6 +151,20 @@ const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: '
         )}
       </div>
     </div>
+    {/* The smaller tools inside this repo (my dotfiles), side by side from 640px. */}
+    {tool.parts && (
+      <ul className="mt-4 grid gap-3 sm:grid-cols-3" data-tool-parts>
+        {tool.parts.map((part) => (
+          <li key={part.name} className="rounded-xl border border-white/8 bg-white/[0.025] px-3.5 py-3">
+            <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm`}>
+              {part.name}
+              <span className="sr-only"> in {tool.name} on GitHub (opens in a new tab)</span>
+            </a>
+            <p className="mt-1 text-[0.8rem] leading-relaxed text-pretty text-[#9cadc5]">{part.text}</p>
+          </li>
+        ))}
+      </ul>
+    )}
     {/* Pinned to the card's foot and as wide as the card, so the buttons line
         up across a row and a third of a row still holds two of them. */}
     <div className="mt-auto flex flex-wrap gap-2 pt-4">
@@ -169,17 +185,26 @@ const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: '
 const builtName =
   'font-mono font-bold text-slate-100 underline decoration-white/0 underline-offset-4 transition-colors hover:text-cyan-200 hover:decoration-cyan-200/50'
 
-const BUILT_GROUPS: { id: BuiltTool['group']; title: string }[] = [
-  { id: 'dev', title: 'Dev tools I built' },
+/**
+ * The part's groups (owner, 2026-12-02: Scribe is a desktop app, not just a
+ * tool): the desktop apps I've built, then the dev environment tools I rely
+ * on daily, then any other thing I built (none today: PR Post has its own card).
+ */
+const BUILT_GROUPS: { id: 'apps' | BuiltTool['group']; title: string }[] = [
+  { id: 'apps', title: "Desktop apps I've built" },
+  { id: 'dev', title: 'Dev tools I rely on daily' },
   { id: 'other', title: 'Other things I built' },
 ]
 
+const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase'
+
 /**
- * Tools I built and use's two groups (round 3 of 2026-11-02), each under a
- * small subheading: the dev tools, led by `lead` (Scribe's row), then the
- * other things I built. The cards are Tools I use's (three to a row from lg
- * up, so the three dev tools fill one; one a row below that, as two to a
- * row would leave one alone). `heading` is the subheadings' level;
+ * "Apps and tools I've built", in its groups, each under a small subheading.
+ * The desktop apps: `lead` (Scribe's row, with its tour), then Pulse and
+ * Traybay as the cards /builds shows them (DesktopAppCard), two to a row from
+ * 640px. The dev tools: how I build with them (`buildPhilosophy`), then their
+ * cards, Tools I use's size and style (three to a row from lg up; a card with
+ * parts, my dotfiles, takes two of them). `heading` is the subheadings' level;
  * the cards' names sit one below it (h3 and h4 on /loadout, under its h2; h4
  * and h5 on the homepage). `column` wraps the subheadings and cards, for a
  * page that runs `lead` full-bleed outside its content column (/loadout).
@@ -195,33 +220,60 @@ export const BuiltToolsGrid = ({
 }) => {
   const Sub = heading
   const card = heading === 'h3' ? 'h4' : 'h5'
+  // Scribe leads as its row; the other desktop apps follow as cards.
+  const apps = desktopApps().filter((app) => app.slug !== 'scribe')
   return (
     <div className="space-y-14 md:space-y-16">
       {BUILT_GROUPS.map((group) => {
         const tools = toolsIBuilt.filter((tool) => tool.group === group.id)
         // A group with nothing in it (Other things I built, since PR Post has its own card) is left out, heading and all.
-        if (!tools.length && !(group.id === 'dev' && lead)) return null
+        if (group.id === 'apps' ? !lead && !apps.length : !tools.length) return null
         return (
-          <div key={group.id} role="group" aria-labelledby={`built-${group.id}-title`} data-built-group={group.id}>
+          <div
+            key={group.id}
+            // The desktop apps' anchor: Scribe's page leads back here (data/shelves.ts).
+            id={group.id === 'apps' ? 'desktop-apps' : undefined}
+            role="group"
+            aria-labelledby={`built-${group.id}-title`}
+            data-built-group={group.id}
+            className="scroll-mt-24"
+          >
             <div className={column}>
-              <Sub
-                id={`built-${group.id}-title`}
-                // No rule after it (round 8 of 2026-11-09: it read as an underline under the blurb above).
-                className="mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase"
-              >
+              {/* No rule after it (round 8 of 2026-11-09: it read as an underline under the blurb above). */}
+              <Sub id={`built-${group.id}-title`} className={subheading}>
                 {group.title}
               </Sub>
             </div>
-            {group.id === 'dev' && lead && <div className="mb-8 md:mb-10">{lead}</div>}
-            <div className={column}>
-              <ul className="grid gap-4 lg:grid-cols-3">
-                {tools.map((tool) => (
-                  <li key={tool.id}>
-                    <BuiltToolCard tool={tool} heading={card} />
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {group.id === 'apps' ? (
+              <>
+                {lead && <div className="mb-8 md:mb-10">{lead}</div>}
+                <div className={column}>
+                  <ul className="grid gap-4 sm:grid-cols-2" aria-label="More desktop apps">
+                    {apps.map((app) => (
+                      <DesktopAppCard key={app.slug} app={app} heading={card} />
+                    ))}
+                  </ul>
+                </div>
+              </>
+            ) : (
+              <div className={column}>
+                {group.id === 'dev' && (
+                  <p
+                    data-philosophy
+                    className="mb-6 max-w-[760px] border-l-2 border-amber-300/50 pl-4 text-[0.95rem] leading-relaxed text-pretty text-slate-300 md:text-base"
+                  >
+                    {buildPhilosophy}
+                  </p>
+                )}
+                <ul className="grid gap-4 lg:grid-cols-3">
+                  {tools.map((tool) => (
+                    <li key={tool.id} className={tool.parts ? 'lg:col-span-2' : undefined}>
+                      <BuiltToolCard tool={tool} heading={card} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )
       })}
@@ -230,12 +282,13 @@ export const BuiltToolsGrid = ({
 }
 
 /**
- * "Tools I built and use" (the owner's call, 2026-11-01): Scribe's row, then
- * these cards, on /loadout and in the homepage's Loadout. Everything in it is
- * MIT-licensed (Scribe included).
+ * "Apps and tools I've built" (2026-12-02; "Tools I've built" since round 9 of
+ * 2026-11-09, "Tools I built and use" before): the desktop apps, then the dev
+ * tools, on /loadout and in the homepage's Loadout. Everything in it is
+ * MIT-licensed (Scribe, Pulse and Traybay included).
  */
-export const TOOLS_I_BUILT_TITLE = "Tools I've built"
-export const TOOLS_I_BUILT_BLURB = 'Tools I made for myself and use every day. All open source and MIT-licensed.'
+export const TOOLS_I_BUILT_TITLE = "Apps and tools I've built"
+export const TOOLS_I_BUILT_BLURB = 'Desktop apps and dev tools I made for myself and use every day. All open source and MIT-licensed.'
 
 const makerLink = 'font-medium whitespace-nowrap text-slate-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-cyan-200'
 

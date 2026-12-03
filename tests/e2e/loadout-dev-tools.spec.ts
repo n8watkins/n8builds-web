@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test'
  * row, then the CLIs, with the fork's credit and the Star | GitHub button),
  * then the tools I use (each credited to its maker), plus the header pills;
  * and the homepage's People I follow (moved from /loadout), The Pull Request
- * Post under it, and Tools I've built in its Loadout.
+ * Post under it, and Apps and tools I've built in its Loadout.
  */
 
 test.describe('Loadout tools and people', () => {
@@ -13,12 +13,12 @@ test.describe('Loadout tools and people', () => {
 
   test('lists the tools I built and use, Scribe first, credits the pass-env fork and links each repo', async ({ page }) => {
     await page.goto('/loadout')
-    const built = page.getByRole('region', { name: "Tools I've built" })
+    const built = page.getByRole('region', { name: "Apps and tools I've built" })
     await expect(built.getByRole('heading', { name: /^pass-env\b/ })).toBeVisible()
     // Scribe's row (h3), then the cards (h4, under their groups' h3 subheadings).
     await expect(built.getByRole('article').getByRole('heading', { level: 3 })).toHaveText(['Scribe'])
     // No pr-post (round 5 of 2026-11-02): The Pull Request Post's card on the homepage is its one place.
-    await expect(built.getByRole('article').getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/])
+    await expect(built.getByRole('article').getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/, /^demo-kit/, /^dotfiles/])
     await expect(built.getByRole('heading', { name: 'Other things I built' })).toHaveCount(0)
     await expect(built.getByText('Your AI coding agents use your API keys without ever seeing them.')).toBeVisible()
     await expect(built.locator('[data-credit]')).toHaveText(
@@ -27,7 +27,7 @@ test.describe('Loadout tools and people', () => {
     )
     await expect(built.getByRole('link', { name: 'Phaedrus Raznikov' })).toHaveAttribute('href', 'https://github.com/moomooskycow')
     await expect(built.getByRole('link', { name: 'Misty Step' })).toHaveAttribute('href', 'https://github.com/misty-step')
-    for (const repo of ['pass-env', 'release-kit', 'devguard']) {
+    for (const repo of ['pass-env', 'release-kit', 'devguard', 'demo-kit', 'dotfiles']) {
       const link = built.getByRole('link', { name: `${repo} on GitHub (opens in a new tab)`, exact: true })
       await expect(link).toHaveAttribute('href', `https://github.com/n8watkins/${repo}`)
       await expect(link).toHaveAttribute('target', '_blank')
@@ -433,7 +433,7 @@ test.describe('Loadout tools and people', () => {
   test('the header pills jump to every part of the page', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/loadout')
     const pills = page.getByRole('navigation', { name: 'Loadout sections' }).getByRole('link')
-    await expect(pills).toHaveText(['Dev setup', 'How I work', 'Inside my apps', 'Stacks I build with', "Tools I've built", 'Tools I use', 'The gear'])
+    await expect(pills).toHaveText(['Dev setup', 'How I work', 'Inside my apps', 'Stacks I build with', "What I've built", 'Tools I use', 'The gear'])
     const hrefs = await pills.evaluateAll((els) => els.map((el) => el.getAttribute('href')!))
     for (const href of hrefs) await expect(page.locator(href)).toHaveCount(1)
     // In page order: Inside the apps I build right after How I work with AI (2026-11-02).
@@ -576,7 +576,7 @@ test.describe('Loadout tools and people', () => {
     await page.goto('/loadout#stream')
     const gear = page.getByRole('region', { name: 'The gear' })
     await expect(gear.getByRole('heading', { name: 'The gear', level: 2 })).toBeInViewport()
-    // Round 3 of 2026-11-02: no Stream kit (Scribe is in Tools I've built).
+    // Round 3 of 2026-11-02: no Stream kit (Scribe is in Apps and tools I've built).
     await expect(gear.getByRole('heading', { level: 3 })).toHaveText(['Rig', 'Desk'])
     await expect(gear).not.toContainText('OBS Studio')
     for (const size of await gear.locator('[data-gear-icon] svg').evaluateAll((icons) => icons.map((svg) => svg.getBoundingClientRect().height)))
@@ -671,13 +671,31 @@ test.describe('Loadout tools and people', () => {
     }
   })
 
-  test("the homepage has Tools I've built inside its Loadout, every tool with Scribe first", async ({ page }) => {
+  test("the homepage has Apps and tools I've built inside its Loadout, every tool with Scribe first", async ({ page }) => {
     await page.goto('/')
-    const built = page.getByRole('region', { name: "Tools I've built" })
+    const built = page.getByRole('region', { name: "Apps and tools I've built" })
     // As /loadout, a level down: Scribe's compact row (2026-11-08) and the cards (h5) under the h4 subheading.
     // No pr-post (round 5 of 2026-11-02): The Pull Request Post's card a section above is its one place.
-    await expect(built.getByRole('heading', { level: 4 })).toHaveText(['Dev tools I built'])
-    await expect(built.getByRole('article').getByRole('heading', { level: 5 })).toHaveText(['Scribe', /^pass-env/, /^release-kit/, /^devguard/])
+    // Two groups since 2026-12-02: the desktop apps (Scribe's row, then Pulse and Traybay), then the dev tools.
+    await expect(built.getByRole('heading', { level: 4 })).toHaveText(["Desktop apps I've built", 'Dev tools I rely on daily'])
+    await expect(built.getByRole('article').getByRole('heading', { level: 5 })).toHaveText([
+      'Scribe',
+      /^pass-env/,
+      /^release-kit/,
+      /^devguard/,
+      /^demo-kit/,
+      /^dotfiles/,
+    ])
+    // Pulse and Traybay are on the homepage too, each linking its page.
+    const apps = built.getByRole('group', { name: "Desktop apps I've built" })
+    for (const [name, href] of [['Pulse', '/builds/pulse'], ['Traybay', '/builds/traybay']]) {
+      await expect(apps.getByRole('heading', { level: 5, name })).toBeVisible()
+      await expect(apps.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
+    }
+    // How I build with them, over the dev tools.
+    await expect(built.getByRole('group', { name: 'Dev tools I rely on daily' }).locator('[data-philosophy]')).toContainText(
+      'I let coding agents do most of the typing',
+    )
     await expect(built.locator('[data-credit]')).toContainText('Created by Phaedrus Raznikov (opens in a new tab) at Misty Step')
     // A part of the Loadout (#loadout): after the default stack. The setup teaser leads the band (round 3 of 2026-11-02).
     const loadout = page.locator('#loadout')
@@ -695,7 +713,7 @@ test.describe('Loadout tools and people', () => {
     const people = (await page.locator('#people').boundingBox())!
     expect((await built.boundingBox())!.y).toBeGreaterThan(people.y)
     const sitemap = page.getByRole('navigation', { name: 'Sitemap' })
-    await expect(sitemap.getByRole('link', { name: "Tools I've built" })).toHaveAttribute('href', '/#tools-i-built')
+    await expect(sitemap.getByRole('link', { name: "Apps and tools I've built" })).toHaveAttribute('href', '/#tools-i-built')
     await expect(sitemap.getByRole('link', { name: 'People I follow' })).toHaveAttribute('href', '/#people')
   })
 })

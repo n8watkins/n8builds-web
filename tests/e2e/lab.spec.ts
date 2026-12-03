@@ -5,7 +5,7 @@ import { asLinux, asMac, asPhone, asWindows } from './platform'
  * The homepage Lab and its ends: the featured rows (OpenPing first), the hero
  * gives a hiring visitor a direct route to the portfolio, and the page closes
  * with "Use this as a template". Scribe's row is the same component, on
- * /loadout's "Tools I've built" (2026-11-01), so the row tests cover it there.
+ * /loadout's "Apps and tools I've built" (2026-11-01; named so since 2026-12-02), so the row tests cover it there.
  *
  * Since 2026-11-08 a row only says what the build is and invites you to try it:
  * one primary button to the live thing, "Full story" (its build page) and the
@@ -131,9 +131,9 @@ test('the Lab has no tools part any more, in its own links, the navbar menu or t
   await expect(page.getByRole('link', { name: /^My tools/ })).toHaveCount(0)
 })
 
-test("Scribe's build page leads back to Tools I've built on /loadout; OpenPing and Solara back to Featured", async ({ page }) => {
+test("Scribe's build page leads back to the desktop apps on /loadout; OpenPing and Solara back to Featured", async ({ page }) => {
   await page.goto('/builds/scribe')
-  await expect(page.getByRole('link', { name: "Back to Tools I've built" })).toHaveAttribute('href', '/loadout#tools-i-built')
+  await expect(page.getByRole('link', { name: "Back to Desktop apps I've built" })).toHaveAttribute('href', '/loadout#desktop-apps')
   for (const slug of ['openping', 'solara']) {
     await page.goto(`/builds/${slug}`)
     await expect(page.getByRole('link', { name: 'Back to Featured' })).toHaveAttribute('href', '/#featured')

@@ -144,7 +144,7 @@ have projects/extensions/tools/experiments all derive from it.
 
 - [ ] `/builds` Log index page and a "Log" nav item.
 - [ ] Real screenshots for TL;DW and Scribe; a real mark for Portfolio Rank.
-- [ ] Bring VibeLog back from `hiddenBuilds` when it comes off hiatus.
+- [x] ~~Bring VibeLog back from `hiddenBuilds` when it comes off hiatus.~~ Dropped 2026-12-02: VibeLog is not hosted on n8builds.
 - [ ] A live/offline status layer (manual flag first, stream API later).
 
 ---
@@ -154,7 +154,7 @@ have projects/extensions/tools/experiments all derive from it.
 **Featured web apps:** Portfolio Rank, Solara, and n8builds.dev itself (`/builds/n8builds`, the site as a case study: CI, Lighthouse, security headers, the contact-form defenses, the CLS fix).
 **Chrome extensions:** Piper TTS, TL;DW, TubeVault.
 **Tools:** Scribe, a local Windows dictation app (Tauri + whisper.cpp).
-**Hidden (on hold, records kept):** VibeLog, the OBS/telemetry streaming tool, and the Chrome Extension Launch Kit, in `hiddenBuilds`.
+**Hidden (on hold, records kept):** the Chrome Extension Launch Kit, in `hiddenBuilds`. VibeLog was there too until 2026-12-02, when the owner decided not to host it on n8builds.
 **Not a build page:** Appturnity is the "What I'm working on" card; `/builds/appturnity` redirects to appturnity.com.
 
 Dropped from the site (do not re-add unless asked): CanIHost, FreeStack, APIScout (2026-10-21; retired 2026-11-01: sites taken down, Vercel projects deleted, repos archived on GitHub); Suggestion Box, Repo Steward, Sprite Arsenal, Quizmatic, Asset Arsenal, JobSignal (2026-10-22).

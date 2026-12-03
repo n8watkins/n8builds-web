@@ -111,6 +111,17 @@ const followed: LogBuild[] = [
     href: '/upcoming#pivot',
   },
   {
+    // On What's cookin' since 2026-12-02; it releases with release-kit.
+    slug: 'tend',
+    name: 'Tend',
+    tagline: 'Stay close to the people you love.',
+    category: 'Upcoming',
+    color: 'from-emerald-600/20 to-green-800/20',
+    github: 'https://github.com/n8watkins/tend',
+    repo: 'n8watkins/tend',
+    href: '/upcoming#tend',
+  },
+  {
     slug: 'whoami',
     name: 'Who Am I?',
     tagline: 'A two-player guessing game: only your opponent sees who you are',
@@ -141,6 +152,27 @@ const followed: LogBuild[] = [
     github: 'https://github.com/n8watkins/devguard',
     repo: 'n8watkins/devguard',
     href: '/loadout#devguard',
+  },
+  {
+    // Dev tools I rely on daily (2026-12-02).
+    slug: 'demo-kit',
+    name: 'demo-kit',
+    tagline: 'Product demo clips recorded from a script',
+    category: 'Dev tool',
+    color: 'from-cyan-500/20 to-blue-600/20',
+    github: 'https://github.com/n8watkins/demo-kit',
+    repo: 'n8watkins/demo-kit',
+    href: '/loadout#demo-kit',
+  },
+  {
+    slug: 'dotfiles',
+    name: 'dotfiles',
+    tagline: 'How my coding agents are set up, and the guards around them',
+    category: 'Dev tool',
+    color: 'from-cyan-500/20 to-blue-600/20',
+    github: 'https://github.com/n8watkins/dotfiles',
+    repo: 'n8watkins/dotfiles',
+    href: '/loadout#dotfiles',
   },
   {
     slug: 'pr-post',

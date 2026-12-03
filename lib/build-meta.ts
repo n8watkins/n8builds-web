@@ -33,18 +33,23 @@ export const BUILD_ICONS: Record<string, string> = {
   fitflow7: '/upcoming/fitflow7.svg',
   pivot: '/upcoming/pivot.svg',
   whoami: '/upcoming/whoami.svg',
+  tend: '/upcoming/tend.svg',
   'release-kit': '/log/release-kit.svg',
   'pass-env': '/log/pass-env.svg',
   devguard: '/log/devguard.svg',
+  'demo-kit': '/log/demo-kit.svg',
+  dotfiles: '/log/dotfiles.svg',
   'pr-post': '/log/pr-post.svg',
   // Its app icon, the same file as its card on the portfolio.
   'net-trailers': '/log/net-trailers.png',
 }
 
-export type LogKind = 'tools' | 'apps' | 'extensions' | 'site' | 'upcoming'
+export type LogKind = 'desktop' | 'tools' | 'apps' | 'extensions' | 'site' | 'upcoming'
 
 /** The kinds in filter order, with their chip labels. */
 export const LOG_KINDS: { id: LogKind; label: string }[] = [
+  // Scribe, Pulse and Traybay (2026-12-02: desktop apps, not just tools).
+  { id: 'desktop', label: 'Desktop apps' },
   { id: 'tools', label: 'Tools' },
   { id: 'apps', label: 'Web apps' },
   { id: 'extensions', label: 'Chrome extensions' },
@@ -53,18 +58,18 @@ export const LOG_KINDS: { id: LogKind; label: string }[] = [
 ]
 
 /**
- * The kind a build is filed under: the owner's daily drivers and the desktop
- * and web tools are Tools, extensions (and the extension starter) are Chrome
- * extensions, n8builds.dev itself is This site, the upcoming projects are
- * Upcoming, and every other web app is a Web app.
+ * The kind a build is filed under: the desktop apps (Scribe, Pulse, Traybay)
+ * are Desktop apps, the dev and web tools are Tools, extensions (and the
+ * extension starter) are Chrome extensions, n8builds.dev itself is This site,
+ * the upcoming projects are Upcoming, and every other web app is a Web app.
  */
 export function logKind(build: Pick<Build, 'category' | 'mine'>): LogKind {
+  if (build.category === 'Desktop app') return 'desktop'
   if (build.mine) return 'tools'
   switch (build.category) {
     case 'Chrome extension':
     case 'Starter template':
       return 'extensions'
-    case 'Desktop app':
     case 'Streaming tool':
     case 'GitHub Actions bot':
     case 'Web tool':

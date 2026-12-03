@@ -325,6 +325,6 @@ Feature work, roughly in priority order:
 
 1. Real screenshots for TL;DW and Scribe in `public/builds/<slug>/`; a real mark for Portfolio Rank.
 2. Keep the loadout data current.
-3. Bring VibeLog back from `hiddenBuilds` when it comes off hiatus (see "Hidden builds" above), and mention it again in the Welcome post if it fits.
+3. ~~Bring VibeLog back from `hiddenBuilds`~~: dropped on 2026-12-02 (the owner does not want VibeLog hosted on n8builds; its hidden entry is gone).
 4. Live streams, part 2: add the Twitch and YouTube credentials as Worker secrets, test with a real stream on each platform, then re-add YouTube to the navbar and `sameAs` once its channel is live (part 1 is built; see "Live streams").
 5. Fire the GA tag from the portfolio subdomain deploy for cross-subdomain tracking.

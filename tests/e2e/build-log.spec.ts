@@ -34,7 +34,8 @@ test('the build log leads with the builds, most recently active first', { tag: '
   // The builds, then the projects without a build page the log follows since round 5 of
   // 2026-11-02 (data/logBuilds.ts); in the fixture those have nothing yet, so they come last.
   // NetTrailers and n8games joined on 2026-11-26 (owner: "we should add n8games and nettrailers").
-  await expect(cards).toHaveCount(21)
+  // Tend, demo-kit and the dotfiles joined on 2026-12-02.
+  await expect(cards).toHaveCount(24)
   expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-build')))).toEqual([
     'n8builds',
     'solara',
@@ -57,8 +58,13 @@ test('the build log leads with the builds, most recently active first', { tag: '
     'feelium',
     'cutelyaskme',
     'pivot',
+    // On What's cookin' since 2026-12-02; nothing logged in the fixture.
+    'tend',
     'pass-env',
     'devguard',
+    // Dev tools I rely on daily, followed since 2026-12-02; nothing logged in the fixture.
+    'demo-kit',
+    'dotfiles',
     'pr-post',
   ])
   // A project with nothing logged yet is a quiet card that links where the site shows it.

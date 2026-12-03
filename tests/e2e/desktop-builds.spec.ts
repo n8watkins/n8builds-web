@@ -198,10 +198,11 @@ test('Pulse and Traybay pass the Windows facts under their download', async ({ p
   )
 })
 
-test('/builds groups the desktop builds, with what runs on each system', async ({ page }) => {
+test('/builds groups the desktop apps, with what runs on each system', async ({ page }) => {
   await page.goto('/builds')
   const group = page.locator('[data-desktop-builds]')
-  await expect(group.getByRole('heading', { level: 2, name: 'Desktop builds' })).toBeVisible()
+  // "Desktop builds" until 2026-12-02.
+  await expect(group.getByRole('heading', { level: 2, name: "Desktop apps I've built" })).toBeVisible()
   const cards = group.locator('[data-desktop-build]')
   expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-desktop-build')))).toEqual(['scribe', 'pulse', 'traybay'])
   await expect(cards.nth(1).locator('dd')).toHaveText(['Works now', 'Not available', 'Not available'])
@@ -211,5 +212,5 @@ test('/builds groups the desktop builds, with what runs on each system', async (
   await expect(group.getByRole('link', { name: 'Traybay' })).toHaveAttribute('href', '/builds/traybay')
   // The page's back link goes to the group.
   await page.goto('/builds/pulse')
-  await expect(page.getByRole('link', { name: 'Back to Desktop builds' })).toHaveAttribute('href', '/builds#desktop-builds')
+  await expect(page.getByRole('link', { name: "Back to Desktop apps I've built" })).toHaveAttribute('href', '/builds#desktop-builds')
 })

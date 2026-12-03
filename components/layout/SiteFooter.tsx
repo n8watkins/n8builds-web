@@ -23,7 +23,7 @@ const SITEMAP: { heading: string; links: { label: string; href: string; mark?: R
       { label: 'Upcoming', href: '/upcoming' },
       { label: 'Games', href: '/games' },
       { label: 'Use as a template', href: '/#template' },
-      { label: "Tools I've built", href: '/#tools-i-built' },
+      { label: "Apps and tools I've built", href: '/#tools-i-built' },
     ],
   },
   {

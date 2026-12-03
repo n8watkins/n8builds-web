@@ -233,7 +233,7 @@ describe('Announcements: start', () => {
     expect(await count("SELECT COUNT(*) AS n FROM waitlist_projects WHERE project = 'retired-one' AND status = 'confirmed'")).toBe(1)
   })
 
-  it.each(['keysready'] as const)('announces for %s like any other: listed for the owner, previewed, tested and sent', async (slug) => {
+  it.each(['keysready', 'tend'] as const)('announces for %s like any other: listed for the owner, previewed, tested and sent', async (slug) => {
     const { service, waitlist, fake } = setup()
     const project = UPCOMING.find((p) => p.slug === slug)!
     const entry = await waitlist.join({ email: 'early@example.com', projects: [slug], note: '', interest: slug, referrer: '' })

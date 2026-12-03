@@ -14,7 +14,8 @@ const SECTIONS: readonly RailPart[] = [
   { id: 'my-setup', label: 'Dev setup', icon: LuSquareTerminal },
   { id: 'ai-kit', label: 'AI kit', icon: LuSparkles },
   { id: 'default-stack', label: 'Tech stacks', icon: LuServer },
-  { id: 'tools-i-built', label: "Tools I've built", short: 'My tools', icon: HammerIcon },
+  // The part is headed "Apps and tools I've built" (2026-12-02); the rail's label is the shorter "What I've built".
+  { id: 'tools-i-built', label: "What I've built", short: 'My builds', icon: HammerIcon },
 ]
 
 const HEADING = { icon: <LuBackpack className="size-7 text-cyan-300" aria-hidden="true" />, title: 'Loadout' }

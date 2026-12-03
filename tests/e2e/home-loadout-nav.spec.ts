@@ -6,7 +6,7 @@ import { contentLeft, expectCleanJump, expectSwitchAtIconMidline, labelLines, pl
  * on components/ui/SectionRail.tsx, the same rail as the Lab's; the owner's
  * ask, 2026-11-02): a desktop-only rail in the left gutter of the Loadout band
  * (after People I follow) that marks the part on screen (Dev setup, AI kit,
- * Default stack, Tools I've built; the dev setup line leads since round 3
+ * Default stack, Apps and tools I've built; the dev setup line leads since round 3
  * of 2026-11-02) and jumps to it. It lives in its
  * own band, several bands below the Lab, so it never shows with the Lab's.
  */
@@ -17,7 +17,7 @@ const PARTS = [
   { id: 'my-setup', label: 'Dev setup' },
   { id: 'ai-kit', label: 'AI kit' },
   { id: 'default-stack', label: 'Tech stacks' },
-  { id: 'tools-i-built', label: "Tools I've built" },
+  { id: 'tools-i-built', label: "What I've built" },
 ] as const
 
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Loadout contents' })
@@ -69,7 +69,7 @@ test.describe('at 1440px', () => {
     const page = await context.newPage()
     await openHome(page)
     await place(page, 'tools-i-built', 400)
-    await expect(rail(page).locator('[aria-current]')).toHaveAccessibleName("Tools I've built")
+    await expect(rail(page).locator('[aria-current]')).toHaveAccessibleName("What I've built")
     // Each copy's animation starts on its own beat; the page's clock (PartIconClock) re-times it
     // to the document's origin when its `animationstart` fires, which comes after the animation's
     // 0.2s delay, later on a busy machine. So wait for that state, not for a time: both copies
@@ -97,9 +97,9 @@ test.describe('at 1440px', () => {
   })
 
   // Round 12 of 2026-11-09 (owner): the heading's hammer and the rail's run together and stop
-  // together: both while the rail marks Tools I've built, which it does once the heading's
+  // together: both while the rail marks Apps and tools I've built, which it does once the heading's
   // icon reaches the middle of the window.
-  test("the heading's hammer runs only while the rail marks Tools I've built, together with the rail's", async ({ browser }) => {
+  test("the heading's hammer runs only while the rail marks Apps and tools I've built, together with the rail's", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' })
     const page = await context.newPage()
     await openHome(page)
@@ -115,7 +115,7 @@ test.describe('at 1440px', () => {
     expect(await swinging(railHammer)).toBe(false)
     // Over the line: the rail marks it, and both swing.
     await placeIcon(page, 'tools-i-built', -12)
-    await expect(rail(page).locator('[aria-current]')).toHaveAccessibleName("Tools I've built")
+    await expect(rail(page).locator('[aria-current]')).toHaveAccessibleName("What I've built")
     await expect.poll(() => swinging(heading)).toBe(true)
     await expect.poll(() => swinging(railHammer)).toBe(true)
     // Back under it: both stop.
@@ -150,10 +150,10 @@ test.describe('at 1440px', () => {
     }
     for (const [i, part] of PARTS.entries())
       await expect(nav.getByRole('link').nth(i)).toHaveAccessibleName(part.label)
-    // Tools I've built closes the band: scrolled to it, it is the part
+    // Apps and tools I've built closes the band: scrolled to it, it is the part
     // marked, the rail riding out with the band's foot, never below it.
     await place(page, 'tools-i-built', 400)
-    await expect(nav.locator('[aria-current]')).toHaveAccessibleName("Tools I've built")
+    await expect(nav.locator('[aria-current]')).toHaveAccessibleName("What I've built")
     const box = (await nav.boundingBox())!
     const bandBottom = await page
       .locator('#loadout-band')

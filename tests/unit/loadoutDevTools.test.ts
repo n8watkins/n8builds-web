@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { OWN_TOOL_ICONS, devSetup, loadout, people, toolsIBuilt, toolsIUse, type Person } from '@/data/loadout'
+import { OWN_TOOL_ICONS, buildPhilosophy, devSetup, loadout, people, toolsIBuilt, toolsIUse, type Person } from '@/data/loadout'
 import { PersonCard } from '@/components/sections/LoadoutDevTools'
 
 /**
@@ -13,7 +13,8 @@ import { PersonCard } from '@/components/sections/LoadoutDevTools'
  */
 
 const allCopy = [
-  ...toolsIBuilt.flatMap((t) => [t.name, t.pitch, t.detail, t.credit?.note ?? '']),
+  ...toolsIBuilt.flatMap((t) => [t.name, t.pitch, t.detail, t.credit?.note ?? '', ...(t.parts ?? []).flatMap((p) => [p.name, p.text])]),
+  buildPhilosophy,
   ...toolsIUse.flatMap((t) => [t.name, t.whatFor]),
   ...devSetup.flatMap((t) => t.groups).flatMap((g) => [g.title, ...g.items.flatMap((i) => [i.name, i.note ?? ''])]),
   ...people.flatMap((c) => [c.name, c.role, c.note]),
@@ -24,9 +25,13 @@ describe('the loadout dev-tool lists', () => {
     for (const tool of toolsIBuilt) {
       expect(tool.github).toMatch(/^https:\/\/github\.com\/n8watkins\/[\w.-]+$/)
     }
-    expect(toolsIBuilt.map((t) => t.id)).toEqual(['pass-env', 'release-kit', 'devguard', 'pr-post'])
-    // Two groups (round 3 of 2026-11-02): the dev tools (after Scribe's row), then the other things I built.
-    expect(toolsIBuilt.filter((t) => t.group === 'dev').map((t) => t.id)).toEqual(['pass-env', 'release-kit', 'devguard'])
+    expect(toolsIBuilt.map((t) => t.id)).toEqual(['pass-env', 'release-kit', 'devguard', 'demo-kit', 'dotfiles', 'pr-post'])
+    // The dev tools I rely on daily (2026-12-02: after the desktop apps), then the other things I built.
+    expect(toolsIBuilt.filter((t) => t.group === 'dev').map((t) => t.id)).toEqual(['pass-env', 'release-kit', 'devguard', 'demo-kit', 'dotfiles'])
+    // My dotfiles hold three smaller tools, each linked into the public repo.
+    const dotfiles = toolsIBuilt.find((t) => t.id === 'dotfiles')!
+    expect(dotfiles.parts?.map((p) => p.name)).toEqual(['Command guard', 'agent-lock', 'trash'])
+    for (const part of dotfiles.parts!) expect(part.href).toMatch(/^https:\/\/github\.com\/n8watkins\/dotfiles[#/]/)
     // PR Post has its own card (The Pull Request Post's, on the homepage), so no group (round 5 of 2026-11-02).
     expect(toolsIBuilt.filter((t) => t.group === 'other').map((t) => t.id)).toEqual([])
     expect(toolsIBuilt.filter((t) => t.group === 'featured').map((t) => t.id)).toEqual(['pr-post'])
@@ -168,7 +173,7 @@ describe('one icon per tool of mine, everywhere', () => {
   })
 
   it('never lends one of those marks to anything else', () => {
-    const own = new Set(['devguard', 'pass-env', 'release-kit', 'pr-post'])
+    const own = new Set(['devguard', 'pass-env', 'release-kit', 'pr-post', 'demo-kit', 'dotfiles'])
     const others = [
       ...setupItems.filter((i) => !own.has(i.name)).map((i) => [i.name, i.icon] as const),
       ...loadout.flatMap((g) => g.items).map((i) => [i.name, i.icon] as const),

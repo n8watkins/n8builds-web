@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { FiArrowRight, FiArrowUpRight, FiBriefcase, FiCode, FiCoffee, FiGithub, FiUsers } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUpRight, FiBriefcase, FiCode, FiCoffee, FiGithub, FiHeart, FiUsers } from 'react-icons/fi'
 import LabSubheader from '@/components/sections/LabSubheader'
 import { PotIcon } from '@/components/ui/PartIcons'
 import WaitlistDialog from '@/components/upcoming/WaitlistDialog'
@@ -12,6 +12,7 @@ const GROUP_ICONS: Record<UpcomingGroup, ReactNode> = {
   // A coffee mug, not the sun (round 8 of 2026-11-09): Solara owns the sun on this page.
   habits: <FiCoffee />,
   two: <FiUsers />,
+  people: <FiHeart />,
   business: <FiBriefcase />,
   creators: <FiCode />,
 }
@@ -19,13 +20,14 @@ const GROUP_ICONS: Record<UpcomingGroup, ReactNode> = {
 /**
  * Where each group sits from 1024px (round 7 of 2026-11-09): two columns side
  * by side, ending level (the shorter list is centred in its panel). One column
- * below that, in reading order. The other groups have no listed project today;
- * if one is listed again, its group flows in after the pair and this layout
- * wants another look.
+ * below that, in reading order. Since Tend joined (2026-12-02) four groups have
+ * listed projects, so they sit two by two: For the people you love and For
+ * businesses flow into the second row. Creators has none today.
  */
 const GROUP_PLACE: Record<UpcomingGroup, string> = {
   habits: 'lg:col-start-1',
   two: 'lg:col-start-2',
+  people: '',
   business: '',
   creators: '',
 }
