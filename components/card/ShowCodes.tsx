@@ -49,7 +49,7 @@ export default function ShowCodes({ name, codes }: { name: string; codes: ShowCo
   }
 
   return (
-    <main id="main-content" className="flex min-h-svh flex-col bg-darkBlue text-slate-100">
+    <main id="main-content" tabIndex={-1} className="flex focus:outline-none min-h-svh flex-col bg-darkBlue text-slate-100">
       <header className="mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
         <h1 className="text-lg font-bold tracking-tight text-slate-50">{name}</h1>
         <Link href="/card" className="-mr-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-400">
@@ -76,12 +76,16 @@ export default function ShowCodes({ name, codes }: { name: string; codes: ShowCo
 
       <div
         ref={track}
+        // Focusable, so the arrow keys scroll between the codes too.
+        tabIndex={0}
+        role="region"
+        aria-label="QR codes"
         onScroll={(e) => {
           const el = e.currentTarget
           const index = Math.round(el.scrollLeft / el.clientWidth)
           if (index !== active) setActive(index)
         }}
-        className="mt-2 flex flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-2 flex flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {codes.map((code, i) => (
           <section

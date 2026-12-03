@@ -36,7 +36,8 @@ export default function CardPage() {
   return (
     <main
       id="main-content"
-      className="relative isolate min-h-svh overflow-hidden bg-darkBlue text-slate-100 sm:flex sm:items-center sm:justify-center sm:py-12"
+      tabIndex={-1}
+      className="relative isolate focus:outline-none min-h-svh overflow-hidden bg-darkBlue text-slate-100 sm:flex sm:items-center sm:justify-center sm:py-12"
     >
       {/* A soft cyan light behind the portrait, and the hero's faint grid fading out under it. */}
       <div
