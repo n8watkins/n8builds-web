@@ -50,6 +50,13 @@ pass-env run -e SANITY_WEBHOOK_SECRET=n8builds-web/SANITY_WEBHOOK_SECRET -- \
 It answers 200 with the tags it expired and the pages it warmed.
 This was needed on 2026-11-30: the secret had never been set on the Worker, so no publish had refreshed the site.
 
+## Image captions in a post
+
+A picture in a post body has an optional "Caption" (`caption`) next to its "Alternative text" (`alt`).
+The site shows the caption as the text under the picture (`components/blog/portable-text.tsx`), and `alt` stays the image's `alt` attribute for screen readers.
+Without a caption, the alternative text is shown under the picture instead (hidden from screen readers, since it repeats the `alt`).
+A caption of only spaces counts as none.
+
 ## YouTube videos in a post
 
 A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url`, `caption` and `autoplay`), added in the Studio next to text and images.

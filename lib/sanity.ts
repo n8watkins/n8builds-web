@@ -82,6 +82,7 @@ const POST_BODY = `
     _type == "image" => {
       "url": asset->url,
       "alt": alt,
+      "caption": caption,
       "width": asset->metadata.dimensions.width,
       "height": asset->metadata.dimensions.height
     }
