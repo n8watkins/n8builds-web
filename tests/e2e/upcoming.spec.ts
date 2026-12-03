@@ -78,17 +78,22 @@ test('lays the teaser cards out two by two (beside the waitlist on wide screens)
     const lefts = await page.locator('main article').evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().left)))
     expect(new Set(lefts).size, `columns at ${width}px`).toBe(columns)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-    // Four cards: two by two from 640px (an even count, so none spans a row), one column on a phone.
-    const [first, second, third, fourth] = await Promise.all(['#feelium', '#pivot', '#cutelyaskme', '#keysready'].map(async (id) => (await page.locator(id).boundingBox())!))
-    const [picture, name] = await Promise.all([page.locator('#keysready img[src*="shots"]').boundingBox(), page.locator('#keysready h2').boundingBox()])
+    // Five cards since Tend joined (2026-12-02): two by two from 640px, the odd last one (KeysReady)
+    // spanning the row with its picture beside its words; one column on a phone.
+    const [first, second, third, fourth, fifth] = await Promise.all(
+      ['#feelium', '#pivot', '#cutelyaskme', '#tend', '#keysready'].map(async (id) => (await page.locator(id).boundingBox())!),
+    )
+    const [picture, name] = await Promise.all([page.locator('#tend img[src*="shots"]').boundingBox(), page.locator('#tend h2').boundingBox()])
     if (columns === 2) {
       expect(Math.abs(third.x - first.x), `the third card starts the second row at ${width}px`).toBeLessThan(1)
       expect(Math.abs(fourth.x - second.x), `the fourth card sits under the second at ${width}px`).toBeLessThan(1)
       expect(Math.abs(fourth.width - first.width), `every card is one column wide at ${width}px`).toBeLessThan(1)
+      expect(Math.abs(fifth.x - first.x), `the last card starts its own row at ${width}px`).toBeLessThan(1)
+      expect(fifth.width, `the last card spans the row at ${width}px`).toBeGreaterThan(first.width * 1.8)
     } else {
-      expect(Math.abs(fourth.width - first.width)).toBeLessThan(1)
+      expect(Math.abs(fifth.width - first.width)).toBeLessThan(1)
     }
-    // A card's words sit under its picture, never beside it.
+    // A card's words sit under its picture, never beside it (the wide last card's sit beside it).
     expect(name!.y).toBeGreaterThan(picture!.y + picture!.height)
     // Tablets and phones: the waitlist comes after the cards.
     if (width < 1000) {
@@ -328,6 +333,11 @@ const COPY: Record<string, [string, string]> = {
   feelium: ['Find out what actually makes your days better.', 'Tap what you did, rate how you felt, and see what goes with your good days.'],
   pivot: ["Who you were isn't who you are now.", "When an old habit pulls, Pivot gives you one small step that belongs to the person you're becoming."],
   cutelyaskme: ["Finding a date is hard enough. Asking shouldn't be.", 'Send a cute invite; they pick the vibe, you plan the night.'],
+  // Tend (2026-12-02), from its landing page and README.
+  tend: [
+    'Stay close to the people you love.',
+    'Tend picks a Bible passage or a quote that fits each person, reminds you when it’s time, and opens the Signal chat. You send it yourself.',
+  ],
   keysready: [
     'Stop wondering when your car is ready.',
     "You get told the moment it's done, and you agree to the work and the price before anyone picks up a wrench. No more haggling at the counter. They always know where their car is, so you can stay under the hood instead of on the phone.",
@@ -339,18 +349,21 @@ const LANDING: Record<string, string> = {
   feelium: 'https://feelium.n8builds.dev',
   pivot: 'https://pivot.n8builds.dev/welcome',
   cutelyaskme: 'https://cutelyaskme.n8builds.dev',
+  tend: 'https://tend.n8builds.dev',
   keysready: 'https://keysready.n8builds.dev',
 }
 const NAMES: Record<string, string> = {
   feelium: 'Feelium',
   pivot: 'Pivot',
   cutelyaskme: 'Cutely Ask Me',
+  tend: 'Tend',
   keysready: 'KeysReady',
 }
 /** The homepage's groups (data/upcoming.ts), in order, with their projects. */
 const GROUPS: [string, string[]][] = [
   ['For your habits & health', ['feelium', 'pivot']],
   ['For two', ['cutelyaskme']],
+  ['For the people you love', ['tend']],
   ['For businesses', ['keysready']],
 ]
 
@@ -362,6 +375,7 @@ const CODE: Record<string, string | undefined> = {
   feelium: 'https://github.com/n8watkins/feelium',
   cutelyaskme: 'https://github.com/n8watkins/cutelyaskme',
   pivot: 'https://github.com/n8watkins/pivot',
+  tend: 'https://github.com/n8watkins/tend',
   keysready: 'https://github.com/n8watkins/keysready',
 }
 

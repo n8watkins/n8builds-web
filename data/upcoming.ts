@@ -11,7 +11,9 @@
  * Copy comes from each project's own docs (KeysReady's from the owner and its landing page, Feelium's
  * README and docs/PRD.md in ~/projects/apps/feelium, Cutely Ask Me's README and
  * docs/REVIEW_2026-11.md in ~/projects/apps/cutelyaskme, Pivot's README and /welcome page in
- * ~/projects/apps/pivot); keep it in step and modest.
+ * ~/projects/apps/pivot, Tend's README and landing page in ~/projects/apps/tend); keep it in step and modest.
+ *
+ * Tend joined on 2026-12-02 (owner: "add tend to the list on n8builds.dev for whats cooking").
  *
  * Removed from the waitlist on 2026-11-26 (owner): FitFlow 7 and Who Am I? (both live, so there
  * is nothing to wait for), then Strollz, VibeLog and Asset Arsenal (dropped from What's cookin').
@@ -20,20 +22,22 @@
  * from 2026-11-11 and is listed again with the new copy (2026-11-26). See `unlisted` on UpcomingProject.
  */
 
-export const UPCOMING_SLUGS = ['feelium', 'pivot', 'cutelyaskme', 'keysready'] as const
+export const UPCOMING_SLUGS = ['feelium', 'pivot', 'cutelyaskme', 'tend', 'keysready'] as const
 export type UpcomingSlug = (typeof UPCOMING_SLUGS)[number]
 
 /**
  * Who a project is for: the homepage groups its What's cookin' list by it (round 7,
  * 2026-11-09). Since 2026-11-11 every listed project is an everyday-life one, so
  * two groups split those: the ones for your own habits and health, and the ones for
- * two people. A group with no listed project is not shown (the last two today).
+ * two people. Tend (2026-12-02) has its own: for staying close to the people you love.
+ * A group with no listed project is not shown (the last one today).
  */
-export type UpcomingGroup = 'habits' | 'two' | 'business' | 'creators'
+export type UpcomingGroup = 'habits' | 'two' | 'people' | 'business' | 'creators'
 
 export const UPCOMING_GROUPS: { id: UpcomingGroup; label: string }[] = [
   { id: 'habits', label: 'For your habits & health' },
   { id: 'two', label: 'For two' },
+  { id: 'people', label: 'For the people you love' },
   { id: 'business', label: 'For businesses' },
   { id: 'creators', label: 'For developers & creators' },
 ]
@@ -166,6 +170,30 @@ export const UPCOMING: UpcomingProject[] = [
       'They pick the kind of date; you pick the real venues, from Google Places or OpenStreetMap',
       'A timeline with travel between stops, and Google Calendar or .ics export',
       'After the date: ratings, and a keepsake card with your photos and a short poem',
+    ],
+  },
+  {
+    slug: 'tend',
+    name: 'Tend',
+    tagline: 'Stay close to the people you love.',
+    short: 'Thoughtful messages you send on Signal',
+    group: 'people',
+    summary:
+      'Tend picks a Bible passage or a quote that fits each person, reminds you when it’s time, and opens the Signal chat. You send it yourself.',
+    icon: '/upcoming/tend.svg',
+    landing: 'https://tend.n8builds.dev',
+    status: 'try-it',
+    shot: '/upcoming/shots/tend.webp',
+    repo: 'n8watkins/tend',
+    // Its forest green (#2f6b4f), lightened for this dark site.
+    accent: '#5cb88a',
+    what: 'Add someone (a name is enough) and a few topics that matter to them. Tend suggests a verified Bible passage or a public-domain quote that fits, emails you at a good time, and opens your Signal chat with them; you add a line of your own and send it. It remembers what went to whom, so it never repeats itself or overdoes it.',
+    forWho: 'Anyone who wants to stay in touch with family and friends with a few kind words, sent from their own Signal.',
+    points: [
+      'Asks first: a short question checks that they would like the occasional message',
+      'Bible passages in eight public-domain translations, and public-domain quotes checked word for word',
+      'Never sends for you: Signal has no API for apps, so you copy, paste and send',
+      'Every message can carry a private stop link; free and open source',
     ],
   },
   {

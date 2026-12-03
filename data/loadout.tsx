@@ -7,6 +7,7 @@ import {
   LuBot,
   LuChartColumn,
   LuCircuitBoard,
+  LuClapperboard,
   LuCpu,
   LuGlobe,
   LuHardDrive,
@@ -21,6 +22,7 @@ import {
   LuRecycle,
   LuGauge,
   LuShieldCheck,
+  LuShieldHalf,
   LuShip,
   LuSquareTerminal,
   LuTag,
@@ -82,7 +84,9 @@ export const loadoutParts: readonly LoadoutPart[] = [
   { id: 'workflow', label: 'How I work', icon: LuWorkflow, accent: '251 146 60' },
   { id: 'in-apps', label: 'Inside my apps', icon: LuBot, accent: '96 165 250' },
   { id: 'stacks', label: 'Stacks I build with', short: 'Stacks', icon: LuLayers, accent: '52 211 153' },
-  { id: 'tools-i-built', label: "Tools I've built", short: 'My tools', icon: HammerIcon, accent: '251 191 36' },
+  // Headed "Apps and tools I've built" since 2026-12-02 (owner: Scribe is a desktop app, not just a tool); the pill and
+  // the rail say "What I've built", which fits the rail's gutter at 1536px as "Tools I've built" did. The id stays, for old links.
+  { id: 'tools-i-built', label: "What I've built", short: 'My builds', icon: HammerIcon, accent: '251 191 36' },
   { id: 'tools-i-use', label: 'Tools I use', icon: LuWrench, accent: '129 140 248' },
   { id: 'gear', label: 'The gear', icon: LuHeadphones, accent: '244 114 182' },
 ]
@@ -216,6 +220,8 @@ export const OWN_TOOL_ICONS = {
   'pass-env': LuKeyRound,
   'release-kit': LuTag,
   'pr-post': LuNewspaper,
+  'demo-kit': LuClapperboard,
+  dotfiles: LuShieldHalf,
 } as const satisfies Record<string, IconType>
 
 export type OwnTool = keyof typeof OWN_TOOL_ICONS
@@ -233,12 +239,11 @@ export interface NamedLink {
 }
 
 /**
- * The things I built and use, the cards in "Tools I built and use" (on
- * /loadout and in the homepage's Loadout), in two groups since round 3 of
- * 2026-11-02: the dev tools, led by Scribe's row (Scribe is an app, a build
- * in data/builds.tsx; not strictly a dev tool, but I dictate to my agents
- * with it all day), and the other things I built. One entry per tool;
- * adding a tool is adding an entry here.
+ * The dev tools I built and use, the cards in "Apps and tools I've built" (on
+ * /loadout and in the homepage's Loadout). Since 2026-12-02 (owner) that part
+ * has two groups: the desktop apps (Scribe's row, then Pulse and Traybay,
+ * from data/builds.tsx), and these, the dev environment tools I rely on daily.
+ * One entry per tool; adding a tool is adding an entry here.
  */
 export interface BuiltTool {
   /** The anchor id on /loadout. */
@@ -261,9 +266,24 @@ export interface BuiltTool {
   demo?: string
   /** For a fork: who made the original, and what my fork adds. */
   credit?: { author: NamedLink; org?: NamedLink; note: string }
+  /**
+   * Smaller tools that live inside this repo, each linked to its own file
+   * (my dotfiles: the command guard, agent-lock and trash). A card with parts
+   * is twice as wide from 1024px, its parts listed in it.
+   */
+  parts?: { name: string; href: string; text: string }[]
   tags: string[]
   icon: ReactElement
 }
+
+/**
+ * How I build with these tools, shown with them (owner's ask, 2026-12-02: "some
+ * articulation of what my philosophy on coding is with these tools"). Drafted
+ * from his posts (native first, build in public) and the tools' READMEs; a
+ * draft for his approval.
+ */
+export const buildPhilosophy =
+  'I let coding agents do most of the typing, so I build the rails they run on. They use my keys by name and never see the values, a guard blocks the commands that would destroy data, and what they delete sits in a trash folder for three days before it is gone. The apps I leave running all day are native, because a tray app should cost less than the browser tab you are reading this in. And when the tool I want is missing or comes with a subscription, I build a small one I own and put it on GitHub.'
 
 export const toolsIBuilt: BuiltTool[] = [
   {
@@ -303,6 +323,47 @@ export const toolsIBuilt: BuiltTool[] = [
     github: 'https://github.com/n8watkins/devguard',
     tags: ['CLI', 'Python', 'WSL'],
     icon: ownToolIcon('devguard'),
+  },
+  {
+    // From its README (n8watkins/demo-kit, public, MIT; checked 2026-12-02).
+    id: 'demo-kit',
+    name: 'demo-kit',
+    group: 'dev',
+    pitch: 'Records product demo clips from a script: the real product, a calm camera and a large cursor.',
+    detail:
+      'Playwright drives the product and logs what it does, a planner turns the log into a camera path, and Remotion renders the desktop and phone clips.',
+    github: 'https://github.com/n8watkins/demo-kit',
+    tags: ['CLI', 'Playwright', 'Remotion'],
+    icon: ownToolIcon('demo-kit'),
+  },
+  {
+    // From its README and bin/ (n8watkins/dotfiles, public, MIT; checked 2026-12-02).
+    id: 'dotfiles',
+    name: 'dotfiles',
+    group: 'dev',
+    pitch: 'How my coding agents are set up: the rules every session reads, the playbooks they follow, and the guards around them.',
+    detail:
+      'The same rules and playbooks for Claude Code and Codex, with hooks that stop destructive commands before they run.',
+    github: 'https://github.com/n8watkins/dotfiles',
+    parts: [
+      {
+        name: 'Command guard',
+        href: 'https://github.com/n8watkins/dotfiles#destructive-command-guard',
+        text: 'Blocks commands that destroy data, with my own rule pack for my databases and hosts on top of dcg.',
+      },
+      {
+        name: 'agent-lock',
+        href: 'https://github.com/n8watkins/dotfiles#config-lock',
+        text: 'Notices when agent config changes without my OK, and says so at the start of every session.',
+      },
+      {
+        name: 'trash',
+        href: 'https://github.com/n8watkins/dotfiles/blob/main/bin/trash',
+        text: 'Moves files to a dated trash folder instead of deleting them, kept for three days.',
+      },
+    ],
+    tags: ['Claude Code', 'Codex', 'Bash'],
+    icon: ownToolIcon('dotfiles'),
   },
   {
     id: 'pr-post',

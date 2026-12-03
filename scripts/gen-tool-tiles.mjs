@@ -11,9 +11,16 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { LuGauge, LuKeyRound, LuNewspaper, LuTag } from 'react-icons/lu'
+import { LuClapperboard, LuGauge, LuKeyRound, LuNewspaper, LuShieldHalf, LuTag } from 'react-icons/lu'
 
-const TOOLS = { devguard: LuGauge, 'pass-env': LuKeyRound, 'release-kit': LuTag, 'pr-post': LuNewspaper }
+const TOOLS = {
+  devguard: LuGauge,
+  'pass-env': LuKeyRound,
+  'release-kit': LuTag,
+  'pr-post': LuNewspaper,
+  'demo-kit': LuClapperboard,
+  dotfiles: LuShieldHalf,
+}
 
 mkdirSync('public/log', { recursive: true })
 for (const [name, Icon] of Object.entries(TOOLS)) {

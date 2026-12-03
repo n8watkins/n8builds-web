@@ -17,7 +17,7 @@ const PARTS = [
   { id: 'workflow', label: 'How I work' },
   { id: 'in-apps', label: 'Inside my apps' },
   { id: 'stacks', label: 'Stacks I build with' },
-  { id: 'tools-i-built', label: "Tools I've built" },
+  { id: 'tools-i-built', label: "What I've built" },
   { id: 'tools-i-use', label: 'Tools I use' },
   { id: 'gear', label: 'The gear' },
 ] as const
@@ -101,7 +101,7 @@ test.describe('at 1440px', () => {
     const current = rail(page).locator('[aria-current]')
     await placeIcon(page, 'tools-i-use', 12)
     await expect(rail(page)).toBeVisible(SHOW)
-    await expect(current).toHaveAccessibleName("Tools I've built")
+    await expect(current).toHaveAccessibleName("What I've built")
     await placeIcon(page, 'tools-i-use', -12)
     await expect(current).toHaveAccessibleName('Tools I use')
   })
@@ -252,10 +252,10 @@ for (const width of [1280, 1366, 1440, 1536, 1920]) {
     if (shape.labels) await expect(nav.getByText('Loadout', { exact: true })).toBeVisible()
     else await expect(nav.getByText('Loadout', { exact: true })).toBeHidden()
     expect(await labelLines(nav), 'lines per label').toEqual(PARTS.map(() => 1))
-    // Where the gutter is tight, Tools I've built shows as "My tools" instead of wrapping.
-    const built = nav.getByRole('link', { name: "Tools I've built" })
-    await expect(built).toHaveAccessibleName("Tools I've built")
-    const short = built.getByText('My tools', { exact: true })
+    // Where the gutter is tight, What I've built shows as "My builds" instead of wrapping.
+    const built = nav.getByRole('link', { name: "What I've built" })
+    await expect(built).toHaveAccessibleName("What I've built")
+    const short = built.getByText('My builds', { exact: true })
     if (shape.shortLabel) await expect(short).toBeVisible()
     else await expect(short).toBeHidden()
   })

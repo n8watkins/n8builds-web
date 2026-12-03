@@ -72,9 +72,11 @@ describe('shippedStats', () => {
 })
 
 describe('logKind', () => {
-  it('files the daily tools as Tools, whatever their category', () => {
+  it('files the daily tools as Tools, and the desktop apps as Desktop apps, daily driver or not (2026-12-02)', () => {
     expect(logKind({ category: 'Web tool', mine: true })).toBe('tools')
-    expect(logKind({ category: 'Desktop app' })).toBe('tools')
+    expect(logKind({ category: 'Dev tool' })).toBe('tools')
+    expect(logKind({ category: 'Desktop app' })).toBe('desktop')
+    expect(logKind({ category: 'Desktop app', mine: true })).toBe('desktop')
   })
 
   it('files extensions, the site and web apps', () => {

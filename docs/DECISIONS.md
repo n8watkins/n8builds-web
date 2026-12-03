@@ -819,3 +819,18 @@ Where these conflict with an older entry above, these win; the older entries are
   giscus's script and frame load only when the comments are near the viewport (no third-party request on page load); `https://giscus.app` is allowed in `script-src` and `frame-src` only.
   Comments are on every post (owner, 2026-12-01: "turn on comments for all posts").
   The giscus GitHub app must be installed on the comments repo, or the widget shows giscus's own "not installed" message.
+
+- **Desktop apps and dev tools I built; Tend cooking; no VibeLog, Strollz or Scribe sites** (owner, 2026-12-02: "add tend to the list on n8builds.dev for whats cooking and i want to add pulse and the traybay to n8builds also and have scribe be not just tools i build but desktop applications ive built and then the other tools that ive built, my dev environment tools ive built that i rely on daily ... and then maybe some articulation of what my philosophy on coding is with these tools ... i dont want to host vibelog on n8builds neither scribe with scribe.n8builds we can keep the builds page for scribe and i dont want to see a strollz page").
+  These supersede round 9's "Tools I've built everywhere" where they differ.
+  **"Apps and tools I've built"** is the Loadout part's heading on /loadout and the homepage Loadout, and its footer link; its anchor stays `#tools-i-built` for old links.
+  The /loadout pill and both side rails say the shorter **"What I've built"** ("My builds" where the gutter is tight): the full name did not fit the rail's gutter at 1536px.
+  It has two groups: **"Desktop apps I've built"** (`#desktop-apps`): Scribe's row, then Pulse and Traybay as the same cards /builds shows (`DesktopAppCard` in `components/builds/DesktopBuilds.tsx`, with what runs on each system), so both are on the homepage; and **"Dev tools I rely on daily"**: pass-env, release-kit, devguard, demo-kit and my dotfiles (one wide card holding the command guard, agent-lock and trash, each linked into the repo).
+  Only tools with public source are listed (checked with `gh repo view` on 2026-12-02); each card's line is from its README.
+  Left out: gpu-run (in the dotfiles too, but not a daily tool) and the Homebrew tap (how pass-env and devguard install, not a tool of its own).
+  demo-kit and the dotfiles joined the build log (`data/logBuilds.ts`, tiles from `scripts/gen-tool-tiles.mjs`).
+  **How I build** (`buildPhilosophy` in `data/loadout.tsx`) sits over the dev tools: a few first-person sentences drafted from the native-first and build-in-public posts and the tools' READMEs, **a draft waiting for the owner's approval**.
+  /builds's group is "Desktop apps I've built" (was "Desktop builds"; `#desktop-builds` stays), and every build page's back link says so; Scribe's goes to `/loadout#desktop-apps`.
+  The build log's filter has a **Desktop apps** chip (Scribe, Pulse, Traybay), before Tools.
+  **Tend** is on What's cookin' (`/upcoming` and the homepage) under a new group, "For the people you love", with waitlist slug `tend` (no migration: slugs are checked by the app), its landing page https://tend.n8builds.dev, its public repo, and a picture of its landing page; the build log follows its repo.
+  Tend's landing page does not link back to `/upcoming?interest=tend#tend` yet; that is a change in the tend repo.
+  **VibeLog** is no longer kept in `hiddenBuilds`: it is not hosted here at all (`/builds/vibelog` still redirects to the Lab). Nothing on the site links to vibelogs.dev, strollz.n8builds.dev or scribe.n8builds.dev (checked in the code and on the live homepage, blog posts and sitemap); Strollz and VibeLog stay followed in the log for the totals only, never named, as since 2026-11-26.

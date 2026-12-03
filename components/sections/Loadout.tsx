@@ -196,7 +196,7 @@ const Loadout = () => {
             <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-6xl lg:text-7xl">My Loadout</h1>
           </div>
           <p className="mt-5 max-w-[600px] text-balance text-lg text-[#9cadc5] sm:text-xl">
-            My dev setup, the AI I work with, the tools I built and use, and the gear it all runs on.
+            My dev setup, the AI I work with, the apps and tools I built and use, and the gear it all runs on.
           </p>
           {/* Each pill carries its part's icon, in its colour, as the part's heading and the rail do. */}
           <nav aria-label="Loadout sections" className="mt-7 flex max-w-[760px] flex-wrap justify-center gap-2">
@@ -307,11 +307,11 @@ const Loadout = () => {
         </section>
       </Part>
 
-      {/* The tools I built and use, in two groups (round 3 of 2026-11-02): the
-           dev tools, led by Scribe as the Lab's row (FeaturedProjects.tsx), out of
-           the content column so its colour wash reaches the page edge (the row
-           sets the column inside), then the other things I built. The cards are
-           Tools I use's. */}
+      {/* The apps and tools I built and use (2026-12-02): the desktop apps, led by
+           Scribe as the Lab's row (FeaturedProjects.tsx), out of the content column
+           so its colour wash reaches the page edge (the row sets the column inside),
+           with Pulse and Traybay under it; then the dev tools I rely on daily, under
+           how I build with them. */}
       <Part id="tools-i-built" bleed>
         {/* "My daily drivers" (#daily-drivers) was its own part for a day:
              links to it still land here. */}

@@ -144,7 +144,7 @@ Suggested order: 1 and 2 now (they need nothing), 4 next, then 6-9 as your answe
 ## On hold
 
 - **Chrome Extension Launch Kit:** off the site (2026-10-23) while you decide what to do with it; its URL redirects to the extensions.
-- **VibeLog:** hidden, record kept; comes back when it's ready.
+- **VibeLog:** not hosted on n8builds (owner, 2026-12-02); its hidden record is gone.
 - **YouTube link:** removed until the channel is live; returns with build 3.
 
 ## Done recently (2026-10-22 to 2026-10-28)

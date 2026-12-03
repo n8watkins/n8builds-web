@@ -63,7 +63,7 @@ describe('WaitlistStore (n8builds-waitlist)', () => {
 
   it('keeps every project slug', async () => {
     const { store } = storeAt()
-    const projects = ['keysready', 'cutelyaskme', 'feelium', 'pivot'] as const
+    const projects = ['keysready', 'tend', 'cutelyaskme', 'feelium', 'pivot'] as const
     const entry = await store.join(request({ projects: [...projects] }))
     expect([...entry.requested].sort()).toEqual([...projects].sort())
   })
@@ -315,6 +315,7 @@ describe('waitlist emails', () => {
     expect(projectList(['feelium', 'pivot'])).toBe('Feelium and Pivot')
     expect(projectList(['cutelyaskme', 'feelium', 'pivot'])).toBe('Feelium, Pivot and Cutely Ask Me')
     expect(projectList(['keysready', 'cutelyaskme', 'feelium', 'pivot'])).toBe('Feelium, Pivot, Cutely Ask Me and KeysReady')
+    expect(projectList(['keysready', 'tend', 'feelium'])).toBe('Feelium, Tend and KeysReady')
     expect(createConfirmText({ ...entry, requested: ['feelium'] }, links)).toContain('waitlist for Feelium on n8builds.dev')
     expect(createConfirmHtml({ ...entry, requested: ['pivot'] }, links)).toContain('Pivot')
     expect(createConfirmHtml(entry, links)).toContain('Feelium and Pivot')

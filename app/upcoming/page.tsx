@@ -12,9 +12,9 @@ import { pageMetadata } from '@/lib/seo'
 export const metadata = pageMetadata({
   title: 'Upcoming | n8builds',
   description:
-    "What I'm building in public: Feelium and Pivot for your habits and health; Cutely Ask Me for two; KeysReady for auto repair shops. Each has a landing page you can try it from; join a waitlist to hear what's next.",
+    "What I'm building in public: Feelium and Pivot for your habits and health; Cutely Ask Me for two; Tend for the people you love; KeysReady for auto repair shops. Each has a landing page you can try it from; join a waitlist to hear what's next.",
   shareDescription:
-    "What I'm building in public, from a habit tracker and a date planner to a status page for auto shops. Join a waitlist to hear what's next.",
+    "What I'm building in public, from a habit tracker and a date planner to thoughtful messages on Signal and a status page for auto shops. Join a waitlist to hear what's next.",
   path: '/upcoming',
 })
 
@@ -63,7 +63,9 @@ function ProjectCard({ project, index, wide = false }: { project: UpcomingProjec
             alt=""
             fill
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+            // A wide card's picture is taller than 16:10 beside its words, so the cover crops its
+            // sides: keep the left, where a landing page's headline is, not the middle.
+            className={`object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none ${wide ? 'object-top sm:object-left-top' : 'object-top'}`}
           />
         </div>
         <div className="flex flex-1 flex-col p-5">

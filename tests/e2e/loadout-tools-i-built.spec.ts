@@ -2,24 +2,31 @@ import { test, expect } from '@playwright/test'
 import { asWindows } from './platform'
 
 /**
- * /loadout's "Tools I\'ve built" (the owner's calls, 2026-11-01): Scribe,
- * out of the homepage Lab's "My tools", leads it as the Lab's own full-bleed
- * row, then the small CLIs' cards. OpenPing went the other way, into the
+ * /loadout's "Apps and tools I've built" ("Tools I've built" until 2026-12-02;
+ * the owner's calls, 2026-11-01): Scribe, out of the homepage Lab's "My tools",
+ * leads its desktop apps as the Lab's own full-bleed row, with Pulse and
+ * Traybay under it, then the dev tools' cards. OpenPing went the other way, into the
  * Lab's Featured builds. The row's own behaviour (download, gallery, Full story)
  * is covered in lab.spec.ts, the cards in loadout-dev-tools.spec.ts.
  */
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-test("/loadout has Tools I've built: Scribe as a Lab row, then the CLIs, after the stacks", async ({ page }) => {
+test("/loadout has Apps and tools I've built: Scribe as a Lab row, Pulse and Traybay, then the dev tools, after the stacks", async ({ page }) => {
   // On Windows, so Scribe's row leads with the Windows download in every browser project (WebKit's
   // own OS is a Mac's: there it passed only when the check beat hydration, 2026-11-20).
   await page.addInitScript(asWindows)
   await page.goto('/loadout')
-  const part = page.getByRole('region', { name: "Tools I've built" })
-  await expect(part.getByRole('heading', { level: 2 })).toHaveText("Tools I've built")
+  const part = page.getByRole('region', { name: "Apps and tools I've built" })
+  await expect(part.getByRole('heading', { level: 2 })).toHaveText("Apps and tools I've built")
   await expect(part).toContainText('~/loadout/built')
-  await expect(part).toContainText('Tools I made for myself and use every day. All open source and MIT-licensed.')
+  await expect(part).toContainText('Desktop apps and dev tools I made for myself and use every day. All open source and MIT-licensed.')
+  const apps = part.getByRole('group', { name: "Desktop apps I've built" })
+  await expect(apps.locator('[data-desktop-build]')).toHaveCount(2)
+  expect(await apps.locator('[data-desktop-build]').evaluateAll((els) => els.map((el) => el.getAttribute('data-desktop-build')))).toEqual([
+    'pulse',
+    'traybay',
+  ])
   const scribe = part.getByRole('article', { name: 'Scribe' })
   await expect(scribe.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
   // OpenPing is not here: it is a featured build in the homepage Lab.
@@ -32,7 +39,7 @@ test("/loadout has Tools I've built: Scribe as a Lab row, then the CLIs, after t
     'How I work with AI',
     'Inside the apps I build',
     'Stacks I build with',
-    "Tools I've built",
+    "Apps and tools I've built",
     'Tools I use',
   ])
   // People I follow moved to the homepage.
@@ -46,21 +53,24 @@ for (const width of [1440, 810, 390]) {
     await page.goto('/loadout')
     const part = page.locator('#tools-i-built')
     await part.scrollIntoViewIfNeeded()
-    const [heading, title, wash, card, next] = await Promise.all([
+    const [heading, title, wash, card, app, next] = await Promise.all([
       // A part's heading starts with its icon (2026-11-02).
       part.locator('[data-part-icon]').boundingBox(),
       part.getByRole('heading', { level: 3, name: 'Scribe' }).boundingBox(),
       part.getByRole('article', { name: 'Scribe' }).boundingBox(),
       part.getByRole('article', { name: 'pass-env' }).boundingBox(),
+      part.locator('[data-desktop-build="pulse"]').boundingBox(),
       page.locator('#tools-i-use [data-part-icon]').boundingBox(),
     ])
     // The row's text and the cards start with the part's heading and the next
     // part's (the Scribe icon sits left of its title, so the title starts further in).
     expect(Math.abs(heading!.x - next!.x)).toBeLessThan(1)
     expect(Math.abs(heading!.x - card!.x)).toBeLessThan(1)
+    expect(Math.abs(heading!.x - app!.x)).toBeLessThan(1)
     expect(title!.x).toBeGreaterThan(heading!.x)
-    // The cards come after the row, under it.
-    expect(card!.y).toBeGreaterThan(wash!.y + wash!.height - 1)
+    // The cards come after the row, under it: Pulse's, then the dev tools'.
+    expect(app!.y).toBeGreaterThan(wash!.y + wash!.height - 1)
+    expect(card!.y).toBeGreaterThan(app!.y + app!.height - 1)
     // Full-bleed: the row's colour wash spans the page (the page's width, its
     // scrollbar gutter aside), without sideways scrolling.
     const main = (await page.locator('main').boundingBox())!
@@ -70,17 +80,26 @@ for (const width of [1440, 810, 390]) {
   })
 }
 
-test("Tools I've built is two groups, its cards the size and style of Tools I use's", async ({ page }) => {
+test("Apps and tools I've built is two groups, its tool cards the size and style of Tools I use's", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/loadout')
-  const part = page.getByRole('region', { name: "Tools I've built" })
-  // Round 3 of 2026-11-02: the dev tools (Scribe's row leads them); "Other things I built" left
-  // with PR Post in round 5 (its one place is The Pull Request Post's card on the homepage).
-  await expect(part.getByRole('heading', { level: 3 }).filter({ hasNotText: 'Scribe' })).toHaveText(['Dev tools I built'])
-  const dev = part.getByRole('group', { name: 'Dev tools I built' })
-  await expect(dev.getByRole('article', { name: 'Scribe' })).toHaveCount(1)
-  await expect(dev.getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/])
+  const part = page.getByRole('region', { name: "Apps and tools I've built" })
+  // 2026-12-02: the desktop apps (Scribe's row leads them), then the dev tools I rely on daily;
+  // "Other things I built" left with PR Post in round 5 of 2026-11-02 (its one place is The Pull
+  // Request Post's card on the homepage).
+  await expect(part.getByRole('heading', { level: 3 }).filter({ hasNotText: 'Scribe' })).toHaveText([
+    "Desktop apps I've built",
+    'Dev tools I rely on daily',
+  ])
+  const apps = part.getByRole('group', { name: "Desktop apps I've built" })
+  await expect(apps.getByRole('article', { name: 'Scribe' })).toHaveCount(1)
+  await expect(apps.getByRole('heading', { level: 4 })).toHaveText(['Pulse', 'Traybay'])
+  const dev = part.getByRole('group', { name: 'Dev tools I rely on daily' })
+  await expect(dev.getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/, /^demo-kit/, /^dotfiles/])
   await expect(part.getByRole('group', { name: 'Other things I built' })).toHaveCount(0)
+  // My dotfiles card holds its three tools, each linked into the repo.
+  const dotfiles = dev.getByRole('article', { name: 'dotfiles' })
+  await expect(dotfiles.locator('[data-tool-parts] a')).toHaveText([/^Command guard/, /^agent-lock/, /^trash/])
 
   // The same card as Tools I use: padding, corners, border, background and icon size.
   const look = (el: Element) => {
@@ -91,24 +110,29 @@ test("Tools I've built is two groups, its cards the size and style of Tools I us
   const built = await part.getByRole('article', { name: 'pass-env' }).evaluate(look)
   const used = await page.locator('#tools-i-use li#herdr').evaluate(look)
   expect(built).toEqual(used)
-  // The three dev tools share one row, as tall as each other.
-  const boxes = await dev.getByRole('article').filter({ hasNot: page.getByRole('heading', { name: 'Scribe' }) }).evaluateAll((els) =>
-    els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect),
-  )
-  expect(boxes).toHaveLength(3)
-  for (const box of boxes) {
+  // Three to a row, as tall as each other; my dotfiles, the fifth, takes two columns, so both rows fill.
+  const boxes = await dev.getByRole('article').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect))
+  expect(boxes).toHaveLength(5)
+  for (const box of boxes.slice(0, 3)) {
     expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(1)
     expect(Math.abs(box.height - boxes[0].height)).toBeLessThan(1)
   }
+  const [, , third, fourth, fifth] = boxes
+  expect(Math.abs(fourth.y - fifth.y)).toBeLessThan(1)
+  expect(Math.abs(fourth.x - boxes[0].x)).toBeLessThan(1)
+  expect(Math.abs(fifth.x + fifth.width - (third.x + third.width))).toBeLessThan(1)
 })
 
-test("old links land on Tools I've built: the Lab's /#my-tools, and /loadout#daily-drivers", { tag: '@cross-browser' }, async ({ page }) => {
+test("old links land on Apps and tools I've built: the Lab's /#my-tools, and /loadout#daily-drivers", { tag: '@cross-browser' }, async ({ page }) => {
   await page.goto('/#my-tools')
   await expect(page).toHaveURL(/\/loadout#tools-i-built$/)
-  await expect(page.getByRole('heading', { level: 2, name: "Tools I've built" })).toBeInViewport()
+  await expect(page.getByRole('heading', { level: 2, name: "Apps and tools I've built" })).toBeInViewport()
   // "My daily drivers" was its own part for a day: its anchor still lands here.
   await page.goto('/loadout#daily-drivers')
-  await expect(page.getByRole('heading', { level: 2, name: "Tools I've built" })).toBeInViewport()
+  await expect(page.getByRole('heading', { level: 2, name: "Apps and tools I've built" })).toBeInViewport()
+  // Scribe's page leads back to the desktop apps (2026-12-02).
+  await page.goto('/loadout#desktop-apps')
+  await expect(page.getByRole('heading', { level: 3, name: "Desktop apps I've built" })).toBeInViewport()
 })
 
 test("the navbar's Lab menu lists Featured with OpenPing in it, and no My tools", async ({ page }) => {
@@ -130,20 +154,20 @@ test('on the homepage the Loadout comes right after People I follow, with no Too
 })
 
 /**
- * Round 8 of 2026-11-09 (owner): on the homepage, Tools I've built is headed
+ * Round 8 of 2026-11-09 (owner): on the homepage, Apps and tools I've built is headed
  * by its hammer, hammering (CSS only, still under reduced motion), with no
  * "Built by me" eyebrow, no accent bar and no rule after its group's heading.
  */
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-  test(`the homepage's Tools I've built: a hammering hammer, no badge, bar or rule (${reducedMotion})`, async ({ browser }) => {
+  test(`the homepage's Apps and tools I've built: a hammering hammer, no badge, bar or rule (${reducedMotion})`, async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion })
     const page = await context.newPage()
     await page.goto('/')
     const built = page.locator('#tools-i-built')
     await built.scrollIntoViewIfNeeded()
     await expect(built).not.toContainText('Built by me')
-    // No accent bar beside the heading (it was a left border), and no rule after "Dev tools I built".
-    const heading = built.getByRole('heading', { level: 3, name: "Tools I've built" })
+    // No accent bar beside the heading (it was a left border), and no rule after its groups' headings.
+    const heading = built.getByRole('heading', { level: 3, name: "Apps and tools I've built" })
     expect(await heading.evaluate((h) => getComputedStyle(h.closest('div')!.parentElement!).borderLeftWidth)).toBe('0px')
     await expect(built.locator('[data-built-group] h4 span')).toHaveCount(0)
     const head = built.locator('.part-icon-hammer .hammer-head')
