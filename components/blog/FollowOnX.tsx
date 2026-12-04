@@ -43,7 +43,8 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
   return (
     <section
       aria-label="Follow on X"
-      className={`rounded-2xl border border-[#2f3336] bg-black p-4 text-[#e7e9ea] ${row ? 'sm:p-5' : ''} ${className}`}
+      // The soft light halo lifts the black card off the dark page.
+      className={`rounded-2xl border border-[#3a3f44] bg-black p-4 text-[#e7e9ea] shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_0_28px_rgba(231,233,234,0.14)] ${row ? 'sm:p-5' : ''} ${className}`}
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
     >
       <div className={`grid grid-cols-[minmax(4rem,1fr)_auto] items-start gap-x-3 gap-y-3 ${row ? 'sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-5' : ''}`}>
@@ -52,13 +53,13 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
           alt=""
           width={64}
           height={64}
-          sizes="64px"
+          sizes="48px"
           data-x-avatar
-          className="aspect-square size-16 min-w-16 shrink-0 rounded-full bg-[#16181c] object-cover outline outline-1 outline-[#2f3336]"
+          className="aspect-square size-12 min-w-12 shrink-0 rounded-full bg-[#16181c] object-cover outline outline-1 outline-[#2f3336]"
         />
         <div className={`justify-self-end ${row ? 'sm:order-3' : ''}`}>{button}</div>
         <div className={`col-span-2 min-w-0 ${row ? 'sm:order-2 sm:col-span-1' : ''}`}>
-          <p className="flex min-w-0 items-center gap-1 text-xl font-extrabold leading-6">
+          <p className="flex min-w-0 items-center gap-1 text-[17px] font-extrabold leading-6">
             <span className="truncate">{p.name}</span>
             {p.verified && (
               <>
@@ -72,8 +73,8 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
           <p className="truncate text-[15px] leading-5 text-[#71767b]">@{p.handle}</p>
           <p className="mt-3 text-[15px] leading-5">{p.bio}</p>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-            {stat(p.following, 'Following')}
             {stat(p.followers, 'Followers')}
+            {stat(p.following, 'Following')}
           </p>
         </div>
       </div>

@@ -10,8 +10,11 @@ export const X_PROFILE = {
   name: 'n8',
   handle: 'n8watkins',
   url: 'https://x.com/n8watkins',
-  /** Shows X's blue check beside the name. Set to false if the account stops being verified. */
-  verified: true,
+  /**
+   * Shows X's blue check beside the name. Only true while the account is
+   * verified on X: on 2026-12-03 the profile still offered "Get verified".
+   */
+  verified: false as boolean,
   bio: 'using AI to making things I wish existed',
   following: 308,
   followers: 105,
