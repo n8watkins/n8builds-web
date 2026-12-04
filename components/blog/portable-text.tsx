@@ -1,5 +1,6 @@
 import type { ComponentType, CSSProperties, ReactNode } from 'react'
 import { PortableText } from '@portabletext/react'
+import { StillAnimatedImage } from '@/components/blog/still-animated-image'
 import { TweetCard, TweetThread } from '@/components/blog/tweet-card'
 import { AutoplayYouTube } from '@/components/blog/youtube-embed'
 import { withHeadingIds, withIntroAnchor } from '@/lib/blog-toc'
@@ -39,6 +40,11 @@ const isPortrait = (v: any) => Number(v?.height) > Number(v?.width)
 /** The optional phone version of an image: a second picture shown below 640px. */
 const hasPhoneVersion = (v: any) => Boolean(v?.mobileUrl) && Number(v?.mobileWidth) > 0 && Number(v?.mobileHeight) > 0
 
+/** The optional still version of an animated picture: the finished frame shown until the picture scrolls into view, and to readers who turned motion off. */
+const hasStillVersion = (v: any) => Boolean(v?.stillUrl) && Number(v?.stillWidth) > 0 && Number(v?.stillHeight) > 0
+const hasStillPhone = (v: any) =>
+  Boolean(v?.stillMobileUrl) && Number(v?.stillMobileWidth) > 0 && Number(v?.stillMobileHeight) > 0
+
 /** A video or an X post is held to 550px and centered from 640px up; a phone gets the full column. */
 const EMBED_WIDTH = 'mx-auto sm:max-w-[550px]'
 
@@ -70,7 +76,9 @@ const components = {
     introAnchor: ({ value }: any) => <div id={value?.id} className="scroll-mt-12" aria-hidden="true" />,
     image: ({ value }: any) => {
       if (!value?.url) return null
-      const src = `${value.url}?w=1400&fit=max&q=80&auto=format`
+      const sized = (url: string) => `${url}?w=1400&fit=max&q=80&auto=format`
+      const src = sized(value.url)
+      const still = hasStillVersion(value)
       const phone = hasPhoneVersion(value)
       // With a phone version the picture's box comes from each image's own
       // size (the <source> carries its width and height), so the portrait box
@@ -81,7 +89,7 @@ const components = {
       const portraitFromSm = isPortrait(value) && phone
       // fit=max never enlarges: a small picture or clip is served at
       // its own size instead of being blown up to 1400px.
-      const mainImg = (
+      const mainImg = still ? null : (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
@@ -115,6 +123,25 @@ const components = {
                 : undefined
           }
         >
+          {still ? (
+            // The still version is the markup; the animated source takes over while the picture is in view.
+            <StillAnimatedImage
+              alt={value.alt || ''}
+              still={{ src: sized(value.stillUrl), width: value.stillWidth, height: value.stillHeight }}
+              stillPhone={
+                phone && hasStillPhone(value)
+                  ? { src: sized(value.stillMobileUrl), width: value.stillMobileWidth, height: value.stillMobileHeight }
+                  : phone
+                    ? // No still phone version: the phone keeps its own (animated) picture.
+                      { src: sized(value.mobileUrl), width: value.mobileWidth, height: value.mobileHeight }
+                    : undefined
+              }
+              anim={src}
+              animPhone={phone ? sized(value.mobileUrl) : undefined}
+              boxStyle={portrait ? { aspectRatio: `${value.width} / ${value.height}` } : undefined}
+              imgClassName={portrait ? 'block h-full w-full' : 'h-auto w-full'}
+            />
+          ) : (
           <div style={portrait ? { aspectRatio: `${value.width} / ${value.height}` } : undefined}>
             {phone ? (
               <picture>
@@ -132,6 +159,7 @@ const components = {
               mainImg
             )}
           </div>
+          )}
           {/* A separate `caption` is real content for screen readers. Without one,
               the alt text is shown instead and repeats the alt, so it is hidden from them. */}
           {imageCaption(value) && (

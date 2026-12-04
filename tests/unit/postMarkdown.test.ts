@@ -107,6 +107,12 @@ describe('postMarkdown body', () => {
     expect(out).not.toContain('no url')
   })
 
+  it('writes the still version of an animated image when there is one', () => {
+    const out = md([{ _type: 'image', url: 'https://cdn.example/anim.svg', stillUrl: 'https://cdn.example/still.png', alt: 'Flow' }])
+    expect(out).toContain('![Flow](https://cdn.example/still.png)')
+    expect(out).not.toContain('anim.svg')
+  })
+
   it('writes a code block with its language and a fence longer than any inside', () => {
     const out = md([{ _type: 'code', language: 'ts', code: 'const a = 1\n' }, { _type: 'code', code: '```\nx\n```' }, { _type: 'code', code: '  ' }])
     expect(out).toContain('```ts\nconst a = 1\n```')

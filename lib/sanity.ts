@@ -90,7 +90,13 @@ const POST_BODY = `
       "height": asset->metadata.dimensions.height,
       "mobileUrl": mobileImage.asset->url,
       "mobileWidth": mobileImage.asset->metadata.dimensions.width,
-      "mobileHeight": mobileImage.asset->metadata.dimensions.height
+      "mobileHeight": mobileImage.asset->metadata.dimensions.height,
+      "stillUrl": stillImage.asset->url,
+      "stillWidth": stillImage.asset->metadata.dimensions.width,
+      "stillHeight": stillImage.asset->metadata.dimensions.height,
+      "stillMobileUrl": stillMobileImage.asset->url,
+      "stillMobileWidth": stillMobileImage.asset->metadata.dimensions.width,
+      "stillMobileHeight": stillMobileImage.asset->metadata.dimensions.height
     }
   }
 `

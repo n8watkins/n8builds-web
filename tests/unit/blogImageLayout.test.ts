@@ -52,6 +52,52 @@ describe('image phone version', () => {
   })
 })
 
+describe('image still version', () => {
+  const still = { stillUrl: 'https://cdn.sanity.io/images/p/d/still-2000x800.png', stillWidth: 2000, stillHeight: 800 }
+  const phone = { mobileUrl: 'https://cdn.sanity.io/images/p/d/m-800x1000.svg', mobileWidth: 800, mobileHeight: 1000 }
+  const stillPhone = { stillMobileUrl: 'https://cdn.sanity.io/images/p/d/mstill-800x1000.png', stillMobileWidth: 800, stillMobileHeight: 1000 }
+
+  it('renders the still as the only img, with its own size, and names the animated source for the client', () => {
+    const html = render(image(still))
+    expect(html.match(/<img /g)).toHaveLength(1)
+    expect(html).toMatch(/<img src="https:\/\/cdn\.sanity\.io\/images\/p\/d\/still-2000x800\.png\?[^"]*" alt="A wide diagram" width="2000" height="800" loading="lazy"/)
+    expect(html).toContain('data-still-anim="https://cdn.sanity.io/images/p/d/wide-2000x800.png?')
+    expect(html).not.toContain('data-still-anim-phone')
+    expect(html).not.toContain('<picture')
+  })
+
+  it('uses the still phone version below 640px and names the animated phone version', () => {
+    const html = render(image({ ...still, ...phone, ...stillPhone }))
+    expect(html).toMatch(/<source media="\(max-width: 639px\)" srcSet="https:\/\/cdn\.sanity\.io\/images\/p\/d\/mstill-800x1000\.png\?[^"]*" width="800" height="1000"\/>/)
+    expect(html).toContain('data-still-anim-phone="https://cdn.sanity.io/images/p/d/m-800x1000.svg?')
+    // The animated phone file is only in the data attribute, never in a source or img.
+    expect(html.match(/m-800x1000\.svg/g)).toHaveLength(1)
+  })
+
+  it('falls back to the animated phone version when there is no still phone version', () => {
+    const html = render(image({ ...still, ...phone }))
+    expect(html).toMatch(/<source media="\(max-width: 639px\)" srcSet="https:\/\/cdn\.sanity\.io\/images\/p\/d\/m-800x1000\.svg\?[^"]*" width="800" height="1000"\/>/)
+  })
+
+  it('ignores a still phone version when the block has no phone version, and a still with no size', () => {
+    expect(render(image({ ...still, ...stillPhone }))).not.toContain('<picture')
+    expect(render(image({ stillUrl: still.stillUrl }))).not.toContain('data-still-anim')
+  })
+
+  it('keeps the caption and the narrow width', () => {
+    const html = render(image({ ...still, caption: 'Cap', displayWidth: 'narrow' }))
+    expect(html).toContain('Cap')
+    expect(html).toContain('sm:max-w-[520px]')
+    expect(html.match(/<figcaption/g)).toHaveLength(1)
+  })
+
+  it('holds a portrait still to the same capped box as before', () => {
+    const html = render(image({ ...still, width: 800, height: 1600 }))
+    expect(html).toContain('aspect-ratio:800 / 1600')
+    expect(html).toContain('class="block h-full w-full"')
+  })
+})
+
 describe('image display width', () => {
   it('caps a narrow image at 520px, centered, from 640px up', () => {
     const html = render(image({ displayWidth: 'narrow' }))

@@ -84,7 +84,26 @@ An image block in a post body has two more optional fields, next to "Caption".
 - "Display width" (`displayWidth`, "Full column (default)" or "Narrow, centered (for tall pictures)") caps the figure at 520px, centered, from 640px up when set to narrow.
   Phones always get the full column.
 
-The Sanity body projection (`POST_BODY` in `lib/sanity.ts`) reads `displayWidth` and the phone image's URL and size.
+## Still version of an animated image
+
+When the main image of a block is an animated SVG (CSS or SMIL keyframes inside the file), two more optional fields give it a still version.
+
+- "Still version (optional)" (`stillImage`) is the finished picture as a normal image, the same size as the animated one.
+  The server markup shows it, so a reader with no JavaScript, a reader who turned motion off (`prefers-reduced-motion`) and the first paint all get the finished picture, at its own width and height (no layout shift).
+- "Still version for phones (optional)" (`stillMobileImage`) is the same for the phone version.
+  Without it, the animated phone version is the phone's picture in both states (Studio warns about this when a phone version and a still version are both set).
+  It is ignored when the block has no phone version.
+
+The animation plays only while the picture is at least half in view (half of the window, for a picture taller than the window) and motion is not reduced.
+`components/blog/still-image-controller.ts` lays a freshly created `<picture>` with the animated source over the still when that happens, and removes it when the picture leaves view.
+A new element each time makes the browser start the animation from its first frame again (verified in Chromium by the e2e test, which compares screenshots of the first and second run), and a `#t<n>` fragment on the source is a cache-neutral extra for browsers that share one animation clock per URL.
+The still stays visible until the animated picture has loaded, so there is no flash, and the animated file is fetched when the picture is within 800px of the window.
+A change of the reduced-motion setting is followed live.
+Blocks without a still version render exactly as before, and the Markdown export (`lib/post-markdown.ts`) uses the still image when there is one.
+The component is `components/blog/still-animated-image.tsx`.
+Tests: `tests/unit/blogImageLayout.test.ts` (markup per state) and `tests/e2e/blog-post-layout.spec.ts` (still by default, swap in view, swap back, restart from the first frame, reduced motion, phone pair).
+
+The Sanity body projection (`POST_BODY` in `lib/sanity.ts`) reads `displayWidth`, the phone image's URL and size, and the same for the still images.
 Tests: `tests/unit/blogImageLayout.test.ts` (markup, with fixture data) and `tests/e2e/blog-post-layout.spec.ts` (rendered sizes).
 Neither field existed in real content when this was built, so both are tested with fixtures only.
 
