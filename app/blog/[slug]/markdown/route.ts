@@ -4,7 +4,7 @@ import { isPreview } from '@/lib/preview'
 import { postMarkdown } from '@/lib/post-markdown'
 import { absoluteUrl } from '@/lib/seo'
 
-// A post as Markdown (also served at /blog/<slug>.md, see next.config.mjs).
+// A post as Markdown (served at /blog/<slug>/markdown).
 // Revalidated like the post page. Published posts only: a draft preview never
 // gets a Markdown copy, so a draft cannot end up in a shared cache.
 export const revalidate = 21600

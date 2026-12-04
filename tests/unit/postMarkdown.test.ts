@@ -147,6 +147,6 @@ describe('share links', () => {
   it('builds the LinkedIn, email and Markdown addresses', () => {
     expect(linkedInShareUrl(URL_)).toBe('https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fn8builds.dev%2Fblog%2Fhello')
     expect(emailShareUrl('A & B', URL_)).toBe(`mailto:?subject=A%20%26%20B&body=${encodeURIComponent(`A & B\n${URL_}`)}`)
-    expect(markdownPath(URL_)).toBe('/blog/hello.md')
+    expect(markdownPath(URL_)).toBe('/blog/hello/markdown')
   })
 })
