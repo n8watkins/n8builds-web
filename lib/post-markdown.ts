@@ -133,7 +133,8 @@ function bodyBlocks(body: unknown[]): string[] {
     counters.length = 0
 
     if (type === 'image') {
-      const url = text(raw.url)
+      // A still version stands in for an animated picture, which Markdown cannot show.
+      const url = text(raw.stillUrl) || text(raw.url)
       if (!url) continue
       const alt = text(raw.alt).replace(/[[\]]/g, '').replace(/\s+/g, ' ')
       const caption = text(raw.caption)

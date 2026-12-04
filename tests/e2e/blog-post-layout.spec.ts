@@ -1,5 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { readFileSync } from 'node:fs'
+import ts from 'typescript'
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { PortableTextRenderer } from '@/components/blog/portable-text'
 
@@ -152,6 +154,12 @@ test('on a phone: no rails, the contents list starts closed, nothing scrolls sid
 const FIXTURE_CDN = 'https://cdn.sanity.io/images/fixture/p/'
 
 function fixtureSvg(w: number, h: number, label: string) {
+  // An animated picture: a red bar that crosses it in 20s and stays at the end.
+  if (label.startsWith('anim'))
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#1e293b"/><rect width="${w / 10}" height="${h}" fill="#ff0000"><animate attributeName="x" from="0" to="${w - w / 10}" dur="20s" fill="freeze"/></rect></svg>`
+  // Its still version: the finished frame, with a green bar at the end.
+  if (label.startsWith('still'))
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#1e293b"/><rect x="${w - w / 10}" width="${w / 10}" height="${h}" fill="#00ff00"/></svg>`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#1e293b"/><text x="20" y="40" fill="#fff" font-size="32">${label}</text></svg>`
 }
 
@@ -346,4 +354,172 @@ test('the Follow on X button reads as a phrase: the logo matches the text and si
   expect(box.width).toBeCloseTo(15, 0)
   expect(box.height).toBeCloseTo(15, 0)
   expect(await button.evaluate((el) => getComputedStyle(el).columnGap)).toBe('6px')
+})
+
+/*
+ * A picture with a still version: still by default, animated (from its first frame, each
+ * time) while in view, still again under reduced motion. The client script is the real
+ * controller, loaded as is, and started on the injected markup.
+ */
+const stillBlock = {
+  _type: 'image',
+  _key: 's',
+  url: `${FIXTURE_CDN}anim-400x80.svg`,
+  width: 400,
+  height: 80,
+  alt: 'Animated diagram',
+  stillUrl: `${FIXTURE_CDN}still-400x80.svg`,
+  stillWidth: 400,
+  stillHeight: 80,
+  mobileUrl: `${FIXTURE_CDN}animphone-200x160.svg`,
+  mobileWidth: 200,
+  mobileHeight: 160,
+  stillMobileUrl: `${FIXTURE_CDN}stillphone-200x160.svg`,
+  stillMobileWidth: 200,
+  stillMobileHeight: 160,
+}
+
+const controllerJs = ts.transpileModule(readFileSync('components/blog/still-image-controller.ts', 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
+}).outputText
+
+/** The fixture block with tall spacers around it, so it can be scrolled in and out of view, plus the controller. */
+async function injectStill(page: Page, start = true) {
+  await injectFixture(page, [stillBlock])
+  await page.evaluate(() => {
+    const host = document.querySelector<HTMLElement>('#fixture')!
+    for (const where of ['before', 'after'] as const) {
+      const spacer = document.createElement('div')
+      spacer.style.height = '2500px'
+      host[where](spacer)
+    }
+  })
+  await page.addScriptTag({ type: 'module', content: `${controllerJs}\nwindow.__watch = watchStillImage` })
+  await page.waitForFunction(() => '__watch' in window)
+  if (start) await page.evaluate(() => document.querySelectorAll<HTMLElement>('[data-still-anim]').forEach((el) => (window as any).__watch(el)))
+}
+
+const box = (page: Page) => page.locator('#fixture [data-still-anim]')
+const overlay = (page: Page) => page.locator('#fixture [data-still-overlay] img')
+const stillImg = (page: Page) => page.locator('#fixture [data-still-anim] img[loading="lazy"]')
+const scrollToFigure = (page: Page) => box(page).evaluate((el) => el.scrollIntoView({ block: 'center' }))
+const scrollAway = (page: Page) => page.evaluate(() => window.scrollTo(0, 0))
+
+/** What the picture shows now, from a real screenshot of it: where the red bar is (0 to 1 across), and whether the green still bar is there. */
+async function look(page: Page) {
+  const b = (await box(page).boundingBox())!
+  const png = (await page.screenshot({ clip: b })).toString('base64')
+  return page.evaluate(async (data) => {
+    const img = new Image()
+    img.src = `data:image/png;base64,${data}`
+    await img.decode()
+    const c = document.createElement('canvas')
+    c.width = img.width
+    c.height = img.height
+    const g = c.getContext('2d')!
+    g.drawImage(img, 0, 0)
+    const px = g.getImageData(0, 0, c.width, c.height).data
+    let red = -1
+    let green = false
+    for (let x = 0; x < c.width && red < 0; x++) {
+      const i = ((c.height >> 1) * c.width + x) * 4
+      if (px[i] > 200 && px[i + 1] < 80 && px[i + 2] < 80) red = x / c.width
+    }
+    for (let x = 0; x < c.width; x++) {
+      const i = ((c.height >> 1) * c.width + x) * 4
+      if (px[i + 1] > 200 && px[i] < 80 && px[i + 2] < 80) green = true
+    }
+    return { red, green }
+  }, png)
+}
+
+test('a picture with a still version is the still in the server markup and with no script', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(`/blog/${slug}`)
+  await injectStill(page, false)
+  // No controller started: still markup only, one img, at its own size.
+  await expect(overlay(page)).toHaveCount(0)
+  await scrollToFigure(page)
+  await page.waitForTimeout(300)
+  await expect(page.locator('#fixture img')).toHaveCount(1)
+  expect(await stillImg(page).evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('still-400x80.svg')
+  const shown = (await box(page).boundingBox())!
+  expect(shown.width / shown.height).toBeCloseTo(5, 1)
+  expect((await look(page)).green).toBe(true)
+})
+
+test('the animated picture plays from its first frame each time it comes into view', async ({ page, request }, testInfo) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(`/blog/${slug}`)
+  await injectStill(page)
+
+  // Out of view: still, nothing animated loaded on top.
+  await expect(overlay(page)).toHaveCount(0)
+
+  // Into view: the animated source takes over, and it has been running since its first frame.
+  await scrollToFigure(page)
+  await expect(overlay(page)).toHaveCount(1)
+  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.src)).toMatch(/anim-400x80\.svg.*#t1$/)
+  await expect.poll(() => overlay(page).evaluate((el: HTMLImageElement) => el.complete)).toBe(true)
+  await page.waitForTimeout(3000)
+  await testInfo.attach('desktop-animated', { body: await page.screenshot(), contentType: 'image/png' })
+  const first = await look(page)
+  expect(first.green, 'the still is covered').toBe(false)
+  expect(first.red, 'about 3s of 20s in').toBeGreaterThan(0.08)
+
+  // Out of view: back to the still, the animated element is gone.
+  await scrollAway(page)
+  await expect(overlay(page)).toHaveCount(0)
+  await expect(stillImg(page)).toHaveCSS('visibility', 'visible')
+
+  // Into view again: a new element, and the bar is back near the start (not ~3.5s in).
+  await scrollToFigure(page)
+  await expect(overlay(page)).toHaveCount(1)
+  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.src)).toMatch(/#t2$/)
+  await expect.poll(() => overlay(page).evaluate((el: HTMLImageElement) => el.complete)).toBe(true)
+  const second = await look(page)
+  expect(second.red, 'restarted: well before where the first run was').toBeLessThan(first.red - 0.04)
+  expect(second.red).toBeLessThan(0.1)
+})
+
+test('reduced motion keeps the still, and the setting is followed while the picture is in view', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(`/blog/${slug}`)
+  await injectStill(page)
+  await scrollToFigure(page)
+  await page.waitForTimeout(1200)
+  await expect(overlay(page)).toHaveCount(0)
+  expect((await look(page)).green).toBe(true)
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(overlay(page)).toHaveCount(1)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(overlay(page)).toHaveCount(0)
+  expect((await look(page)).green).toBe(true)
+})
+
+test('on a phone the still and the animated phone versions are used', async ({ page, request }, testInfo) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto(`/blog/${slug}`)
+  await injectStill(page)
+  await scrollToFigure(page)
+  await expect(overlay(page)).toHaveCount(1)
+  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('animphone-200x160.svg')
+  await expect.poll(() => overlay(page).evaluate((el: HTMLImageElement) => el.complete)).toBe(true)
+  const b = (await box(page).boundingBox())!
+  expect(b.height / b.width).toBeCloseTo(160 / 200, 1)
+  await testInfo.attach('phone-animated', { body: await page.screenshot({ clip: b }), contentType: 'image/png' })
+  await scrollAway(page)
+  await expect(overlay(page)).toHaveCount(0)
+  expect(await stillImg(page).evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('stillphone-200x160.svg')
+  // Resizing across 640px swaps the animated source with the viewport.
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await scrollToFigure(page)
+  await expect(overlay(page)).toHaveCount(1)
+  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('anim-400x80.svg')
 })
