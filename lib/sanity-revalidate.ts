@@ -9,12 +9,12 @@ import { decodeSignatureHeader, encodeSignatureHeader, SIGNATURE_HEADER_NAME } f
  * type it reads (`sanity:post`...), so one tag reaches the blog index, every
  * post, its share card, the feed, the sitemap and the homepage strip.
  *
- * The tag is marked stale (stale-while-revalidate), never dropped: a page
- * whose new render fails (Sanity or GitHub down) keeps its last good version
- * instead of answering with an error. So that nobody sees the old version,
- * the endpoint then asks for the pages that show the document itself
- * (`pathsForPayload`), which renders them afresh in the background.
- * Pages still revalidate hourly on their own, in case a webhook is missed.
+ * The tag is expired outright (`{ expire: 0 }`), not marked stale: a stale
+ * entry kept being served from the regional caches for about a minute after a
+ * publish. The endpoint then asks for the pages that show the document itself
+ * (`pathsForPayload`), which renders them afresh.
+ * Pages still revalidate every six hours on their own (SANITY_REVALIDATE),
+ * keeping their last good version if that render fails, in case a webhook is missed.
  */
 
 export { SIGNATURE_HEADER_NAME }
