@@ -6,7 +6,7 @@ import { withHeadingIds } from '@/lib/blog-toc'
 import { groupTweetComments, parseTweet } from '@/lib/tweet'
 import SourceIcon from '@/components/blog/SourceIcon'
 import { sourceForHref } from '@/lib/source-icons'
-import { parseYouTubeId, youTubeEmbedUrl } from '@/lib/youtube'
+import { parseYouTubeId, parseYouTubeStart, youTubeEmbedUrl } from '@/lib/youtube'
 
 /** A button after a heading's text that links to that section (the preview layout's copy-link). */
 export type HeadingAnchor = ComponentType<{ id: string; label: string }>
@@ -95,6 +95,7 @@ const components = {
     youtube: ({ value }: any) => {
       const id = parseYouTubeId(value?.url)
       if (!id) return null
+      const start = parseYouTubeStart(value?.url)
       const caption: string = value?.caption?.trim?.() ?? ''
       const title = caption ? `YouTube video: ${caption}` : 'YouTube video'
       return (
@@ -102,10 +103,10 @@ const components = {
           <div className="aspect-video w-full bg-black">
             {value?.autoplay === true ? (
               // Plays only while in view (and never under reduced motion).
-              <AutoplayYouTube src={youTubeEmbedUrl(id, { autoplay: true })} title={title} />
+              <AutoplayYouTube src={youTubeEmbedUrl(id, { autoplay: true, start })} title={title} />
             ) : (
               <iframe
-                src={youTubeEmbedUrl(id)}
+                src={youTubeEmbedUrl(id, { start })}
                 title={title}
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

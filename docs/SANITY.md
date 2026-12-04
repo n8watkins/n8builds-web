@@ -61,6 +61,7 @@ A caption of only spaces counts as none.
 
 A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url`, `caption` and `autoplay`), added in the Studio next to text and images.
 The site reads the video id from a watch, youtu.be, embed or shorts link (`lib/youtube.ts`) and shows the privacy-enhanced player from `youtube-nocookie.com`.
+A start time in the link (`t=500`, `t=500s`, `t=8m20s`, `t=1h2m3s`, `start=500`, also after a `#`) makes the player begin there (`start=<seconds>`), with or without autoplay; a zero or invalid value is ignored.
 A link that is not a YouTube video renders nothing.
 "Autoplay, muted and looping" (`autoplay`, off by default) adds `mute=1&loop=1&playlist=<id>&playsinline=1&enablejsapi=1` to the embed address.
 The address has no `autoplay=1`: the video plays only while at least half of it is in view.

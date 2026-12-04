@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseYouTubeId, youTubeEmbedUrl, youTubeCommand, youTubePlayerState } from '@/lib/youtube'
+import { parseYouTubeId, parseYouTubeStart, youTubeEmbedUrl, youTubeCommand, youTubePlayerState } from '@/lib/youtube'
 
 const ID = 'vBDP--QD_Og'
 
@@ -51,6 +51,51 @@ describe('youTubeEmbedUrl', () => {
     expect(youTubeEmbedUrl(ID, { autoplay: true })).toBe(
       `https://www.youtube-nocookie.com/embed/${ID}?mute=1&loop=1&playlist=${ID}&playsinline=1&enablejsapi=1`,
     )
+  })
+})
+
+describe('youTubeEmbedUrl start', () => {
+  it('adds start, alone or with autoplay', () => {
+    expect(youTubeEmbedUrl(ID, { start: 500 })).toBe(`https://www.youtube-nocookie.com/embed/${ID}?start=500`)
+    expect(youTubeEmbedUrl(ID, { autoplay: true, start: 500 })).toBe(
+      `https://www.youtube-nocookie.com/embed/${ID}?mute=1&loop=1&playlist=${ID}&playsinline=1&enablejsapi=1&start=500`,
+    )
+  })
+  it('ignores null, zero, negative and fractional starts', () => {
+    for (const start of [null, undefined, 0, -5, 1.5, NaN]) {
+      expect(youTubeEmbedUrl(ID, { start })).toBe(`https://www.youtube-nocookie.com/embed/${ID}`)
+    }
+  })
+})
+
+describe('parseYouTubeStart', () => {
+  const W = `https://www.youtube.com/watch?v=${ID}`
+  it.each([
+    [`${W}&t=500`, 500],
+    [`${W}&t=500s`, 500],
+    [`${W}&t=8m20s`, 500],
+    [`${W}&t=1h2m3s`, 3723],
+    [`${W}&t=2m`, 120],
+    [`${W}&t=1h`, 3600],
+    [`${W}&start=500`, 500],
+    [`https://www.youtube.com/watch?t=500&v=${ID}`, 500],
+    [`https://youtu.be/${ID}?t=500`, 500],
+    [`https://youtu.be/${ID}?t=8m20s`, 500],
+    [`${W}#t=500`, 500],
+    [`${W}#t=1m5s`, 65],
+    [`https://www.youtube.com/embed/${ID}?start=42`, 42],
+  ])('%s -> %s', (url, expected) => {
+    expect(parseYouTubeStart(url)).toBe(expected)
+  })
+  it.each([W, `${W}&t=0`, `${W}&t=0s`, `${W}&t=`, `${W}&t=abc`, `${W}&t=-5`, `${W}&t=1.5`, `${W}&t=5x`, `${W}&t=99999999999999999999`, 'nope', ''])(
+    'ignores %s',
+    (url) => {
+      expect(parseYouTubeStart(url)).toBeNull()
+    },
+  )
+  it('ignores non-strings', () => {
+    expect(parseYouTubeStart(undefined)).toBeNull()
+    expect(parseYouTubeStart(5)).toBeNull()
   })
 })
 
