@@ -77,3 +77,52 @@ export function withHeadingIds<T>(body: readonly T[]): T[] {
     return { ...block, headingId: toc[next++].id } as T
   })
 }
+
+/** Entry id of the "TL;DR" item: it scrolls to the very top of the page instead of to an element. */
+export const TLDR_ID = 'tldr'
+
+export type ContentsItem = TocItem & {
+  /** `top`: the TL;DR entry (page top). `intro`: the text before the first heading. Absent for headings. */
+  kind?: 'top' | 'intro'
+}
+
+/** A body that starts with a heading has no introduction to jump to. */
+function hasIntro(body: readonly unknown[] | null | undefined): boolean {
+  const first = (body ?? [])[0] as Block | undefined
+  if (!first) return false
+  return !(headingLevel(first) && headingText(first))
+}
+
+/** The anchor id of the introduction: "introduction", or the next free name when a heading already uses it. */
+export function introductionId(body: readonly unknown[] | null | undefined): string {
+  const used = new Set<string>([...RESERVED_IDS, TLDR_ID, ...buildToc(body).map((t) => t.id)])
+  let id = 'introduction'
+  for (let n = 2; used.has(id); n++) id = `introduction-${n}`
+  return id
+}
+
+/**
+ * The reader's contents list: "TL;DR" first when the post has one (it goes to
+ * the top of the page), then "Introduction" (the text before the first
+ * heading), then the headings. Like before, a post needs two headings to get a
+ * list at all, since a list needs something to choose between.
+ */
+export function buildContents(body: readonly unknown[] | null | undefined, opts: { tldr?: boolean } = {}): ContentsItem[] {
+  const headings = buildToc(body)
+  if (headings.length < 2) return []
+  const items: ContentsItem[] = []
+  if (opts.tldr) items.push({ id: TLDR_ID, text: 'TL;DR', level: 2, kind: 'top' })
+  if (hasIntro(body)) items.push({ id: introductionId(body), text: 'Introduction', level: 2, kind: 'intro' })
+  return [...items, ...headings]
+}
+
+/**
+ * The body with an invisible anchor block in front, for the "Introduction"
+ * entry to jump to (the same scroll offset as the headings). A body that starts
+ * with a heading is returned as it is.
+ */
+export function withIntroAnchor<T>(body: readonly T[]): (T | { _type: 'introAnchor'; _key: string; id: string })[] {
+  if (!hasIntro(body)) return [...body]
+  const id = introductionId(body)
+  return [{ _type: 'introAnchor', _key: id, id }, ...body]
+}

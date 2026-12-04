@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildToc, headingText, slugifyHeading, withHeadingIds } from '@/lib/blog-toc'
+import { buildContents, buildToc, headingText, introductionId, slugifyHeading, withHeadingIds, withIntroAnchor } from '@/lib/blog-toc'
 
 const block = (style: string, text: string, key = text) => ({
   _type: 'block',
@@ -63,5 +63,58 @@ describe('withHeadingIds', () => {
     expect(out.map((b) => b.headingId)).toEqual([undefined, 'same', 'same-2', undefined])
     expect(out[0]).toBe(body[0])
     expect(buildToc(body).map((t) => t.id)).toEqual(['same', 'same-2'])
+  })
+})
+
+describe('buildContents', () => {
+  const body = [block('normal', 'Opening'), block('h2', 'First'), block('h3', 'Detail'), block('h2', 'Second')]
+
+  it('starts with TL;DR (top of page) and Introduction when the post has a TL;DR', () => {
+    expect(buildContents(body, { tldr: true })).toEqual([
+      { id: 'tldr', text: 'TL;DR', level: 2, kind: 'top' },
+      { id: 'introduction', text: 'Introduction', level: 2, kind: 'intro' },
+      { id: 'first', text: 'First', level: 2 },
+      { id: 'detail', text: 'Detail', level: 3 },
+      { id: 'second', text: 'Second', level: 2 },
+    ])
+  })
+
+  it('has no TL;DR entry without a TL;DR, but still an Introduction', () => {
+    expect(buildContents(body).map((i) => i.text)).toEqual(['Introduction', 'First', 'Detail', 'Second'])
+    expect(buildContents(body, { tldr: false })[0].kind).toBe('intro')
+  })
+
+  it('has no Introduction when the body opens with a heading', () => {
+    const items = buildContents([block('h2', 'First'), block('normal', 'x'), block('h2', 'Second')], { tldr: true })
+    expect(items.map((i) => i.text)).toEqual(['TL;DR', 'First', 'Second'])
+  })
+
+  it('needs two headings for a list, TL;DR or not', () => {
+    expect(buildContents([block('normal', 'a'), block('h2', 'Only')], { tldr: true })).toEqual([])
+    expect(buildContents(null, { tldr: true })).toEqual([])
+  })
+
+  it('never reuses an id a heading already has', () => {
+    const clash = [block('normal', 'a'), block('h2', 'Introduction'), block('h2', 'TL;DR')]
+    const items = buildContents(clash, { tldr: true })
+    expect(introductionId(clash)).toBe('introduction-2')
+    expect(items.map((i) => i.id)).toEqual(['tldr', 'introduction-2', 'introduction', 'tl-dr'])
+    expect(new Set(items.map((i) => i.id)).size).toBe(items.length)
+  })
+})
+
+describe('withIntroAnchor', () => {
+  it('puts the anchor the Introduction entry points at in front of the first block', () => {
+    const body = [block('normal', 'a'), block('h2', 'One'), block('h2', 'Two')]
+    const out = withIntroAnchor(body)
+    expect(out[0]).toEqual({ _type: 'introAnchor', _key: 'introduction', id: 'introduction' })
+    expect(out.slice(1)).toEqual(body)
+    expect(buildContents(body)[0].id).toBe((out[0] as { id: string }).id)
+  })
+
+  it('leaves a body that opens with a heading, or an empty body, alone', () => {
+    const body = [block('h2', 'One'), block('h2', 'Two')]
+    expect(withIntroAnchor(body)).toEqual(body)
+    expect(withIntroAnchor([])).toEqual([])
   })
 })

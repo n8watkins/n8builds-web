@@ -2,17 +2,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { FiChevronDown } from 'react-icons/fi'
-import type { TocItem } from '@/lib/blog-toc'
+import type { ContentsItem } from '@/lib/blog-toc'
 
 /**
  * The heading the reader is in: the last one whose top has passed the
  * activation line (40% down the window), or the last one at the very end of
- * the page, where a short final section never reaches the line.
+ * the page, where a short final section never reaches the line. Before any has
+ * passed the line (the top of the page) it is the first entry: "TL;DR", which has
+ * no element of its own, or "Introduction".
  */
 function currentHeading(ids: string[]): string | null {
   const line = window.innerHeight * 0.4
   const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
-  let found: string | null = null
+  let found: string | null = ids[0] ?? null
   for (const id of ids) {
     const el = document.getElementById(id)
     if (!el) continue
@@ -31,7 +33,7 @@ function currentHeading(ids: string[]): string | null {
  * scroll event covers a jump that crossed no band. A click locks the
  * highlight on the clicked entry until its smooth scroll ends.
  */
-function useActiveHeading(items: TocItem[]) {
+function useActiveHeading(items: ContentsItem[]) {
   const ids = useMemo(() => items.map((i) => i.id), [items])
   const [active, setActive] = useState<string | null>(null)
   const lock = useRef<{ cancel: () => void } | null>(null)
@@ -88,7 +90,17 @@ function useActiveHeading(items: TocItem[]) {
 }
 
 /** Jump to a section: smooth unless the reader prefers less motion, link in the address bar, focus moved there. */
-function jumpTo(id: string) {
+function jumpTo(id: string, top = false) {
+  if (top) {
+    // The "TL;DR" entry: the very top of the page, with no hash, focus on the title.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    const title = document.getElementById('post-title')
+    title?.setAttribute('tabindex', '-1')
+    title?.focus({ preventScroll: true })
+    return
+  }
   const el = document.getElementById(id)
   if (!el) return
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -103,9 +115,9 @@ function Entries({
   active,
   onPick,
 }: {
-  items: TocItem[]
+  items: ContentsItem[]
   active: string | null
-  onPick: (id: string) => void
+  onPick: (item: ContentsItem) => void
 }) {
   return (
     <ol className="m-0 list-none space-y-0.5 p-0">
@@ -114,11 +126,11 @@ function Entries({
         return (
           <li key={item.id}>
             <a
-              href={`#${item.id}`}
+              href={item.kind === 'top' ? '#' : `#${item.id}`}
               aria-current={current ? 'location' : undefined}
               onClick={(e) => {
                 e.preventDefault()
-                onPick(item.id)
+                onPick(item)
               }}
               data-toc-id={item.id}
               className={`block rounded-md py-1.5 pr-2 text-sm leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
@@ -140,7 +152,7 @@ function Entries({
  * itself when taller than the window. `inline` is the phone's closed-by-default
  * disclosure under the post header.
  */
-export default function TocNav({ items, variant }: { items: TocItem[]; variant: 'rail' | 'inline' }) {
+export default function TocNav({ items, variant }: { items: ContentsItem[]; variant: 'rail' | 'inline' }) {
   const { active, hold } = useActiveHeading(items)
   const listRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -156,11 +168,11 @@ export default function TocNav({ items, variant }: { items: TocItem[]; variant: 
     else if (top + link.offsetHeight > box.scrollTop + box.clientHeight - 8) box.scrollTop = top + link.offsetHeight - box.clientHeight + 8
   }, [active, variant])
 
-  const go = (id: string) => {
-    hold(id)
+  const go = (item: ContentsItem) => {
+    hold(item.id)
     // Closing the phone list shifts the page, so let that land before scrolling.
     flushSync(() => setOpen(false))
-    jumpTo(id)
+    jumpTo(item.id, item.kind === 'top')
   }
 
   if (items.length === 0) return null
