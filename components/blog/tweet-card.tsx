@@ -1,5 +1,14 @@
 import { getTweet, type MediaDetails, type QuotedTweet, type Tweet } from 'react-tweet/api'
-import { formatCount, formatDuration, formatPostDate, formatShortDate, isTruncated, tweetSegments } from '@/lib/tweet-text'
+import { TweetVideo } from '@/components/blog/tweet-video'
+import { autoplayVideoSrc } from '@/lib/tweet-video'
+import {
+  formatCount,
+  formatDuration,
+  formatPostDate,
+  formatShortDate,
+  isTruncated,
+  tweetSegments,
+} from '@/lib/tweet-text'
 
 type Data = Tweet
 
@@ -18,7 +27,12 @@ const BORDER = 'border-[#2f3336]'
 function TweetLink({ url, caption }: { url: string; caption: string }) {
   return (
     <p className="my-7 rounded-xl border border-white/8 bg-white/2 px-4 py-3 text-sm">
-      <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-400 underline underline-offset-4 hover:text-blue-300">
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-blue-400 underline underline-offset-4 hover:text-blue-300"
+      >
         {caption || 'View this post on X'}
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
@@ -71,23 +85,49 @@ function Badges({ user, size }: { user: User; size: 'md' | 'sm' }) {
   return (
     <>
       {verified && (
-        <Icon d={VERIFIED} className={`${px} shrink-0 ${gold ? 'text-[#e2b719]' : 'text-[#1d9bf0]'}`} />
+        <Icon
+          d={VERIFIED}
+          className={`${px} shrink-0 ${gold ? 'text-[#e2b719]' : 'text-[#1d9bf0]'}`}
+        />
       )}
       {affiliate && (
         // eslint-disable-next-line @next/next/no-img-element -- X's CDN image
-        <img src={affiliate} alt="" width={16} height={16} loading="lazy" className="size-4 shrink-0 rounded-[3px]" />
+        <img
+          src={affiliate}
+          alt=""
+          width={16}
+          height={16}
+          loading="lazy"
+          className="size-4 shrink-0 rounded-[3px]"
+        />
       )}
       {verified && <span className="sr-only">Verified account</span>}
     </>
   )
 }
 
-function PostText({ tweet, quotedId, size = 'card' }: { tweet: Tweet | QuotedTweet; quotedId?: string; size?: 'card' | 'comment' }) {
-  const segments = tweetSegments(tweet.text, tweet.display_text_range, tweet.entities, quotedId, isTruncated(tweet))
+function PostText({
+  tweet,
+  quotedId,
+  size = 'card',
+}: {
+  tweet: Tweet | QuotedTweet
+  quotedId?: string
+  size?: 'card' | 'comment'
+}) {
+  const segments = tweetSegments(
+    tweet.text,
+    tweet.display_text_range,
+    tweet.entities,
+    quotedId,
+    isTruncated(tweet)
+  )
   if (!segments.length) return null
   // Mentions and links are styled, not anchors: the whole card is one link to the post.
   return (
-    <p className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${size === 'comment' ? 'text-[15px] leading-[1.4]' : ''}`}>
+    <p
+      className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${size === 'comment' ? 'text-[15px] leading-[1.4]' : ''}`}
+    >
       {segments.map((s, i) =>
         s.link ? (
           <span key={i} className="text-[#1d9bf0]">
@@ -95,26 +135,49 @@ function PostText({ tweet, quotedId, size = 'card' }: { tweet: Tweet | QuotedTwe
           </span>
         ) : (
           s.text
-        ),
+        )
       )}
     </p>
   )
 }
 
-const durationOf = (m: MediaDetails) => ('video_info' in m ? (m.video_info as { duration_millis?: number }).duration_millis : undefined)
+const durationOf = (m: MediaDetails) =>
+  'video_info' in m ? (m.video_info as { duration_millis?: number }).duration_millis : undefined
 
-/** Photos, and a video or GIF as its poster with a small pill bottom left. It all links to the post. */
-function Media({ items, className = '' }: { items: MediaDetails[]; className?: string }) {
+/**
+ * Photos, and a video or GIF as its poster with a small pill bottom left. It all links to the post.
+ * With `autoplaySrc` (a lone video or GIF, see autoplayVideoSrc) it is a muted looping video instead.
+ */
+function Media({
+  items,
+  className = '',
+  autoplaySrc = null,
+}: {
+  items: MediaDetails[]
+  className?: string
+  autoplaySrc?: string | null
+}) {
   if (!items.length) return null
   const single = items.length === 1
   return (
     <div className={`${single ? '' : 'grid grid-cols-2 gap-0.5'} overflow-hidden ${className}`}>
       {items.slice(0, 4).map((m) => {
-        const ratio = single ? Math.min(2.4, Math.max(0.8, m.original_info.width / m.original_info.height)) : 4 / 3
+        const ratio = single
+          ? Math.min(2.4, Math.max(0.8, m.original_info.width / m.original_info.height))
+          : 4 / 3
         const duration = durationOf(m)
-        const pill = m.type === 'animated_gif' ? 'GIF' : m.type === 'video' && duration ? formatDuration(duration) : null
+        const pill =
+          m.type === 'animated_gif'
+            ? 'GIF'
+            : m.type === 'video' && duration
+              ? formatDuration(duration)
+              : null
         return (
-          <div key={m.media_url_https} className="relative bg-[#16181c]" style={{ aspectRatio: String(ratio) }}>
+          <div
+            key={m.media_url_https}
+            className="relative bg-[#16181c]"
+            style={{ aspectRatio: String(ratio) }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element -- X's CDN image, allowed by the CSP, not Next's optimizer */}
             <img
               src={m.media_url_https}
@@ -124,10 +187,20 @@ function Media({ items, className = '' }: { items: MediaDetails[]; className?: s
               loading="lazy"
               className="absolute inset-0 size-full object-cover"
             />
-            {pill && (
-              <span className="absolute bottom-3 left-3 rounded bg-black/75 px-1.5 py-0.5 text-[13px] leading-4 font-bold text-white">
-                {pill}
-              </span>
+            {autoplaySrc ? (
+              <TweetVideo
+                src={autoplaySrc}
+                poster={m.media_url_https}
+                width={m.original_info.width}
+                height={m.original_info.height}
+                label={`Video from the post${m.type === 'animated_gif' ? ' (animated GIF)' : ''}`}
+              />
+            ) : (
+              pill && (
+                <span className="absolute bottom-3 left-3 rounded bg-black/75 px-1.5 py-0.5 text-[13px] leading-4 font-bold text-white">
+                  {pill}
+                </span>
+              )
             )}
           </div>
         )
@@ -144,7 +217,9 @@ function QuotedPost({ quote, hideMedia }: { quote: QuotedTweet; hideMedia: boole
       <div className="p-3">
         <div className="flex items-center gap-1.5 text-[15px] leading-5">
           <Avatar user={quote.user} size="sm" />
-          <span className="max-w-[60%] flex-none truncate font-bold text-[#e7e9ea]">{quote.user.name}</span>
+          <span className="max-w-[60%] flex-none truncate font-bold text-[#e7e9ea]">
+            {quote.user.name}
+          </span>
           <Badges user={quote.user} size="sm" />
           <span className="min-w-0 truncate text-[#71767b]">
             @{quote.user.screen_name}
@@ -160,9 +235,21 @@ function QuotedPost({ quote, hideMedia }: { quote: QuotedTweet; hideMedia: boole
   )
 }
 
-function Stat({ d, count, label, hover = '' }: { d: string; count: number; label: string; hover?: string }) {
+function Stat({
+  d,
+  count,
+  label,
+  hover = '',
+}: {
+  d: string
+  count: number
+  label: string
+  hover?: string
+}) {
   return (
-    <span className={`flex items-center gap-2 text-[13px] text-[#71767b] transition-colors ${hover}`}>
+    <span
+      className={`flex items-center gap-2 text-[13px] text-[#71767b] transition-colors ${hover}`}
+    >
       <Icon d={d} className="size-[18.75px]" />
       <span aria-hidden="true">{formatCount(count)}</span>
       <span className="sr-only">
@@ -178,19 +265,26 @@ export function TweetCardView({
   url,
   caption,
   hideMedia = false,
+  autoplay = false,
 }: {
   tweet: Data | null
   url: string
   caption: string
   hideMedia?: boolean
+  autoplay?: boolean
 }) {
   if (!tweet) return <TweetLink url={url} caption={caption} />
   const media = hideMedia ? [] : (tweet.mediaDetails ?? [])
+  const autoplaySrc = autoplayVideoSrc({ autoplay, hideMedia, media })
   const date = formatPostDate(tweet.created_at)
   // Only what the syndication payload really has: replies and likes. No reposts,
   // bookmarks or views are shown, because the endpoint does not return them for a post.
-  const replies = typeof tweet.conversation_count === 'number' && tweet.conversation_count > 0 ? tweet.conversation_count : 0
-  const likes = typeof tweet.favorite_count === 'number' && tweet.favorite_count > 0 ? tweet.favorite_count : 0
+  const replies =
+    typeof tweet.conversation_count === 'number' && tweet.conversation_count > 0
+      ? tweet.conversation_count
+      : 0
+  const likes =
+    typeof tweet.favorite_count === 'number' && tweet.favorite_count > 0 ? tweet.favorite_count : 0
   return (
     <figure className="post-tweet my-7">
       <article
@@ -198,9 +292,15 @@ export function TweetCardView({
         style={{ fontFamily: FONT }}
       >
         {/* One link covers the whole card; the text inside is not nested links. */}
-        <a href={url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 rounded-2xl focus:outline-none">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute inset-0 z-10 rounded-2xl focus:outline-none"
+        >
           <span className="sr-only">
-            View the post by {tweet.user.name} (@{tweet.user.screen_name}) on X<span> (opens in a new tab)</span>
+            View the post by {tweet.user.name} (@{tweet.user.screen_name}) on X
+            <span> (opens in a new tab)</span>
           </span>
         </a>
         <header className="flex items-start gap-3">
@@ -217,7 +317,13 @@ export function TweetCardView({
         <div className="mt-3">
           <PostText tweet={tweet} quotedId={tweet.quoted_tweet?.id_str} />
         </div>
-        {media.length > 0 && <Media items={media} className={`mt-3 rounded-2xl border ${BORDER}`} />}
+        {media.length > 0 && (
+          <Media
+            items={media}
+            autoplaySrc={autoplaySrc}
+            className={`mt-3 rounded-2xl border ${BORDER}`}
+          />
+        )}
         {tweet.quoted_tweet && <QuotedPost quote={tweet.quoted_tweet} hideMedia={hideMedia} />}
         {date && <div className="mt-3 text-[15px] leading-5 text-[#71767b]">{date}</div>}
         {(replies > 0 || likes > 0) && (
@@ -227,27 +333,49 @@ export function TweetCardView({
           </div>
         )}
       </article>
-      {caption && <figcaption className="px-1 pt-2 text-center text-xs text-slate-450">{caption}</figcaption>}
+      {caption && (
+        <figcaption className="px-1 pt-2 text-center text-xs text-slate-450">{caption}</figcaption>
+      )}
     </figure>
   )
 }
 
-const likeCount = (tweet: Data) => (typeof tweet.favorite_count === 'number' && tweet.favorite_count > 0 ? tweet.favorite_count : 0)
-const replyCount = (tweet: Data) => (typeof tweet.conversation_count === 'number' && tweet.conversation_count > 0 ? tweet.conversation_count : 0)
+const likeCount = (tweet: Data) =>
+  typeof tweet.favorite_count === 'number' && tweet.favorite_count > 0 ? tweet.favorite_count : 0
+const replyCount = (tweet: Data) =>
+  typeof tweet.conversation_count === 'number' && tweet.conversation_count > 0
+    ? tweet.conversation_count
+    : 0
 
 /**
  * A post shown as a comment on what is above it: the author's avatar, name, badge,
  * handle and own words, with likes and replies. No quoted post, no media, no date,
  * no caption. A line under the avatar joins it to the next comment of the thread.
  */
-function CommentRow({ tweet, url, connect, joined }: { tweet: Data; url: string; connect: boolean; joined: boolean }) {
+function CommentRow({
+  tweet,
+  url,
+  connect,
+  joined,
+}: {
+  tweet: Data
+  url: string
+  connect: boolean
+  joined: boolean
+}) {
   const replies = replyCount(tweet)
   const likes = likeCount(tweet)
   return (
     <article className="group/comment relative flex gap-3 px-4 pt-3 pb-3 text-[#e7e9ea] transition-colors duration-200 focus-within:bg-white/[0.04] focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[#1d9bf0] hover:bg-white/[0.03]">
-      <a href={url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 focus:outline-none">
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute inset-0 z-10 focus:outline-none"
+      >
         <span className="sr-only">
-          View the comment by {tweet.user.name} (@{tweet.user.screen_name}) on X<span> (opens in a new tab)</span>
+          View the comment by {tweet.user.name} (@{tweet.user.screen_name}) on X
+          <span> (opens in a new tab)</span>
         </span>
       </a>
       <div className="relative flex flex-col items-center">
@@ -260,15 +388,32 @@ function CommentRow({ tweet, url, connect, joined }: { tweet: Data; url: string;
           <span className="min-w-0 truncate font-bold">{tweet.user.name}</span>
           <Badges user={tweet.user} size="sm" />
           <span className="min-w-0 truncate text-[#71767b]">@{tweet.user.screen_name}</span>
-          <Icon d={X_LOGO} className="ml-auto size-4 shrink-0 text-[#71767b] transition-colors group-hover/comment:text-[#e7e9ea]" />
+          <Icon
+            d={X_LOGO}
+            className="ml-auto size-4 shrink-0 text-[#71767b] transition-colors group-hover/comment:text-[#e7e9ea]"
+          />
         </div>
         <div className="mt-0.5">
           <PostText tweet={tweet} quotedId={tweet.quoted_tweet?.id_str} size="comment" />
         </div>
         {(replies > 0 || likes > 0) && (
           <div className="mt-2 flex gap-5">
-            {replies > 0 && <Stat d={REPLY} count={replies} label="replies" hover="group-hover/comment:text-[#1d9bf0]" />}
-            {likes > 0 && <Stat d={LIKE} count={likes} label="likes" hover="group-hover/comment:text-[#f91880]" />}
+            {replies > 0 && (
+              <Stat
+                d={REPLY}
+                count={replies}
+                label="replies"
+                hover="group-hover/comment:text-[#1d9bf0]"
+              />
+            )}
+            {likes > 0 && (
+              <Stat
+                d={LIKE}
+                count={likes}
+                label="likes"
+                hover="group-hover/comment:text-[#f91880]"
+              />
+            )}
           </div>
         )}
       </div>
@@ -280,9 +425,13 @@ function CommentRow({ tweet, url, connect, joined }: { tweet: Data; url: string;
 function CommentLink({ url }: { url: string }) {
   return (
     <p className="px-4 py-3 text-sm">
-      <a href={url} target="_blank" rel="noopener noreferrer" className="text-[#1d9bf0] underline underline-offset-4 hover:text-[#6cc4f7]">
-        View this post on X
-        <span className="sr-only"> (opens in a new tab)</span>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[#1d9bf0] underline underline-offset-4 hover:text-[#6cc4f7]"
+      >
+        View this post on X<span className="sr-only"> (opens in a new tab)</span>
       </a>
     </p>
   )
@@ -300,14 +449,27 @@ export function TweetThreadView({ items }: { items: { tweet: Data | null; url: s
       className="post-tweet post-tweet-thread my-7 overflow-hidden rounded-2xl border border-[#2f3336] bg-black"
       style={{ fontFamily: FONT }}
     >
-      <div aria-hidden="true" className="h-px bg-gradient-to-r from-cyan-400/50 via-[#1d9bf0]/40 to-transparent" />
+      <div
+        aria-hidden="true"
+        className="h-px bg-gradient-to-r from-cyan-400/50 via-[#1d9bf0]/40 to-transparent"
+      />
       <p className="flex items-center gap-1.5 px-4 pt-3 pb-1 text-xs font-semibold tracking-wide text-[#71767b] uppercase">
         <Icon d={X_LOGO} className="size-3" />
         Comments from X
       </p>
       <div>
         {items.map(({ tweet, url }, i) =>
-          tweet ? <CommentRow key={url} tweet={tweet} url={url} connect={i < items.length - 1} joined={i > 0} /> : <CommentLink key={url} url={url} />,
+          tweet ? (
+            <CommentRow
+              key={url}
+              tweet={tweet}
+              url={url}
+              connect={i < items.length - 1}
+              joined={i > 0}
+            />
+          ) : (
+            <CommentLink key={url} url={url} />
+          )
         )}
       </div>
     </section>
@@ -316,7 +478,12 @@ export function TweetThreadView({ items }: { items: { tweet: Data | null; url: s
 
 const fetchPost = async (id: string): Promise<Data | null> => {
   try {
-    return (await getTweet(id, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { 'User-Agent': USER_AGENT } })) ?? null
+    return (
+      (await getTweet(id, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        headers: { 'User-Agent': USER_AGENT },
+      })) ?? null
+    )
   } catch (error) {
     console.error('tweet fetch failed', id, error instanceof Error ? error.message : error)
     return null
@@ -325,7 +492,9 @@ const fetchPost = async (id: string): Promise<Data | null> => {
 
 /** Consecutive `comment` posts, fetched together and drawn as one thread. */
 export async function TweetThread({ posts }: { posts: { id: string; url: string }[] }) {
-  const items = await Promise.all(posts.map(async (p) => ({ tweet: await fetchPost(p.id), url: p.url })))
+  const items = await Promise.all(
+    posts.map(async (p) => ({ tweet: await fetchPost(p.id), url: p.url }))
+  )
   return <TweetThreadView items={items} />
 }
 
@@ -339,12 +508,22 @@ export async function TweetCard({
   url,
   caption,
   hideMedia = false,
+  autoplay = false,
 }: {
   id: string
   url: string
   caption: string
   hideMedia?: boolean
+  autoplay?: boolean
 }) {
   const tweet = await fetchPost(id)
-  return <TweetCardView tweet={tweet} url={url} caption={caption} hideMedia={hideMedia} />
+  return (
+    <TweetCardView
+      tweet={tweet}
+      url={url}
+      caption={caption}
+      hideMedia={hideMedia}
+      autoplay={autoplay}
+    />
+  )
 }

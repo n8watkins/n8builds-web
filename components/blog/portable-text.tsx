@@ -139,6 +139,7 @@ const components = {
           url={post.url}
           caption={value?.caption?.trim?.() ?? ''}
           hideMedia={value?.hideMedia === true}
+          autoplay={value?.autoplay === true}
         />
       )
     },
