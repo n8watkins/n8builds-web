@@ -276,25 +276,38 @@ test('a YouTube block and an X post are 550px and centered from 640px, full colu
   expect(tweet.width).toBeGreaterThan(390 - 60)
 })
 
+/**
+ * A fixed sample of ordinary English prose, so the line length is a property of the layout
+ * and the font, not of whichever post is newest. Measured in the body paragraph's own font,
+ * it is long enough to average out to a typical character width.
+ */
+const REFERENCE_PROSE =
+  'The quick way to judge a column of text is to count how many letters fit on one line. ' +
+  'When the line is too short, the eye jumps back too often and the sentences feel chopped up. ' +
+  'When the line is too long, the reader loses their place on the way back to the start of the next one. ' +
+  'Most people read comfortably somewhere between sixty and eighty characters, which is why a good page ' +
+  'keeps its body text in a narrow column even on a very wide screen, and lets the margins do the rest. ' +
+  'Numbers, commas and the occasional capital letter all change the average a little, so a sample this ' +
+  'long is needed before the result stops depending on which words happen to be in it.'
+
 test('the post body text is 16px below 1280px, 18px from 1280px and 20px from 1920px, with a readable line', async ({ page, request }) => {
   const [slug] = await postSlugs(request)
   const measure = async (width: number) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto(`/blog/${slug}`)
-    // The longest body paragraph: its font size, and how many characters of it fit on a line.
-    return page.locator('#post-article p.mb-5.leading-relaxed').evaluateAll((els) => {
-      const el = els.reduce((a, b) => ((b.textContent ?? '').length > (a.textContent ?? '').length ? b : a))
+    // A body paragraph's font size and line height, and how many characters of the reference
+    // prose fit in its column (the column width over the sample's average character width).
+    return page.locator('#post-article p.mb-5.leading-relaxed').first().evaluate((el, sample) => {
       const s = getComputedStyle(el)
       const ctx = document.createElement('canvas').getContext('2d')!
       ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`
-      const text = el.textContent ?? ''
-      const average = ctx.measureText(text).width / text.length
+      const average = ctx.measureText(sample).width / sample.length
       return {
         fontSize: s.fontSize,
         lineHeight: parseFloat(s.lineHeight) / parseFloat(s.fontSize),
         charsPerLine: el.getBoundingClientRect().width / average,
       }
-    })
+    }, REFERENCE_PROSE)
   }
   for (const [width, size] of [[1024, '16px'], [1280, '18px'], [1600, '18px'], [1920, '20px'], [2560, '20px']] as const) {
     const m = await measure(width)
