@@ -82,16 +82,16 @@ export default function ShareBar({ title, url }: { title: string; url: string })
     window.setTimeout(() => setMarkdown('idle'), 2500)
   }
 
-  // Two columns on a phone (five buttons in a flowing row end ragged), a row from 640px.
+  // Two columns on a phone (five buttons in a flowing row end ragged), a row from 768px, the heading on its own line.
   const button =
-    'inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl sm:w-auto border border-white/10 bg-white/4 px-4 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/[0.07] hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400'
+    'inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl md:w-auto border border-white/10 bg-white/4 px-4 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/40 hover:bg-white/[0.07] hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400'
 
   return (
     <section
       aria-label="Share this note"
-      className="mt-14 grid grid-cols-2 items-center gap-3 border-t border-white/8 pt-8 sm:flex sm:flex-wrap"
+      className="mt-14 grid grid-cols-2 items-center gap-3 border-t border-white/8 pt-8 md:flex md:flex-wrap"
     >
-      <p className="col-span-2 text-sm font-bold uppercase tracking-widest text-slate-450 sm:mr-2 sm:w-auto">Share this note</p>
+      <p className="col-span-2 text-sm font-bold uppercase tracking-widest text-slate-450 md:w-full">Share this note</p>
       <a href={xShareUrl(title, url)} target="_blank" rel="noopener noreferrer" className={button}>
         <FaXTwitter className="h-4 w-4" />
         Share on X
@@ -114,7 +114,7 @@ export default function ShareBar({ title, url }: { title: string; url: string })
         type="button"
         onClick={copyAsMarkdown}
         disabled={!hydrated || markdown === 'busy'}
-        className={`${button} col-span-2 disabled:cursor-wait`}
+        className={`${button} col-span-2 md:col-span-1 disabled:cursor-wait`}
       >
         {markdown === 'copied' ? <FiCheck className="h-4 w-4 text-emerald-400" /> : <FiFileText className="h-4 w-4" />}
         <span aria-live="polite">
