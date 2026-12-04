@@ -66,11 +66,12 @@ describe('tagsForPayload', () => {
 })
 
 describe('pathsForPayload', () => {
-  it('warms the post, its card, the index, the homepage, the feed and the sitemap for a post', () => {
+  it('warms the post, its card, its Markdown copy, the index, the homepage, the feed and the sitemap for a post', () => {
     expect(pathsForPayload({ _type: 'post', slug: 'hello-world' })).toEqual([
       '/blog',
       '/blog/hello-world',
       '/blog/hello-world/og.png',
+      '/blog/hello-world/markdown',
       '/',
       '/blog/rss.xml',
       '/sitemap.xml',
