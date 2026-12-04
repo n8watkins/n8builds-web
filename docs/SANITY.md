@@ -122,7 +122,7 @@ If that fetch fails, the route falls back to the normal generated card.
 
 ## X posts in a post
 
-A post body can hold an "X post" block (`_type` `tweet`, fields `url`, `caption` and `hideMedia`), added in the Studio next to text, images and videos.
+A post body can hold an "X post" block (`_type` `tweet`, fields `url`, `caption`, `hideMedia` and `autoplay`), added in the Studio next to text, images and videos.
 The site reads the post id from an x.com or twitter.com status link (`lib/tweet.ts`) and renders the card on the server (`components/blog/tweet-card.tsx`), with no X script on the page.
 Only the data comes from `react-tweet/api` (`getTweet`); the card markup is our own and copies how a post looks on x.com today: black card, avatar, name with the verified badge, handle, the X logo, the text, a quoted post in a bordered box, the date and a stats row.
 The card is black in both site themes, and the whole card links to the post on X in a new tab.
@@ -132,6 +132,11 @@ The stats row shows only what the endpoint returns, which is replies and likes; 
 The date has no clock time, because the server does not know the reader's time zone.
 "Hide photos and video" (`hideMedia`, off by default) shows only the text of the post and of the quoted post.
 With it off, photos show, and a video shows as its poster with a duration pill; it does not play on the page and links to X.
+"Autoplay video, muted and looping" (`autoplay`, off by default) turns a lone video or GIF in the post (not the quoted post, not a grid of several items) into a real `<video>` (`components/blog/tweet-video.tsx`): muted, looping, inline, poster kept, `preload="metadata"`.
+It plays only while at least half of it is in view and pauses when it leaves (the same rule as the YouTube block), and never plays under `prefers-reduced-motion` (the poster stays).
+It has the browser's controls so the reader can unmute or pause, and tapping it does not open the post; the rest of the card still links to X.
+The file is the MP4 rendition with the highest bitrate at or under 2 Mbps, else the lightest one (`pickVideoVariant` in `lib/tweet-video.ts`); X usually offers about 0.26, 0.83 and 2.18 Mbps, so the pick is usually the 0.83 Mbps one, roughly 100 KB per second of video.
+With "Hide photos and video" on, or no video in the post, the card is as before.
 A link that is not a post renders nothing.
 "Show as" (`variant`, `card` by default) can be `comment`, for a post cited as a reaction to the block above it.
 A comment shows only the author's avatar, name, verified badge, handle and own words, with likes and replies, and one small X mark.
@@ -141,7 +146,7 @@ X's public data cuts long posts off mid-sentence and flags them with `note_tweet
 A post that cannot be loaded (deleted, protected, endpoint down or slow) shows a plain link to it, using the caption as the link text.
 The feed (`/blog/rss.xml`) shows the block as a plain link to the post.
 The Content Security Policy allows only what the card needs: images from `pbs.twimg.com` (avatars, photos, video posters) (`X_MEDIA` in `lib/security/headers.mjs`).
-No video is loaded from X, so `media-src` stays `'self'`.
+Video is allowed only from `video.twimg.com`, in `media-src` alone and used only when "Autoplay video" is on (`X_MEDIA.video`).
 
 ## Draft previews
 

@@ -10,8 +10,8 @@ import { TweetCard } from '@/components/blog/tweet-card'
 
 const ID = '2125508105262043195'
 const URL_ = `https://x.com/levelsio/status/${ID}`
-const html = async (props: { caption?: string; hideMedia?: boolean } = {}) =>
-  renderToStaticMarkup(await TweetCard({ id: ID, url: URL_, caption: props.caption ?? '', hideMedia: props.hideMedia }))
+const html = async (props: { caption?: string; hideMedia?: boolean; autoplay?: boolean } = {}) =>
+  renderToStaticMarkup(await TweetCard({ id: ID, url: URL_, caption: props.caption ?? '', hideMedia: props.hideMedia, autoplay: props.autoplay }))
 
 const user = (name: string, screen_name: string, extra = {}) => ({
   id_str: '1',
@@ -104,6 +104,37 @@ describe('TweetCard', () => {
     expect(out).toContain('0:22')
     expect(out).not.toContain('<video')
     expect(out).not.toContain('video.twimg.com')
+  })
+
+  it('autoplay on: a lone video renders a muted looping <video> with the poster, above the card link', async () => {
+    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { duration_millis: 22000, variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
+    const out = await html({ autoplay: true })
+    expect(out).toMatch(/<video[^>]*src="https:\/\/video\.twimg\.com\/a\.mp4"/)
+    expect(out).toContain('poster="https://pbs.twimg.com/amplify_video_thumb/1/img/poster.jpg"')
+    for (const attr of ['muted', 'loop', 'playsInline', 'controls', 'preload="metadata"']) expect(out).toContain(attr)
+    expect(out).not.toMatch(/\sautoplay=/i)
+  })
+
+  it('autoplay on: the video is a sibling stacked above the card link (z-20 over z-10), not inside it', async () => {
+    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
+    const out = await html({ autoplay: true })
+    const link = out.match(/<a [^>]*class="[^"]*\bz-10\b[^"]*"[\s\S]*?<\/a>/)![0]
+    expect(link).not.toContain('<video')
+    expect(out.match(/<video[^>]*class="[^"]*\bz-20\b/)).not.toBeNull()
+    expect(out.match(/<a /g)).toHaveLength(1)
+  })
+
+  it('autoplay off, hideMedia on, or a photo: no <video>', async () => {
+    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [video] }))
+    expect(await html()).not.toContain('<video')
+    expect(await html({ autoplay: true, hideMedia: true })).not.toContain('<video')
+    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [photo] }))
+    expect(await html({ autoplay: true })).not.toContain('<video')
+  })
+
+  it('passes autoplay from the block to the card', () => {
+    const el = PortableTextRenderer({ value: [{ _type: 'tweet', _key: 't', url: URL_, autoplay: true }] }) as any
+    expect(JSON.stringify(el)).toContain('"autoplay":true')
   })
 
   it('shows photos with their alt text when media is on', async () => {
