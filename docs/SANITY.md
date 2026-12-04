@@ -13,14 +13,15 @@ Publishing, changing or unpublishing a post, page or build log highlight shows o
    - Projection: `{_id, _type, "slug": slug.current, build}`.
    - It is signed with the secret that the Worker holds as `SANITY_WEBHOOK_SECRET`.
 2. The endpoint (`app/api/sanity/revalidate/route.ts`) refuses anything without a valid signature, or signed more than five minutes ago (`lib/sanity-revalidate.ts`).
-3. It marks the document type's cache tag stale (`sanity:post`, `sanity:page`, `sanity:logEntry`).
+3. It expires the document type's cache tag (`sanity:post`, `sanity:page`, `sanity:logEntry`) outright, with `revalidateTag(tag, { expire: 0 })`.
    Every Sanity read goes through `sanityFetch()`, which tags the read with its type, so the tag reaches every page and route built from it: the blog index, every post and its share card, the feed, the sitemap, the homepage strip, `/builds`.
-4. It then asks the Worker for the pages that show the document (`pathsForPayload`), which renders them again in the background, so the next visitor already gets the new version.
-   Stale-while-revalidate, not a hard expiry: if a render fails (Sanity or GitHub down), the page keeps its last good version instead of showing an error.
+4. It then asks the Worker for the pages that show the document (`pathsForPayload`), which renders them again, so the next visitor already gets the new version.
+   A hard expiry, not stale-while-revalidate (`'max'`): on 2026-12-04 the stale copies kept in each region's cache were served, and re-rendered from stale Sanity reads, for about a minute after a publish, so `/`, `/blog`, the feed and the sitemap flapped between old and new.
+   The cost: if the render right after a publish fails (Sanity or GitHub down), that page answers with an error until a render succeeds, instead of keeping its last good version.
 
 The tag cache is a Durable Object (`DOShardedTagCache`, `open-next.config.ts`).
 Only the site's own tags are tracked (`softTagFilter`), so pages without Sanity reads never ask it anything, and each region caches the tags' times for 5 seconds.
-Every page still revalidates hourly on its own (`SANITY_REVALIDATE`), in case a webhook is ever missed.
+Every page still revalidates every six hours on its own (`SANITY_REVALIDATE` is 21600 seconds in `lib/sanity.ts`), in case a webhook is ever missed; the last good version is kept if that render fails.
 The reads use Sanity's live API, not its CDN: Next caches every answer, and a webhook's re-render must see the version that was just published.
 
 ### Rotating the webhook secret

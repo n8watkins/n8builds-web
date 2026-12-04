@@ -42,8 +42,12 @@ export async function POST(request: Request) {
   }
 
   const tags = tagsForPayload(payload)
-  // Stale, not gone: a failed re-render keeps serving the last good page.
-  for (const tag of tags) revalidateTag(tag, 'max')
+  // Expired outright, not stale-while-revalidate ('max'): a stale entry is
+  // still served by every region's cache (open-next.config.ts) while the
+  // re-render reads stale Sanity fetches too, so after one warm pass the lists
+  // flapped between old and new for about a minute (2026-12-04). An expired
+  // entry is a miss everywhere, so the warm requests below render it afresh.
+  for (const tag of tags) revalidateTag(tag, { expire: 0 })
   const warmed = tags.length ? warm(pathsForPayload(payload)) : []
   return Response.json({ revalidated: tags, warmed })
 }

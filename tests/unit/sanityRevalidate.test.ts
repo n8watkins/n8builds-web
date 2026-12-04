@@ -103,14 +103,16 @@ describe('POST /api/sanity/revalidate', () => {
     return { response, revalidateTag }
   }
 
-  it('marks the type tag stale for a signed delivery', async () => {
+  it('expires the type tag outright (not stale-while-revalidate) for a signed delivery', async () => {
     vi.stubEnv('SANITY_WEBHOOK_SECRET', SECRET)
     const t = Date.now()
     const { response, revalidateTag } = await call(BODY, { 'sanity-webhook-signature': sign(BODY, t) })
     expect(response.status).toBe(200)
     // Outside Workers there is nothing to warm through.
     expect(await response.json()).toEqual({ revalidated: ['sanity:post'], warmed: [] })
-    expect(revalidateTag).toHaveBeenCalledWith('sanity:post', 'max')
+    // 'max' (stale-while-revalidate) left a stale copy in each region's cache
+    // that kept being served, and re-rendered from stale Sanity reads, for about a minute.
+    expect(revalidateTag).toHaveBeenCalledWith('sanity:post', { expire: 0 })
   })
 
   it('refuses an unsigned delivery and expires nothing', async () => {
