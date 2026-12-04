@@ -5,10 +5,10 @@ export type SourceId = 'github' | 'x' | 'anthropic' | 'claude' | 'n8' | 'youtube
 
 /** Hosts (and their subdomains) per source. */
 const HOSTS: Record<SourceId, string[]> = {
-  github: ['github.com'],
+  github: ['github.com', 'github.blog'],
   x: ['x.com', 'twitter.com'],
   anthropic: ['anthropic.com'],
-  claude: ['claude.com', 'claude.ai'],
+  claude: ['claude.com', 'claude.ai', 'claude.dev'],
   n8: ['n8builds.dev'],
   youtube: ['youtube.com', 'youtu.be'],
   tauri: ['tauri.app'],
