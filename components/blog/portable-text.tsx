@@ -194,6 +194,7 @@ const components = {
             caption={value?.caption?.trim?.() ?? ''}
             hideMedia={value?.hideMedia === true}
             autoplay={value?.autoplay === true}
+            hideQuote={value?.hideQuote === true}
           />
         </div>
       )
