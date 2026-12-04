@@ -37,6 +37,10 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['motion/react', 'react-icons'],
   },
+  async rewrites() {
+    // A post's Markdown copy lives at /blog/<slug>.md (a route segment cannot end in ".md").
+    return [{ source: '/blog/:slug([a-z0-9-]+).md', destination: '/blog/:slug/markdown' }]
+  },
   async redirects() {
     // /portfolio, /techforpros and /appturnity are counted short links: route handlers, not redirects here.
     return [

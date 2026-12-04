@@ -63,3 +63,81 @@ test("Copy link says so when the browser won't copy, instead of claiming it did"
   // It resets, so another try is possible.
   await expect(bar.getByRole('button', { name: 'Copy link' })).toBeVisible({ timeout: 5000 })
 })
+
+test('LinkedIn and Email open with the canonical link filled in', { tag: '@smoke' }, async ({ page, request }) => {
+  const path = await firstBlogPostPath(request)
+  await page.goto(path)
+  const title = (await page.locator('h1').first().textContent())!.trim()
+  const bar = page.getByRole('region', { name: 'Share this note' })
+  const url = `https://n8builds.dev${path}`
+
+  const linkedin = bar.getByRole('link', { name: 'LinkedIn' })
+  await expect(linkedin).toHaveAttribute('target', '_blank')
+  await expect(linkedin).toHaveAttribute('rel', /noopener/)
+  await expect(linkedin).toContainText('(opens in a new tab)')
+  const li = new URL((await linkedin.getAttribute('href'))!)
+  expect(li.origin + li.pathname).toBe('https://www.linkedin.com/sharing/share-offsite/')
+  expect(li.searchParams.get('url')).toBe(url)
+
+  const mail = new URL((await bar.getByRole('link', { name: 'Email' }).getAttribute('href'))!)
+  expect(mail.protocol).toBe('mailto:')
+  expect(mail.searchParams.get('subject')).toBe(title)
+  expect(mail.searchParams.get('body')).toBe(`${title}\n${url}`)
+})
+
+test('the share buttons come in order and are 44px targets', async ({ page, request }) => {
+  const path = await firstBlogPostPath(request)
+  await page.goto(path)
+  const bar = page.getByRole('region', { name: 'Share this note' })
+  const items = bar.locator('a, button')
+  await expect(items).toHaveCount(5)
+  const labels = (await items.allTextContents()).map((t) => t.replace(/\(opens in a new tab\)/, '').trim())
+  expect(labels).toEqual(['Share on X', 'LinkedIn', 'Email', 'Copy link', 'Copy Markdown'])
+  for (const box of await items.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
+    expect(box).toBeGreaterThanOrEqual(44)
+  }
+})
+
+test('Copy Markdown copies the whole post as Markdown and says so', { tag: ['@cross-browser', '@smoke'] }, async ({ page, request, browserName, context }) => {
+  const path = await firstBlogPostPath(request)
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto(path)
+  const title = (await page.locator('h1').first().textContent())!.trim()
+  const bar = page.getByRole('region', { name: 'Share this note' })
+  // The page itself does not carry the Markdown: it is fetched on the click.
+  expect(await page.content()).not.toContain(`# ${title}\n`)
+  const fetched = page.waitForResponse((r) => r.url().endsWith(`${path}.md`))
+  await bar.getByRole('button', { name: 'Copy Markdown' }).click()
+  expect((await fetched).headers()['content-type']).toContain('text/markdown')
+  await expect(bar.getByRole('button', { name: 'Markdown copied' })).toBeVisible()
+  if (browserName === 'chromium') {
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    expect(copied.startsWith(`# ${title}\n`)).toBe(true)
+    expect(copied).toContain(`https://n8builds.dev${path}`)
+  }
+  await expect(bar.getByRole('button', { name: 'Copy Markdown' })).toBeVisible({ timeout: 5000 })
+})
+
+test("Copy Markdown says so when the copy fails", { tag: '@cross-browser' }, async ({ page, request }) => {
+  const path = await firstBlogPostPath(request)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+      configurable: true,
+    })
+    document.execCommand = () => false
+  })
+  await page.goto(path)
+  const bar = page.getByRole('region', { name: 'Share this note' })
+  await bar.getByRole('button', { name: 'Copy Markdown' }).click()
+  await expect(bar.getByRole('button', { name: "Couldn't copy" })).toBeVisible()
+})
+
+test('a post is served as Markdown at /blog/<slug>.md, and an unknown one is a 404', async ({ request }) => {
+  const path = await firstBlogPostPath(request)
+  const res = await request.get(`${path}.md`)
+  expect(res.status()).toBe(200)
+  expect(res.headers()['content-type']).toContain('text/markdown')
+  expect(await res.text()).toMatch(/^# .+\n/)
+  expect((await request.get('/blog/no-such-post-here.md')).status()).toBe(404)
+})
