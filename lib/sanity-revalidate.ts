@@ -50,7 +50,10 @@ export function pathsForPayload(payload: unknown): string[] {
   if (!payload || typeof payload !== 'object') return []
   const { _type: type, slug, build } = payload as { _type?: unknown; slug?: unknown; build?: unknown }
   if (type === 'post') {
-    const post = typeof slug === 'string' && SLUG.test(slug) ? [`/blog/${slug}`, `/blog/${slug}/og.png`] : []
+    // The Markdown copy too: before a first publish it holds a cached "not found",
+    // and the Copy Markdown button would get that until someone else asked for it.
+    const post =
+      typeof slug === 'string' && SLUG.test(slug) ? [`/blog/${slug}`, `/blog/${slug}/og.png`, `/blog/${slug}/markdown`] : []
     return ['/blog', ...post, '/', '/blog/rss.xml', '/sitemap.xml']
   }
   if (type === 'logEntry') {
