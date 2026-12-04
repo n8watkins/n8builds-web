@@ -483,7 +483,7 @@ test('the animated picture plays from its first frame each time it comes into vi
   // Into view: the animated source takes over, and it has been running since its first frame.
   await scrollToFigure(page)
   await expect(overlay(page)).toHaveCount(1)
-  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.src)).toMatch(/anim-400x80\.svg.*#t1$/)
+  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.src)).toMatch(/anim-400x80\.svg\?(?!.*\br=)[^#]*$/)
   await expect.poll(() => overlay(page).evaluate((el: HTMLImageElement) => el.complete)).toBe(true)
   await page.waitForTimeout(3000)
   await testInfo.attach('desktop-animated', { body: await page.screenshot(), contentType: 'image/png' })
@@ -499,7 +499,7 @@ test('the animated picture plays from its first frame each time it comes into vi
   // Into view again: a new element, and the bar is back near the start (not ~3.5s in).
   await scrollToFigure(page)
   await expect(overlay(page)).toHaveCount(1)
-  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.src)).toMatch(/#t2$/)
+  expect(await overlay(page).evaluate((el: HTMLImageElement) => el.src)).toMatch(/anim-400x80\.svg\?.*&r=2$/)
   await expect.poll(() => overlay(page).evaluate((el: HTMLImageElement) => el.complete)).toBe(true)
   const second = await look(page)
   expect(second.red, 'restarted: well before where the first run was').toBeLessThan(first.red - 0.04)
