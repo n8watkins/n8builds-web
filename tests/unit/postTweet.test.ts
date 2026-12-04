@@ -115,6 +115,15 @@ describe('TweetCard', () => {
     expect(out).not.toMatch(/\sautoplay=/i)
   })
 
+  it('autoplay on: the video is a sibling stacked above the card link (z-20 over z-10), not inside it', async () => {
+    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
+    const out = await html({ autoplay: true })
+    const link = out.match(/<a [^>]*class="[^"]*\bz-10\b[^"]*"[\s\S]*?<\/a>/)![0]
+    expect(link).not.toContain('<video')
+    expect(out.match(/<video[^>]*class="[^"]*\bz-20\b/)).not.toBeNull()
+    expect(out.match(/<a /g)).toHaveLength(1)
+  })
+
   it('autoplay off, hideMedia on, or a photo: no <video>', async () => {
     getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [video] }))
     expect(await html()).not.toContain('<video')
