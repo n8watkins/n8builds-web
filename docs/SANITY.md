@@ -97,7 +97,9 @@ When the main image of a block is an animated SVG (CSS or SMIL keyframes inside 
 
 The animation plays only while the picture is at least half in view (half of the window, for a picture taller than the window) and motion is not reduced.
 `components/blog/still-image-controller.ts` lays a freshly created `<picture>` with the animated source over the still when that happens, and removes it when the picture leaves view.
-A new element each time makes the browser start the animation from its first frame again (verified in Chromium by the e2e test, which compares screenshots of the first and second run), and a `#t<n>` fragment on the source is a cache-neutral extra for browsers that share one animation clock per URL.
+A new element each time makes the browser start the animation from its first frame again (the e2e test compares screenshots of the first and second run, in Chromium, Firefox and WebKit).
+WebKit keeps one animation clock per image URL and ignores a `#fragment`, so from the second showing on the source carries a changing `&r=<n>` query; Sanity's CDN ignores the unknown parameter and returns the same file, so the cost is one small refetch per showing.
+The first showing uses the plain address, the one fetched ahead.
 The still stays visible until the animated picture has loaded, so there is no flash, and the animated file is fetched when the picture is within 800px of the window.
 A change of the reduced-motion setting is followed live.
 Blocks without a still version render exactly as before, and the Markdown export (`lib/post-markdown.ts`) uses the still image when there is one.

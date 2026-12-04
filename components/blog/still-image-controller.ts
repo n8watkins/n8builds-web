@@ -6,9 +6,14 @@
  * when at least half of it is in view (and the reader has not asked for reduced motion) it
  * lays a freshly created <picture> with the animated source over the still, and removes it
  * again when the box leaves view. A new element each time makes the browser start the
- * animation again from the beginning (re-setting the same src on one element does not),
- * and the `#t<n>` fragment is a cache-neutral extra so that holds in browsers that share
- * one animation clock per URL. The animated file is fetched shortly before it is needed.
+ * animation again from the beginning (re-setting the same src on one element does not).
+ * WebKit keeps one animation clock per image URL and ignores a `#fragment` (measured in
+ * Playwright WebKit: a `#t2` overlay carried on where `#t1` stopped), so from the second
+ * showing on the source carries a changing `?r=<n>` query. Sanity's CDN ignores unknown
+ * parameters on a file (same bytes) and edge-caches the answer, so the cost is a small
+ * refetch per showing. (Reading the file with fetch and showing a blob address is not
+ * possible: the CDN refuses cross-origin reads from an origin it does not list.)
+ * The first showing uses the plain address, the one fetched shortly before it is needed.
  *
  * The box carries `data-still-anim` (the animated source) and optionally
  * `data-still-anim-phone` (the animated phone version, used below 640px). The still
@@ -42,14 +47,14 @@ export function watchStillImage(box: HTMLElement): () => void {
 
   const show = () => {
     runs += 1
-    const fragment = `#t${runs}`
+    const fresh = (url: string) => (runs === 1 ? url : `${url}${url.includes('?') ? '&' : '?'}r=${runs}`)
     const picture = document.createElement('picture')
     picture.dataset.stillOverlay = ''
     picture.style.cssText = 'position:absolute;inset:0;display:block'
     if (animPhone) {
       const source = document.createElement('source')
       source.media = PHONE
-      source.srcset = animPhone + fragment
+      source.srcset = fresh(animPhone)
       picture.append(source)
     }
     const img = document.createElement('img')
@@ -64,7 +69,7 @@ export function watchStillImage(box: HTMLElement): () => void {
     img.addEventListener('error', () => {
       if (overlay === picture) hide()
     })
-    img.src = anim + fragment
+    img.src = fresh(anim)
     picture.append(img)
     overlay = picture
     box.append(picture)
