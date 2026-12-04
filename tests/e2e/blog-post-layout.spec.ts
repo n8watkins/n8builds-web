@@ -28,6 +28,19 @@ async function slugWithHeadings(request: APIRequestContext): Promise<string> {
   return ''
 }
 
+/**
+ * Opens a post with a viewport whose breakpoint width is `width`. WebKit on Linux has classic
+ * scrollbars that take about 8px, and its media queries see the width without them, so a 1280px
+ * window matches only (min-width: 1279px) and the xl rail stays hidden. The page is opened,
+ * the scrollbar measured, and the window widened by that much (0 where scrollbars overlay).
+ */
+async function openPostAtBreakpoint(page: Page, slug: string, width: number, height = 900) {
+  await page.setViewportSize({ width, height })
+  await page.goto(`/blog/${slug}`)
+  const scrollbar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
+  if (scrollbar > 0) await page.setViewportSize({ width: width + scrollbar, height })
+}
+
 test('the old preview address is gone and posts are indexable', async ({ request }) => {
   const [slug] = await postSlugs(request)
   expect((await request.get(`/blog/preview-layout/${slug}`)).status()).toBe(404)
@@ -59,8 +72,7 @@ test('the contents list jumps to a section and follows the reader', async ({ pag
 
 test('from 1280px the subscribe rail sits right of the post; at 1024px it is hidden', async ({ page, request }) => {
   const [slug] = await postSlugs(request)
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await page.goto(`/blog/${slug}`)
+  await openPostAtBreakpoint(page, slug, 1280)
   const rail = page.getByRole('complementary', { name: 'Subscribe and follow' })
   await expect(rail).toBeVisible()
   const box = await page.locator('#post-article').boundingBox()
@@ -74,12 +86,11 @@ test('from 1280px the subscribe rail sits right of the post; at 1024px it is hid
 
 test('the subscribe rail holds the newsletter card only while the newsletter is on', async ({ page, context, baseURL, request }) => {
   const [slug] = await postSlugs(request)
-  await page.setViewportSize({ width: 1280, height: 900 })
   const rail = page.getByRole('complementary', { name: 'Subscribe and follow' })
   const follow = rail.getByRole('region', { name: 'Follow on X' })
 
   // Off (the default): the rail is the Follow on X card alone, with no empty box or gap above it.
-  await page.goto(`/blog/${slug}`)
+  await openPostAtBreakpoint(page, slug, 1280)
   await expect(rail).toBeVisible()
   await expect(follow).toBeVisible()
   await expect(page.locator('[data-newsletter]')).toHaveCount(0)
@@ -89,7 +100,7 @@ test('the subscribe rail holds the newsletter card only while the newsletter is 
 
   // On: the newsletter card leads the rail, above Follow on X, and ends the post as well.
   await context.addCookies([{ name: 'n8-newsletter-test', value: 'on', url: baseURL! }])
-  await page.goto(`/blog/${slug}`)
+  await openPostAtBreakpoint(page, slug, 1280)
   const signup = rail.locator('[data-newsletter="rail"]')
   await expect(signup).toBeVisible()
   await expect(page.locator('[data-newsletter="post"]')).toHaveCount(1)
@@ -219,8 +230,7 @@ test('an image with a phone version shows only that picture below 640px', async 
 
 test('an image with a phone version shows the main picture from 640px', async ({ page, request }) => {
   const [slug] = await postSlugs(request)
-  await page.setViewportSize({ width: 640, height: 800 })
-  await page.goto(`/blog/${slug}`)
+  await openPostAtBreakpoint(page, slug, 640, 800)
   const requested = await injectFixture(page, [wideBlock])
   const img = page.locator('#fixture img')
   await img.scrollIntoViewIfNeeded()
@@ -293,8 +303,7 @@ const REFERENCE_PROSE =
 test('the post body text is 16px below 1280px, 18px from 1280px and 20px from 1920px, with a readable line', async ({ page, request }) => {
   const [slug] = await postSlugs(request)
   const measure = async (width: number) => {
-    await page.setViewportSize({ width, height: 900 })
-    await page.goto(`/blog/${slug}`)
+    await openPostAtBreakpoint(page, slug, width)
     // A body paragraph's font size and line height, and how many characters of the reference
     // prose fit in its column (the column width over the sample's average character width).
     return page.locator('#post-article p.mb-5.leading-relaxed').first().evaluate((el, sample) => {
