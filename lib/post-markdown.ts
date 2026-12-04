@@ -3,7 +3,7 @@ import { parseTweet } from '@/lib/tweet'
 import { parseYouTubeId, youTubeWatchUrl } from '@/lib/youtube'
 
 /**
- * A post as clean Markdown, for "Copy Markdown" and /blog/<slug>.md.
+ * A post as clean Markdown, for "Copy Markdown" and /blog/<slug>/markdown.
  *
  * Pure (no Sanity client, no React), so the unit tests need no browser. It reads
  * the same post data as the page and the same body blocks as

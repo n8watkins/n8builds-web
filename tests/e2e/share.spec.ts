@@ -106,7 +106,7 @@ test('Copy Markdown copies the whole post as Markdown and says so', { tag: ['@cr
   const bar = page.getByRole('region', { name: 'Share this note' })
   // The page itself does not carry the Markdown: it is fetched on the click.
   expect(await page.content()).not.toContain(`# ${title}\n`)
-  const fetched = page.waitForResponse((r) => r.url().endsWith(`${path}.md`))
+  const fetched = page.waitForResponse((r) => r.url().endsWith(`${path}/markdown`))
   await bar.getByRole('button', { name: 'Copy Markdown' }).click()
   expect((await fetched).headers()['content-type']).toContain('text/markdown')
   await expect(bar.getByRole('button', { name: 'Markdown copied' })).toBeVisible()
@@ -133,11 +133,11 @@ test("Copy Markdown says so when the copy fails", { tag: '@cross-browser' }, asy
   await expect(bar.getByRole('button', { name: "Couldn't copy" })).toBeVisible()
 })
 
-test('a post is served as Markdown at /blog/<slug>.md, and an unknown one is a 404', async ({ request }) => {
+test('a post is served as Markdown at /blog/<slug>/markdown, and an unknown one is a 404', async ({ request }) => {
   const path = await firstBlogPostPath(request)
-  const res = await request.get(`${path}.md`)
+  const res = await request.get(`${path}/markdown`)
   expect(res.status()).toBe(200)
   expect(res.headers()['content-type']).toContain('text/markdown')
   expect(await res.text()).toMatch(/^# .+\n/)
-  expect((await request.get('/blog/no-such-post-here.md')).status()).toBe(404)
+  expect((await request.get('/blog/no-such-post-here/markdown')).status()).toBe(404)
 })

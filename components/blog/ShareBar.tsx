@@ -21,9 +21,9 @@ export function emailShareUrl(title: string, url: string) {
   return `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n${url}`)}`
 }
 
-/** Where a post's Markdown copy is served (app/blog/[slug]/markdown, rewritten in next.config.mjs). */
+/** Where a post's Markdown copy is served (app/blog/[slug]/markdown). A ".md" address is not used: Cloudflare answers it as a missing file before the app sees it. */
 export function markdownPath(url: string) {
-  return `${new URL(url).pathname.replace(/\/$/, '')}.md`
+  return `${new URL(url).pathname.replace(/\/$/, '')}/markdown`
 }
 
 type Status = 'idle' | 'copied' | 'failed'
