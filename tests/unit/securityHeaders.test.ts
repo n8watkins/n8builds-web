@@ -53,9 +53,16 @@ describe('buildContentSecurityPolicy', () => {
   it('allows X post images (avatars, photos, posters) and nothing else from X', () => {
     const csp = buildContentSecurityPolicy()
     expect(directive(csp, 'img-src')).toContain('https://pbs.twimg.com')
-    for (const name of ['script-src', 'connect-src', 'frame-src', 'style-src', 'media-src']) {
+    for (const name of ['script-src', 'connect-src', 'frame-src', 'style-src']) {
       expect(directive(csp, name)).not.toMatch(/twimg\.com|twitter\.com|x\.com/)
     }
+  })
+
+  it('allows X post video from video.twimg.com in media-src only', () => {
+    const csp = buildContentSecurityPolicy()
+    expect(directive(csp, 'media-src')).toContain('https://video.twimg.com')
+    expect(directive(csp, 'media-src')).not.toMatch(/pbs\.twimg\.com|\*/)
+    expect(directive(csp, 'img-src')).not.toContain('video.twimg.com')
   })
 
   it('allows the live players as frames, and nothing else from Twitch or YouTube', () => {
