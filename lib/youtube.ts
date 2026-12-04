@@ -38,9 +38,46 @@ export function parseYouTubeId(input: unknown): string | null {
  * postMessage API (`enablejsapi=1`) while it is in view (components/blog/youtube-embed.tsx),
  * so it never starts before the reader sees it.
  */
-export const youTubeEmbedUrl = (id: string, { autoplay = false }: { autoplay?: boolean } = {}) =>
-  `https://www.youtube-nocookie.com/embed/${id}` +
-  (autoplay ? `?mute=1&loop=1&playlist=${id}&playsinline=1&enablejsapi=1` : '')
+export function youTubeEmbedUrl(
+  id: string,
+  { autoplay = false, start }: { autoplay?: boolean; start?: number | null } = {},
+) {
+  const params: string[] = []
+  if (autoplay) params.push('mute=1', 'loop=1', `playlist=${id}`, 'playsinline=1', 'enablejsapi=1')
+  if (typeof start === 'number' && Number.isInteger(start) && start > 0) params.push(`start=${start}`)
+  return `https://www.youtube-nocookie.com/embed/${id}` + (params.length ? `?${params.join('&')}` : '')
+}
+
+const START_MAX = 86400 * 7
+const CLOCK = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i
+
+/**
+ * The start time in seconds from a YouTube URL (`t=500`, `t=500s`, `t=8m20s`, `t=1h2m3s`,
+ * `start=500`, in the query or a `#t=` fragment), or null when there is none or it is
+ * invalid or zero.
+ */
+export function parseYouTubeStart(input: unknown): number | null {
+  if (typeof input !== 'string') return null
+  let url: URL
+  try {
+    url = new URL(input.trim())
+  } catch {
+    return null
+  }
+  const hash = new URLSearchParams(url.hash.replace(/^#/, ''))
+  const raw = url.searchParams.get('t') ?? url.searchParams.get('start') ?? hash.get('t') ?? hash.get('start')
+  if (!raw) return null
+  const value = raw.trim()
+  let seconds: number
+  if (/^\d+$/.test(value)) {
+    seconds = Number(value)
+  } else {
+    const m = CLOCK.exec(value)
+    if (!m || !(m[1] || m[2] || m[3])) return null
+    seconds = Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0)
+  }
+  return Number.isSafeInteger(seconds) && seconds > 0 && seconds <= START_MAX ? seconds : null
+}
 
 /** The postMessage command YouTube's embedded player understands, without its script tag. */
 export const youTubeCommand = (func: 'playVideo' | 'pauseVideo') => JSON.stringify({ event: 'command', func, args: [] })
