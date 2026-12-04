@@ -53,6 +53,8 @@ export type Post = {
   topics?: string[]
   tags?: string[]
   excerpt?: string
+  /** Optional short summary shown in a box above the article. */
+  tldr?: string
   coverUrl?: string
   coverAlt?: string
   gallery?: { url: string; alt?: string }[]
@@ -103,6 +105,7 @@ export const getPostBySlug = cache((slug: string) =>
     'post',
     `*[_type == "post" && slug.current == $slug][0]{
       ${POST_CARD},
+      tldr,
       author,
       tags,
       "gallery": gallery[]{ "url": asset->url, "alt": alt },

@@ -2,7 +2,7 @@ import type { ComponentType } from 'react'
 import { PortableText } from '@portabletext/react'
 import { TweetCard, TweetThread } from '@/components/blog/tweet-card'
 import { AutoplayYouTube } from '@/components/blog/youtube-embed'
-import { withHeadingIds } from '@/lib/blog-toc'
+import { withHeadingIds, withIntroAnchor } from '@/lib/blog-toc'
 import { groupTweetComments, parseTweet } from '@/lib/tweet'
 import SourceIcon from '@/components/blog/SourceIcon'
 import { sourceForHref } from '@/lib/source-icons'
@@ -46,6 +46,8 @@ const imageCaption = (v: any): string => (hasCaption(v) ? v.caption.trim() : (v?
 // marks, inline images, YouTube videos and X posts. No `prose` plugin - every element is hand-styled.
 const components = {
   types: {
+    // Invisible target of the contents list's "Introduction" (lib/blog-toc.ts), with the headings' scroll offset.
+    introAnchor: ({ value }: any) => <div id={value?.id} className="scroll-mt-12" aria-hidden="true" />,
     image: ({ value }: any) =>
       value?.url ? (
         <figure
@@ -212,10 +214,14 @@ const components = {
 export function PortableTextRenderer({
   value,
   headingAnchor,
+  introAnchor = false,
 }: {
   value: any[]
   headingAnchor?: HeadingAnchor
+  /** Put the "Introduction" anchor before the first block (posts with a contents list). */
+  introAnchor?: boolean
 }) {
+  const blocks = groupTweetComments(withHeadingIds(value))
   const withAnchors = headingAnchor
     ? {
         ...components,
@@ -225,5 +231,5 @@ export function PortableTextRenderer({
         },
       }
     : components
-  return <PortableText value={groupTweetComments(withHeadingIds(value))} components={withAnchors} />
+  return <PortableText value={introAnchor ? withIntroAnchor(blocks) : blocks} components={withAnchors} />
 }

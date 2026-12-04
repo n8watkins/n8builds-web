@@ -50,6 +50,22 @@ pass-env run -e SANITY_WEBHOOK_SECRET=n8builds-web/SANITY_WEBHOOK_SECRET -- \
 It answers 200 with the tags it expired and the pages it warmed.
 This was needed on 2026-11-30: the secret had never been set on the Worker, so no publish had refreshed the site.
 
+## TL;DR and the contents list
+
+A post has an optional "TL;DR" (`tldr`, plain text, a few sentences) in the Studio, under "Excerpt".
+The site shows it as a set-apart box (`components/blog/TldrBox.tsx`) above the contents list, below the cover.
+A blank line in the text starts a new paragraph; a post without one shows no box.
+
+The post header reads, top to bottom: title, excerpt (the subtitle), byline (avatar, name, date, reading time), cover, TL;DR box, contents list, body.
+
+The contents list (`lib/blog-toc.ts`, `components/blog/TocNav.tsx`; the left rail from 1024px and "On this page" on a phone) is built from the post's headings, with two entries in front:
+
+- "TL;DR", only when the post has a TL;DR. It scrolls to the very top of the page and is the current entry while the reader is at the top.
+- "Introduction", for the text before the first heading. It jumps to an invisible anchor in front of the first block (the same scroll offset as a heading) and stays current until the first heading takes over. A body that opens with a heading has no Introduction entry.
+
+As before, a post needs at least two headings to get a contents list at all.
+The draft preview (the Studio's Preview button) uses the same page, so it shows all of this too.
+
 ## Image captions in a post
 
 A picture in a post body has an optional "Caption" (`caption`) next to its "Alternative text" (`alt`).

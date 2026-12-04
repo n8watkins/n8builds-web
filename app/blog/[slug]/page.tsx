@@ -7,7 +7,7 @@ import CoverBanner from '@/components/blog/CoverBanner'
 import PostCard from '@/components/blog/PostCard'
 import { PortableTextRenderer } from '@/components/blog/portable-text'
 import { formatPostDate } from '@/lib/blog-utils'
-import { buildToc } from '@/lib/blog-toc'
+import { buildContents } from '@/lib/blog-toc'
 import { postReadingMinutes, readingTimeLabel } from '@/lib/readingTime'
 import JsonLd from '@/components/JsonLd'
 import { getAllPosts, getPostBySlug, getRelatedPosts, type Post } from '@/lib/sanity'
@@ -25,6 +25,7 @@ import ShareBar from '@/components/blog/ShareBar'
 import NewsletterSignup from '@/components/blog/NewsletterSignup'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import PreviewBanner from '@/components/blog/PreviewBanner'
+import TldrBox from '@/components/blog/TldrBox'
 import TocNav from '@/components/blog/TocNav'
 import PostTitleBar from '@/components/blog/PostTitleBar'
 import HeadingAnchor from '@/components/blog/HeadingAnchor'
@@ -79,8 +80,9 @@ export default async function PostPage({ params }: PostPageProps) {
   const [related, all] = await Promise.all([getRelatedPosts(slug), getAllPosts()])
   const { newer, older } = neighbours(all, slug)
   const minutes = postReadingMinutes(post)
-  // A contents list needs something to choose between.
-  const toc = buildToc(post.body).length >= 2 ? buildToc(post.body) : []
+  const tldr = post.tldr?.trim() || ''
+  // A contents list needs something to choose between (buildContents returns none otherwise).
+  const toc = buildContents(post.body, { tldr: tldr !== '' })
   const hasToc = toc.length > 0
 
   return (
@@ -162,6 +164,10 @@ export default async function PostPage({ params }: PostPageProps) {
                   {post.title}
                 </h1>
 
+                {post.excerpt && (
+                  <p className="mt-4 text-lg leading-relaxed text-[#9cadc5]">{post.excerpt}</p>
+                )}
+
                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[0.95rem] text-slate-300">
                   {/* On a phone the byline takes its own line, so a wrapped line never ends on a dangling dot. */}
                   <span className="flex w-full items-center gap-2.5 sm:w-auto">
@@ -189,10 +195,6 @@ export default async function PostPage({ params }: PostPageProps) {
                   )}
                 </div>
 
-                {post.excerpt && (
-                  <p className="mt-4 text-lg leading-relaxed text-[#9cadc5]">{post.excerpt}</p>
-                )}
-
                 {post.tags && post.tags.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {post.tags.map((t) => (
@@ -206,9 +208,6 @@ export default async function PostPage({ params }: PostPageProps) {
                   </div>
                 )}
               </header>
-
-              {/* Phones: closed by default. From 1024px the rail shows it instead. */}
-              {hasToc && <TocNav items={toc} variant="inline" />}
             </FadeIn>
 
             <FadeIn className="mt-8">
@@ -220,6 +219,9 @@ export default async function PostPage({ params }: PostPageProps) {
                 priority
                 className="aspect-2/1 rounded-2xl border border-white/8"
               />
+              {tldr && <TldrBox text={tldr} />}
+              {/* Phones: closed by default. From 1024px the rail shows it instead. */}
+              {hasToc && <TocNav items={toc} variant="inline" />}
             </FadeIn>
 
             {/* The text (and its headings, to keep them above it) steps up a size as the
@@ -228,7 +230,7 @@ export default async function PostPage({ params }: PostPageProps) {
               delay={0.1}
               className="mt-10 xl:text-[1.25rem] xl:[&_h2]:text-3xl xl:[&_h3]:text-2xl xl:[&_h4]:text-xl 2xl:text-[1.375rem] 2xl:[&_h2]:text-4xl 2xl:[&_h3]:text-3xl 2xl:[&_h4]:text-2xl 4xl:text-[1.5rem] 4xl:[&_h2]:text-5xl 4xl:[&_h3]:text-4xl 4xl:[&_h4]:text-3xl"
             >
-              {post.body && <PortableTextRenderer value={post.body} headingAnchor={HeadingAnchor} />}
+              {post.body && <PortableTextRenderer value={post.body} headingAnchor={HeadingAnchor} introAnchor={hasToc} />}
             </FadeIn>
 
             {post.gallery && post.gallery.length > 0 && (
