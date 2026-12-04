@@ -268,20 +268,35 @@ test('a YouTube block and an X post are 550px and centered from 640px, full colu
   expect(tweet.width).toBeGreaterThan(390 - 60)
 })
 
-test('the post body text is 16px below 1280px and 18px from 1280px', async ({ page, request }) => {
+test('the post body text is 16px below 1280px, 18px from 1280px and 20px from 1920px, with a readable line', async ({ page, request }) => {
   const [slug] = await postSlugs(request)
-  const size = async (width: number) => {
+  const measure = async (width: number) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto(`/blog/${slug}`)
-    return page.locator('#post-article p.mb-5.leading-relaxed').first().evaluate((el) => {
+    // The longest body paragraph: its font size, and how many characters of it fit on a line.
+    return page.locator('#post-article p.mb-5.leading-relaxed').evaluateAll((els) => {
+      const el = els.reduce((a, b) => ((b.textContent ?? '').length > (a.textContent ?? '').length ? b : a))
       const s = getComputedStyle(el)
-      return { fontSize: s.fontSize, lineHeight: parseFloat(s.lineHeight) / parseFloat(s.fontSize) }
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`
+      const text = el.textContent ?? ''
+      const average = ctx.measureText(text).width / text.length
+      return {
+        fontSize: s.fontSize,
+        lineHeight: parseFloat(s.lineHeight) / parseFloat(s.fontSize),
+        charsPerLine: el.getBoundingClientRect().width / average,
+      }
     })
   }
-  expect((await size(1024)).fontSize).toBe('16px')
-  const at1280 = await size(1280)
-  expect(at1280.fontSize).toBe('18px')
-  expect(at1280.lineHeight).toBeCloseTo(1.625, 2)
+  for (const [width, size] of [[1024, '16px'], [1280, '18px'], [1600, '18px'], [1920, '20px'], [2560, '20px']] as const) {
+    const m = await measure(width)
+    expect(m.fontSize, `font size at ${width}px`).toBe(size)
+    expect(m.lineHeight).toBeCloseTo(1.625, 2)
+    if (width >= 1280) {
+      expect(m.charsPerLine, `characters per line at ${width}px`).toBeGreaterThan(60)
+      expect(m.charsPerLine, `characters per line at ${width}px`).toBeLessThanOrEqual(88)
+    }
+  }
 })
 
 test('a link with a brand icon never leaves its icon at the end of a line', async ({ page, request }) => {

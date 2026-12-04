@@ -91,9 +91,9 @@ Neither field existed in real content when this was built, so both are tested wi
 ## Widths and text size of a post body
 
 A YouTube block and an X post block in a post body are held to 550px wide and centered from 640px up (the wrapper in `components/blog/portable-text.tsx`; `components/blog/tweet-card.tsx` is untouched), and fill the column on a phone.
-The body text is 16px below 1280px and 18px from 1280px up (`xl:text-[1.125rem]` in `app/blog/[slug]/page.tsx`; it was 20px).
-Headings, lists, quotes, captions and the TL;DR box are sized from it or in their own steps.
-From 1536px the text steps up to 22px, and from 2400px to 24px, as before.
+The body text is 16px below 1280px, 18px from 1280px and 20px from 1920px up, and never larger (`xl:text-[1.125rem]` and `3xl:text-[1.25rem]` in `app/blog/[slug]/page.tsx`; it was 20px from 1280px, 22px from 1536px and 24px from 2400px, which the owner found too large on a 2560px monitor).
+Headings, lists, quotes, captions and the TL;DR box are sized from it or in their own steps (the h2, h3 and h4 sizes step up once, at 1920px).
+The post column is 46rem from 1280px and 50rem from 1920px (it was 50rem, 54rem and 58rem for the larger text), which keeps a line at about 83 to 86 characters (`tests/e2e/blog-post-layout.spec.ts` measures it and allows at most 88).
 A link with a brand icon keeps the icon and the link's first word together on one line (`splitFirstWord` in `portable-text.tsx`).
 
 ## YouTube videos in a post
