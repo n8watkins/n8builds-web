@@ -11,6 +11,8 @@ describe('sourceForHref', () => {
     ['https://claude.com/product', 'claude'],
     ['https://claude.ai/new', 'claude'],
     ['https://support.claude.com/en/articles/1', 'claude'],
+    ['https://claude.dev/blog/some-post/', 'claude'],
+    ['https://github.blog/news-insights/octoverse/', 'github'],
     ['https://n8builds.dev/builds', 'n8'],
     ['https://portfolio.n8builds.dev', 'n8'],
     ['/blog/some-post', 'n8'],

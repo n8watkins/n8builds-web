@@ -1,4 +1,6 @@
 import { getTweet, type MediaDetails, type QuotedTweet, type Tweet } from 'react-tweet/api'
+import { TweetVideo } from '@/components/blog/tweet-video'
+import { autoplayVideoSrc } from '@/lib/tweet-video'
 import { formatCount, formatDuration, formatPostDate, formatShortDate, isTruncated, tweetSegments } from '@/lib/tweet-text'
 
 type Data = Tweet
@@ -103,8 +105,11 @@ function PostText({ tweet, quotedId, size = 'card' }: { tweet: Tweet | QuotedTwe
 
 const durationOf = (m: MediaDetails) => ('video_info' in m ? (m.video_info as { duration_millis?: number }).duration_millis : undefined)
 
-/** Photos, and a video or GIF as its poster with a small pill bottom left. It all links to the post. */
-function Media({ items, className = '' }: { items: MediaDetails[]; className?: string }) {
+/**
+ * Photos, and a video or GIF as its poster with a small pill bottom left. It all links to the post.
+ * With `autoplaySrc` (a lone video or GIF, see autoplayVideoSrc) it is a muted looping video instead.
+ */
+function Media({ items, className = '', autoplaySrc = null }: { items: MediaDetails[]; className?: string; autoplaySrc?: string | null }) {
   if (!items.length) return null
   const single = items.length === 1
   return (
@@ -124,7 +129,16 @@ function Media({ items, className = '' }: { items: MediaDetails[]; className?: s
               loading="lazy"
               className="absolute inset-0 size-full object-cover"
             />
-            {pill && (
+            {autoplaySrc && (
+              <TweetVideo
+                src={autoplaySrc}
+                poster={m.media_url_https}
+                width={m.original_info.width}
+                height={m.original_info.height}
+                label={`Video from the post${m.type === 'animated_gif' ? ' (animated GIF)' : ''}`}
+              />
+            )}
+            {pill && !autoplaySrc && (
               <span className="absolute bottom-3 left-3 rounded bg-black/75 px-1.5 py-0.5 text-[13px] leading-4 font-bold text-white">
                 {pill}
               </span>
@@ -178,14 +192,17 @@ export function TweetCardView({
   url,
   caption,
   hideMedia = false,
+  autoplay = false,
 }: {
   tweet: Data | null
   url: string
   caption: string
   hideMedia?: boolean
+  autoplay?: boolean
 }) {
   if (!tweet) return <TweetLink url={url} caption={caption} />
   const media = hideMedia ? [] : (tweet.mediaDetails ?? [])
+  const autoplaySrc = autoplayVideoSrc({ autoplay, hideMedia, media })
   const date = formatPostDate(tweet.created_at)
   // Only what the syndication payload really has: replies and likes. No reposts,
   // bookmarks or views are shown, because the endpoint does not return them for a post.
@@ -217,7 +234,7 @@ export function TweetCardView({
         <div className="mt-3">
           <PostText tweet={tweet} quotedId={tweet.quoted_tweet?.id_str} />
         </div>
-        {media.length > 0 && <Media items={media} className={`mt-3 rounded-2xl border ${BORDER}`} />}
+        {media.length > 0 && <Media items={media} autoplaySrc={autoplaySrc} className={`mt-3 rounded-2xl border ${BORDER}`} />}
         {tweet.quoted_tweet && <QuotedPost quote={tweet.quoted_tweet} hideMedia={hideMedia} />}
         {date && <div className="mt-3 text-[15px] leading-5 text-[#71767b]">{date}</div>}
         {(replies > 0 || likes > 0) && (
@@ -339,12 +356,14 @@ export async function TweetCard({
   url,
   caption,
   hideMedia = false,
+  autoplay = false,
 }: {
   id: string
   url: string
   caption: string
   hideMedia?: boolean
+  autoplay?: boolean
 }) {
   const tweet = await fetchPost(id)
-  return <TweetCardView tweet={tweet} url={url} caption={caption} hideMedia={hideMedia} />
+  return <TweetCardView tweet={tweet} url={url} caption={caption} hideMedia={hideMedia} autoplay={autoplay} />
 }

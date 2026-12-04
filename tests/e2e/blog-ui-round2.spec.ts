@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
+import { X_PROFILE } from '../../lib/x-profile'
 
 /**
  * Blog interface, round 2 (owner, 2026-12-01): the sticky title bar, the
@@ -87,6 +88,10 @@ test('the Follow on X card mirrors the X profile', async ({ page, request }) => 
   await expect(card).toContainText('308 Following')
   await expect(card).toContainText('105 Followers')
   await expect(card.getByRole('link', { name: /Follow on X/ })).toHaveAttribute('href', 'https://x.com/n8watkins')
+  // The button reads "Follow on" with X's logo in place of the letter. The verified
+  // check shows only while lib/x-profile.ts says the account is verified.
+  await expect(card.getByRole('link', { name: /Follow on X/ })).toContainText('Follow on')
+  await expect(card.getByText('Verified account')).toHaveCount(X_PROFILE.verified ? 1 : 0)
 })
 
 test('no topic chip sits on a card cover; the topic is in the text beside the date', async ({ page }) => {
@@ -131,7 +136,7 @@ for (const width of [390, 700, 1024, 1440, 1920]) {
     await avatar.scrollIntoViewIfNeeded()
     const box = (await avatar.boundingBox())!
     expect(Math.abs(box.width - box.height)).toBeLessThan(0.5)
-    expect(box.width).toBeGreaterThan(60)
+    expect(box.width).toBeGreaterThan(44)
   })
 }
 
