@@ -1,4 +1,7 @@
-import { test, expect, type APIRequestContext } from '@playwright/test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
+import { PortableTextRenderer } from '@/components/blog/portable-text'
 
 /**
  * The post page layout: contents rail (1024px and up), subscribe rail (1280px
@@ -138,4 +141,209 @@ test('on a phone: no rails, the contents list starts closed, nothing scrolls sid
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   // The Follow on X card ends the post, after the subscribe block.
   await expect(page.getByRole('region', { name: 'Follow on X' }).filter({ visible: true })).toHaveCount(1)
+})
+
+/*
+ * Post body layout options. The real posts have no phone versions or display
+ * widths yet, so the image tests render fixture blocks with the real renderer
+ * and inject them into a real post page (its stylesheet, its fonts), with the
+ * fixture pictures answered by page.route.
+ */
+const FIXTURE_CDN = 'https://cdn.sanity.io/images/fixture/p/'
+
+function fixtureSvg(w: number, h: number, label: string) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#1e293b"/><text x="20" y="40" fill="#fff" font-size="32">${label}</text></svg>`
+}
+
+async function injectFixture(page: Page, blocks: unknown[], width?: number) {
+  const requested: string[] = []
+  // Let React hydrate first: it would drop nodes added to its tree before that.
+  await page.waitForLoadState('networkidle')
+  await page.route(`${FIXTURE_CDN}**`, (route) => {
+    const url = route.request().url()
+    requested.push(url)
+    const m = /([a-z]+)-(\d+)x(\d+)\.svg/.exec(url)!
+    return route.fulfill({ contentType: 'image/svg+xml', body: fixtureSvg(Number(m[2]), Number(m[3]), m[1]) })
+  })
+  const html = renderToStaticMarkup(createElement(PortableTextRenderer, { value: blocks }))
+  await page.evaluate(
+    ({ html, width }) => {
+      const host = document.createElement('div')
+      host.id = 'fixture'
+      if (width) host.style.width = `${width}px`
+      host.innerHTML = html
+      document.querySelector('#post-article')!.prepend(host)
+    },
+    { html, width },
+  )
+  return requested
+}
+
+const wideBlock = {
+  _type: 'image',
+  _key: 'w',
+  url: `${FIXTURE_CDN}wide-2000x800.svg`,
+  width: 2000,
+  height: 800,
+  alt: 'Wide diagram',
+  caption: 'Shared caption',
+  mobileUrl: `${FIXTURE_CDN}tall-800x1000.svg`,
+  mobileWidth: 800,
+  mobileHeight: 1000,
+}
+
+test('an image with a phone version shows only that picture below 640px', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto(`/blog/${slug}`)
+  const requested = await injectFixture(page, [wideBlock])
+  const img = page.locator('#fixture img')
+  await img.scrollIntoViewIfNeeded()
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+  expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('tall-800x1000.svg')
+  // One picture downloaded, and its box has the phone image's own ratio (800x1000).
+  expect(requested.filter((u) => u.includes('wide-')).length).toBe(0)
+  const box = (await img.boundingBox())!
+  expect(box.height / box.width).toBeCloseTo(1000 / 800, 1)
+  await expect(page.locator('#fixture figcaption')).toHaveText('Shared caption')
+  await expect(img).toHaveAttribute('alt', 'Wide diagram')
+})
+
+test('an image with a phone version shows the main picture from 640px', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 640, height: 800 })
+  await page.goto(`/blog/${slug}`)
+  const requested = await injectFixture(page, [wideBlock])
+  const img = page.locator('#fixture img')
+  await img.scrollIntoViewIfNeeded()
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+  expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('wide-2000x800.svg')
+  expect(requested.filter((u) => u.includes('tall-')).length).toBe(0)
+  const box = (await img.boundingBox())!
+  expect(box.width / box.height).toBeCloseTo(2000 / 800, 1)
+})
+
+test('a narrow image is 520px and centered from 640px, and fills the column on a phone', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  const narrow = { _type: 'image', _key: 'n', url: `${FIXTURE_CDN}wide-1000x800.svg`, width: 1000, height: 800, alt: 'Narrow', displayWidth: 'narrow' }
+  const full = { ...narrow, _key: 'p', displayWidth: undefined }
+  await page.setViewportSize({ width: 1024, height: 900 })
+  await page.goto(`/blog/${slug}`)
+  await injectFixture(page, [narrow, full])
+  const column = (await page.locator('#fixture').boundingBox())!
+  const [n, f] = await Promise.all([page.locator('#fixture figure').nth(0).boundingBox(), page.locator('#fixture figure').nth(1).boundingBox()])
+  expect(n!.width).toBeCloseTo(520, 0)
+  expect(f!.width).toBeCloseTo(column.width, 0)
+  expect(n!.x + n!.width / 2).toBeCloseTo(column.x + column.width / 2, 0)
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  const phone = await page.locator('#fixture figure').nth(0).boundingBox()
+  const phoneColumn = (await page.locator('#fixture').boundingBox())!
+  expect(phone!.width).toBeCloseTo(phoneColumn.width, 0)
+})
+
+test('a YouTube block and an X post are 550px and centered from 640px, full column on a phone', async ({ page, request }) => {
+  let slug = ''
+  for (const s of await postSlugs(request)) {
+    const html = await (await request.get(`/blog/${s}`)).text()
+    if (html.includes('youtube-nocookie') && html.includes('post-tweet')) slug = s
+  }
+  test.skip(!slug, 'no post has both a YouTube video and an X post')
+  const embeds = '#post-article figure:has(iframe), #post-article .post-tweet'
+  for (const width of [768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(`/blog/${slug}`)
+    // The body column: the first body paragraph's box.
+    const column = (await page.locator('#post-article p.mb-5.leading-relaxed').first().boundingBox())!
+    const boxes = await page.locator(embeds).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
+    expect(boxes.length).toBeGreaterThanOrEqual(2)
+    for (const b of boxes) {
+      expect(b.width, `width at ${width}px`).toBeLessThanOrEqual(550.5)
+      expect(b.x + b.width / 2, `centered at ${width}px`).toBeCloseTo(column.x + column.width / 2, 0)
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto(`/blog/${slug}`)
+  const tweet = (await page.locator('#post-article .post-tweet').first().boundingBox())!
+  expect(tweet.width).toBeGreaterThan(390 - 60)
+})
+
+test('the post body text is 16px below 1280px, 18px from 1280px and 20px from 1920px, with a readable line', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  const measure = async (width: number) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(`/blog/${slug}`)
+    // The longest body paragraph: its font size, and how many characters of it fit on a line.
+    return page.locator('#post-article p.mb-5.leading-relaxed').evaluateAll((els) => {
+      const el = els.reduce((a, b) => ((b.textContent ?? '').length > (a.textContent ?? '').length ? b : a))
+      const s = getComputedStyle(el)
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`
+      const text = el.textContent ?? ''
+      const average = ctx.measureText(text).width / text.length
+      return {
+        fontSize: s.fontSize,
+        lineHeight: parseFloat(s.lineHeight) / parseFloat(s.fontSize),
+        charsPerLine: el.getBoundingClientRect().width / average,
+      }
+    })
+  }
+  for (const [width, size] of [[1024, '16px'], [1280, '18px'], [1600, '18px'], [1920, '20px'], [2560, '20px']] as const) {
+    const m = await measure(width)
+    expect(m.fontSize, `font size at ${width}px`).toBe(size)
+    expect(m.lineHeight).toBeCloseTo(1.625, 2)
+    if (width >= 1280) {
+      expect(m.charsPerLine, `characters per line at ${width}px`).toBeGreaterThan(60)
+      expect(m.charsPerLine, `characters per line at ${width}px`).toBeLessThanOrEqual(88)
+    }
+  }
+})
+
+test('a link with a brand icon never leaves its icon at the end of a line', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(`/blog/${slug}`)
+  const para = {
+    _type: 'block',
+    _key: 'p1',
+    style: 'normal',
+    markDefs: [{ _key: 'l1', _type: 'link', href: 'https://claude.com/x' }],
+    children: [
+      { _type: 'span', _key: 's0', text: 'As an experiment, Anthropic and the rest of the labs ', marks: [] },
+      { _type: 'span', _key: 's1', text: 'had Claude build an operating system', marks: ['l1'] },
+      { _type: 'span', _key: 's2', text: ' from an empty folder, with over a thousand subagents.', marks: [] },
+    ],
+  }
+  await injectFixture(page, [para], 400)
+  // Narrows the container one pixel at a time; at some of these widths the
+  // icon falls at a line end, which is the bug (word and icon on two lines).
+  const stranded = (width: number) =>
+    page.evaluate((w) => {
+      const host = document.querySelector<HTMLElement>('#fixture')!
+      host.style.width = `${w}px`
+      const a = host.querySelector('a')!
+      const icon = a.querySelector('svg')!.getBoundingClientRect()
+      const t = document.createTreeWalker(a.querySelector('span')!, NodeFilter.SHOW_TEXT).nextNode()!
+      const at = t.textContent!.search(/\S/)
+      const r = document.createRange()
+      r.setStart(t, at)
+      r.setEnd(t, at + 1)
+      return r.getBoundingClientRect().top - icon.top > icon.height * 0.8
+    }, width)
+  const bad: number[] = []
+  for (let w = 180; w <= 460; w++) if (await stranded(w)) bad.push(w)
+  expect(bad, 'widths where the icon ends a line and its word starts the next').toEqual([])
+  // One underlined span covers the whole link; the icon is an atomic box, never underlined.
+  expect(await page.locator('#fixture a span.underline').count()).toBe(1)
+})
+
+test('the Follow on X button reads as a phrase: the logo matches the text and sits one space away', async ({ page, request }) => {
+  const [slug] = await postSlugs(request)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(`/blog/${slug}`)
+  const button = page.getByRole('link', { name: /Follow on X/ }).filter({ visible: true }).first()
+  const box = (await button.locator('svg').boundingBox())!
+  expect(box.width).toBeCloseTo(15, 0)
+  expect(box.height).toBeCloseTo(15, 0)
+  expect(await button.evaluate((el) => getComputedStyle(el).columnGap)).toBe('6px')
 })

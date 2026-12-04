@@ -113,12 +113,14 @@ export default async function PostPage({ params }: PostPageProps) {
 
         {/* Below 1024px: one column. From 1024px: contents rail, post (44rem).
             From 1280px: contents rail, post, subscribe rail, with the post up to
-            50rem (it shrinks to what fits just above 1280px), 54rem from 1536px
-            and rails and gaps a size up from 1920px, so a big monitor isn't left
-            with a narrow strip (and from 2400px the post is 58rem). The group is
+            46rem (it shrinks to what fits just above 1280px), 50rem from 1920px
+            with rails and gaps a size up, so a big monitor isn't left with a
+            narrow strip (and from 2400px the rails and gaps grow once more).
+            The text is 18px from 1280px and 20px from 1920px, so a line stays
+            near 80 characters (at most about 85). The group is
             centered. The left track stays when a post has no headings, so the
             post doesn't shift sideways. */}
-        <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 md:pt-32 lg:max-w-none lg:grid lg:grid-cols-[12rem_minmax(0,44rem)] lg:justify-center lg:gap-x-8 lg:px-6 xl:grid-cols-[12rem_minmax(0,50rem)_16rem] 2xl:grid-cols-[12rem_minmax(0,54rem)_16rem] 2xl:gap-x-12 3xl:grid-cols-[14rem_minmax(0,54rem)_18rem] 3xl:gap-x-16 4xl:grid-cols-[16rem_minmax(0,58rem)_20rem] 4xl:gap-x-20">
+        <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 md:pt-32 lg:max-w-none lg:grid lg:grid-cols-[12rem_minmax(0,44rem)] lg:justify-center lg:gap-x-8 lg:px-6 xl:grid-cols-[12rem_minmax(0,46rem)_16rem] 2xl:grid-cols-[12rem_minmax(0,46rem)_16rem] 2xl:gap-x-12 3xl:grid-cols-[14rem_minmax(0,50rem)_18rem] 3xl:gap-x-16 4xl:grid-cols-[16rem_minmax(0,50rem)_20rem] 4xl:gap-x-20">
           <aside aria-label="Table of contents" className="hidden lg:block">
             {hasToc && (
               <div className="sticky top-32">
@@ -228,7 +230,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 column widens, so a line stays close to 85 characters or fewer. */}
             <FadeIn
               delay={0.1}
-              className="mt-10 xl:text-[1.25rem] xl:[&_h2]:text-3xl xl:[&_h3]:text-2xl xl:[&_h4]:text-xl 2xl:text-[1.375rem] 2xl:[&_h2]:text-4xl 2xl:[&_h3]:text-3xl 2xl:[&_h4]:text-2xl 4xl:text-[1.5rem] 4xl:[&_h2]:text-5xl 4xl:[&_h3]:text-4xl 4xl:[&_h4]:text-3xl"
+              className="mt-10 xl:text-[1.125rem] xl:[&_h2]:text-3xl xl:[&_h3]:text-2xl xl:[&_h4]:text-xl 3xl:text-[1.25rem] 3xl:[&_h2]:text-4xl 3xl:[&_h3]:text-3xl 3xl:[&_h4]:text-2xl"
             >
               {post.body && <PortableTextRenderer value={post.body} headingAnchor={HeadingAnchor} introAnchor={hasToc} />}
             </FadeIn>

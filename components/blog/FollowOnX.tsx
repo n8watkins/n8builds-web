@@ -24,12 +24,12 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
       href={p.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#eff3f4] px-4 text-[15px] font-bold text-[#0f1419] transition-colors hover:bg-[#d7dbdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d9bf0] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+      className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#eff3f4] px-4 text-[15px] font-bold text-[#0f1419] transition-colors hover:bg-[#d7dbdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d9bf0] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
         row ? '' : ''
       }`}
     >
       Follow on
-      <FaXTwitter className="h-3.5 w-3.5" aria-hidden="true" />
+      <FaXTwitter className="h-[15px] w-[15px]" aria-hidden="true" />
       <span className="sr-only"> X (opens in a new tab)</span>
     </a>
   )

@@ -85,8 +85,12 @@ const POST_BODY = `
       "url": asset->url,
       "alt": alt,
       "caption": caption,
+      "displayWidth": displayWidth,
       "width": asset->metadata.dimensions.width,
-      "height": asset->metadata.dimensions.height
+      "height": asset->metadata.dimensions.height,
+      "mobileUrl": mobileImage.asset->url,
+      "mobileWidth": mobileImage.asset->metadata.dimensions.width,
+      "mobileHeight": mobileImage.asset->metadata.dimensions.height
     }
   }
 `
