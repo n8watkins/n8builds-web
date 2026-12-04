@@ -87,6 +87,9 @@ test('the Follow on X card mirrors the X profile', async ({ page, request }) => 
   await expect(card).toContainText('308 Following')
   await expect(card).toContainText('105 Followers')
   await expect(card.getByRole('link', { name: /Follow on X/ })).toHaveAttribute('href', 'https://x.com/n8watkins')
+  // The button reads "Follow on" with X's logo in place of the letter, and the name carries the verified check.
+  await expect(card.getByRole('link', { name: /Follow on X/ })).toContainText('Follow on')
+  await expect(card.getByText('Verified account')).toHaveCount(1)
 })
 
 test('no topic chip sits on a card cover; the topic is in the text beside the date', async ({ page }) => {
