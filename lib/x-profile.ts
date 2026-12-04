@@ -11,10 +11,11 @@ export const X_PROFILE = {
   handle: 'n8watkins',
   url: 'https://x.com/n8watkins',
   /**
-   * Shows X's blue check beside the name. Only true while the account is
-   * verified on X: on 2026-12-03 the profile still offered "Get verified".
+   * Shows X's blue check beside the name. The owner asked for it on
+   * 2026-12-03; on that day the profile on X still offered "Get verified",
+   * so this is his choice for the card, not a reading of the account's state.
    */
-  verified: false as boolean,
+  verified: true as boolean,
   bio: 'using AI to making things I wish existed',
   following: 308,
   followers: 105,
