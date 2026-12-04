@@ -73,6 +73,29 @@ The site shows the caption as the text under the picture (`components/blog/porta
 Without a caption, the alternative text is shown under the picture instead (hidden from screen readers, since it repeats the `alt`).
 A caption of only spaces counts as none.
 
+## Phone version and width of an image
+
+An image block in a post body has two more optional fields, next to "Caption".
+
+- "Phone version (optional)" (`mobileImage`, an image) is shown instead of the main image on screens narrower than 640px, for a wide diagram that is unreadable on a phone.
+  The site renders a `<picture>` with a `<source media="(max-width: 639px)">` that carries the phone image's own `width` and `height`, so the browser downloads only one of the two and reserves the right space for each (no layout shift).
+  The alt text and the caption are shared, and the main `<img>` stays lazy.
+  When the field is empty the markup is exactly what it was before.
+- "Display width" (`displayWidth`, "Full column (default)" or "Narrow, centered (for tall pictures)") caps the figure at 520px, centered, from 640px up when set to narrow.
+  Phones always get the full column.
+
+The Sanity body projection (`POST_BODY` in `lib/sanity.ts`) reads `displayWidth` and the phone image's URL and size.
+Tests: `tests/unit/blogImageLayout.test.ts` (markup, with fixture data) and `tests/e2e/blog-post-layout.spec.ts` (rendered sizes).
+Neither field existed in real content when this was built, so both are tested with fixtures only.
+
+## Widths and text size of a post body
+
+A YouTube block and an X post block in a post body are held to 550px wide and centered from 640px up (the wrapper in `components/blog/portable-text.tsx`; `components/blog/tweet-card.tsx` is untouched), and fill the column on a phone.
+The body text is 16px below 1280px and 18px from 1280px up (`xl:text-[1.125rem]` in `app/blog/[slug]/page.tsx`; it was 20px).
+Headings, lists, quotes, captions and the TL;DR box are sized from it or in their own steps.
+From 1536px the text steps up to 22px, and from 2400px to 24px, as before.
+A link with a brand icon keeps the icon and the link's first word together on one line (`splitFirstWord` in `portable-text.tsx`).
+
 ## YouTube videos in a post
 
 A post body can hold a "YouTube video" block (`_type` `youtube`, fields `url`, `caption` and `autoplay`), added in the Studio next to text and images.

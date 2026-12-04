@@ -228,7 +228,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 column widens, so a line stays close to 85 characters or fewer. */}
             <FadeIn
               delay={0.1}
-              className="mt-10 xl:text-[1.25rem] xl:[&_h2]:text-3xl xl:[&_h3]:text-2xl xl:[&_h4]:text-xl 2xl:text-[1.375rem] 2xl:[&_h2]:text-4xl 2xl:[&_h3]:text-3xl 2xl:[&_h4]:text-2xl 4xl:text-[1.5rem] 4xl:[&_h2]:text-5xl 4xl:[&_h3]:text-4xl 4xl:[&_h4]:text-3xl"
+              className="mt-10 xl:text-[1.125rem] xl:[&_h2]:text-3xl xl:[&_h3]:text-2xl xl:[&_h4]:text-xl 2xl:text-[1.375rem] 2xl:[&_h2]:text-4xl 2xl:[&_h3]:text-3xl 2xl:[&_h4]:text-2xl 4xl:text-[1.5rem] 4xl:[&_h2]:text-5xl 4xl:[&_h3]:text-4xl 4xl:[&_h4]:text-3xl"
             >
               {post.body && <PortableTextRenderer value={post.body} headingAnchor={HeadingAnchor} introAnchor={hasToc} />}
             </FadeIn>

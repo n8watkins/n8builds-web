@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, CSSProperties, ReactNode } from 'react'
 import { PortableText } from '@portabletext/react'
 import { TweetCard, TweetThread } from '@/components/blog/tweet-card'
 import { AutoplayYouTube } from '@/components/blog/youtube-embed'
@@ -36,10 +36,30 @@ const headingBlocks = (Anchor?: HeadingAnchor) => ({
  */
 const isPortrait = (v: any) => Number(v?.height) > Number(v?.width)
 
+/** The optional phone version of an image: a second picture shown below 640px. */
+const hasPhoneVersion = (v: any) => Boolean(v?.mobileUrl) && Number(v?.mobileWidth) > 0 && Number(v?.mobileHeight) > 0
+
+/** A video or an X post is held to 550px and centered from 640px up; a phone gets the full column. */
+const EMBED_WIDTH = 'mx-auto sm:max-w-[550px]'
+
 const hasCaption = (v: any) => typeof v?.caption === 'string' && v.caption.trim() !== ''
 
 /** The text under an image: its own `caption`, else its `alt` (the older behavior). */
 const imageCaption = (v: any): string => (hasCaption(v) ? v.caption.trim() : (v?.alt ?? ''))
+
+/**
+ * Splits a link's children into its first word and the rest, when the link
+ * starts with plain text (the usual case). `head` is null when it starts with
+ * something else (a bold word, say), which keeps the older markup.
+ */
+export function splitFirstWord(children: ReactNode): { head: string | null; tail: ReactNode } {
+  const list = Array.isArray(children) ? children : [children]
+  const first = list[0]
+  if (typeof first !== 'string') return { head: null, tail: children }
+  const m = /^(\s*\S+)([\s\S]*)$/.exec(first)
+  if (!m) return { head: null, tail: children }
+  return { head: m[1], tail: [m[2], ...list.slice(1)] }
+}
 
 // Renders Sanity Portable Text in the n8builds.dev dark theme. Matches the post
 // schema: block styles normal/h1-h4/blockquote, bullet lists, strong/em/link
@@ -48,37 +68,69 @@ const components = {
   types: {
     // Invisible target of the contents list's "Introduction" (lib/blog-toc.ts), with the headings' scroll offset.
     introAnchor: ({ value }: any) => <div id={value?.id} className="scroll-mt-12" aria-hidden="true" />,
-    image: ({ value }: any) =>
-      value?.url ? (
+    image: ({ value }: any) => {
+      if (!value?.url) return null
+      const src = `${value.url}?w=1400&fit=max&q=80&auto=format`
+      const phone = hasPhoneVersion(value)
+      // With a phone version the picture's box comes from each image's own
+      // size (the <source> carries its width and height), so the portrait box
+      // below (the main image's shape) is not used; a portrait main image is
+      // still held to its capped width from 640px up.
+      const portrait = isPortrait(value) && !phone
+      const portraitWidth = `min(100%, calc(min(70vh, 640px) * ${value.width} / ${value.height}))`
+      const portraitFromSm = isPortrait(value) && phone
+      // fit=max never enlarges: a small picture or clip is served at
+      // its own size instead of being blown up to 1400px.
+      const mainImg = (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={value.alt || ''}
+          // The image's own size reserves its space, so the page doesn't
+          // jump as lazy images load while the reader scrolls.
+          width={value.width}
+          height={value.height}
+          loading="lazy"
+          className={portrait ? 'block h-full w-full' : 'h-auto w-full'}
+        />
+      )
+      return (
         <figure
-          className={`my-7 overflow-hidden rounded-xl border border-white/8 ${isPortrait(value) ? 'mx-auto bg-white/2' : ''}`}
+          className={[
+            'my-7 overflow-hidden rounded-xl border border-white/8',
+            portrait && 'mx-auto bg-white/2',
+            portraitFromSm && 'sm:mx-auto sm:w-[var(--fig-w)]',
+            value?.displayWidth === 'narrow' && 'sm:mx-auto sm:max-w-[520px]',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           // A portrait picture's box is set by CSS alone (width from the capped
           // height, then its own ratio), so it is the same size before and after
           // the image loads in every browser.
           style={
-            isPortrait(value)
-              ? { width: `min(100%, calc(min(70vh, 640px) * ${value.width} / ${value.height}))` }
-              : undefined
+            portrait
+              ? { width: portraitWidth }
+              : portraitFromSm
+                ? ({ '--fig-w': portraitWidth } as CSSProperties)
+                : undefined
           }
         >
-          <div
-            style={
-              isPortrait(value) ? { aspectRatio: `${value.width} / ${value.height}` } : undefined
-            }
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              // fit=max never enlarges: a small picture or clip is served at
-              // its own size instead of being blown up to 1400px.
-              src={`${value.url}?w=1400&fit=max&q=80&auto=format`}
-              alt={value.alt || ''}
-              // The image's own size reserves its space, so the page doesn't
-              // jump as lazy images load while the reader scrolls.
-              width={value.width}
-              height={value.height}
-              loading="lazy"
-              className={isPortrait(value) ? 'block h-full w-full' : 'h-auto w-full'}
-            />
+          <div style={portrait ? { aspectRatio: `${value.width} / ${value.height}` } : undefined}>
+            {phone ? (
+              <picture>
+                {/* Below 640px the phone version replaces the main image; only
+                    one of the two is ever downloaded. */}
+                <source
+                  media="(max-width: 639px)"
+                  srcSet={`${value.mobileUrl}?w=1400&fit=max&q=80&auto=format`}
+                  width={value.mobileWidth}
+                  height={value.mobileHeight}
+                />
+                {mainImg}
+              </picture>
+            ) : (
+              mainImg
+            )}
           </div>
           {/* A separate `caption` is real content for screen readers. Without one,
               the alt text is shown instead and repeats the alt, so it is hidden from them. */}
@@ -91,7 +143,8 @@ const components = {
             </figcaption>
           )}
         </figure>
-      ) : null,
+      )
+    },
     // A YouTube video in the post. An unusable URL renders nothing, never a
     // broken frame. The privacy-enhanced player is allowed by the CSP's frame-src.
     youtube: ({ value }: any) => {
@@ -101,7 +154,7 @@ const components = {
       const caption: string = value?.caption?.trim?.() ?? ''
       const title = caption ? `YouTube video: ${caption}` : 'YouTube video'
       return (
-        <figure className="my-7 overflow-hidden rounded-xl border border-white/8">
+        <figure className={`my-7 overflow-hidden rounded-xl border border-white/8 ${EMBED_WIDTH}`}>
           <div className="aspect-video w-full bg-black">
             {value?.autoplay === true ? (
               // Plays only while in view (and never under reduced motion).
@@ -132,18 +185,20 @@ const components = {
       const post = parseTweet(value?.url)
       if (!post) return null
       // A comment on the block above (normally folded into a thread first, see below).
-      if (value?.variant === 'comment') return <TweetThread posts={[post]} />
+      if (value?.variant === 'comment') return <div className={EMBED_WIDTH}><TweetThread posts={[post]} /></div>
       return (
-        <TweetCard
-          id={post.id}
-          url={post.url}
-          caption={value?.caption?.trim?.() ?? ''}
-          hideMedia={value?.hideMedia === true}
-        />
+        <div className={EMBED_WIDTH}>
+          <TweetCard
+            id={post.id}
+            url={post.url}
+            caption={value?.caption?.trim?.() ?? ''}
+            hideMedia={value?.hideMedia === true}
+          />
+        </div>
       )
     },
     // Consecutive `comment` posts, folded into one block by groupTweetComments.
-    tweetThread: ({ value }: any) => <TweetThread posts={value.posts} />,
+    tweetThread: ({ value }: any) => <div className={EMBED_WIDTH}><TweetThread posts={value.posts} /></div>,
   },
   block: {
     normal: ({ children }: any) => (
@@ -194,16 +249,31 @@ const components = {
           </a>
         )
       }
-      // The icon sits outside the underlined span (an inline icon is never
-      // underlined), and a word joiner after it keeps it on the line with
-      // the first word instead of stranded at a line end.
+      // The icon and the link's first word are one unbreakable unit, so the icon
+      // never ends a line with its word on the next (a word joiner did not hold
+      // in Chromium). One underlined span covers the whole link, so the line under
+      // it is continuous; the icon is an atomic inline box, which a text
+      // decoration never draws through.
+      const { head, tail } = splitFirstWord(children)
+      const underline =
+        'underline decoration-cyan-300/40 underline-offset-4 transition-colors group-hover/src:decoration-cyan-300'
       return (
         <a href={href} {...target} className="group/src text-cyan-300">
-          <SourceIcon source={source} />
-          {'\u2060'}
-          <span className="underline decoration-cyan-300/40 underline-offset-4 transition-colors group-hover/src:decoration-cyan-300">
-            {children}
-          </span>
+          {head === null ? (
+            <>
+              <SourceIcon source={source} />
+              {'\u2060'}
+              <span className={underline}>{children}</span>
+            </>
+          ) : (
+            <span className={underline}>
+              <span data-source-unit className="whitespace-nowrap">
+                <SourceIcon source={source} />
+                {head}
+              </span>
+              {tail}
+            </span>
+          )}
           {hint}
         </a>
       )
