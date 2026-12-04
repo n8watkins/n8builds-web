@@ -7,11 +7,12 @@ vi.mock('react-tweet/api', () => ({ getTweet }))
 
 import { PortableTextRenderer } from '@/components/blog/portable-text'
 import { TweetCard } from '@/components/blog/tweet-card'
+import { TweetVideoView } from '@/components/blog/tweet-video'
 
 const ID = '2125508105262043195'
 const URL_ = `https://x.com/levelsio/status/${ID}`
-const html = async (props: { caption?: string; hideMedia?: boolean; autoplay?: boolean } = {}) =>
-  renderToStaticMarkup(await TweetCard({ id: ID, url: URL_, caption: props.caption ?? '', hideMedia: props.hideMedia, autoplay: props.autoplay }))
+const html = async (props: { caption?: string; hideMedia?: boolean; autoplay?: boolean; hideQuote?: boolean } = {}) =>
+  renderToStaticMarkup(await TweetCard({ id: ID, url: URL_, caption: props.caption ?? '', hideMedia: props.hideMedia, autoplay: props.autoplay, hideQuote: props.hideQuote }))
 
 const user = (name: string, screen_name: string, extra = {}) => ({
   id_str: '1',
@@ -109,9 +110,11 @@ describe('TweetCard', () => {
   it('autoplay on: a lone video renders a muted looping <video> with the poster, above the card link', async () => {
     getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { duration_millis: 22000, variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
     const out = await html({ autoplay: true })
-    expect(out).toMatch(/<video[^>]*src="https:\/\/video\.twimg\.com\/a\.mp4"/)
+    // The file is fetched without a Referer and played from a blob, so the address is data-src, not src.
+    expect(out).toMatch(/<video[^>]*data-src="https:\/\/video\.twimg\.com\/a\.mp4"/)
+    expect(out).not.toMatch(/<video[^>]*\ssrc=/)
     expect(out).toContain('poster="https://pbs.twimg.com/amplify_video_thumb/1/img/poster.jpg"')
-    for (const attr of ['muted', 'loop', 'playsInline', 'controls', 'preload="metadata"']) expect(out).toContain(attr)
+    for (const attr of ['muted', 'loop', 'playsInline', 'preload="auto"']) expect(out).toContain(attr)
     expect(out).not.toMatch(/\sautoplay=/i)
   })
 
@@ -130,6 +133,55 @@ describe('TweetCard', () => {
     expect(await html({ autoplay: true, hideMedia: true })).not.toContain('<video')
     getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [photo] }))
     expect(await html({ autoplay: true })).not.toContain('<video')
+  })
+
+  it('autoplay on: until the file is there the player ignores taps (poster only) and has no controls', async () => {
+    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
+    const out = await html({ autoplay: true })
+    expect(out).toMatch(/<video[^>]*class="[^"]*pointer-events-none/)
+    expect(out).not.toMatch(/<video[^>]*\scontrols/)
+  })
+
+  it('a failed player renders no <video>, only the duration pill, so the card links as a plain one', () => {
+    const props = { blobUrl: null, src: 'https://video.twimg.com/a.mp4', poster: 'p.jpg', width: 16, height: 9, label: 'x', pill: '0:22' }
+    const failed = renderToStaticMarkup(createElement(TweetVideoView, { ...props, status: 'failed' }))
+    expect(failed).not.toContain('<video')
+    expect(failed).toContain('0:22')
+    expect(renderToStaticMarkup(createElement(TweetVideoView, { ...props, pill: null, status: 'failed' }))).toBe('')
+    const ready = renderToStaticMarkup(createElement(TweetVideoView, { ...props, blobUrl: 'blob:x', status: 'ready' }))
+    expect(ready).toMatch(/<video[^>]*\scontrols/)
+    expect(ready).not.toContain('pointer-events-none')
+  })
+
+  it('hideQuote on: the quoted post is not drawn at all, off: it is', async () => {
+    getTweet.mockResolvedValue(post())
+    const on = await html({ hideQuote: true })
+    expect(on).not.toContain('ClaudeDevs')
+    expect(on).not.toContain('You can now install Claude artifacts')
+    expect(on).not.toContain('poster.jpg')
+    expect(on).not.toContain('mt-3 overflow-hidden rounded-2xl border')
+    expect(await html()).toContain('ClaudeDevs')
+  })
+
+  it('hideQuote on: the own text, media and stats stay, and the quoted post media never counts for autoplay', async () => {
+    const quotedVideo = { ...video, media_url_https: 'https://pbs.twimg.com/amplify_video_thumb/9/img/quoted.jpg', video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/quoted.mp4' }] } }
+    const own = { ...video, video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/own.mp4' }] } }
+    getTweet.mockResolvedValue(post({ mediaDetails: [own], quoted_tweet: { ...quote, mediaDetails: [quotedVideo] } }))
+    const out = await html({ autoplay: true, hideQuote: true })
+    expect(out).toContain('data-src="https://video.twimg.com/own.mp4"')
+    expect(out).toContain('I told you they will eat everything')
+    expect(out).toContain('4.4K')
+    expect(out).not.toContain('quoted.mp4')
+    expect(out).not.toContain('quoted.jpg')
+    // With the quote shown, its media is still only a poster, never a player.
+    const shown = await html({ autoplay: true })
+    expect(shown).toContain('quoted.jpg')
+    expect(shown).not.toContain('quoted.mp4')
+  })
+
+  it('passes hideQuote from the block to the card', () => {
+    const el = PortableTextRenderer({ value: [{ _type: 'tweet', _key: 't', url: URL_, hideQuote: true }] }) as any
+    expect(JSON.stringify(el)).toContain('"hideQuote":true')
   })
 
   it('passes autoplay from the block to the card', () => {

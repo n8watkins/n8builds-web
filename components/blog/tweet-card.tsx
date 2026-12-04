@@ -136,6 +136,7 @@ function Media({ items, className = '', autoplaySrc = null }: { items: MediaDeta
                 width={m.original_info.width}
                 height={m.original_info.height}
                 label={`Video from the post${m.type === 'animated_gif' ? ' (animated GIF)' : ''}`}
+                pill={pill}
               />
             )}
             {pill && !autoplaySrc && (
@@ -193,12 +194,14 @@ export function TweetCardView({
   caption,
   hideMedia = false,
   autoplay = false,
+  hideQuote = false,
 }: {
   tweet: Data | null
   url: string
   caption: string
   hideMedia?: boolean
   autoplay?: boolean
+  hideQuote?: boolean
 }) {
   if (!tweet) return <TweetLink url={url} caption={caption} />
   const media = hideMedia ? [] : (tweet.mediaDetails ?? [])
@@ -235,7 +238,7 @@ export function TweetCardView({
           <PostText tweet={tweet} quotedId={tweet.quoted_tweet?.id_str} />
         </div>
         {media.length > 0 && <Media items={media} autoplaySrc={autoplaySrc} className={`mt-3 rounded-2xl border ${BORDER}`} />}
-        {tweet.quoted_tweet && <QuotedPost quote={tweet.quoted_tweet} hideMedia={hideMedia} />}
+        {tweet.quoted_tweet && !hideQuote && <QuotedPost quote={tweet.quoted_tweet} hideMedia={hideMedia} />}
         {date && <div className="mt-3 text-[15px] leading-5 text-[#71767b]">{date}</div>}
         {(replies > 0 || likes > 0) && (
           <div className={`mt-3 flex gap-6 border-t ${BORDER} pt-3`}>
@@ -357,13 +360,15 @@ export async function TweetCard({
   caption,
   hideMedia = false,
   autoplay = false,
+  hideQuote = false,
 }: {
   id: string
   url: string
   caption: string
   hideMedia?: boolean
   autoplay?: boolean
+  hideQuote?: boolean
 }) {
   const tweet = await fetchPost(id)
-  return <TweetCardView tweet={tweet} url={url} caption={caption} hideMedia={hideMedia} autoplay={autoplay} />
+  return <TweetCardView tweet={tweet} url={url} caption={caption} hideMedia={hideMedia} autoplay={autoplay} hideQuote={hideQuote} />
 }
