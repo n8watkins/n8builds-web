@@ -143,7 +143,7 @@ The 2026-11-30 run shows why: a hidden Scribe ranges from about 43 MB (long unto
 - Live pages: https://n8builds.dev/builds/scribe, https://n8builds.dev/builds/pulse, https://n8builds.dev/builds/traybay (all checked to return 200 on 2026-11-30).
 - What the pages say about systems: Scribe is today's app on Windows with native coming, and Tauri on macOS and Linux.
   Pulse is native on Windows only, and Mac and Linux versions are "made on request".
-  Traybay works on Windows today as N8 Tray until the rename release, with native coming, and macOS and Linux planned (Tauri).
+  Traybay works on Windows today as N8 Tray until the rename release, with native coming, and no macOS or Linux version (Windows only since 2026-12-01, confirmed 2026-12-07).
 - Pulse repo: https://github.com/n8watkins/pulse (README Status, `scripts/measure.ps1`, PRs #13, #17, #18; webview shell kept on branch `spike/webview`, tag `parked/webview`).
 - Traybay repo (still named n8tray): https://github.com/n8watkins/n8tray (README, `docs/DECISIONS.md` D33 for measurements, PRs #42 native skeleton, #62 switch plan (open), #64 platform note).
 - Scribe repo: https://github.com/n8watkins/scribe (PR #141 trial and `spikes/slint-trial/RESULTS.md`, PR #176 engine split from Tauri, PR #177 phase 2 plan `docs/NATIVE-PHASE2.md` (open), PR #178 platform note).
