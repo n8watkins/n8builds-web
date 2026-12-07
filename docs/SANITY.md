@@ -51,6 +51,24 @@ pass-env run -e SANITY_WEBHOOK_SECRET=n8builds-web/SANITY_WEBHOOK_SECRET -- \
 It answers 200 with the tags it expired and the pages it warmed.
 This was needed on 2026-11-30: the secret had never been set on the Worker, so no publish had refreshed the site.
 
+## After publishing a post
+
+1. Open `/blog` and the post.
+   If the lists do not show it, run the signed refresh from "When a publish does not show" above.
+2. Run the post check against the live site:
+
+```bash
+npm run check:post -- <slug>
+# options: --base https://n8builds.dev   --json   --shots <dir>
+# browsers are heavy jobs: devguard slot -- npm run check:post -- <slug>
+```
+
+It opens the post in Chromium and WebKit at 390 and 1280 wide and reports pass, FAIL, warn or n/a per check, and exits 1 on any fail.
+Each check applies only if the post has that feature.
+It covers: the page and its requests answer without 4xx/5xx; `/markdown` and `/og.png`; the post listed on `/`, `/blog`, the feed and the sitemap; the "Copy Markdown" button (and the clipboard in Chromium); images loaded and inside the column; no sideways scroll; X post card videos (ready, muted, looping, playing, no quote when hidden); animated images with a still (overlay only in view, new address on the second showing, none under reduced motion); YouTube embeds.
+The X video check in WebKit reports a warning ("could not verify in the test Safari engine"): Playwright's Linux WebKit cannot decode that MP4 even when played directly.
+The script only reads the live site and is not part of CI.
+
 ## TL;DR and the contents list
 
 A post has an optional "TL;DR" (`tldr`, plain text, a few sentences) in the Studio, under "Excerpt".
