@@ -155,8 +155,8 @@ const TABLES: Record<string, string[]> = {
   pulse: ['Native app, works now', 'Not available. Mac and Linux versions are made on request.', 'Not available. Mac and Linux versions are made on request.'],
   traybay: [
     'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',
-    'Not available. Mac and Linux versions are made on request.',
-    'Not available. Mac and Linux versions are made on request.',
+    'Not available. Traybay is a Windows app, and no version for this system is planned.',
+    'Not available. Traybay is a Windows app, and no version for this system is planned.',
   ],
 }
 
