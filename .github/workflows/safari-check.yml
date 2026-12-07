@@ -1,0 +1,64 @@
+name: Safari check on a Mac
+
+# Runs scripts/check-post.mjs against a live post on a Mac, where WebKit plays
+# video with Apple's own player (the Linux build cannot decode MP4s that real
+# Safari plays, so there a video is only "could not verify"). Start it by hand
+# after publishing a post ("Run workflow", or `gh workflow run safari-check.yml
+# -f slug=<slug>`); with no slug it checks the newest post. It also runs on a
+# pull request that changes the checker or this file. It only reads the site.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Post slug (empty = the newest post)
+        required: false
+        type: string
+  pull_request:
+    paths:
+      - scripts/check-post.mjs
+      - .github/workflows/safari-check.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Live post in WebKit on macOS
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install webkit chromium
+      - name: Pick the post
+        id: post
+        shell: bash
+        env:
+          SLUG: ${{ inputs.slug }}
+        run: |
+          if [ -z "$SLUG" ]; then
+            SLUG=$(curl -fsS https://n8builds.dev/blog/rss.xml | grep -o '<link>https://n8builds.dev/blog/[a-z0-9-]*</link>' | head -1 | sed -E 's#.*/blog/([a-z0-9-]*)</link>#\1#')
+          fi
+          case "$SLUG" in
+            ''|*[!a-z0-9-]*) echo "No usable slug: '$SLUG'"; exit 1 ;;
+          esac
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+      - name: Check the post
+        env:
+          SLUG: ${{ steps.post.outputs.slug }}
+        run: node scripts/check-post.mjs "$SLUG" --shots safari-shots
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: safari-shots
+          path: safari-shots
+          if-no-files-found: ignore
+          retention-days: 7

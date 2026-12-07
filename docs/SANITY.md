@@ -67,7 +67,9 @@ It opens the post in Chromium and WebKit at 390 and 1280 wide and reports pass, 
 Each check applies only if the post has that feature.
 It covers: the page and its requests answer without 4xx/5xx; `/markdown` and `/og.png`; the post listed on `/`, `/blog`, the feed and the sitemap; the "Copy Markdown" button (and the clipboard in Chromium); images loaded and inside the column; no sideways scroll; X post card videos (ready, muted, looping, playing, no quote when hidden); animated images with a still (overlay only in view, new address on the second showing, none under reduced motion); YouTube embeds.
 The X video check in WebKit reports a warning ("could not verify in the test Safari engine"): Playwright's Linux WebKit cannot decode that MP4 even when played directly.
-The script only reads the live site and is not part of CI.
+For a real answer, run the same check on a Mac, where WebKit plays video with Apple's player and a video that does not play is a FAIL: `gh workflow run safari-check.yml -f slug=<slug>` (workflow "Safari check on a Mac"; no slug means the newest post).
+That is desktop WebKit, not an iPhone, but the engine and the video player are the same.
+The script only reads the live site and is not part of the pull request checks.
 
 ## TL;DR and the contents list
 
