@@ -319,7 +319,9 @@ async function pageChecks(browserType, browserName, vp, markdown, expectedVideos
       }
       if (status !== 'ready') {
         const msg = `card ${i + 1}: data-status ${status}`
-        ;(browserName === 'webkit' ? unverifiable : problems).push(msg)
+        // WebKit on Linux has its own video decoder, which fails on MP4s that real
+        // Safari plays; on a Mac WebKit uses Apple's player, so a failure there is real.
+        ;(browserName === 'webkit' && process.platform !== 'darwin' ? unverifiable : problems).push(msg)
         continue
       }
       const s1 = await v.evaluate((el) => ({ muted: el.muted, loop: el.loop, t: el.currentTime }))
