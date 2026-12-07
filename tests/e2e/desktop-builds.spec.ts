@@ -57,8 +57,8 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
       line: "You're on Windows. Traybay works here.",
       download: { name: 'Download for Windows', href: '/download/traybay' },
     },
-    mac: { works: false, line: "You're on macOS. Traybay is not available on macOS. Mac and Linux versions are made on request." },
-    linux: { works: false, line: "You're on Linux. Traybay is not available on Linux. Mac and Linux versions are made on request." },
+    mac: { works: false, line: "You're on macOS. Traybay is a Windows app. There is no macOS version, and none is planned." },
+    linux: { works: false, line: "You're on Linux. Traybay is a Windows app. There is no Linux version, and none is planned." },
   },
 }
 
@@ -82,12 +82,11 @@ for (const [slug, perOs] of Object.entries(LINES)) {
         await expect(header.getByRole('button')).toHaveCount(0)
         // Only the system that has a download is linked, under it.
         await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', `/download/${slug}`)
-        // Pulse's and Traybay's requests go to a new GitHub issue (owner, 2026-11-30 and 2026-12-01).
+        // Pulse's request goes to a new GitHub issue (owner, 2026-11-30); Traybay has none (owner, 2026-12-07).
         const request = header.getByRole('link', { name: /Request a/ })
-        if (slug === 'pulse' || slug === 'traybay') {
-          const repo = slug === 'pulse' ? 'pulse' : 'n8tray'
+        if (slug === 'pulse') {
           await expect(request).toHaveText('Request a Mac or Linux version on GitHub (opens in a new tab)')
-          await expect(request).toHaveAttribute('href', new RegExp(`^https://github\\.com/n8watkins/${repo}/issues/new\\?title=`))
+          await expect(request).toHaveAttribute('href', /^https:\/\/github\.com\/n8watkins\/pulse\/issues\/new\?title=/)
         } else {
           await expect(request).toHaveCount(0)
         }

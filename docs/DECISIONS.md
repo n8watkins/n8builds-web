@@ -640,6 +640,14 @@ Where these conflict with an older entry above, these win; the older entries are
 - This reverses the older rule that notifications must skip `contact@`.
   That rule existed because the site once sent through Gmail SMTP, and Gmail hid mail it already had in Sent; mail now goes through mailroom on Cloudflare.
 
+## Traybay is Windows only, with no macOS or Linux version planned (owner, 2026-12-07)
+
+- **Owner, 2026-12-07:** "i say we just keep it as a windows project so update documentation accordingly".
+  The Traybay page says plainly that Traybay is a Windows app and that no macOS or Linux version is planned.
+  The macOS and Linux rows no longer say the versions are made on request, and Traybay's "Request a Mac or Linux version on GitHub" link is gone (the component renders a system with no download and no request link as the line alone).
+- Unchanged: Scribe's and Pulse's entries, and the rename wording ("still say N8 Tray until the rename release", "native app coming", the n8watkins/n8tray links), which stays true until 0.8.0 is the stable download and is updated in a later change.
+- Older entries in this file that describe Traybay's request link or "Mac and Linux on request" are history; this entry overrides them.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

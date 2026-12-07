@@ -450,23 +450,19 @@ export const builds: Build[] = [
         here: 'Traybay works here.',
       },
       mac: {
-        text: 'Not available. Mac and Linux versions are made on request.',
+        text: 'Not available. Traybay is a Windows app, and no version for this system is planned.',
         short: 'Not available',
         works: false,
-        here: 'Traybay is not available on macOS. Mac and Linux versions are made on request.',
+        here: 'Traybay is a Windows app. There is no macOS version, and none is planned.',
       },
       linux: {
-        text: 'Not available. Mac and Linux versions are made on request.',
+        text: 'Not available. Traybay is a Windows app, and no version for this system is planned.',
         short: 'Not available',
         works: false,
-        here: 'Traybay is not available on Linux. Mac and Linux versions are made on request.',
+        here: 'Traybay is a Windows app. There is no Linux version, and none is planned.',
       },
       note: 'Traybay is a Windows app. On Windows the native build, coming next, will use much less memory.',
-      // Requests are GitHub issues (owner, 2026-11-30); Traybay is Windows-only since 2026-12-01. The repo keeps its old name until the rename release.
-      request: {
-        text: 'Request a Mac or Linux version on GitHub',
-        href: 'https://github.com/n8watkins/n8tray/issues/new?title=Request%3A%20Traybay%20for%20macOS%2FLinux',
-      },
+      // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-07). The repo keeps its old name until the rename release.
     },
   },
   {

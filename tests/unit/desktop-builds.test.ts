@@ -46,17 +46,18 @@ describe('the desktop builds', () => {
     expect(a.request?.href).toBe('https://github.com/n8watkins/pulse/issues/new?title=Request%3A%20Pulse%20for%20macOS%2FLinux')
   })
 
-  it('says Traybay works on Windows under its old name, and is Windows only, with Mac and Linux on request through GitHub issues', () => {
+  it('says Traybay works on Windows under its old name, and is Windows only, with no Mac or Linux version planned and no request link', () => {
     const a = getBuild('traybay')!.availableOn!
     expect(a.windows.works).toBe(true)
     expect(a.windows.text).toContain('installs as N8 Tray until the rename')
     expect(a.mac.works).toBe(false)
     expect(a.linux.works).toBe(false)
-    expect(a.mac.text).toBe('Not available. Mac and Linux versions are made on request.')
-    expect(a.linux.text).toBe('Not available. Mac and Linux versions are made on request.')
-    // Owner, 2026-12-01: Traybay is Windows only; requests are GitHub issues.
-    expect(a.request?.text).toBe('Request a Mac or Linux version on GitHub')
-    expect(a.request?.href).toBe('https://github.com/n8watkins/n8tray/issues/new?title=Request%3A%20Traybay%20for%20macOS%2FLinux')
+    expect(a.mac.text).toBe('Not available. Traybay is a Windows app, and no version for this system is planned.')
+    expect(a.linux.text).toBe('Not available. Traybay is a Windows app, and no version for this system is planned.')
+    expect(a.mac.here).toBe('Traybay is a Windows app. There is no macOS version, and none is planned.')
+    expect(a.linux.here).toBe('Traybay is a Windows app. There is no Linux version, and none is planned.')
+    // Owner, 2026-12-07: Traybay stays Windows only; there is no request link.
+    expect(a.request).toBeUndefined()
   })
 
   it('keep their copy free of em dashes, and call the app Traybay', () => {
