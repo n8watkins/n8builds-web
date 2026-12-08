@@ -2,16 +2,16 @@ import { EMAIL_CONFIG } from '@/lib/email/config'
 import { sendEmail } from '@/lib/email/send'
 import type { EmailResult } from '@/lib/email/sender'
 import { C, FONT, MONO, brandBar, button, card, countryFor, pacificTime, pill, sanitizeHtml, shell } from '@/lib/email/templates'
-import { isEmail } from '@/lib/validations/card'
 import type { CardMessage } from '@/lib/validations/card'
 import type { CardSource } from '@/lib/card'
 import { logger } from '@/lib/logger'
 
 /**
  * "Send me yours" from the networking card (/card): one email to the owner
- * with the visitor's name, how to reach them and their note. Nothing is
- * stored and the visitor gets no auto-reply, so the form can't send mail to
- * anyone else. When they left an email address, replying goes straight to it.
+ * with the visitor's name, their email address and phone number (at least one
+ * of the two) and their note. Nothing is stored and the visitor gets no
+ * auto-reply, so the form can't send mail to anyone else. When they left an
+ * email address, replying goes straight to it.
  */
 
 const SOURCE_LABEL: Record<CardSource, string> = {
@@ -27,24 +27,18 @@ export const cardMessageSubject = (message: Pick<CardMessage, 'name'>) => `📇 
 /** A tel: link for a phone number as typed: its digits, and a leading + if there was one. */
 const telHref = (phone: string) => `tel:${phone.trim().startsWith('+') ? '+' : ''}${phone.replace(/\D/g, '')}`
 
-function reachLink(reach: string): string {
-  const safe = sanitizeHtml(reach)
-  const href = isEmail(reach) ? `mailto:${safe}` : telHref(reach)
-  return `<a href="${href}" style="color:${C.cyan};text-decoration:none;">${safe}</a>`
-}
+const link = (href: string, text: string) => `<a href="${href}" style="color:${C.cyan};text-decoration:none;">${sanitizeHtml(text)}</a>`
 
 export function createCardMessageHtml(message: CardMessage, { receivedAt = new Date(), country }: Options = {}): string {
   const name = sanitizeHtml(message.name)
   const place = countryFor(country)
-  const email = isEmail(message.reach)
+  const { email, phone } = message
   const row = (label: string, value: string) => `
                 <tr>
                   <td class="meta-label" valign="top" style="width:96px;padding:0 12px 10px 0;font-family:${MONO};font-size:11px;letter-spacing:1px;text-transform:uppercase;color:${C.faint};">${label}</td>
                   <td valign="top" style="padding:0 0 10px;font-family:${FONT};font-size:15px;color:${C.text};">${value}</td>
                 </tr>`
-  const action = email
-    ? button(`mailto:${sanitizeHtml(message.reach)}`, `Email ${name} &rarr;`)
-    : button(telHref(message.reach), `Call ${name} &rarr;`)
+  const action = email ? button(`mailto:${sanitizeHtml(email)}`, `Email ${name} &rarr;`) : button(telHref(phone), `Call ${name} &rarr;`)
   const inner = `
                 <tr>
                   <td class="px" style="padding:30px 36px 8px;">
@@ -57,7 +51,8 @@ export function createCardMessageHtml(message: CardMessage, { receivedAt = new D
                   <td class="px" style="padding:22px 36px 6px;">
                     <table role="presentation" class="stack" width="100%" cellspacing="0" cellpadding="0" border="0">
                       ${row('Name', name)}
-                      ${row(email ? 'Email' : 'Phone', reachLink(message.reach))}
+                      ${email ? row('Email', link(`mailto:${sanitizeHtml(email)}`, email)) : ''}
+                      ${phone ? row('Phone', link(telHref(phone), phone)) : ''}
                       ${message.source ? row('Opened from', SOURCE_LABEL[message.source]) : ''}
                       ${place ? row('Country', `${place.flag} ${sanitizeHtml(place.name)}`) : ''}
                     </table>
@@ -75,7 +70,7 @@ export function createCardMessageHtml(message: CardMessage, { receivedAt = new D
                 <tr>
                   <td class="px" style="padding:20px 36px 32px;">
               ${action}
-                    ${email ? `<p style="margin:14px 0 0;font-family:${FONT};font-size:13px;line-height:20px;color:${C.muted};">Or just hit reply: it goes straight to ${sanitizeHtml(message.reach)}.</p>` : ''}
+                    ${email ? `<p style="margin:14px 0 0;font-family:${FONT};font-size:13px;line-height:20px;color:${C.muted};">Or just hit reply: it goes straight to ${sanitizeHtml(email)}.</p>` : ''}
                   </td>
                 </tr>`
   const body = `${brandBar('Card')}
@@ -91,18 +86,19 @@ ${card(inner)}
 
 export function createCardMessageText(message: CardMessage, { receivedAt = new Date(), country }: Options = {}): string {
   const place = countryFor(country)
-  const email = isEmail(message.reach)
+  const { email, phone } = message
   return [
     `📇 From your card: ${message.name} sent you their details`,
     '',
     `Name:        ${message.name}`,
-    `${email ? 'Email:      ' : 'Phone:      '} ${message.reach}`,
+    ...(email ? [`Email:       ${email}`] : []),
+    ...(phone ? [`Phone:       ${phone}`] : []),
     ...(message.source ? [`Opened from: ${SOURCE_LABEL[message.source]}`] : []),
     ...(place ? [`Country:     ${place.name}`] : []),
     `When:        ${pacificTime(receivedAt)}`,
     ...(message.note ? ['', message.note] : []),
     '',
-    ...(email ? [`Reply to this email to answer: it goes straight to ${message.reach}.`] : []),
+    ...(email ? [`Reply to this email to answer: it goes straight to ${email}.`] : []),
     'No auto-reply was sent, and nothing was stored.',
     `From "Send me yours" on ${EMAIL_CONFIG.siteDomain}/card`,
   ].join('\n')
@@ -116,7 +112,7 @@ export async function sendCardMessage(message: CardMessage, { country }: { count
       // mailroom's kinds for this app are fixed; this is a notice to the owner, like the contact form's.
       kind: 'contact-notice',
       to: EMAIL_CONFIG.to,
-      replyTo: isEmail(message.reach) ? message.reach : EMAIL_CONFIG.contactEmail,
+      replyTo: message.email || EMAIL_CONFIG.contactEmail,
       subject: cardMessageSubject(message),
       html: createCardMessageHtml(message, { receivedAt, country }),
       text: createCardMessageText(message, { receivedAt, country }),

@@ -13,7 +13,7 @@ function uniqueIp(): string {
 
 const valid = (overrides: Record<string, unknown> = {}) => ({
   name: 'Ada Lovelace',
-  reach: 'ada@example.com',
+  email: 'ada@example.com',
   note: 'We met at the meetup.',
   source: 'phone',
   turnstile: 'XXXX.DUMMY.TOKEN.XXXX',
@@ -46,13 +46,15 @@ test('the card pages are kept out of search', async ({ request }) => {
 })
 
 test.describe('Send me yours', () => {
-  test('sends an email address or a phone number', async ({ request }) => {
+  test('sends an email address, a phone number or both', async ({ request }) => {
     expect((await post(request, valid())).status()).toBe(200)
-    expect((await post(request, valid({ reach: '+1 (555) 010-0000', note: '', source: undefined }))).status()).toBe(200)
+    expect((await post(request, valid({ email: '', phone: '+1 (555) 010-0000', note: '', source: undefined }))).status()).toBe(200)
+    expect((await post(request, valid({ phone: '+1 (555) 010-0000' }))).status()).toBe(200)
   })
 
   test('refuses a missing way to reach them, a filled honeypot and a non-JSON post', async ({ request }) => {
-    expect((await post(request, valid({ reach: 'soon' }))).status()).toBe(400)
+    expect((await post(request, valid({ email: '' }))).status()).toBe(400)
+    expect((await post(request, valid({ email: 'soon' }))).status()).toBe(400)
     expect((await post(request, valid({ honeypot: 'bot' }))).status()).toBe(400)
     const form = await request.post('/api/card', { headers: { 'x-real-ip': uniqueIp() }, form: { name: 'Ada Lovelace' } })
     expect(form.status()).toBe(415)

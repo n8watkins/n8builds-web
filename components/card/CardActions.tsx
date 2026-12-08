@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useId, useRef, useState } from 'react'
-import { FiMail, FiMessageSquare, FiPhone, FiSend, FiUserPlus } from 'react-icons/fi'
+import { FiDownload, FiMail, FiMessageSquare, FiPhone, FiSend } from 'react-icons/fi'
 import SendMeYours from '@/components/card/SendMeYours'
 import { cardSource, type CardSource, type PrimaryAction } from '@/lib/card'
 import { trackEvent } from '@/lib/analytics'
@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 const solid =
   'flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-cyan-300 text-base font-bold text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 const quiet =
-  'flex h-13 w-full items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/6 text-[0.95rem] font-semibold text-slate-100 transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'flex h-13 w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/12 bg-white/6 text-[0.95rem] font-semibold text-slate-100 max-[340px]:gap-1.5 max-[340px]:text-[0.8125rem] transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 
 /**
  * The card's primary actions, in the order lib/card.ts gives them: Save
@@ -48,7 +48,8 @@ export default function CardActions({
     if (!open) {
       requestAnimationFrame(() => {
         panel.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-        panel.current?.querySelector('input')?.focus({ preventScroll: true })
+        // By id: the form's first input is the hidden honeypot, which cannot take focus.
+        panel.current?.querySelector<HTMLInputElement>('#card-name-field')?.focus({ preventScroll: true })
       })
     }
   }
@@ -58,8 +59,12 @@ export default function CardActions({
       case 'save':
         return (
           <a key={action} href={vcardPath} className={solid} onClick={() => trackEvent('card_save', { event_category: 'Card', source: source ?? 'direct' })}>
-            <FiUserPlus className="size-5" aria-hidden="true" strokeWidth={2.4} />
-            Save contact
+            <FiDownload className="size-5 shrink-0" aria-hidden="true" strokeWidth={2.4} />
+            {/* Two lines, so the button says it downloads a file without growing taller. */}
+            <span className="flex flex-col items-start leading-tight">
+              <span>Save my contact</span>
+              <span className="text-[0.72rem] font-semibold text-slate-950/75">Downloads a contact file for your phone</span>
+            </span>
           </a>
         )
       case 'call':

@@ -9,33 +9,61 @@ import { X_PROFILE } from '@/lib/x-profile'
  * has a professional number: Call and Text appear, and the vCard gets a TEL
  * line, only once it is set.
  */
+export interface CardSocial {
+  /** The network's name: the icon key on the page and the URL's label in the contact file. */
+  label: string
+  /** What tapping the row does, as the row's own words ("Connect on LinkedIn"). */
+  action: string
+  /** The plain profile address, for the contact file. */
+  url: string
+  /** Where the row on /card goes, when that is not the plain profile address. */
+  tapUrl?: string
+  handle: string
+}
+
 export interface CardConfig {
   firstName: string
   lastName: string
-  /** The line under the name: the homepage hero's whoami, word for word. */
-  line: string
+  /** The job title under the name, and the contact file's TITLE. The same words as his LinkedIn headline. */
+  title: string
+  /** The line under the title, and the contact file's NOTE. */
+  tagline: string
   email: string
   site: string
   /** A professional number in E.164 form (+15551234567); unset hides Call and Text. */
   phone?: string
-  socials: { label: string; url: string; handle: string }[]
+  socials: CardSocial[]
 }
+
+/**
+ * The link inside the QR code on the owner's LinkedIn business card (LinkedIn
+ * app, profile, "Business card"; read from his screenshot, 2026-12-08). In the
+ * LinkedIn app it opens his card, where the visitor can connect and keep it;
+ * in a browser LinkedIn redirects it to his profile. If LinkedIn ever stops
+ * answering it, set the LinkedIn row's `tapUrl` back to nothing.
+ */
+const LINKEDIN_CARD_URL =
+  'https://www.linkedin.com/qr/AQA-0c7BMNgvHHqbHjGHLAwgsSHSJEv0bsgaoSbeQy6QWZFrVdNV9deh5E-hVzbqJGcwV_N2S2W2EWB4lAIzFqylkuQAsZqavQ'
 
 export const CARD: CardConfig = {
   firstName: 'Nathan',
   lastName: 'Watkins',
-  // The hero's whoami (data/loadout.tsx), joined; tests/unit/card.test.ts keeps them the same.
-  line: 'AI-first software developer. I build apps and tools I wish existed.',
+  title: 'Full Stack Software Developer',
+  // The second sentence of the hero's whoami (data/loadout.tsx); tests/unit/card.test.ts keeps them the same.
+  tagline: 'I build apps and tools I wish existed.',
   email: 'nate@n8builds.dev',
   site: 'https://n8builds.dev',
   socials: [
-    { label: 'LinkedIn', url: LINKEDIN_URL, handle: 'in/n8watkins' },
-    { label: 'GitHub', url: 'https://github.com/n8watkins', handle: 'n8watkins' },
-    { label: 'X', url: X_PROFILE.url, handle: `@${X_PROFILE.handle}` },
+    { label: 'LinkedIn', action: 'Connect on LinkedIn', url: LINKEDIN_URL, tapUrl: LINKEDIN_CARD_URL, handle: 'in/n8watkins' },
+    { label: 'GitHub', action: 'My code on GitHub', url: 'https://github.com/n8watkins', handle: 'n8watkins' },
+    { label: 'X', action: 'Follow me on X', url: X_PROFILE.url, handle: `@${X_PROFILE.handle}` },
   ],
 }
 
 export const fullName = (card: CardConfig) => `${card.firstName} ${card.lastName}`
+
+/** The title and the tagline as one sentence pair, for share text and the page description. */
+export const cardSummary = (card: CardConfig) => `${card.title}. ${card.tagline}`
 
 /** Where a /card visit came from: the printed card's QR, the owner's phone, or a shared link. */
 export const CARD_SOURCES = ['card', 'phone', 'link'] as const
@@ -75,11 +103,12 @@ export function buildVCard(card: CardConfig): string {
     'VERSION:3.0',
     `N:${escapeText(card.lastName)};${escapeText(card.firstName)};;;`,
     `FN:${escapeText(fullName(card))}`,
-    `TITLE:${escapeText(card.line.split('.')[0])}`,
+    `TITLE:${escapeText(card.title)}`,
     `EMAIL;TYPE=INTERNET,WORK:${card.email}`,
     ...(card.phone ? [`TEL;TYPE=CELL,VOICE:${card.phone}`] : []),
     `URL:${card.site}`,
     ...card.socials.flatMap((s, i) => [`item${i + 1}.URL:${s.url}`, `item${i + 1}.X-ABLabel:${escapeText(s.label)}`]),
+    `NOTE:${escapeText(card.tagline)}`,
     'END:VCARD',
   ]
   return `${lines.join('\r\n')}\r\n`

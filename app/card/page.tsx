@@ -1,18 +1,18 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowUpRight, FiGithub, FiGlobe, FiLinkedin } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUpRight, FiGithub, FiGlobe, FiLinkedin } from 'react-icons/fi'
 import { FaXTwitter } from 'react-icons/fa6'
 import CardActions from '@/components/card/CardActions'
 import CardShareButton from '@/components/card/CardShareButton'
 import { PORTRAIT_BLUR } from '@/components/sections/HeroPortraitBlur'
-import { CARD, VCARD_PATH, fullName, primaryActions } from '@/lib/card'
+import { CARD, VCARD_PATH, cardSummary, fullName, primaryActions } from '@/lib/card'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata = {
   ...pageMetadata({
     title: `${fullName(CARD)} | n8builds`,
-    description: `${CARD.line} Save my contact, reach me, or send me yours.`,
+    description: `${cardSummary(CARD)} Save my contact, reach me, or send me yours.`,
     path: '/card',
   }),
   robots: { index: false, follow: false },
@@ -76,7 +76,8 @@ export default function CardPage() {
           <h1 id="card-name" className="mt-4 text-[2rem] font-extrabold leading-none tracking-tight text-slate-50 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:text-[1.75rem]">
             {name}
           </h1>
-          <p className="mt-2.5 max-w-[30ch] text-[0.95rem] leading-snug text-slate-300">{CARD.line}</p>
+          <p className="mt-2.5 text-[0.95rem] font-semibold leading-snug text-cyan-200">{CARD.title}</p>
+          <p className="mt-1 text-[0.9rem] leading-snug text-balance text-slate-300">{CARD.tagline}</p>
         </section>
 
         <CardActions
@@ -92,14 +93,14 @@ export default function CardPage() {
             {CARD.socials.map((s) => (
               <li key={s.label}>
                 <a
-                  href={s.url}
+                  href={s.tapUrl ?? s.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-14 items-center gap-3.5 px-4 text-slate-200 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-400"
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/6 text-slate-200">{ICONS[s.label]}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[0.95rem] font-semibold">{s.label}</span>
+                    <span className="block text-[0.95rem] font-semibold">{s.action}</span>
                     <span className="block truncate text-[0.8rem] text-slate-400">{s.handle}</span>
                   </span>
                   <FiArrowUpRight className="size-4 shrink-0 text-slate-450" aria-hidden="true" />
@@ -116,9 +117,10 @@ export default function CardPage() {
                   <FiGlobe className="size-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.95rem] font-semibold">See my work</span>
-                  <span className="block truncate text-[0.8rem] text-slate-400">Apps and tools I&rsquo;ve built</span>
+                  <span className="block text-[0.95rem] font-semibold">Visit n8builds.dev</span>
+                  <span className="block truncate text-[0.8rem] text-slate-400">The apps and tools I&rsquo;ve built</span>
                 </span>
+                <FiArrowRight className="size-4 shrink-0 text-slate-450" aria-hidden="true" />
               </Link>
             </li>
           </ul>

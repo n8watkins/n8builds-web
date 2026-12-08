@@ -631,6 +631,14 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The printed card's QR points at `/card` (as `/card?src=card`), never at embedded contact data**, so the details can change without reprinting.
   Only `/card/show`, on the owner's own screen, also offers a code with the contact itself.
 - **Unlisted for now**: both pages are `noindex`, out of the sitemap and out of every menu, and nothing else on the site links to them.
+- **Owner's review on his phone, 2026-12-08:**
+  - The card has its own job title, "Full Stack Software Developer" (the words of his LinkedIn headline), on the page and as the contact file's TITLE.
+    It no longer copies the homepage hero's "AI-first software developer."; the hero is unchanged.
+  - "I build apps and tools I wish existed." sits on its own line under the title, and is the contact file's NOTE.
+  - The LinkedIn row opens his LinkedIn business card (the `linkedin.com/qr/...` link from the code in the LinkedIn app), so someone with the app can connect and keep his card; in a browser LinkedIn sends it to his profile.
+    The contact file keeps the plain profile address.
+  - Every button says what it does: "Save my contact" says it downloads a contact file, each profile row is an action ("Connect on LinkedIn", "My code on GitHub", "Follow me on X"), and the site row is "Visit n8builds.dev".
+  - "Send me yours" has separate email and phone fields, so a phone's autofill can fill both; at least one is required, and the form says it emails the details to him.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
 

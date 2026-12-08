@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 
     const validation = cardMessageSchema.safeParse(parsed.data)
     if (!validation.success) {
-      return NextResponse.json({ error: 'Please check your name and how to reach you, then try again.' }, { status: 400 })
+      return NextResponse.json({ error: 'Please check your name, and add an email address or a phone number, then try again.' }, { status: 400 })
     }
     const message = validation.data
 
