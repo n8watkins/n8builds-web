@@ -17,6 +17,7 @@ import { getRecentActivity } from '@/lib/build-log'
 import N8buildsCaseStudy from '@/components/builds/n8builds/CaseStudy'
 import { LightboxGallery, LightboxThumb } from '@/components/builds/Lightbox'
 import MoreBuilds from '@/components/builds/MoreBuilds'
+import BuiltWith from '@/components/builds/BuiltWith'
 import N8gamesPage from '@/components/builds/n8games/N8gamesPage'
 import FadeIn from '@/components/ui/FadeIn'
 import FeatureShots, { type Feature } from '@/components/builds/FeatureShots'
@@ -206,6 +207,9 @@ export default async function BuildPage({ params }: BuildPageProps) {
               </div>
             </div>
           </LightboxGallery>
+
+          {/* Attribution a build's license asks for (Slint), a quiet row above the next builds */}
+          {build.builtWith && <BuiltWith items={build.builtWith} />}
 
           {/* The next builds to look at */}
           <div id="more" className="scroll-mt-24">
