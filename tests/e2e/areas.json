@@ -160,7 +160,7 @@
         "tests/e2e/n8builds-build.spec.ts",
         "tests/e2e/api/n8builds-build.spec.ts"
       ],
-      "sources": ["app/builds/[slug]/**", "app/download/**", "components/builds/**", "public/builds/**", "public/work/**"]
+      "sources": ["app/builds/[slug]/**", "app/download/**", "components/builds/**", "public/builds/**", "public/third-party/**", "public/work/**"]
     },
     "n8games-pages": {
       "specs": ["tests/e2e/n8games-pages.spec.ts", "tests/e2e/api/media-cache.spec.ts"],
