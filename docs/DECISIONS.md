@@ -640,6 +640,7 @@ Where these conflict with an older entry above, these win; the older entries are
   - "Save my contact" is one line: the contact icon on the left, "Save my contact (.vcf)", and the download icon on the right (owner, later the same day; it replaced a small "Downloads a contact file" line).
   - Every row is an action in his own, more personable words (owner, later the same day): "Let's connect" (LinkedIn), "Check out the code" (GitHub), "Follow me" (X) and "Check out my site"; the lines under them stay.
     The icon and the handle say which network a row is.
+  - "Check out my site" is a bigger tile of its own above the profile rows, with the n8 mark, "n8builds.dev" and a solid arrow (owner, the same day: "a little bit more pronounced ... I kind of want people to check it out").
   - "Send me yours" has separate email and phone fields, so a phone's autofill can fill both; at least one is required, and the form says it emails the details to him.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
