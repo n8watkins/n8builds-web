@@ -809,7 +809,7 @@ export const devSetup: DevSetupTile[] = [
           { name: 'devguard', href: '#devguard', icon: ownToolIcon('devguard') },
           { name: 'pass-env', href: '#pass-env', icon: ownToolIcon('pass-env') },
           { name: 'release-kit', href: '#release-kit', icon: ownToolIcon('release-kit') },
-          // Public since 2026-11-29 (github.com/n8watkins/n8tray, being renamed Traybay); its build page, like Scribe's.
+          // Public since 2026-11-29 (github.com/n8watkins/traybay, renamed from n8tray with 0.9.0); its build page, like Scribe's.
           // Its icon is a placeholder until the redesign (BUILD_ICONS in lib/build-meta.ts).
           { name: 'Traybay', note: 'one tray for local apps', href: '/builds/traybay', icon: appIcon(BUILD_ICONS.traybay) },
         ],

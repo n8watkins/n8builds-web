@@ -154,7 +154,7 @@ const TABLES: Record<string, string[]> = {
   scribe: ["Native app coming (built with Slint); today's app until then", "Today's app (Tauri), works now", "Today's app (Tauri), works now"],
   pulse: ['Native app, works now', 'Not available. Mac and Linux versions are made on request.', 'Not available. Mac and Linux versions are made on request.'],
   traybay: [
-    'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',
+    'Works now; native app coming (built with Slint)',
     'Not available. Traybay is a Windows app, and no version for this system is planned.',
     'Not available. Traybay is a Windows app, and no version for this system is planned.',
   ],
@@ -183,13 +183,13 @@ test('Pulse and Traybay have their own pages, named Traybay, with their real dow
   expect(pulse.headers().location).toBe('https://github.com/n8watkins/pulse/releases/download/v0.5.0/Pulse-0.5.0-setup.exe')
   const traybay = await request.get('/download/traybay', { maxRedirects: 0 })
   expect(traybay.status()).toBe(307)
-  expect(traybay.headers().location).toBe('https://github.com/n8watkins/n8tray/releases/download/v0.6.0/N8Tray_0.6.0_x64-setup.exe')
+  expect(traybay.headers().location).toBe('https://github.com/n8watkins/traybay/releases/download/v0.9.0/Traybay_0.9.0_x64-setup.exe')
 })
 
 test('Pulse and Traybay pass the Windows facts under their download', async ({ page }) => {
   const traybay = await visit(page, 'traybay', 'windows')
   await expect(traybay.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription(
-    'Windows 10 and 11, x64 · v0.6.0 · 4.9 MB It still installs as N8 Tray until the rename to Traybay.',
+    'Windows 10 and 11, x64 · v0.9.0 · 8.1 MB',
   )
   const pulse = await visit(page, 'pulse', 'windows')
   await expect(pulse.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription(

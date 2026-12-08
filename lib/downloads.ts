@@ -23,9 +23,9 @@ export const DOWNLOADS: Record<string, Download> = {
   'scribe-deb': { repo: 'n8watkins/scribe', asset: /\.deb$/i },
   // Pulse's per-user installer (Pulse-<version>-setup.exe), Windows only.
   pulse: { repo: 'n8watkins/pulse', asset: /-setup\.exe$/ },
-  // Traybay's Windows installer. Its releases are still named N8Tray_<version>_x64-setup.exe
-  // (the repo is n8watkins/n8tray) until the rename release; the .sig and checksum files don't match.
-  traybay: { repo: 'n8watkins/n8tray', asset: /_x64-setup\.exe$/ },
+  // Traybay's Windows installer (Traybay_<version>_x64-setup.exe since the 0.9.0 rename release;
+  // older releases are N8Tray_<version>_...). The .sig and checksum files don't match.
+  traybay: { repo: 'n8watkins/traybay', asset: /_x64-setup\.exe$/ },
 }
 
 /** A desktop OS a build ships for. */
@@ -82,13 +82,12 @@ const DESKTOP: Record<string, Partial<Record<DesktopOs, OsDownload>>> = {
       note: 'Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
     },
   },
-  // Traybay: Windows only so far (an x64 installer), and the released app still carries its old name until the rename.
+  // Traybay: Windows only (an x64 installer).
   traybay: {
     windows: {
       app: 'traybay',
       runsOn: 'Windows 10 and 11, x64',
       beta: false,
-      note: 'It still installs as N8 Tray until the rename to Traybay.',
     },
   },
 }
@@ -168,17 +167,17 @@ const PULSE_FIXTURE: Release = {
 }
 
 const TRAYBAY_FIXTURE: Release = {
-  tag_name: 'v0.6.0',
+  tag_name: 'v0.9.0',
   assets: [
-    { name: 'latest.json', browser_download_url: 'https://github.com/n8watkins/n8tray/releases/download/v0.6.0/latest.json', size: 917 },
+    { name: 'latest.json', browser_download_url: 'https://github.com/n8watkins/traybay/releases/download/v0.9.0/latest.json', size: 1193 },
     {
-      name: 'N8Tray_0.6.0_x64-setup.exe',
-      browser_download_url: 'https://github.com/n8watkins/n8tray/releases/download/v0.6.0/N8Tray_0.6.0_x64-setup.exe',
-      size: 5125595,
+      name: 'Traybay_0.9.0_x64-setup.exe',
+      browser_download_url: 'https://github.com/n8watkins/traybay/releases/download/v0.9.0/Traybay_0.9.0_x64-setup.exe',
+      size: 8502621,
     },
     {
-      name: 'N8Tray_0.6.0_x64-setup.exe.sig',
-      browser_download_url: 'https://github.com/n8watkins/n8tray/releases/download/v0.6.0/N8Tray_0.6.0_x64-setup.exe.sig',
+      name: 'Traybay_0.9.0_x64-setup.exe.sig',
+      browser_download_url: 'https://github.com/n8watkins/traybay/releases/download/v0.9.0/Traybay_0.9.0_x64-setup.exe.sig',
       size: 436,
     },
   ],
@@ -187,7 +186,7 @@ const TRAYBAY_FIXTURE: Release = {
 const FIXTURES: Record<string, Release> = {
   'n8watkins/scribe': SCRIBE_FIXTURE,
   'n8watkins/pulse': PULSE_FIXTURE,
-  'n8watkins/n8tray': TRAYBAY_FIXTURE,
+  'n8watkins/traybay': TRAYBAY_FIXTURE,
 }
 
 /** The releases page: where a visitor lands when the file can't be found. */
