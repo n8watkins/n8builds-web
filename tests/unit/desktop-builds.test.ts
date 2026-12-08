@@ -46,10 +46,11 @@ describe('the desktop builds', () => {
     expect(a.request?.href).toBe('https://github.com/n8watkins/pulse/issues/new?title=Request%3A%20Pulse%20for%20macOS%2FLinux')
   })
 
-  it('says Traybay works on Windows under its old name, and is Windows only, with no Mac or Linux version planned and no request link', () => {
+  it('says Traybay works on Windows, and is Windows only, with no Mac or Linux version planned and no request link', () => {
     const a = getBuild('traybay')!.availableOn!
     expect(a.windows.works).toBe(true)
-    expect(a.windows.text).toContain('installs as N8 Tray until the rename')
+    expect(a.windows.text).toBe('Works now; native app coming (built with Slint)')
+    expect(a.windows.text).not.toContain('N8 Tray')
     expect(a.mac.works).toBe(false)
     expect(a.linux.works).toBe(false)
     expect(a.mac.text).toBe('Not available. Traybay is a Windows app, and no version for this system is planned.')
@@ -102,12 +103,11 @@ describe('the desktop downloads', () => {
     expect(all.linux).toBeNull()
   })
 
-  it("gives Traybay a Windows download only, with the old-name line", async () => {
+  it("gives Traybay a Windows download only, with no old-name line", async () => {
     const all = await desktopDownloads('traybay')
     expect(all.windows).toMatchObject({
       href: '/download/traybay',
-      facts: 'Windows 10 and 11, x64 · v0.6.0 · 4.9 MB',
-      note: 'It still installs as N8 Tray until the rename to Traybay.',
+      facts: 'Windows 10 and 11, x64 · v0.9.0 · 8.1 MB',
     })
     expect(all.mac).toBeNull()
     expect(all.linux).toBeNull()

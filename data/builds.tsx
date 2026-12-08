@@ -440,17 +440,17 @@ export const builds: Build[] = [
       'The contract came first, alone: specification, schemas, fixtures and a conformance kit, before any tray code, so apps such as VoiceDock could build against something fixed.',
       'Windows came first. The host core, measurement, the hub and self-update are done; checks and opt-in setup are next.',
       'A native Windows app, built with Slint, is coming for memory: in a measurement from the repo, the window used about 5 MB native against 66 MB in today\'s app.',
-      'Traybay is the new name for N8 Tray. Released builds and the repository still say N8 Tray until the rename release.',
+      'Traybay was called N8 Tray until 0.9.0, the rename release. The installer and the repository now carry the new name.',
     ],
     images: [],
     builtWith: ['slint'],
     tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
-    github: 'https://github.com/n8watkins/n8tray',
-    // The repo is still named n8tray until the rename release.
-    repo: 'n8watkins/n8tray',
+    github: 'https://github.com/n8watkins/traybay',
+    // The repo was renamed from n8tray to traybay with the 0.9.0 release (2026-12-08).
+    repo: 'n8watkins/traybay',
     availableOn: {
       windows: {
-        text: 'Works now (installs as N8 Tray until the rename); native app coming (built with Slint)',
+        text: 'Works now; native app coming (built with Slint)',
         short: 'Works now',
         works: true,
         here: 'Traybay works here.',
@@ -468,7 +468,7 @@ export const builds: Build[] = [
         here: 'Traybay is a Windows app. There is no Linux version, and none is planned.',
       },
       note: 'Traybay is a Windows app. On Windows the native build, coming next, will use much less memory.',
-      // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-07). The repo keeps its old name until the rename release.
+      // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-07).
     },
   },
   {
