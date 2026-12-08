@@ -1,4 +1,5 @@
 import type { TechKey } from '@/lib/tech-icons'
+import type { BuiltWithKey } from '@/components/builds/BuiltWith'
 import { N8GAMES_REPO, N8GAMES_URL } from './n8games'
 
 /** Where a piece of the stack sits, for the tabs of a build page's "How it's built". */
@@ -104,6 +105,8 @@ export interface Build {
   tryLive?: string
   /** People and projects the build stands on, credited with links on its page. */
   credits?: { name: string; href: string; note: string }[]
+  /** Attribution badges its license asks for, shown as a "Built with" row (components/builds/BuiltWith.tsx). */
+  builtWith?: BuiltWithKey[]
   /**
    * An invitation lower on the build's page, for a door its header doesn't
    * already open (Portfolio Rank: add your portfolio).
@@ -381,6 +384,7 @@ export const builds: Build[] = [
         note: "the native panel is drawn with Slint, used under its royalty-free desktop license.",
       },
     ],
+    builtWith: ['slint'],
     tryIt: { label: 'Download for Windows', href: '/download/pulse', download: 'pulse' },
     github: 'https://github.com/n8watkins/pulse',
     repo: 'n8watkins/pulse',
@@ -438,6 +442,7 @@ export const builds: Build[] = [
       'Traybay was called N8 Tray until 0.9.0, the rename release. The installer and the repository now carry the new name.',
     ],
     images: [],
+    builtWith: ['slint'],
     tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
     github: 'https://github.com/n8watkins/traybay',
     // The repo was renamed from n8tray to traybay with the 0.9.0 release (2026-12-08).

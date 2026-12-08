@@ -213,3 +213,21 @@ test('/builds groups the desktop apps, with what runs on each system', async ({ 
   await page.goto('/builds/pulse')
   await expect(page.getByRole('link', { name: "Back to Desktop apps I've built" })).toHaveAttribute('href', '/builds#desktop-builds')
 })
+
+// Slint's royalty-free license asks for its badge on a public page of each app built with it.
+for (const slug of ['pulse', 'traybay']) {
+  test(`${slug} shows the Made with Slint badge, linked to slint.dev`, async ({ page }) => {
+    await page.goto(`/builds/${slug}`)
+    const link = page.locator('[data-built-with] a[href="https://slint.dev"]')
+    await expect(link).toBeVisible()
+    const badge = link.getByRole('img', { name: 'Made with Slint' })
+    await expect(badge).toBeVisible()
+    await expect(badge).toHaveJSProperty('complete', true)
+    expect(await badge.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  })
+}
+
+test('Scribe has no Slint badge yet', async ({ page }) => {
+  await page.goto('/builds/scribe')
+  await expect(page.locator('[data-built-with]')).toHaveCount(0)
+})
