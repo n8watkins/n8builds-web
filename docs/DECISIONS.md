@@ -637,7 +637,8 @@ Where these conflict with an older entry above, these win; the older entries are
   - "I build apps and tools I wish existed." sits on its own line under the title, and is the contact file's NOTE.
   - The LinkedIn row opens his LinkedIn business card (the `linkedin.com/qr/...` link from the code in the LinkedIn app), so someone with the app can connect and keep his card; in a browser LinkedIn sends it to his profile.
     The contact file keeps the plain profile address.
-  - Every button says what it does: "Save my contact" says it downloads a contact file, each profile row is an action ("Connect on LinkedIn", "My code on GitHub", "Follow me on X"), and the site row is "Visit n8builds.dev".
+  - "Save my contact" is one line: the contact icon on the left, "Save my contact (.vcf)", and the download icon on the right (owner, later the same day; it replaced a small "Downloads a contact file" line).
+  - Every button says what it does: each profile row is an action ("Connect on LinkedIn", "My code on GitHub", "Follow me on X"), and the site row is "Visit n8builds.dev".
   - "Send me yours" has separate email and phone fields, so a phone's autofill can fill both; at least one is required, and the form says it emails the details to him.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
