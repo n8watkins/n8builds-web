@@ -4,7 +4,7 @@ import type { N8Game } from '../types'
 /**
  * Tin Derby. Facts from its design notes (TIN-DERBY-DESIGN.md in the private ops
  * repo, 2026-11-15) and its README in the party room (games/tin-derby in
- * github.com/n8watkins/n8-party-games, main on 2026-11-30). The clip and the
+ * github.com/n8watkins/n8-games, main on 2026-11-30). The clip and the
  * pictures are a race in the party room on the live site (2026-11-22): two made-up
  * players (Noodle, the phone recorded, and Toast) and two house cars, with a big
  * screen; both phones' cars driven by the house's own driver through the page's
@@ -27,7 +27,7 @@ export const tinDerby: N8Game = {
   intro: ['Wind-up tin cars race laps round a breakfast table.', 'You ride behind your own car, past the salt, the cereal box and the teapot, with your friends right behind you.'],
   // Raced in the party room: Go play starts a party (the front door's "In the room").
   play: { href: 'https://partygames.n8builds.dev/lobby/?start', live: true },
-  code: 'https://github.com/n8watkins/n8-party-games/tree/main/games/tin-derby',
+  code: 'https://github.com/n8watkins/n8-games/tree/main/games/tin-derby',
   clip: {
     webm: `${D}/clip.webm`,
     mp4: `${D}/clip.mp4`,
@@ -77,7 +77,7 @@ export const tinDerby: N8Game = {
     { icon: 'layers', title: 'Cheap to draw', body: 'three.js with no shadow maps, no reflections and no bloom: one last pass for the grain and the dots.' },
     { icon: 'server', title: 'Built for the room', body: 'The party room runs the race and its word is final. Phones send only what the thumbs hold, and draw.' },
   ],
-  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/tin-derby/README.md' },
+  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-games/blob/main/games/tin-derby/README.md' },
   credits: [
     nickCredit({
       lines: [

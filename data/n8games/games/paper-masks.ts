@@ -2,7 +2,7 @@ import type { N8Game } from '../types'
 
 /**
  * Paper Masks. Facts from its rules (PAPER-MASKS-RULES.md in the private ops repo)
- * and its module, games/paper-masks in github.com/n8watkins/n8-party-games
+ * and its module, games/paper-masks in github.com/n8watkins/n8-games
  * (main on 2026-11-30). It plays at the Table on the live site (3 to 8 players,
  * started at /table/). The clip and the pictures are one phone of a real three-player
  * match at the Table on the live site (2026-11-22, the "If We" prompts), cropped to the
@@ -24,7 +24,7 @@ export const paperMasks: N8Game = {
   },
   intro: ['Everyone answers the same prompt in secret, and one reader reads the answers out with no names.', 'The table argues, everyone guesses who wrote what, and the masks come off.'],
   play: { href: 'https://partygames.n8builds.dev/table/', live: true },
-  code: 'https://github.com/n8watkins/n8-party-games/tree/main/games/paper-masks',
+  code: 'https://github.com/n8watkins/n8-games/tree/main/games/paper-masks',
   clip: {
     webm: `${D}/clip.webm`,
     mp4: `${D}/clip.mp4`,
@@ -73,12 +73,12 @@ export const paperMasks: N8Game = {
     { icon: 'test', title: 'Rules as pure functions', body: 'No clock and no hidden randomness, so whole matches are played out in tests.' },
     { icon: 'mask', title: 'Painted masks', body: 'Masks and a red curtain painted for the game, one mask dealt to each player.' },
   ],
-  madeFrom: { label: 'Its rules module', href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/paper-masks/README.md' },
+  madeFrom: { label: 'Its rules module', href: 'https://github.com/n8watkins/n8-games/blob/main/games/paper-masks/README.md' },
   credits: [
     {
       heading: 'Inside',
       body: ['The masks, the curtain and the table are art made for the game. The prompts are written for it too.'],
-      links: [{ label: 'The rules module', href: 'https://github.com/n8watkins/n8-party-games/tree/main/games/paper-masks' }],
+      links: [{ label: 'The rules module', href: 'https://github.com/n8watkins/n8-games/tree/main/games/paper-masks' }],
       fine: ['The typefaces are Cinzel Decorative, Fraunces and Figtree (SIL Open Font License).'],
     },
   ],

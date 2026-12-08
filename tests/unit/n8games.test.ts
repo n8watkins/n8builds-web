@@ -66,7 +66,7 @@ describe('n8games: the games', () => {
         expect(statSync(mediaFile(g.clip.phone.webm)).size).toBeLessThan(statSync(mediaFile(g.clip.webm)).size)
         expect(statSync(mediaFile(g.clip.phone.mp4)).size).toBeLessThan(statSync(mediaFile(g.clip.mp4)).size)
       }
-      expect(g.play.href).toMatch(/^https:\/\/(partygames|whoami)\.n8builds\.dev/)
+      expect(g.play.href).toMatch(/^https:\/\/partygames\.n8builds\.dev/)
     })
   }
 
@@ -87,7 +87,7 @@ describe('n8games: the games', () => {
 describe('n8games: the code and the credits', () => {
   it("links each game's code to its folder in the party games repo", () => {
     for (const g of N8GAMES_GAMES) {
-      expect(g.code, g.slug).toBe(`https://github.com/n8watkins/n8-party-games/tree/main/games/${g.slug}`)
+      expect(g.code, g.slug).toBe(`https://github.com/n8watkins/n8-games/tree/main/games/${g.slug}`)
     }
   })
 
@@ -117,7 +117,7 @@ describe('n8games: the code and the credits', () => {
 
 describe('n8games: the rooms', () => {
   it("shows the party room's seven live rooms, in the picker's order, each with its picture", () => {
-    // ROOMS in n8-party-games lobby/shared/rooms.js (main on 2026-11-30).
+    // ROOMS in n8-games lobby/shared/rooms.js (main on 2026-11-30).
     expect(ROOMS.rooms.map((r) => [r.id, r.name])).toEqual([
       ['bar', 'The bar'],
       ['ship', 'The star lounge'],
