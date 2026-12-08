@@ -100,7 +100,11 @@ export default function CardPage() {
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/6 text-slate-200">{ICONS[s.label]}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[0.95rem] font-semibold">{s.action}</span>
+                    <span className="block text-[0.95rem] font-semibold">
+                      {s.action}
+                      {/* The icon names the network for the eye; this names it for a screen reader. */}
+                      <span className="sr-only"> on {s.label}</span>
+                    </span>
                     <span className="block truncate text-[0.8rem] text-slate-400">{s.handle}</span>
                   </span>
                   <FiArrowUpRight className="size-4 shrink-0 text-slate-450" aria-hidden="true" />
@@ -117,7 +121,7 @@ export default function CardPage() {
                   <FiGlobe className="size-5" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.95rem] font-semibold">Visit n8builds.dev</span>
+                  <span className="block text-[0.95rem] font-semibold">Check out my site</span>
                   <span className="block truncate text-[0.8rem] text-slate-400">The apps and tools I&rsquo;ve built</span>
                 </span>
                 <FiArrowRight className="size-4 shrink-0 text-slate-450" aria-hidden="true" />
