@@ -379,7 +379,7 @@ export default function N8gamesPage() {
                 <li key={l}>{l}</li>
               ))}
               <li>
-                <a href="https://github.com/n8watkins/n8-party-games" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/n8watkins/n8-games" target="_blank" rel="noopener noreferrer">
                   The whole story is in the repository
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>

@@ -91,11 +91,11 @@ test.describe('the n8games page', () => {
     }
     // The code: each game's folder in the party games repo.
     for (const [name, href] of [
-      ['Cork & Bell', 'https://github.com/n8watkins/n8-party-games/tree/main/games/cork-and-bell'],
-      ['Hot Potato', 'https://github.com/n8watkins/n8-party-games/tree/main/games/hot-potato'],
-      ['Who Am I?', 'https://github.com/n8watkins/n8-party-games/tree/main/games/who-am-i'],
-      ['Tin Derby', 'https://github.com/n8watkins/n8-party-games/tree/main/games/tin-derby'],
-      ['Paper Masks', 'https://github.com/n8watkins/n8-party-games/tree/main/games/paper-masks'],
+      ['Cork & Bell', 'https://github.com/n8watkins/n8-games/tree/main/games/cork-and-bell'],
+      ['Hot Potato', 'https://github.com/n8watkins/n8-games/tree/main/games/hot-potato'],
+      ['Who Am I?', 'https://github.com/n8watkins/n8-games/tree/main/games/who-am-i'],
+      ['Tin Derby', 'https://github.com/n8watkins/n8-games/tree/main/games/tin-derby'],
+      ['Paper Masks', 'https://github.com/n8watkins/n8-games/tree/main/games/paper-masks'],
     ]) {
       await expect(shelf.getByRole('link', { name: `The code for ${name} on GitHub (opens in a new tab)` })).toHaveAttribute('href', href)
     }
@@ -119,7 +119,7 @@ test.describe('the n8games page', () => {
     await expect(next.locator('figcaption')).toHaveText(NEXT.rooms.images.map((r) => r.caption))
 
     // Make a game: the README, not setup steps.
-    await expect(main.getByRole('link', { name: /Read the README/ })).toHaveAttribute('href', 'https://github.com/n8watkins/n8-party-games#how-a-game-gets-in')
+    await expect(main.getByRole('link', { name: /Read the README/ })).toHaveAttribute('href', 'https://github.com/n8watkins/n8-games#how-a-game-gets-in')
 
     // Thanks: inspired by Nick Saraev, with his picture, his channel, both videos and Maker Zero, and the sounds.
     await expectNickCredit(main)

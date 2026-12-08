@@ -2,7 +2,7 @@ import type { N8Game } from '../types'
 
 /**
  * Hot Potato. Facts from games/hot-potato/README.md and shared/CREDITS.txt in
- * github.com/n8watkins/n8-party-games (main on 2026-11-30: 1 to 8 players, 1 is
+ * github.com/n8watkins/n8-games (main on 2026-11-30: 1 to 8 players, 1 is
  * playing alone for your best score). The clip and the pictures
  * are a round of cities on a phone on the live site (2026-11-22, the potato big and
  * centred), with speech recognition replaced by the scripted stand-in the game's own
@@ -26,7 +26,7 @@ export const hotPotato: N8Game = {
     'Your word must start with the last letter of the one before. Five misses and the potato bursts.',
   ],
   play: { href: 'https://partygames.n8builds.dev/one-device/hot-potato/', live: true },
-  code: 'https://github.com/n8watkins/n8-party-games/tree/main/games/hot-potato',
+  code: 'https://github.com/n8watkins/n8-games/tree/main/games/hot-potato',
   clip: {
     webm: `${D}/clip.webm`,
     mp4: `${D}/clip.mp4`,
@@ -75,7 +75,7 @@ export const hotPotato: N8Game = {
     { icon: 'gauge', title: 'A stress ladder', body: 'A slow turn winds it up between lost lives: faster breaths, sweat, a shaking rig, lights going out.' },
     { icon: 'sound', title: 'Sound and buzz', body: 'Bell, knocks, clock and crack made with Web Audio, and a buzz where the phone can vibrate.' },
   ],
-  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/hot-potato/README.md' },
+  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-games/blob/main/games/hot-potato/README.md' },
   credits: [
     {
       heading: 'The word lists',
@@ -87,7 +87,7 @@ export const hotPotato: N8Game = {
         { label: 'Open English WordNet', href: 'https://en-word.net/' },
         { label: 'FrequencyWords', href: 'https://github.com/hermitdave/FrequencyWords' },
         { label: 'SCOWL', href: 'http://wordlist.aspell.net/' },
-        { label: 'Every source', href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/hot-potato/shared/CREDITS.txt' },
+        { label: 'Every source', href: 'https://github.com/n8watkins/n8-games/blob/main/games/hot-potato/shared/CREDITS.txt' },
       ],
       fine: ['Also inside: the typeface Anton (SIL Open Font License).'],
     },

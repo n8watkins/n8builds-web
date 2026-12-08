@@ -50,7 +50,7 @@ export const GAMES: Game[] = [
     name: 'n8games',
     description:
       'One front door for party games. In the character room friends join from their phones with a code and pick the next game by standing in its light. There is a table for turn-based games, and games for one phone passed around.',
-    note: 'Playable now: Cork & Bell and Tin Derby in the room, Paper Masks and Who Am I? at the table (Who Am I? on its own site too), and Hot Potato on one phone.',
+    note: 'Playable now: Cork & Bell and Tin Derby in the room, Paper Masks and Who Am I? at the table, and Hot Potato on one phone.',
     kind: 'Party',
     tags: ['Phones + any screen', 'Up to 8 players', 'No account', 'Free'],
     href: N8GAMES_URL,
@@ -60,7 +60,7 @@ export const GAMES: Game[] = [
     shot: HERO.clip.tall.poster,
     shotAlt: HERO.clip.posterAlt,
     more: { label: 'Learn more', href: N8GAMES_PAGE },
-    repo: 'n8watkins/n8-party-games',
+    repo: 'n8watkins/n8-games',
     // The lamp's amber over the room's dark wood, lightened for this dark site.
     accent: '#f0a24b',
   },
@@ -69,13 +69,13 @@ export const GAMES: Game[] = [
     name: 'Who Am I?',
     description:
       'A party guessing game for two phones: you each get a secret identity, and only your opponent can see yours.',
-    note: 'No account: start a room and share it by link, QR code or PIN.',
+    note: 'No account: play it at the party Table, from a party code or QR.',
     kind: 'Party game',
     tags: ['2 players', 'Phone', 'No account', 'Free'],
-    href: 'https://whoami.n8builds.dev',
+    href: 'https://partygames.n8builds.dev/table/',
     icon: '/upcoming/whoami.svg',
     shot: '/games/whoami.webp',
-    repo: 'n8watkins/who-am-i',
+    repo: 'n8watkins/n8-games',
     accent: '#9d8cff',
   },
   {

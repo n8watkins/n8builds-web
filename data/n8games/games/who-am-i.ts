@@ -2,7 +2,7 @@ import type { N8Game } from '../types'
 
 /**
  * Who Am I?. Facts from the game's README (games/who-am-i in
- * github.com/n8watkins/n8-party-games, where it moved from its own repository; main on
+ * github.com/n8watkins/n8-games, where it moved from its own repository; main on
  * 2026-11-30). The clip and the pictures are a round between two made-up players
  * (Pip and Toast, Historical Figures) at the Table on the live party site
  * (partygames.n8builds.dev, 2026-11-22), both phones recorded at once and cropped
@@ -22,9 +22,9 @@ export const whoAmI: N8Game = {
     tilt: -1.5,
   },
   intro: ['A two-player guessing game: each of you gets a secret identity, a famous person, a character or a mascot.', 'You can see the one your opponent is guessing, never your own.'],
-  // At the Table on the party site; its own site still plays it too.
-  play: { href: 'https://partygames.n8builds.dev/table/', live: true, also: { label: 'Or on its own site', href: 'https://whoami.n8builds.dev' } },
-  code: 'https://github.com/n8watkins/n8-party-games/tree/main/games/who-am-i',
+  // Only at the Table on the party site; the standalone site was retired on 2026-12-07.
+  play: { href: 'https://partygames.n8builds.dev/table/', live: true },
+  code: 'https://github.com/n8watkins/n8-games/tree/main/games/who-am-i',
   clip: {
     webm: `${D}/clip.webm`,
     mp4: `${D}/clip.mp4`,
@@ -73,7 +73,7 @@ export const whoAmI: N8Game = {
     { icon: 'image', title: 'A result card', body: 'Share result paints a picture of the match in the browser: names and scores, never an identity.' },
     { icon: 'users', title: 'No account', body: 'One player creates a room, the other opens the link, and you are playing in under 30 seconds.' },
   ],
-  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-party-games/blob/main/games/who-am-i/README.md' },
+  madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-games/blob/main/games/who-am-i/README.md' },
   credits: [
     {
       heading: 'The pictures',

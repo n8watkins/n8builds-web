@@ -409,9 +409,9 @@ describe('merging, sorting and the builds index', () => {
   })
 
   it("counts an unlisted project's work in the totals without ever naming it", () => {
-    // Taken off the waitlist on 2026-11-26 (data/upcoming.ts): FitFlow 7, Who Am I?, Strollz and VibeLog are followed, never shown.
+    // Taken off the waitlist on 2026-11-26 (data/upcoming.ts): FitFlow 7, Strollz and VibeLog are followed, never shown.
     const unlisted = allBuilds.filter((b) => b.unlisted)
-    expect(unlisted.map((b) => b.slug).sort()).toEqual(['fitflow7', 'strollz', 'vibelog', 'whoami'])
+    expect(unlisted.map((b) => b.slug).sort()).toEqual(['fitflow7', 'strollz', 'vibelog'])
     expect(allBuilds.find((b) => b.slug === 'feelium')?.unlisted).toBeUndefined()
     const work = (repo: string) => ({
       repo,

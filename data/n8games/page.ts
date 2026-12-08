@@ -5,7 +5,7 @@ import { nickCredit } from './nick'
  * The n8games page (/builds/n8games): the owner-approved preview's words and
  * order (round two, 2026-11-16), as data. The shelf of games is
  * data/n8games/games/; this is the rest. Facts are from
- * github.com/n8watkins/n8-party-games, main on 2026-11-16.
+ * github.com/n8watkins/n8-games, main on 2026-11-16.
  */
 
 const P = '/games/n8games/page'
@@ -88,7 +88,7 @@ export const PIECES: Piece[] = [
 ]
 
 /**
- * The robot's and the slime's own moves, live in the room (n8-party-games #69, the
+ * The robot's and the slime's own moves, live in the room (n8-games #69, the
  * counters #95 and #97; lobby/shared/robot.js, slime.js and counters.js, main on 2026-11-30).
  */
 export const MOVES = {
@@ -192,7 +192,7 @@ export const SOUNDS = {
     { name: 'Streety', href: 'https://freesound.org/people/Streety/sounds/26349/' },
     { name: 'tonmayster', href: 'https://freesound.org/people/tonmayster/sounds/685111/' },
   ],
-  file: 'https://github.com/n8watkins/n8-party-games/blob/main/lobby/public/sounds/CREDITS.txt',
+  file: 'https://github.com/n8watkins/n8-games/blob/main/lobby/public/sounds/CREDITS.txt',
 }
 
 /** "How it works", folded, for the curious. */

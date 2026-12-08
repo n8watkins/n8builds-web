@@ -122,18 +122,6 @@ const followed: LogBuild[] = [
     href: '/upcoming#tend',
   },
   {
-    slug: 'whoami',
-    name: 'Who Am I?',
-    tagline: 'A two-player guessing game: only your opponent sees who you are',
-    category: 'Upcoming',
-    color: 'from-violet-500/20 to-indigo-600/20',
-    github: 'https://github.com/n8watkins/who-am-i',
-    repo: 'n8watkins/who-am-i',
-    href: '/upcoming#whoami',
-    // Off the waitlist since 2026-11-26 (both are live): followed for the totals, never shown.
-    unlisted: true,
-  },
-  {
     slug: 'pass-env',
     name: 'pass-env',
     tagline: 'Your AI agents use your API keys without seeing them',

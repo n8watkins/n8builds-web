@@ -10,7 +10,7 @@
 export const N8GAMES_URL = 'https://partygames.n8builds.dev'
 
 /** The open-source repository: the party kit, the room and the site. */
-export const N8GAMES_REPO = 'https://github.com/n8watkins/n8-party-games'
+export const N8GAMES_REPO = 'https://github.com/n8watkins/n8-games'
 
 /**
  * The build page. A stable address: the games site links back to it
@@ -40,7 +40,7 @@ export const N8GAMES_AD = {
   body: "Party games I've been playing around with: friends join from their phones with a code, walk a little piece around the room and pick the next game by standing in its light. Five are playable now, more are on the way.",
   play: { label: 'Play', href: N8GAMES_URL },
   more: { label: 'Learn more', href: N8GAMES_PAGE },
-  /** The owner's render (from n8watkins/n8-party-games, landing/public/img/hero-2000.webp). */
+  /** The owner's render (from n8watkins/n8-games, landing/public/img/hero-2000.webp). */
   image: {
     /** The whole room, 2:1, from 640px. */
     wide: { src: '/games/n8games/room-wide.webp', width: 2000, height: 1000 },
