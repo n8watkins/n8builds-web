@@ -12,7 +12,7 @@ import { X_PROFILE } from '@/lib/x-profile'
 export interface CardSocial {
   /** The network's name: the icon key on the page and the URL's label in the contact file. */
   label: string
-  /** What tapping the row does, as the row's own words ("Connect on LinkedIn"). */
+  /** What tapping the row does, as the row's own words ("Let's connect"). */
   action: string
   /** The plain profile address, for the contact file. */
   url: string
@@ -54,9 +54,10 @@ export const CARD: CardConfig = {
   email: 'nate@n8builds.dev',
   site: 'https://n8builds.dev',
   socials: [
-    { label: 'LinkedIn', action: 'Connect on LinkedIn', url: LINKEDIN_URL, tapUrl: LINKEDIN_CARD_URL, handle: 'in/n8watkins' },
-    { label: 'GitHub', action: 'My code on GitHub', url: 'https://github.com/n8watkins', handle: 'n8watkins' },
-    { label: 'X', action: 'Follow me on X', url: X_PROFILE.url, handle: `@${X_PROFILE.handle}` },
+    // The owner's own words for each row (2026-12-08); the icon and the handle say which network it is.
+    { label: 'LinkedIn', action: "Let's connect", url: LINKEDIN_URL, tapUrl: LINKEDIN_CARD_URL, handle: 'in/n8watkins' },
+    { label: 'GitHub', action: 'Check out the code', url: 'https://github.com/n8watkins', handle: 'n8watkins' },
+    { label: 'X', action: 'Follow me', url: X_PROFILE.url, handle: `@${X_PROFILE.handle}` },
   ],
 }
 

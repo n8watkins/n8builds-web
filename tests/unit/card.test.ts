@@ -25,7 +25,7 @@ describe('the card config', () => {
   })
 
   it('names what each profile row does', () => {
-    expect(CARD.socials.map((s) => s.action)).toEqual(['Connect on LinkedIn', 'My code on GitHub', 'Follow me on X'])
+    expect(CARD.socials.map((s) => s.action)).toEqual(["Let's connect", 'Check out the code', 'Follow me'])
   })
 })
 

@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowRight, FiArrowUpRight, FiGithub, FiGlobe, FiLinkedin } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUpRight, FiGithub, FiLinkedin } from 'react-icons/fi'
 import { FaXTwitter } from 'react-icons/fa6'
 import CardActions from '@/components/card/CardActions'
 import CardShareButton from '@/components/card/CardShareButton'
@@ -88,7 +88,25 @@ export default function CardPage() {
           turnstileSiteKey={turnstileSiteKey()}
         />
 
-        <nav aria-label="Find me online" className="mt-6 overflow-hidden rounded-2xl border border-white/8 bg-slate-900/50">
+        {/* The site gets a tile of its own, bigger than the profile rows: the owner wants people to visit it (2026-12-08). */}
+        <Link
+          href="/"
+          className="group mt-6 flex items-center gap-3 rounded-2xl border border-cyan-300/45 bg-linear-to-br from-cyan-400/28 via-sky-500/14 to-blue-600/30 px-3.5 py-4 shadow-[0_14px_40px_-20px_rgba(34,211,238,0.85)] transition-colors hover:border-cyan-300/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 max-[340px]:gap-2.5"
+        >
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-slate-950/70 max-[340px]:size-10">
+            <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="32px" className="h-auto w-8 max-[340px]:w-7" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block whitespace-nowrap text-[1.1rem] font-extrabold leading-tight tracking-tight text-slate-50 max-[340px]:text-base">Check out my site</span>
+            <span className="mt-0.5 block text-[0.9rem] font-semibold text-cyan-200">n8builds.dev</span>
+            <span className="block text-[0.8rem] leading-snug text-balance text-slate-300">The apps and tools I&rsquo;ve built</span>
+          </span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-slate-950 transition-transform group-hover:translate-x-0.5">
+            <FiArrowRight className="size-[1.15rem]" aria-hidden="true" strokeWidth={2.6} />
+          </span>
+        </Link>
+
+        <nav aria-label="Find me online" className="mt-3 overflow-hidden rounded-2xl border border-white/8 bg-slate-900/50">
           <ul className="divide-y divide-white/6">
             {CARD.socials.map((s) => (
               <li key={s.label}>
@@ -100,7 +118,11 @@ export default function CardPage() {
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/6 text-slate-200">{ICONS[s.label]}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[0.95rem] font-semibold">{s.action}</span>
+                    <span className="block text-[0.95rem] font-semibold">
+                      {s.action}
+                      {/* The icon names the network for the eye; this names it for a screen reader. */}
+                      <span className="sr-only"> on {s.label}</span>
+                    </span>
                     <span className="block truncate text-[0.8rem] text-slate-400">{s.handle}</span>
                   </span>
                   <FiArrowUpRight className="size-4 shrink-0 text-slate-450" aria-hidden="true" />
@@ -108,21 +130,6 @@ export default function CardPage() {
                 </a>
               </li>
             ))}
-            <li>
-              <Link
-                href="/"
-                className="flex min-h-14 items-center gap-3.5 px-4 text-slate-200 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-400"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-cyan-400/10 text-cyan-300">
-                  <FiGlobe className="size-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[0.95rem] font-semibold">Visit n8builds.dev</span>
-                  <span className="block truncate text-[0.8rem] text-slate-400">The apps and tools I&rsquo;ve built</span>
-                </span>
-                <FiArrowRight className="size-4 shrink-0 text-slate-450" aria-hidden="true" />
-              </Link>
-            </li>
           </ul>
         </nav>
       </div>
