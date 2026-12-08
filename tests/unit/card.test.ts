@@ -13,8 +13,19 @@ describe('the card config', () => {
     expect(CARD.phone).toBeUndefined()
   })
 
-  it("keeps the line under the name the same as the homepage hero's whoami", () => {
-    expect(CARD.line).toBe(whoami.join(' '))
+  it("has its own job title, and the homepage hero's second sentence as the tagline", () => {
+    expect(CARD.title).toBe('Full Stack Software Developer')
+    expect(CARD.tagline).toBe(whoami[1])
+  })
+
+  it('opens his LinkedIn business card from the page, and keeps the plain profile address in the contact file', () => {
+    const linkedin = CARD.socials.find((s) => s.label === 'LinkedIn')
+    expect(linkedin?.tapUrl).toMatch(/^https:\/\/www\.linkedin\.com\/qr\/[\w-]+$/)
+    expect(linkedin?.url).toBe('https://linkedin.com/in/n8watkins')
+  })
+
+  it('names what each profile row does', () => {
+    expect(CARD.socials.map((s) => s.action)).toEqual(['Connect on LinkedIn', 'My code on GitHub', 'Follow me on X'])
   })
 })
 
@@ -43,7 +54,7 @@ describe('buildVCard', () => {
       'VERSION:3.0',
       'N:Watkins;Nathan;;;',
       'FN:Nathan Watkins',
-      'TITLE:AI-first software developer',
+      'TITLE:Full Stack Software Developer',
       'EMAIL;TYPE=INTERNET,WORK:nate@n8builds.dev',
       'URL:https://n8builds.dev',
       'item1.URL:https://linkedin.com/in/n8watkins',
@@ -52,6 +63,7 @@ describe('buildVCard', () => {
       'item2.X-ABLabel:GitHub',
       'item3.URL:https://x.com/n8watkins',
       'item3.X-ABLabel:X',
+      'NOTE:I build apps and tools I wish existed.',
       'END:VCARD',
       '',
     ])
@@ -85,13 +97,20 @@ describe('card sources', () => {
 })
 
 describe('the Send me yours schema', () => {
-  const valid = { name: 'Ada Lovelace', reach: 'ada@example.com', note: '', turnstile: 't', honeypot: '' }
+  const valid = { name: 'Ada Lovelace', email: 'ada@example.com', note: '', turnstile: 't', honeypot: '' }
 
-  it('takes an email address or a phone number in one field', () => {
+  it('takes an email address, a phone number or both', () => {
     expect(cardMessageSchema.safeParse(valid).success).toBe(true)
-    expect(cardMessageSchema.safeParse({ ...valid, reach: '+1 (555) 010-0000' }).success).toBe(true)
-    expect(cardMessageSchema.safeParse({ ...valid, reach: 'call me' }).success).toBe(false)
-    expect(cardMessageSchema.safeParse({ ...valid, reach: '12345' }).success).toBe(false)
+    expect(cardMessageSchema.safeParse({ ...valid, email: '', phone: '+1 (555) 010-0000' }).success).toBe(true)
+    expect(cardMessageSchema.safeParse({ ...valid, email: undefined, phone: '+1 (555) 010-0000' }).success).toBe(true)
+    expect(cardMessageSchema.safeParse({ ...valid, phone: '+1 (555) 010-0000' }).success).toBe(true)
+  })
+
+  it('wants at least one of them, and each one given must be valid', () => {
+    expect(cardMessageSchema.safeParse({ ...valid, email: '' }).success).toBe(false)
+    expect(cardMessageSchema.safeParse({ ...valid, email: 'call me' }).success).toBe(false)
+    expect(cardMessageSchema.safeParse({ ...valid, phone: '12345' }).success).toBe(false)
+    expect(cardMessageSchema.safeParse({ ...valid, email: '', phone: 'soon' }).success).toBe(false)
   })
 
   it("keeps the contact form's name rule and the honeypot", () => {
@@ -110,7 +129,7 @@ describe('the Send me yours schema', () => {
 describe('the owner email', () => {
   const message = cardMessageSchema.parse({
     name: "O'Brien",
-    reach: '+1 555 010 0000',
+    phone: '+1 555 010 0000',
     note: '<script>alert(1)</script>',
     source: 'card',
     turnstile: 't',
@@ -127,6 +146,16 @@ describe('the owner email', () => {
     expect(html).not.toContain('<script>')
     expect(html).toContain('&lt;script&gt;')
     expect(html).toContain('href="tel:+15550100000"')
+  })
+
+  it('shows both the email address and the phone number when both were given', () => {
+    const both = cardMessageSchema.parse({ name: 'Ada Lovelace', email: 'ada@example.com', phone: '555 010 0000', turnstile: 't', honeypot: '' })
+    const html = createCardMessageHtml(both)
+    expect(html).toContain('href="mailto:ada@example.com"')
+    expect(html).toContain('href="tel:5550100000"')
+    const text = createCardMessageText(both)
+    expect(text).toContain('Email:       ada@example.com')
+    expect(text).toContain('Phone:       555 010 0000')
   })
 })
 

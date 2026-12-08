@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { FiCheck, FiShare } from 'react-icons/fi'
-import { CARD, cardUrl, fullName } from '@/lib/card'
+import { CARD, cardSummary, cardUrl, fullName } from '@/lib/card'
 import { copyText } from '@/lib/copy-text'
 
 /**
@@ -16,7 +16,7 @@ export default function CardShareButton() {
     const url = cardUrl('link')
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: fullName(CARD), text: `${fullName(CARD)}: ${CARD.line}`, url })
+        await navigator.share({ title: fullName(CARD), text: `${fullName(CARD)}: ${cardSummary(CARD)}`, url })
         return
       } catch (error) {
         // Closing the sheet is a choice, not a failure; anything else falls back to copying.

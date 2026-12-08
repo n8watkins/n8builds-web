@@ -5,7 +5,8 @@ import { useTurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
 import type { CardSource } from '@/lib/card'
 import { trackEvent } from '@/lib/analytics'
 
-type State = { kind: 'idle' | 'sending' } | { kind: 'done'; name: string } | { kind: 'error'; message: string; field?: 'name' | 'reach' }
+type Field = 'name' | 'email' | 'phone'
+type State = { kind: 'idle' | 'sending' } | { kind: 'done'; name: string } | { kind: 'error'; message: string; field?: Field }
 
 // A first check in the browser; /api/card checks again with the full rules (lib/validations/card.ts).
 const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
@@ -15,13 +16,15 @@ const field =
   'w-full rounded-xl border border-slate-600 bg-slate-900/80 px-4 text-base text-slate-100 placeholder-slate-450 transition-colors hover:border-slate-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-70'
 
 /**
- * "Send me yours": the visitor leaves their name and one way to reach them
- * (email or phone) and an optional note; the owner gets it by email
- * (app/api/card). Turnstile runs on the first focus, like every form here.
+ * "Send me yours": the visitor leaves their name, an email address, a phone
+ * number or both (at least one) and an optional note; the owner gets it by
+ * email (app/api/card). Email and phone are separate fields so a phone's
+ * autofill can fill both. Turnstile runs on the first focus, like every form here.
  */
 export default function SendMeYours({ source, turnstileSiteKey, email }: { source: CardSource | null; turnstileSiteKey: string; email: string }) {
   const [name, setName] = useState('')
-  const [reach, setReach] = useState('')
+  const [theirEmail, setTheirEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [note, setNote] = useState('')
   const [honeypot, setHoneypot] = useState('')
   const [state, setState] = useState<State>({ kind: 'idle' })
@@ -46,6 +49,14 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
   }
 
   const error = state.kind === 'error' ? state : null
+  const fail = (which: Field, message: string) => {
+    setState({ kind: 'error', field: which, message })
+    document.getElementById(`card-${which}-field`)?.focus()
+  }
+  const invalid = (which: Field) => ({
+    'aria-invalid': error?.field === which || undefined,
+    'aria-describedby': error?.field === which ? 'card-form-error' : undefined,
+  })
 
   return (
     <form
@@ -57,17 +68,12 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
         e.preventDefault()
         if (busy) return
         const n = name.trim()
-        const r = reach.trim()
-        if (n.length < 2) {
-          setState({ kind: 'error', field: 'name', message: 'Add your name.' })
-          document.getElementById('card-name-field')?.focus()
-          return
-        }
-        if (!looksLikeEmail(r) && !looksLikePhone(r)) {
-          setState({ kind: 'error', field: 'reach', message: 'Add an email address or a phone number.' })
-          document.getElementById('card-reach-field')?.focus()
-          return
-        }
+        const em = theirEmail.trim()
+        const ph = phone.trim()
+        if (n.length < 2) return fail('name', 'Add your name.')
+        if (!em && !ph) return fail('email', 'Add an email address or a phone number, so I can reach you.')
+        if (em && !looksLikeEmail(em)) return fail('email', "That email address doesn't look right.")
+        if (ph && !looksLikePhone(ph)) return fail('phone', "That phone number doesn't look right.")
         setState({ kind: 'sending' })
         const token = await turnstile.getToken()
         if (!token) {
@@ -79,7 +85,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
           const response = await fetch('/api/card', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: n, reach: r, note: note.trim(), ...(source ? { source } : {}), turnstile: token, honeypot }),
+            body: JSON.stringify({ name: n, email: em, phone: ph, note: note.trim(), ...(source ? { source } : {}), turnstile: token, honeypot }),
           })
           const data = (await response.json().catch(() => ({}))) as { error?: unknown }
           if (response.ok) {
@@ -98,7 +104,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
       <h2 id="send-me-yours-title" className="text-base font-bold text-slate-50">
         Send me your details
       </h2>
-      <p className="mt-0.5 text-sm text-slate-400">They come straight to my inbox. Nothing is stored.</p>
+      <p className="mt-0.5 text-sm leading-snug text-slate-400">This emails them to me, so I can get back to you. Nothing is stored.</p>
 
       <div className="hidden">
         <input type="text" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" />
@@ -115,29 +121,51 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
         value={name}
         onChange={(e) => setName(e.target.value)}
         disabled={busy}
-        aria-invalid={error?.field === 'name' || undefined}
-        aria-describedby={error?.field === 'name' ? 'card-form-error' : undefined}
+        {...invalid('name')}
         className={`${field} mt-1.5 h-12`}
       />
 
-      <label htmlFor="card-reach-field" className="mt-3.5 block text-sm font-semibold text-slate-200">
-        How to reach you
-      </label>
-      <input
-        id="card-reach-field"
-        name="reach"
-        autoComplete="email"
-        autoCapitalize="none"
-        spellCheck={false}
-        placeholder="Email or phone"
-        maxLength={100}
-        value={reach}
-        onChange={(e) => setReach(e.target.value)}
-        disabled={busy}
-        aria-invalid={error?.field === 'reach' || undefined}
-        aria-describedby={error?.field === 'reach' ? 'card-form-error' : undefined}
-        className={`${field} mt-1.5 h-12`}
-      />
+      <fieldset className="mt-3.5">
+        <legend className="text-sm font-semibold text-slate-200">
+          How to reach you <span className="font-normal text-slate-400">(one or both)</span>
+        </legend>
+        <label htmlFor="card-email-field" className="sr-only">
+          Your email address
+        </label>
+        <input
+          id="card-email-field"
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="Email"
+          maxLength={100}
+          value={theirEmail}
+          onChange={(e) => setTheirEmail(e.target.value)}
+          disabled={busy}
+          {...invalid('email')}
+          className={`${field} mt-1.5 h-12`}
+        />
+        <label htmlFor="card-phone-field" className="sr-only">
+          Your phone number
+        </label>
+        <input
+          id="card-phone-field"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="Phone"
+          maxLength={30}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          disabled={busy}
+          {...invalid('phone')}
+          className={`${field} mt-2 h-12`}
+        />
+      </fieldset>
 
       <label htmlFor="card-note-field" className="mt-3.5 block text-sm font-semibold text-slate-200">
         Note <span className="font-normal text-slate-400">(optional)</span>
@@ -165,7 +193,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
         disabled={busy}
         className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-cyan-300 text-[0.95rem] font-bold text-slate-950 transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-wait disabled:opacity-75"
       >
-        {busy ? 'Sending...' : 'Send my details'}
+        {busy ? 'Sending...' : 'Email my details to Nathan'}
       </button>
       {/* Invisible unless Cloudflare needs a challenge. */}
       {turnstile.widget}
