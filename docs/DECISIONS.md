@@ -644,6 +644,15 @@ Where these conflict with an older entry above, these win; the older entries are
     The icon and the handle say which network a row is.
   - "Check out my site" is a bigger tile of its own above the profile rows, with the n8 mark, "n8builds.dev" and a solid arrow (owner, the same day: "a little bit more pronounced ... I kind of want people to check it out").
   - "Send me yours" has separate email and phone fields, so a phone's autofill can fill both; at least one is required, and the form says it emails the details to him.
+  - Fourth pass, the same day:
+    - The whole card fits one phone screen with no scrolling (owner: "I shouldn't have to scroll on a phone").
+      Two sets of sizes picked by the screen's height in em, so a phone with a larger text size gets the compact set, and one gap that takes up the height left over (`components/card/CardLayout.module.css`).
+    - The background is the homepage hero's grid of wandering blocks, in brighter blues, over two drifting lights.
+      It replaces the sliding grid and the passing band of light (owner: "the animation you have in the background sucks ... maybe we can bring the blocks from the portfolio").
+    - The site tile has a light running round its border, a neon frame round the n8 mark and an arrow that nudges (owner: "something moving around, check out my site").
+    - The profiles and the newsletter are a two by two grid of tiles (owner: "maybe we could just do two by two grid with, check out my newsletter").
+      The newsletter tile reads "Read my newsletter" (shortened from his "check out my newsletter" so it fits half a phone's width on one line) and goes to `/blog`, where the signup is; it is not in the contact file.
+    - Opening "Send me yours" scrolls the row with that button to the top of the screen, so the form's heading and first fields show above the phone's keyboard.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
 

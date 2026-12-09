@@ -1,0 +1,145 @@
+/* The networking card's sizes (app/card/page.tsx) and the moving parts of its
+   "Check out my site" tile.
+
+   The whole card fits one phone screen without scrolling (owner, 2026-12-08).
+   Two sets of sizes, picked by the screen's height, and one gap that takes up
+   whatever height is left. Heights are in em and rem on purpose: a phone with
+   a larger text size (Android's font scale) has fewer em of screen, so it
+   gets the compact set even though its screen is tall in pixels. */
+
+.fit {
+  --header: 3.25rem;
+  --portrait: 6.5rem;
+  --name: 2rem;
+  --name-gap: 0.9rem;
+  --save: 3.75rem;
+  --quiet: 3.1rem;
+  --tile-pad: 0.8rem;
+  --tile-logo: 3rem;
+  --link-pad: 0.65rem;
+  /* Everything but the gaps, measured in a browser. Measure again after changing a size above. */
+  --fixed: 39.2rem;
+  --gap: clamp(0.5rem, (100svh - var(--fixed)) / 4, 1.5rem);
+}
+
+@media (max-height: 41.5em) {
+  .fit {
+    --header: 2.75rem;
+    --portrait: 5rem;
+    --name: 1.7rem;
+    --name-gap: 0.6rem;
+    --save: 3.4rem;
+    --quiet: 2.75rem;
+    --tile-pad: 0.5rem;
+    --tile-logo: 2.5rem;
+    --link-pad: 0.45rem;
+    --fixed: 34.3rem;
+    --gap: clamp(0.3rem, (100svh - var(--fixed)) / 4, 1.5rem);
+  }
+}
+
+/* The site tile: a light runs round its border, the n8 mark sits in a neon
+   frame, and the arrow nudges, so the eye lands on it (owner, 2026-12-08:
+   "something moving around"). The link is the frame; .siteInner is the face. */
+.site {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1.5px;
+  background: rgb(103 232 249 / 0.32);
+  box-shadow: 0 14px 40px -20px rgb(34 211 238 / 0.85);
+  animation: siteGlow 3.6s ease-in-out infinite;
+}
+
+/* The running light: a wide square with one bright arc, turning behind the face. */
+.site::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 220%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, rgb(34 211 238 / 0.9) 80%, rgb(236 254 255) 87%, rgb(59 130 246 / 0.9) 93%, transparent 100%);
+  animation: turn 4.5s linear infinite;
+}
+
+.siteInner {
+  display: flex;
+  align-items: center;
+  border-radius: calc(1rem - 1.5px);
+  background:
+    linear-gradient(135deg, rgb(34 211 238 / 0.26), rgb(14 165 233 / 0.12) 50%, rgb(37 99 235 / 0.3)),
+    #071124;
+}
+
+/* The n8 mark's neon frame. */
+.neon {
+  border: 1px solid rgb(103 232 249 / 0.75);
+  background: rgb(2 6 23 / 0.85);
+  box-shadow:
+    0 0 0 1px rgb(34 211 238 / 0.25),
+    0 0 14px rgb(34 211 238 / 0.6),
+    inset 0 0 10px rgb(34 211 238 / 0.22);
+  animation: neon 2.8s ease-in-out infinite;
+}
+
+.arrow {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes siteGlow {
+  0%,
+  100% {
+    box-shadow: 0 14px 40px -20px rgb(34 211 238 / 0.85);
+  }
+  50% {
+    box-shadow:
+      0 14px 44px -16px rgb(34 211 238 / 1),
+      0 0 22px -6px rgb(34 211 238 / 0.55);
+  }
+}
+@keyframes neon {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgb(34 211 238 / 0.25),
+      0 0 12px rgb(34 211 238 / 0.5),
+      inset 0 0 10px rgb(34 211 238 / 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgb(34 211 238 / 0.4),
+      0 0 22px rgb(34 211 238 / 0.85),
+      inset 0 0 14px rgb(34 211 238 / 0.32);
+  }
+}
+@keyframes nudge {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 0.25rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site,
+  .neon,
+  .arrow {
+    animation: none;
+  }
+  .site::before {
+    display: none;
+  }
+}
