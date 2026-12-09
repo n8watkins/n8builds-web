@@ -1,6 +1,9 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
+import { FiArrowRight } from 'react-icons/fi'
+import CardBackdrop, { PortraitRing } from '@/components/card/CardBackdrop'
 import type { QrSvg } from '@/lib/qr'
 import { cn } from '@/lib/utils'
 
@@ -15,10 +18,11 @@ export interface ShowCode {
 /**
  * The QR codes on /card/show, one per view: swipe between them (scroll
  * snapping, no gesture code) or tap the switch above. Each code is black on
- * white with its quiet zone, as large as the screen allows. While the page
+ * white with its quiet zone, in the card's colors and over the card's
+ * backdrop, as large as the screen allows. While the page
  * is open the screen is kept awake where the browser can (Screen Wake Lock).
  */
-export default function ShowCodes({ name, codes }: { name: string; codes: ShowCode[] }) {
+export default function ShowCodes({ name, title, codes }: { name: string; title: string; codes: ShowCode[] }) {
   const [active, setActive] = useState(0)
   const track = useRef<HTMLDivElement>(null)
 
@@ -49,15 +53,37 @@ export default function ShowCodes({ name, codes }: { name: string; codes: ShowCo
   }
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex focus:outline-none min-h-svh flex-col bg-darkBlue text-slate-100">
-      <header className="mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4">
-        <h1 className="text-lg font-bold tracking-tight text-slate-50">{name}</h1>
-        <Link href="/card" className="-mr-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-400">
+    <main id="main-content" tabIndex={-1} className="relative isolate flex min-h-svh flex-col overflow-hidden bg-darkBlue text-slate-100 focus:outline-none">
+      {/* The card's own backdrop, so this page reads as part of it (owner, 2026-12-08). */}
+      <CardBackdrop />
+
+      <header className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-5">
+        <Link href="/" aria-label="n8builds.dev home" className="-ml-1 flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-bold tracking-tight text-slate-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400">
+          <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="30px" className="h-[22px] w-auto" />
+          n8builds.dev
+        </Link>
+        <Link
+          href="/card"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-cyan-300/40 bg-cyan-300/10 px-3.5 whitespace-nowrap text-sm font-semibold max-[340px]:min-h-9 max-[340px]:px-2.5 max-[340px]:text-[0.78rem] text-cyan-100 transition-colors hover:border-cyan-300/70 hover:bg-cyan-300/16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        >
           Open my card
+          <FiArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </header>
 
-      <div role="group" aria-label="Which code to show" className="mx-auto mt-3 grid w-[calc(100%-2.5rem)] max-w-xs grid-cols-2 rounded-full border border-white/10 bg-white/5 p-1">
+      {/* Who this is, as on the card: the portrait in its turning ring, the name and the title. */}
+      <div className="mx-auto mt-1 flex w-full max-w-md items-center gap-3.5 px-5">
+        <div className="relative size-14 shrink-0">
+          <PortraitRing />
+          <Image src="/hero/portrait.jpg" alt="" fill sizes="56px" className="rounded-full border-[3px] border-darkBlue object-cover" />
+        </div>
+        <div className="min-w-0">
+          <h1 className="text-[1.45rem] font-extrabold leading-none tracking-tight text-slate-50">{name}</h1>
+          <p className="mt-1.5 text-[0.85rem] font-semibold leading-snug text-cyan-200">{title}</p>
+        </div>
+      </div>
+
+      <div role="group" aria-label="Which code to show" className="mx-auto mt-4 grid w-[calc(100%-2.5rem)] max-w-xs grid-cols-2 rounded-full border border-white/10 bg-slate-950/60 p-1 [@media(max-height:620px)]:mt-2.5">
         {codes.map((code, i) => (
           <button
             key={code.id}
@@ -66,7 +92,7 @@ export default function ShowCodes({ name, codes }: { name: string; codes: ShowCo
             onClick={() => go(i)}
             className={cn(
               'min-h-11 rounded-full text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
-              active === i ? 'bg-cyan-300 text-slate-950' : 'text-slate-300 hover:text-white'
+              active === i ? 'bg-cyan-300 text-slate-950 shadow-[0_6px_20px_-8px_rgba(34,211,238,0.8)]' : 'text-slate-300 hover:text-white'
             )}
           >
             {code.tab}
@@ -85,29 +111,32 @@ export default function ShowCodes({ name, codes }: { name: string; codes: ShowCo
           const index = Math.round(el.scrollLeft / el.clientWidth)
           if (index !== active) setActive(index)
         }}
-        className="mt-2 flex flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mt-1 flex flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {codes.map((code, i) => (
           <section
             key={code.id}
             aria-label={code.title}
             aria-hidden={active !== i || undefined}
-            className="flex w-full shrink-0 snap-center flex-col items-center justify-center px-5 pb-8 pt-4"
+            className="flex w-full shrink-0 snap-center flex-col items-center justify-center px-5 pb-6 pt-3"
           >
-            <div className="w-[min(88vw,56svh,28rem)] overflow-hidden rounded-3xl bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.4),0_24px_60px_-20px_rgba(34,211,238,0.45)]">
-              <svg
-                viewBox={`0 0 ${code.qr.size} ${code.qr.size}`}
-                role="img"
-                aria-label={`QR code: ${code.title.toLowerCase()}`}
-                shapeRendering="crispEdges"
-                className="block h-auto w-full"
-              >
-                <rect width={code.qr.size} height={code.qr.size} fill="#fff" />
-                <path d={code.qr.path} fill="#000" />
-              </svg>
+            {/* The code stays plain black on white with its quiet zone; the brand is the frame round it. */}
+            <div className="w-[min(86vw,50svh,26rem)] [@media(max-height:620px)]:w-[min(86vw,44svh)] rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgba(103,232,249,0.25),0_0_36px_-4px_rgba(34,211,238,0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)]">
+              <div className="overflow-hidden rounded-[calc(1.75rem-3px)] bg-white">
+                <svg
+                  viewBox={`0 0 ${code.qr.size} ${code.qr.size}`}
+                  role="img"
+                  aria-label={`QR code: ${code.title.toLowerCase()}`}
+                  shapeRendering="crispEdges"
+                  className="block h-auto w-full"
+                >
+                  <rect width={code.qr.size} height={code.qr.size} fill="#fff" />
+                  <path d={code.qr.path} fill="#000" />
+                </svg>
+              </div>
             </div>
-            <h2 className="mt-5 text-center text-xl font-bold text-slate-50">{code.title}</h2>
-            <p className="mt-1 text-center text-sm text-slate-400">{code.detail}</p>
+            <h2 className="mt-4 text-center text-xl font-extrabold tracking-tight text-slate-50">{code.title}</h2>
+            <p className="mt-1 text-center text-sm font-semibold text-cyan-200">{code.detail}</p>
           </section>
         ))}
       </div>
