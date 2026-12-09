@@ -660,6 +660,9 @@ Where these conflict with an older entry above, these win; the older entries are
       On a phone that keeps most lights in the top of the card and the gaps; on a wide screen, outside the card panel.
     - `/card/show` (the page he holds up to be scanned) matches the card (owner: "more on brand ... closer to the actual card design"): the n8 mark and "n8builds.dev" on the left, an "Open my card" pill on the right, his portrait in its ring with the name and title, the card's backdrop, and the code in a cyan-to-blue frame.
       The tabs read "My card" and "My contact". The code itself stays plain black on white with its quiet zone, so it scans as before.
+      Later the same night the codes themselves were styled (owner: "put an image inside them that's n8builds themed, maybe the n8 icon ... build it in both"): dark navy modules on white, rounded corner eyes, and the n8 mark on a dark tile in a hole in the middle of both codes.
+      The link code keeps level Q and a 9-module hole (7% of it). The contact code went from level L to M to pay for a 15-module hole (3.4% of it), so it has 81 modules a side, up from 69.
+      No colored or inverted modules: those are what make phone cameras fail.
     - The site tile has a light running round its border, a neon frame round the n8 mark and an arrow that nudges (owner: "something moving around, check out my site").
     - The profiles and the newsletter are a two by two grid of tiles (owner: "maybe we could just do two by two grid with, check out my newsletter").
       The newsletter tile reads "Read my newsletter" (shortened from his "check out my newsletter" so it fits half a phone's width on one line) and goes to `/blog`, where the signup is; it is not in the contact file.

@@ -169,6 +169,38 @@ describe('qrSvg', () => {
     const { size, path } = qrSvg('https://n8builds.dev/card?src=phone', { ecc: 'Q' })
     // Version 4 (33 modules) plus a 4-module quiet zone on each side.
     expect(size).toBe(41)
-    expect(path.startsWith('M4 4h7v1H4z')).toBe(true)
+    // The eyes are left out of the path, for the page to draw rounded: the first run starts after the top-left one.
+    expect(path.startsWith('M4 4h7v1H4z')).toBe(false)
+    expect(Number(/^M(\d+) 4h/.exec(path)?.[1])).toBeGreaterThanOrEqual(12)
+  })
+
+  it('gives the three eyes and no hole unless asked', () => {
+    const { eyes, hole } = qrSvg('https://n8builds.dev/card?src=phone', { ecc: 'Q' })
+    expect(eyes).toEqual([
+      [4, 4],
+      [30, 4],
+      [4, 30],
+    ])
+    expect(hole).toBeNull()
+  })
+
+  it('leaves a centered hole that draws nothing, small enough for the error correction to cover', () => {
+    // The two codes on /card/show: [text, level, hole in modules, share of the code the level recovers].
+    for (const [text, ecc, holeSize, recovers] of [
+      [cardUrl('phone'), 'Q', 9, 0.25],
+      [buildVCard(CARD), 'M', 15, 0.15],
+    ] as const) {
+      const { size, path, hole } = qrSvg(text, { ecc, hole: holeSize })
+      const modules = size - 8
+      expect(hole).toEqual({ at: (size - holeSize) / 2, size: holeSize })
+      // Under a third of what the level can recover, so a scan still has margin for glare and blur.
+      expect((holeSize * holeSize) / (modules * modules)).toBeLessThan(recovers / 3)
+      // No run of the path starts or ends inside the hole.
+      for (const [, x, y, w] of path.matchAll(/M(\d+) (\d+)h(\d+)/g)) {
+        const inRows = Number(y) >= hole!.at && Number(y) < hole!.at + holeSize
+        const overlaps = Number(x) < hole!.at + holeSize && Number(x) + Number(w) > hole!.at
+        expect(inRows && overlaps).toBe(false)
+      }
+    }
   })
 })

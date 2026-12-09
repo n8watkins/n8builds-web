@@ -7,6 +7,24 @@ import CardBackdrop, { PortraitRing } from '@/components/card/CardBackdrop'
 import type { QrSvg } from '@/lib/qr'
 import { cn } from '@/lib/utils'
 
+// The site's dark blue (--color-darkBlue), for the codes' modules.
+const INK = '#050812'
+// The n8 mark's own proportions (public/brand/n8-mark.png, 1086 x 826).
+const MARK_RATIO = 826 / 1086
+
+/** The n8 mark on a dark rounded tile, filling a code's hole but for half a module of white round it. */
+function QrLogo({ at, size }: { at: number; size: number }) {
+  const tile = size - 1
+  const width = tile * 0.68
+  const height = width * MARK_RATIO
+  return (
+    <g>
+      <rect x={at + 0.5} y={at + 0.5} width={tile} height={tile} rx={tile * 0.24} fill={INK} />
+      <image href="/brand/n8-mark.png" x={at + 0.5 + (tile - width) / 2} y={at + 0.5 + (tile - height) / 2} width={width} height={height} />
+    </g>
+  )
+}
+
 export interface ShowCode {
   id: string
   tab: string
@@ -17,8 +35,8 @@ export interface ShowCode {
 
 /**
  * The QR codes on /card/show, one per view: swipe between them (scroll
- * snapping, no gesture code) or tap the switch above. Each code is black on
- * white with its quiet zone, in the card's colors and over the card's
+ * snapping, no gesture code) or tap the switch above. Each code is dark navy on
+ * white with its quiet zone, rounded eyes and the n8 mark in the middle, in the card's colors and over the card's
  * backdrop, as large as the screen allows. While the page
  * is open the screen is kept awake where the browser can (Screen Wake Lock).
  */
@@ -120,18 +138,27 @@ export default function ShowCodes({ name, title, codes }: { name: string; title:
             aria-hidden={active !== i || undefined}
             className="flex w-full shrink-0 snap-center flex-col items-center justify-center px-5 pb-6 pt-3"
           >
-            {/* The code stays plain black on white with its quiet zone; the brand is the frame round it. */}
+            {/* Dark on white with its quiet zone, so it scans; the brand is the frame, the eyes and the mark. */}
             <div data-card-block="" className="w-[min(86vw,50svh,26rem)] [@media(max-height:620px)]:w-[min(86vw,44svh)] rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgba(103,232,249,0.25),0_0_36px_-4px_rgba(34,211,238,0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)]">
               <div className="overflow-hidden rounded-[calc(1.75rem-3px)] bg-white">
                 <svg
                   viewBox={`0 0 ${code.qr.size} ${code.qr.size}`}
                   role="img"
                   aria-label={`QR code: ${code.title.toLowerCase()}`}
-                  shapeRendering="crispEdges"
                   className="block h-auto w-full"
                 >
                   <rect width={code.qr.size} height={code.qr.size} fill="#fff" />
-                  <path d={code.qr.path} fill="#000" />
+                  {/* Dark navy on white: the site's own dark, and all the contrast a camera needs. */}
+                  <path d={code.qr.path} fill={INK} shapeRendering="crispEdges" />
+                  {/* The three corner eyes, rounded: a ring one module thick round a 3x3 center. */}
+                  {code.qr.eyes.map(([x, y]) => (
+                    <g key={`${x},${y}`}>
+                      <rect x={x + 0.5} y={y + 0.5} width={6} height={6} rx={1.7} fill="none" stroke={INK} strokeWidth={1} />
+                      <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.9} fill={INK} />
+                    </g>
+                  ))}
+                  {/* The n8 mark in the hole the code leaves for it (lib/qr.ts). */}
+                  {code.qr.hole && <QrLogo at={code.qr.hole.at} size={code.qr.hole.size} />}
                 </svg>
               </div>
             </div>
