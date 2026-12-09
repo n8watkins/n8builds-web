@@ -33,7 +33,6 @@ export default function CardShowPage() {
           id: 'link',
           tab: 'My card',
           title: 'Scan to open my card',
-          detail: link.replace(/^https:\/\//, '').replace(/\?.*$/, ''),
           // High error correction: the link is short, so the code stays coarse and quick to scan,
           // and can spare a 9-module hole (7% of it, of the 25% it can recover) for the n8 mark.
           qr: qrSvg(link, { ecc: 'Q', hole: LINK_HOLE }),
@@ -42,7 +41,6 @@ export default function CardShowPage() {
           id: 'contact',
           tab: 'My contact',
           title: 'Scan to save my contact',
-          detail: 'Works without opening a website',
           // Medium error correction, up from low, to pay for the mark: a 15-module hole is 3.4% of
           // the code, of the 15% it can recover. The code grows from 69 to 81 modules a side.
           qr: qrSvg(buildVCard(CARD), { ecc: 'M', hole: CONTACT_HOLE }),

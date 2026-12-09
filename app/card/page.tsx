@@ -30,7 +30,8 @@ const ICONS: Record<string, React.ReactNode> = {
 // One link tile of the two by two grid: icon, handle and arrow on a line, and what the tile does under it.
 const tile =
   'flex h-full flex-col gap-1 rounded-xl border border-white/8 bg-[#0a1122] px-3 py-(--link-pad) text-slate-200 transition-colors hover:border-white/16 hover:bg-[#121a2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 max-[400px]:px-2.5'
-const tileIcon = 'flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/8 text-slate-200'
+// The brand's cyan, on a cyan-tinted tile (owner, 2026-12-09: "the icons themselves should be blue").
+const tileIcon = 'flex size-7 shrink-0 items-center justify-center rounded-lg bg-cyan-400/12 text-cyan-300 ring-1 ring-inset ring-cyan-300/25'
 const tileAction = 'block whitespace-nowrap text-[0.86rem] font-semibold leading-tight max-[400px]:text-[0.8rem] max-[340px]:text-[0.74rem]'
 // The handle beside the icon; a 320px screen has no room for it, and the icon already says which network it is.
 const tileHandle = 'min-w-0 flex-1 truncate text-[0.78rem] text-slate-400 max-[400px]:text-[0.72rem] max-[340px]:invisible'
@@ -84,11 +85,14 @@ export default function CardPage() {
               <HeroPortraitSwap sizes="112px" />
             </div>
           </div>
-          <h1 id="card-name" className="mt-(--name-gap) text-(length:--name) font-extrabold leading-none tracking-tight text-slate-50">
-            {name}
-          </h1>
-          <p className="mt-2 text-[0.95rem] font-semibold leading-snug text-cyan-200">{CARD.title}</p>
-          <p className="mt-0.5 text-[0.9rem] leading-snug text-balance text-slate-300">{CARD.tagline}</p>
+          {/* A block for the backdrop's lights: none runs behind the name (owner, 2026-12-09: "a little bit distracting"). */}
+          <div data-card-block="" className="mt-(--name-gap) px-2">
+            <h1 id="card-name" className="text-(length:--name) font-extrabold leading-none tracking-tight text-slate-50">
+              {name}
+            </h1>
+            <p className="mt-2 text-[0.95rem] font-semibold leading-snug text-cyan-200">{CARD.title}</p>
+            <p className="mt-0.5 text-[0.9rem] leading-snug text-balance text-slate-300">{CARD.tagline}</p>
+          </div>
         </section>
 
         <CardActions
