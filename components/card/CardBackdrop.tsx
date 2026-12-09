@@ -27,6 +27,29 @@ const d = (route: [number, number][]) => route.map(([x, y], i) => `${i ? 'L' : '
 const cells = (route: [number, number][]) => route.slice(1).reduce((sum, [x, y], i) => sum + Math.abs(x - route[i][0]) + Math.abs(y - route[i][1]), 0)
 
 /**
+ * One light, as stacked strokes: [length in cells, how far its front sits
+ * behind the light's front, strength, width]. Strengths add up where the
+ * strokes overlap, which makes the fade at each end (see .trace in the CSS).
+ * The first six are the glow, the rest the line itself.
+ */
+const LIGHT: [number, number, number, number][] = [
+  [3.2, 0.45, 0.03, 20],
+  [2.7, 0.52, 0.04, 15],
+  [2.2, 0.6, 0.05, 11],
+  [1.7, 0.68, 0.06, 7.5],
+  [1.2, 0.74, 0.08, 5],
+  [0.7, 0.8, 0.11, 3],
+  [4.5, 0, 0.07, 1],
+  [3.6, 0.15, 0.08, 1],
+  [2.8, 0.3, 0.09, 1],
+  [2.1, 0.42, 0.1, 1],
+  [1.5, 0.54, 0.11, 1],
+  [1.0, 0.64, 0.12, 1.1],
+  [0.6, 0.72, 0.14, 1.2],
+  [0.25, 0.8, 0.2, 1.4],
+]
+
+/**
  * The networking card's backdrop: a faint grid, and lights that race along
  * its lines and turn at the corners, over two soft glows that drift (owner,
  * 2026-12-08: "the lines that make up the squares ... light up ... kind of
@@ -52,9 +75,9 @@ export default function CardBackdrop() {
             const style = { '--len': length, '--run': `${(length * 0.3 + 3.5 + (i % 3) * 1.6).toFixed(2)}s`, '--wait': `${(i * 0.9) % 4}s` } as React.CSSProperties
             return (
               <g key={i} style={style}>
-                <path d={d(route)} pathLength={length} className={`${styles.trace} ${styles.halo2}`} />
-                <path d={d(route)} pathLength={length} className={`${styles.trace} ${styles.tail}`} />
-                <path d={d(route)} pathLength={length} className={`${styles.trace} ${styles.head}`} />
+                {LIGHT.map(([dash, back, o, w], n) => (
+                  <path key={n} d={d(route)} pathLength={length} className={styles.trace} style={{ '--dash': dash, '--back': back, '--o': o, '--w': w } as React.CSSProperties} />
+                ))}
               </g>
             )
           })}
