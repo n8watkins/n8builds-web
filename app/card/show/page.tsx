@@ -23,6 +23,7 @@ export default function CardShowPage() {
   return (
     <ShowCodes
       name={fullName(CARD)}
+      title={CARD.title}
       codes={[
         {
           id: 'link',
@@ -34,7 +35,7 @@ export default function CardShowPage() {
         },
         {
           id: 'contact',
-          tab: 'Contact',
+          tab: 'My contact',
           title: 'Scan to save my contact',
           detail: 'Works without opening a website',
           qr: qrSvg(buildVCard(CARD), { ecc: 'L' }),

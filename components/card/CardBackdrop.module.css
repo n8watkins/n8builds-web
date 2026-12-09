@@ -45,20 +45,21 @@
   stroke-dashoffset: calc(var(--dash) * 1px);
   animation: run var(--run) linear var(--wait) infinite;
 }
+/* Subdued (owner, 2026-12-08): thin and dim, a hint of motion in the lines, not a show. */
 .halo2 {
-  --dash: 2.4;
-  stroke: rgb(34 211 238 / 0.16);
-  stroke-width: 7;
+  --dash: 1.8;
+  stroke: rgb(34 211 238 / 0.06);
+  stroke-width: 5;
 }
 .tail {
-  --dash: 2.4;
-  stroke: rgb(34 211 238 / 0.85);
-  stroke-width: 1.5;
+  --dash: 1.8;
+  stroke: rgb(34 211 238 / 0.38);
+  stroke-width: 1;
 }
 .head {
-  --dash: 0.3;
-  stroke: rgb(236 254 255);
-  stroke-width: 2.5;
+  --dash: 0.2;
+  stroke: rgb(165 243 252 / 0.7);
+  stroke-width: 1.5;
 }
 
 /* The portrait's ring: a cyan-to-blue sweep that turns slowly. */

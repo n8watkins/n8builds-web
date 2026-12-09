@@ -49,7 +49,7 @@ export default function CardBackdrop() {
           {ROUTES.map((route, i) => {
             const length = cells(route)
             // Lengths in cells, so every light is the same size and speed whatever its route.
-            const style = { '--len': length, '--run': `${(length * 0.22 + 2.5 + (i % 3) * 1.3).toFixed(2)}s`, '--wait': `${(i * 0.9) % 4}s` } as React.CSSProperties
+            const style = { '--len': length, '--run': `${(length * 0.3 + 3.5 + (i % 3) * 1.6).toFixed(2)}s`, '--wait': `${(i * 0.9) % 4}s` } as React.CSSProperties
             return (
               <g key={i} style={style}>
                 <path d={d(route)} pathLength={length} className={`${styles.trace} ${styles.halo2}`} />

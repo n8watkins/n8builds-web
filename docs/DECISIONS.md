@@ -652,6 +652,9 @@ Where these conflict with an older entry above, these win; the older entries are
       Replaced the same night: he did not like the squares ("not really digging the squares in the background ... kill that").
       The background is now a faint grid whose own lines carry lights that race along them and turn at the corners (his words: "the lines that make up the squares ... light up ... kind of like Tron"), over the same two drifting lights (`components/card/CardBackdrop.tsx`).
       The homepage hero's grid is untouched and no longer shared with the card.
+      Then toned down (owner: "a little more subdued and it should be behind the components not in front"): the lights are thin, dim and slower, and the buttons, tiles and form have solid backgrounds, so a light passes behind them and never shows through.
+    - `/card/show` (the page he holds up to be scanned) matches the card (owner: "more on brand ... closer to the actual card design"): the n8 mark and "n8builds.dev" on the left, an "Open my card" pill on the right, his portrait in its ring with the name and title, the card's backdrop, and the code in a cyan-to-blue frame.
+      The tabs read "My card" and "My contact". The code itself stays plain black on white with its quiet zone, so it scans as before.
     - The site tile has a light running round its border, a neon frame round the n8 mark and an arrow that nudges (owner: "something moving around, check out my site").
     - The profiles and the newsletter are a two by two grid of tiles (owner: "maybe we could just do two by two grid with, check out my newsletter").
       The newsletter tile reads "Read my newsletter" (shortened from his "check out my newsletter" so it fits half a phone's width on one line) and goes to `/blog`, where the signup is; it is not in the contact file.
