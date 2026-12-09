@@ -649,6 +649,9 @@ Where these conflict with an older entry above, these win; the older entries are
       Two sets of sizes picked by the screen's height in em, so a phone with a larger text size gets the compact set, and one gap that takes up the height left over (`components/card/CardLayout.module.css`).
     - The background is the homepage hero's grid of wandering blocks, in brighter blues, over two drifting lights.
       It replaces the sliding grid and the passing band of light (owner: "the animation you have in the background sucks ... maybe we can bring the blocks from the portfolio").
+      Replaced the same night: he did not like the squares ("not really digging the squares in the background ... kill that").
+      The background is now a faint grid whose own lines carry lights that race along them and turn at the corners (his words: "the lines that make up the squares ... light up ... kind of like Tron"), over the same two drifting lights (`components/card/CardBackdrop.tsx`).
+      The homepage hero's grid is untouched and no longer shared with the card.
     - The site tile has a light running round its border, a neon frame round the n8 mark and an arrow that nudges (owner: "something moving around, check out my site").
     - The profiles and the newsletter are a two by two grid of tiles (owner: "maybe we could just do two by two grid with, check out my newsletter").
       The newsletter tile reads "Read my newsletter" (shortened from his "check out my newsletter" so it fits half a phone's width on one line) and goes to `/blog`, where the signup is; it is not in the contact file.

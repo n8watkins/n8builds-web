@@ -1,7 +1,6 @@
 /* The networking card's backdrop (components/card/CardBackdrop.tsx): two
-   soft lights that drift under the hero's grid of wandering blocks, and the
-   turning ring round the portrait. Transforms only, so it stays smooth on a
-   phone. Under reduced motion nothing moves. */
+   soft lights that drift under a faint grid whose lines carry racing lights,
+   and the turning ring round the portrait. Under reduced motion nothing moves. */
 
 .glow {
   position: absolute;
@@ -28,6 +27,38 @@
   height: 26rem;
   background: radial-gradient(circle, rgb(37 99 235 / 0.34), transparent 68%);
   animation: driftB 21s ease-in-out infinite alternate;
+}
+
+/* The grid melts into the page at the top, the bottom and the far sides. */
+.fade {
+  mask-image: radial-gradient(ellipse 90% 75% at 50% 42%, black 45%, transparent 100%);
+}
+
+/* A light on a route: a dash as long as --dash cells that runs the whole
+   path, then waits out the rest of its turn. Three strokes share the path:
+   a wide soft glow, the cyan tail and a short white head at the front.
+   Lengths are in cells (the path's pathLength), times 1px to make them lengths. */
+.trace {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: calc(var(--dash) * 1px) calc((var(--len) + 8) * 1px);
+  stroke-dashoffset: calc(var(--dash) * 1px);
+  animation: run var(--run) linear var(--wait) infinite;
+}
+.halo2 {
+  --dash: 2.4;
+  stroke: rgb(34 211 238 / 0.16);
+  stroke-width: 7;
+}
+.tail {
+  --dash: 2.4;
+  stroke: rgb(34 211 238 / 0.85);
+  stroke-width: 1.5;
+}
+.head {
+  --dash: 0.3;
+  stroke: rgb(236 254 255);
+  stroke-width: 2.5;
 }
 
 /* The portrait's ring: a cyan-to-blue sweep that turns slowly. */
@@ -65,6 +96,16 @@
     transform: translate3d(-10rem, -6rem, 0) scale(0.92);
   }
 }
+/* Every stroke's front edge goes from the route's start to 2.6 cells past its end, so the tail clears it too. */
+@keyframes run {
+  from {
+    stroke-dashoffset: calc(var(--dash) * 1px);
+  }
+  72%,
+  to {
+    stroke-dashoffset: calc((var(--dash) - var(--len) - 2.6) * 1px);
+  }
+}
 @keyframes turn {
   to {
     transform: rotate(360deg);
@@ -88,5 +129,8 @@
   .ring,
   .halo {
     animation: none;
+  }
+  .trace {
+    display: none;
   }
 }
