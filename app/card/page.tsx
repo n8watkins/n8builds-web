@@ -54,6 +54,7 @@ export default function CardPage() {
       <CardBackdrop />
 
       <div
+        data-card-block="sm"
         className={`${layout.fit} mx-auto w-full max-w-[26rem] px-5 pb-(--gap) sm:rounded-3xl sm:border sm:border-white/8 sm:bg-slate-950/90 sm:px-7 sm:pb-8 sm:shadow-[0_30px_80px_-30px_rgba(8,145,178,0.35)] sm:backdrop-blur-sm`}
       >
         <header className="flex h-(--header) items-center justify-between">
@@ -65,7 +66,7 @@ export default function CardPage() {
         </header>
 
         <section aria-labelledby="card-name" className="mt-[calc(var(--gap)*0.5)] flex flex-col items-center text-center">
-          <div className="relative size-(--portrait)">
+          <div data-card-block="" className="relative size-(--portrait)">
             <PortraitRing />
             <Image
               src="/hero/portrait.jpg"
@@ -99,7 +100,7 @@ export default function CardPage() {
         />
 
         {/* The site gets a tile of its own, bigger than the links under it, with a light running round it: the owner wants people to visit it (2026-12-08). */}
-        <Link href="/" className={`${layout.site} group mt-(--gap) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}>
+        <Link href="/" data-card-block="" className={`${layout.site} group mt-(--gap) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}>
           <span className={`${layout.siteInner} gap-3 px-3.5 py-(--tile-pad) max-[340px]:gap-2.5`}>
             <span className={`${layout.neon} flex size-(--tile-logo) shrink-0 items-center justify-center rounded-xl`}>
               <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="32px" className="h-auto w-[62%]" />
