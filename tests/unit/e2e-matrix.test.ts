@@ -138,8 +138,7 @@ describe('choosing the specs for a pull request', () => {
   })
 
   it("runs a section's own area, the areas that contain it, and the always-on group", () => {
-    // HeroChainMeter, not HeroGrid: the networking card uses HeroGrid too, so a change to it also runs the card's spec.
-    expect(select('components/sections/HeroChainMeter.tsx').specs).toEqual(specsOf('hero', 'home', ...areas.always))
+    expect(select('components/sections/HeroGrid.tsx').specs).toEqual(specsOf('hero', 'home', ...areas.always))
     expect(select('components/log/LogFeed.tsx').specs).toEqual(specsOf('build-log', ...areas.always))
   })
 
@@ -187,7 +186,7 @@ describe('the affected tier', () => {
   })
 
   it('runs @smoke and the selected files in one Chromium filter that names each file exactly', () => {
-    const chromium = jobsFor('components/sections/HeroChainMeter.tsx').jobs.filter((j) => j.project === 'chromium')
+    const chromium = jobsFor('components/sections/HeroGrid.tsx').jobs.filter((j) => j.project === 'chromium')
     expect(chromium.length).toBeGreaterThan(0)
     const grep = new RegExp(chromium[0].grep)
     expect(grep.test('chromium hero.spec.ts the hero fits')).toBe(true)
@@ -198,7 +197,7 @@ describe('the affected tier', () => {
   })
 
   it('runs the API project only for selected API specs', () => {
-    expect(jobsFor('components/sections/HeroChainMeter.tsx').jobs.some((j) => j.project === 'api')).toBe(false)
+    expect(jobsFor('components/sections/HeroGrid.tsx').jobs.some((j) => j.project === 'api')).toBe(false)
     const api = jobsFor('app/api/contact/route.ts').jobs.filter((j) => j.project === 'api')
     expect(api.map((j) => j.files)).toEqual(['tests/e2e/api/contact.spec.ts'])
   })

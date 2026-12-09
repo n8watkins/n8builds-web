@@ -50,7 +50,7 @@ export default function CardPage() {
       tabIndex={-1}
       className="relative isolate focus:outline-none min-h-svh overflow-hidden bg-darkBlue text-slate-100 sm:flex sm:items-center sm:justify-center sm:py-6"
     >
-      {/* The hero's grid of wandering blocks over two drifting lights. */}
+      {/* A faint grid with lights racing along its lines, over two drifting glows. */}
       <CardBackdrop />
 
       <div
