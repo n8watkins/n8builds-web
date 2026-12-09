@@ -27,6 +27,11 @@ describe('the card config', () => {
   it('names what each profile row does', () => {
     expect(CARD.socials.map((s) => s.action)).toEqual(["Let's connect", 'Check out the code', 'Follow me'])
   })
+
+  it('has a newsletter tile that goes to the blog and stays out of the contact file', () => {
+    expect(CARD.newsletter).toEqual({ action: 'Read my newsletter', name: "N8's Notions", path: '/blog' })
+    expect(buildVCard(CARD)).not.toContain('/blog')
+  })
 })
 
 describe('primary actions', () => {

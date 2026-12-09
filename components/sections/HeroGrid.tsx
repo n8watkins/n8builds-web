@@ -44,7 +44,7 @@ const GAP = [150, 700] as const
 const MAX_OUT = 0.25
 
 type Spot = { x: number; y: number }
-type Cell = Spot & { fill: string; peak: number }
+type Cell = Spot & { tone: number; peak: number }
 type Band = { minX: number; maxX: number; minY: number; maxY: number }
 
 const key = ({ x, y }: Spot) => `${x},${y}`
@@ -116,13 +116,17 @@ const initialCells: Cell[] = (() => {
   while (cells.length < LIT) {
     const spot = clearSpot(taken, SPAWN, rand)!
     taken.add(key(spot))
-    cells.push({ ...spot, fill: TONES[Math.floor(rand() * TONES.length)], peak: 0.45 + rand() * 0.4 })
+    cells.push({ ...spot, tone: Math.floor(rand() * TONES.length), peak: 0.45 + rand() * 0.4 })
   }
   return cells
 })()
 
-/** The hero's backdrop: a dim grid whose lit cells warm up, then wander. */
-export default function HeroGrid() {
+/**
+ * The hero's backdrop: a dim grid whose lit cells warm up, then wander.
+ * `tones` swaps the lit cells' four colors (the networking card uses brighter
+ * ones); it must be a constant, not a new array on each render.
+ */
+export default function HeroGrid({ tones = TONES }: { tones?: readonly string[] }) {
   const id = useId()
   const svgRef = useRef<SVGSVGElement>(null)
   const rects = useRef<(SVGRectElement | null)[]>([])
@@ -198,7 +202,7 @@ export default function HeroGrid() {
         const next = clearSpot(taken, visibleBand(svg), Math.random) ?? current
         taken.add(key(next))
         place(rect, next)
-        rect.setAttribute('fill', TONES[Math.floor(Math.random() * TONES.length)])
+        rect.setAttribute('fill', tones[Math.floor(Math.random() * tones.length)])
         const fadeIn = between(FADE)
         fade(rect, (0.45 + Math.random() * 0.4).toFixed(2), fadeIn)
         // Counts as lit again once it's halfway in.
@@ -218,7 +222,7 @@ export default function HeroGrid() {
       }, between([300, 5000]))
     })
     return () => timers.forEach(clearTimeout)
-  }, [reduceMotion])
+  }, [reduceMotion, tones])
 
   return (
     <div
@@ -241,13 +245,13 @@ export default function HeroGrid() {
 
         <rect width="100%" height="100%" fill={`url(#${id})`} />
 
-        {initialCells.map(({ x, y, fill }, i) => (
+        {initialCells.map(({ x, y, tone }, i) => (
           <rect
             key={i}
             ref={(el) => {
               rects.current[i] = el
             }}
-            fill={fill}
+            fill={tones[tone % tones.length]}
             style={{ opacity: 0 }}
             data-cell=""
             data-x={x}

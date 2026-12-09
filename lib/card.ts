@@ -33,6 +33,8 @@ export interface CardConfig {
   /** A professional number in E.164 form (+15551234567); unset hides Call and Text. */
   phone?: string
   socials: CardSocial[]
+  /** The newsletter tile beside the profiles on /card. Not a profile, so it stays out of the contact file. */
+  newsletter: { action: string; name: string; path: string }
 }
 
 /**
@@ -59,6 +61,8 @@ export const CARD: CardConfig = {
     { label: 'GitHub', action: 'Check out the code', url: 'https://github.com/n8watkins', handle: 'n8watkins' },
     { label: 'X', action: 'Follow me', url: X_PROFILE.url, handle: `@${X_PROFILE.handle}` },
   ],
+  // The fourth tile, so the links make a two by two grid (owner, 2026-12-08). The signup is at the top of the blog.
+  newsletter: { action: 'Read my newsletter', name: "N8's Notions", path: '/blog' },
 }
 
 export const fullName = (card: CardConfig) => `${card.firstName} ${card.lastName}`

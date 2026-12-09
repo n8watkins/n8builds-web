@@ -7,9 +7,9 @@ import { trackEvent } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const solid =
-  'flex h-16 w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-300 text-[1.05rem] font-bold leading-tight text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'flex h-(--save) w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-300 text-[1.05rem] font-bold leading-tight text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 const quiet =
-  'flex h-13 w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/12 bg-white/6 text-[0.95rem] font-semibold text-slate-100 max-[340px]:gap-1.5 max-[340px]:text-[0.8125rem] transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'flex h-(--quiet) w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/12 bg-white/6 text-[0.95rem] font-semibold text-slate-100 max-[340px]:gap-1.5 max-[340px]:text-[0.8125rem] transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 
 /**
  * The card's primary actions, in the order lib/card.ts gives them: Save
@@ -35,6 +35,7 @@ export default function CardActions({
   const [source, setSource] = useState<CardSource | null>(null)
   const formId = useId()
   const panel = useRef<HTMLDivElement>(null)
+  const pair = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     // Read after hydration, so the page itself stays static.
@@ -47,7 +48,10 @@ export default function CardActions({
     setOpen((was) => !was)
     if (!open) {
       requestAnimationFrame(() => {
-        panel.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        // The row with this button goes to the top of the screen, so the form's
+        // heading and first fields show above the phone's keyboard (owner, 2026-12-08).
+        const row = pair.current
+        if (row) window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' })
         // By id: the form's first input is the hidden honeypot, which cannot take focus.
         panel.current?.querySelector<HTMLInputElement>('#card-name-field')?.focus({ preventScroll: true })
       })
@@ -110,13 +114,15 @@ export default function CardActions({
 
   const [first, ...rest] = actions
   return (
-    <div className="mt-6 [@media(max-height:700px)]:mt-5">
+    <div className="mt-(--gap)">
       <div className="flex flex-col gap-2.5">
         {button(first)}
         {/* The rest in pairs. */}
-        <div className="grid grid-cols-2 gap-2.5">{rest.map(button)}</div>
+        <div ref={pair} className="grid grid-cols-2 gap-2.5">
+          {rest.map(button)}
+        </div>
       </div>
-      <div id={formId} ref={panel} hidden={!open} className="scroll-mt-4">
+      <div id={formId} ref={panel} hidden={!open}>
         {open && <SendMeYours source={source} turnstileSiteKey={turnstileSiteKey} email={email} />}
       </div>
     </div>
