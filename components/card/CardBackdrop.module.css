@@ -1,0 +1,156 @@
+/* The networking card's moving backdrop (components/card/CardBackdrop.tsx)
+   and the turning ring round the portrait. CSS only: transforms and
+   background positions, so it costs no script and stays smooth on a phone.
+   Under reduced motion nothing moves and the page looks as it did before. */
+
+.glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  will-change: transform;
+}
+
+/* Cyan, top left: the light behind the portrait. */
+.glowA {
+  top: -7rem;
+  left: -9rem;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(circle, rgb(34 211 238 / 0.34), transparent 68%);
+  animation: driftA 16s ease-in-out infinite alternate;
+}
+
+/* Blue, right, level with the buttons. */
+.glowB {
+  top: 14rem;
+  right: -11rem;
+  width: 26rem;
+  height: 26rem;
+  background: radial-gradient(circle, rgb(37 99 235 / 0.36), transparent 68%);
+  animation: driftB 21s ease-in-out infinite alternate;
+}
+
+/* Teal, low on the left, under the profile rows. */
+.glowC {
+  top: 34rem;
+  left: -8rem;
+  width: 20rem;
+  height: 20rem;
+  background: radial-gradient(circle, rgb(45 212 191 / 0.2), transparent 68%);
+  animation: driftC 26s ease-in-out infinite alternate;
+}
+
+/* The hero's faint grid, sliding one square at a time so it loops without a jump. */
+.grid {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 30rem;
+  background-image:
+    linear-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(148 163 184 / 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+  animation: gridSlide 7s linear infinite;
+}
+
+/* A band of light that crosses the grid now and then. */
+.sweep {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 30rem;
+  background: linear-gradient(100deg, transparent 0%, rgb(103 232 249 / 0.1) 45%, rgb(103 232 249 / 0.16) 50%, rgb(103 232 249 / 0.1) 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black, transparent);
+  transform: translateX(-120%);
+  animation: sweep 9s ease-in-out infinite;
+}
+
+/* The portrait's ring: a cyan-to-blue sweep that turns slowly. */
+.ring {
+  position: absolute;
+  inset: -0.3rem;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgb(34 211 238 / 0.95), rgb(37 99 235 / 0.35), rgb(14 165 233 / 0.15), rgb(37 99 235 / 0.7), rgb(34 211 238 / 0.95));
+  animation: turn 9s linear infinite;
+}
+
+/* A soft pulse of light behind the ring. */
+.halo {
+  position: absolute;
+  inset: -1.1rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(34 211 238 / 0.35), transparent 68%);
+  filter: blur(10px);
+  animation: breathe 4.5s ease-in-out infinite;
+}
+
+@keyframes driftA {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(9rem, 5rem, 0) scale(1.18);
+  }
+}
+@keyframes driftB {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-10rem, -6rem, 0) scale(0.92);
+  }
+}
+@keyframes driftC {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(11rem, -5rem, 0) scale(1.2);
+  }
+}
+@keyframes gridSlide {
+  to {
+    background-position:
+      28px 28px,
+      28px 28px;
+  }
+}
+@keyframes sweep {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glowA,
+  .glowB,
+  .glowC,
+  .grid,
+  .ring,
+  .halo {
+    animation: none;
+  }
+  .sweep {
+    display: none;
+  }
+}

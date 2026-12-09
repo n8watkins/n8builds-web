@@ -7,7 +7,7 @@ import { trackEvent } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const solid =
-  'flex h-14 w-full items-center justify-between gap-2.5 rounded-2xl bg-cyan-300 px-5 text-base font-bold max-[340px]:px-4 max-[340px]:text-[0.9375rem] text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'flex h-16 w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-300 text-[1.05rem] font-bold leading-tight text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 const quiet =
   'flex h-13 w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/12 bg-white/6 text-[0.95rem] font-semibold text-slate-100 max-[340px]:gap-1.5 max-[340px]:text-[0.8125rem] transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 
@@ -59,13 +59,15 @@ export default function CardActions({
       case 'save':
         return (
           <a key={action} href={vcardPath} className={solid} onClick={() => trackEvent('card_save', { event_category: 'Card', source: source ?? 'direct' })}>
-            {/* The contact icon on the left, the download icon on the right: it saves a contact by downloading a .vcf file. */}
-            <FiUserPlus className="size-5 shrink-0" aria-hidden="true" strokeWidth={2.4} />
-            <span className="whitespace-nowrap">
-              Save my contact <span className="font-semibold text-slate-950/70">(.vcf)</span>
+            {/* Two levels: what it does, with the contact icon, and under it how, with a small download icon. */}
+            <span className="flex items-center gap-2.5">
+              <FiUserPlus className="size-5 shrink-0" aria-hidden="true" strokeWidth={2.4} />
+              Save my contact
             </span>
-            <FiDownload className="size-5 shrink-0" aria-hidden="true" strokeWidth={2.4} />
-            <span className="sr-only"> (downloads a contact file)</span>
+            <span className="flex items-center gap-1.5 text-[0.75rem] font-semibold text-slate-950/70">
+              <FiDownload className="size-3.5 shrink-0" aria-hidden="true" strokeWidth={2.6} />
+              Download .vcf file
+            </span>
           </a>
         )
       case 'call':
