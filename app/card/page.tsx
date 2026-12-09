@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { FiArrowRight, FiArrowUpRight, FiGithub, FiLinkedin } from 'react-icons/fi'
 import { FaXTwitter } from 'react-icons/fa6'
 import CardActions from '@/components/card/CardActions'
+import CardBackdrop, { PortraitRing } from '@/components/card/CardBackdrop'
+import HeroPortraitSwap from '@/components/sections/HeroPortraitSwap'
 import CardShareButton from '@/components/card/CardShareButton'
 import { PORTRAIT_BLUR } from '@/components/sections/HeroPortraitBlur'
 import { CARD, VCARD_PATH, cardSummary, fullName, primaryActions } from '@/lib/card'
@@ -39,15 +41,8 @@ export default function CardPage() {
       tabIndex={-1}
       className="relative isolate focus:outline-none min-h-svh overflow-hidden bg-darkBlue text-slate-100 sm:flex sm:items-center sm:justify-center sm:py-12"
     >
-      {/* A soft cyan light behind the portrait, and the hero's faint grid fading out under it. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,211,238,0.16),transparent_65%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[26rem] bg-[linear-gradient(rgba(148,163,184,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.07)_1px,transparent_1px)] bg-size-[28px_28px] mask-[linear-gradient(to_bottom,black,transparent)]"
-      />
+      {/* Drifting lights, the hero's faint grid sliding under them, and a passing band of light. */}
+      <CardBackdrop />
 
       <div className="mx-auto w-full max-w-[26rem] px-5 pb-10 sm:rounded-3xl sm:border sm:border-white/8 sm:bg-slate-950/50 sm:px-7 sm:pb-8 sm:shadow-[0_30px_80px_-30px_rgba(8,145,178,0.35)] sm:backdrop-blur-sm">
         <header className="flex h-14 items-center justify-between">
@@ -60,7 +55,7 @@ export default function CardPage() {
 
         <section aria-labelledby="card-name" className="mt-3 flex flex-col items-center text-center [@media(max-height:700px)]:mt-1">
           <div className="relative size-28 [@media(max-height:700px)]:size-24">
-            <div aria-hidden="true" className="absolute -inset-1 rounded-full bg-linear-to-br from-cyan-400/70 via-sky-500/30 to-blue-600/70" />
+            <PortraitRing />
             <Image
               src="/hero/portrait.jpg"
               alt={`${name}`}
@@ -72,6 +67,10 @@ export default function CardPage() {
               blurDataURL={PORTRAIT_BLUR}
               className="rounded-full border-[3px] border-darkBlue object-cover"
             />
+            {/* The homepage hero's second look: the watercolor portrait fades in and out over the photo, inside its border. */}
+            <div className="absolute inset-[3px]">
+              <HeroPortraitSwap sizes="112px" />
+            </div>
           </div>
           <h1 id="card-name" className="mt-4 text-[2rem] font-extrabold leading-none tracking-tight text-slate-50 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:text-[1.75rem]">
             {name}
