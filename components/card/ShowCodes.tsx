@@ -64,7 +64,7 @@ export default function ShowCodes({ name, title, codes }: { name: string; title:
         </Link>
         <Link
           href="/card"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-cyan-300/40 bg-cyan-300/10 px-3.5 whitespace-nowrap text-sm font-semibold max-[340px]:min-h-9 max-[340px]:px-2.5 max-[340px]:text-[0.78rem] text-cyan-100 transition-colors hover:border-cyan-300/70 hover:bg-cyan-300/16 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-cyan-300/40 bg-[#0a2430] px-3.5 whitespace-nowrap text-sm font-semibold max-[340px]:min-h-9 max-[340px]:px-2.5 max-[340px]:text-[0.78rem] text-cyan-100 transition-colors hover:border-cyan-300/70 hover:bg-[#0d2f3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
         >
           Open my card
           <FiArrowRight className="size-4" aria-hidden="true" />
@@ -83,7 +83,7 @@ export default function ShowCodes({ name, title, codes }: { name: string; title:
         </div>
       </div>
 
-      <div role="group" aria-label="Which code to show" className="mx-auto mt-4 grid w-[calc(100%-2.5rem)] max-w-xs grid-cols-2 rounded-full border border-white/10 bg-slate-950/60 p-1 [@media(max-height:620px)]:mt-2.5">
+      <div role="group" aria-label="Which code to show" className="mx-auto mt-4 grid w-[calc(100%-2.5rem)] max-w-xs grid-cols-2 rounded-full border border-white/10 bg-[#070c1a] p-1 [@media(max-height:620px)]:mt-2.5">
         {codes.map((code, i) => (
           <button
             key={code.id}

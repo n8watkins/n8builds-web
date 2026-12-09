@@ -6,10 +6,11 @@ import { cardSource, type CardSource, type PrimaryAction } from '@/lib/card'
 import { trackEvent } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
+// Solid backgrounds, not see-through ones: the backdrop's lights pass behind the buttons, never through them (owner, 2026-12-08).
 const solid =
   'flex h-(--save) w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-300 text-[1.05rem] font-bold leading-tight text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 const quiet =
-  'flex h-(--quiet) w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/12 bg-white/6 text-[0.95rem] font-semibold text-slate-100 max-[340px]:gap-1.5 max-[340px]:text-[0.8125rem] transition-colors hover:border-white/20 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'flex h-(--quiet) w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/12 bg-[#11182a] text-[0.95rem] font-semibold text-slate-100 max-[340px]:gap-1.5 max-[340px]:text-[0.8125rem] transition-colors hover:border-white/20 hover:bg-[#19213a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 
 /**
  * The card's primary actions, in the order lib/card.ts gives them: Save
@@ -96,7 +97,7 @@ export default function CardActions({
             onClick={toggle}
             aria-expanded={open}
             aria-controls={formId}
-            className={cn(quiet, open && 'border-cyan-300/50 bg-cyan-300/10 text-cyan-100')}
+            className={cn(quiet, open && 'border-cyan-300/50 bg-[#0b2733] hover:bg-[#0b2733] text-cyan-100')}
           >
             <FiSend className="size-[1.1rem]" aria-hidden="true" />
             Send me yours

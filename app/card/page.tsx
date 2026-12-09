@@ -29,7 +29,7 @@ const ICONS: Record<string, React.ReactNode> = {
 
 // One link tile of the two by two grid: icon, handle and arrow on a line, and what the tile does under it.
 const tile =
-  'flex h-full flex-col gap-1 rounded-xl border border-white/8 bg-slate-900/55 px-3 py-(--link-pad) text-slate-200 transition-colors hover:border-white/16 hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 max-[400px]:px-2.5'
+  'flex h-full flex-col gap-1 rounded-xl border border-white/8 bg-[#0a1122] px-3 py-(--link-pad) text-slate-200 transition-colors hover:border-white/16 hover:bg-[#121a2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 max-[400px]:px-2.5'
 const tileIcon = 'flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/8 text-slate-200'
 const tileAction = 'block whitespace-nowrap text-[0.86rem] font-semibold leading-tight max-[400px]:text-[0.8rem] max-[340px]:text-[0.74rem]'
 // The handle beside the icon; a 320px screen has no room for it, and the icon already says which network it is.
@@ -54,7 +54,7 @@ export default function CardPage() {
       <CardBackdrop />
 
       <div
-        className={`${layout.fit} mx-auto w-full max-w-[26rem] px-5 pb-(--gap) sm:rounded-3xl sm:border sm:border-white/8 sm:bg-slate-950/50 sm:px-7 sm:pb-8 sm:shadow-[0_30px_80px_-30px_rgba(8,145,178,0.35)] sm:backdrop-blur-sm`}
+        className={`${layout.fit} mx-auto w-full max-w-[26rem] px-5 pb-(--gap) sm:rounded-3xl sm:border sm:border-white/8 sm:bg-slate-950/90 sm:px-7 sm:pb-8 sm:shadow-[0_30px_80px_-30px_rgba(8,145,178,0.35)] sm:backdrop-blur-sm`}
       >
         <header className="flex h-(--header) items-center justify-between">
           <Link href="/" aria-label="n8builds.dev home" className="-ml-1 flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-bold tracking-tight text-slate-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400">

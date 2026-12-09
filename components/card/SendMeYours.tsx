@@ -36,7 +36,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
 
   if (state.kind === 'done') {
     return (
-      <div role="status" className="fade-in mt-4 rounded-2xl border border-cyan-300/25 bg-cyan-300/8 p-5">
+      <div role="status" className="fade-in mt-4 rounded-2xl border border-cyan-300/25 bg-[#09202b] p-5">
         <span className="flex size-10 items-center justify-center rounded-full bg-cyan-300 text-slate-950">
           <FiCheck className="size-5" strokeWidth={3} aria-hidden="true" />
         </span>
@@ -63,7 +63,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
       {...turnstile.intentProps}
       noValidate
       aria-labelledby="send-me-yours-title"
-      className="fade-in mt-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4"
+      className="fade-in mt-4 rounded-2xl border border-white/10 bg-[#0b1122] p-4"
       onSubmit={async (e) => {
         e.preventDefault()
         if (busy) return
