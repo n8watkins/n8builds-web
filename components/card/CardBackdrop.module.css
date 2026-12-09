@@ -34,25 +34,6 @@
   mask-image: radial-gradient(ellipse 90% 75% at 50% 42%, black 45%, transparent 100%);
 }
 
-/* A light on a route. It is many strokes on the same path, each a dash of
-   its own length (--dash, in cells), strength (--o) and width (--w), set
-   in CardBackdrop.tsx. The longer a dash the fainter it is, and the shorter
-   ones sit further back from the front (--back), so stacked they read as one
-   light that fades in at its front, is brightest just behind it, and fades
-   out along a long tail into the grid's own line (owner, 2026-12-08: "more
-   gradient from the light to the normal, with a gradient at the end as
-   well"). The wide strokes are its glow. Lengths are the path's pathLength
-   units (cells), times 1px to make them lengths. */
-.trace {
-  stroke: rgb(34 211 238 / var(--o));
-  stroke-width: var(--w);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: calc(var(--dash) * 1px) calc((var(--len) + 10) * 1px);
-  stroke-dashoffset: calc((var(--dash) + var(--back)) * 1px);
-  animation: run var(--run) linear var(--wait) infinite;
-}
-
 /* The portrait's ring: a cyan-to-blue sweep that turns slowly. */
 .ring {
   position: absolute;
@@ -88,16 +69,6 @@
     transform: translate3d(-10rem, -6rem, 0) scale(0.92);
   }
 }
-/* The light's front goes from the route's start to 4.7 cells past its end, so its whole tail clears it. */
-@keyframes run {
-  from {
-    stroke-dashoffset: calc((var(--dash) + var(--back)) * 1px);
-  }
-  72%,
-  to {
-    stroke-dashoffset: calc((var(--dash) + var(--back) - var(--len) - 4.7) * 1px);
-  }
-}
 @keyframes turn {
   to {
     transform: rotate(360deg);
@@ -121,8 +92,5 @@
   .ring,
   .halo {
     animation: none;
-  }
-  .trace {
-    display: none;
   }
 }

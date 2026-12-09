@@ -73,7 +73,7 @@ export default function ShowCodes({ name, title, codes }: { name: string; title:
 
       {/* Who this is, as on the card: the portrait in its turning ring, the name and the title. */}
       <div className="mx-auto mt-1 flex w-full max-w-md items-center gap-3.5 px-5">
-        <div className="relative size-14 shrink-0">
+        <div data-card-block="" className="relative size-14 shrink-0">
           <PortraitRing />
           <Image src="/hero/portrait.jpg" alt="" fill sizes="56px" className="rounded-full border-[3px] border-darkBlue object-cover" />
         </div>
@@ -83,7 +83,7 @@ export default function ShowCodes({ name, title, codes }: { name: string; title:
         </div>
       </div>
 
-      <div role="group" aria-label="Which code to show" className="mx-auto mt-4 grid w-[calc(100%-2.5rem)] max-w-xs grid-cols-2 rounded-full border border-white/10 bg-[#070c1a] p-1 [@media(max-height:620px)]:mt-2.5">
+      <div role="group" aria-label="Which code to show" data-card-block="" className="mx-auto mt-4 grid w-[calc(100%-2.5rem)] max-w-xs grid-cols-2 rounded-full border border-white/10 bg-[#070c1a] p-1 [@media(max-height:620px)]:mt-2.5">
         {codes.map((code, i) => (
           <button
             key={code.id}
@@ -121,7 +121,7 @@ export default function ShowCodes({ name, title, codes }: { name: string; title:
             className="flex w-full shrink-0 snap-center flex-col items-center justify-center px-5 pb-6 pt-3"
           >
             {/* The code stays plain black on white with its quiet zone; the brand is the frame round it. */}
-            <div className="w-[min(86vw,50svh,26rem)] [@media(max-height:620px)]:w-[min(86vw,44svh)] rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgba(103,232,249,0.25),0_0_36px_-4px_rgba(34,211,238,0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)]">
+            <div data-card-block="" className="w-[min(86vw,50svh,26rem)] [@media(max-height:620px)]:w-[min(86vw,44svh)] rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgba(103,232,249,0.25),0_0_36px_-4px_rgba(34,211,238,0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)]">
               <div className="overflow-hidden rounded-[calc(1.75rem-3px)] bg-white">
                 <svg
                   viewBox={`0 0 ${code.qr.size} ${code.qr.size}`}

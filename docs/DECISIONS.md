@@ -654,6 +654,10 @@ Where these conflict with an older entry above, these win; the older entries are
       The homepage hero's grid is untouched and no longer shared with the card.
       Then toned down (owner: "a little more subdued and it should be behind the components not in front"): the lights are thin, dim and slower, and the buttons, tiles and form have solid backgrounds, so a light passes behind them and never shows through.
       Then each light got a wider glow and a gradient at both ends (owner: "a little more box shadow, more gradient from the light to the normal, with a gradient at the end as well"): it fades in at its front and out along a long tail into the grid's line. It is drawn as stacked strokes (`LIGHT` in `CardBackdrop.tsx`).
+      Then redrawn on a canvas (`components/card/CardLights.tsx`), because the stacked strokes showed as bands (owner: "the gradients are not very precise ... I don't particularly want the box shadow to have a gradient ... a little faster and a little more sporadic and also it shouldn't just disappear behind a block").
+      Each light is one smooth fade with an even glow, starts at a random place and moment, runs at a random speed and turns at random corners.
+      It only travels on grid lines that are in the open (never under a button, a tile, the form, the portrait or a QR code) and fades where it is when it runs out of open line.
+      On a phone that keeps most lights in the top of the card and the gaps; on a wide screen, outside the card panel.
     - `/card/show` (the page he holds up to be scanned) matches the card (owner: "more on brand ... closer to the actual card design"): the n8 mark and "n8builds.dev" on the left, an "Open my card" pill on the right, his portrait in its ring with the name and title, the card's backdrop, and the code in a cyan-to-blue frame.
       The tabs read "My card" and "My contact". The code itself stays plain black on white with its quiet zone, so it scans as before.
     - The site tile has a light running round its border, a neon frame round the n8 mark and an arrow that nudges (owner: "something moving around, check out my site").
