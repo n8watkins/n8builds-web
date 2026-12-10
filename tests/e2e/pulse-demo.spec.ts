@@ -51,7 +51,7 @@ test.describe("Pulse's live demo", () => {
     // Clicking around asks the network for nothing.
     const sent = requests.length
     await frame.getByRole('button', { name: /^Network/ }).click()
-    await frame.getByRole('button', { name: 'Settings' }).click()
+    await frame.getByRole('button', { name: 'Settings', exact: true }).click()
     await page.keyboard.press('Escape')
     expect(requests.slice(sent).filter((u) => !u.includes('/_next/') && !u.startsWith('data:'))).toEqual([])
     expect(errors).toEqual([])
@@ -61,7 +61,7 @@ test.describe("Pulse's live demo", () => {
     const errors = trackErrors(page)
     const { panel } = await openDemo(page)
     for (const [label, card] of [
-      [/^Processor/, 'Processor details'],
+      [/^Processor \d/, 'Processor details'],
       [/^Memory \d/, 'Memory details'],
       [/^WSL \(Linux\)/, 'WSL (Linux) details'],
       [/^RX 7800 XT/, 'Graphics details'],
@@ -115,8 +115,8 @@ test.describe("Pulse's live demo", () => {
   test('Settings changes the demo only: theme, cards, Task Manager link and tiles', async ({ page }) => {
     const { frame, panel } = await openDemo(page)
     const pageBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    await panel.getByRole('button', { name: 'Settings' }).click()
-    const settings = panel.getByRole('dialog', { name: 'Settings' })
+    await panel.getByRole('button', { name: 'Settings', exact: true }).click()
+    const settings = panel.getByRole('dialog', { name: 'Settings', exact: true })
     await expect(settings).toBeVisible()
     await expect(settings.getByRole('button', { name: 'Close settings' }).last()).toBeFocused()
 
@@ -144,31 +144,33 @@ test.describe("Pulse's live demo", () => {
 
   test('stars keep the last one, and a demo-only control says so', async ({ page }) => {
     const { panel } = await openDemo(page)
-    await panel.getByRole('button', { name: 'Settings' }).click()
-    const settings = panel.getByRole('dialog', { name: 'Settings' })
+    await panel.getByRole('button', { name: 'Settings', exact: true }).click()
+    const settings = panel.getByRole('dialog', { name: 'Settings', exact: true })
     const rx = settings.getByRole('button', { name: /Show AMD Radeon RX 7800 XT on the Graphics tile/ })
     await expect(rx).toHaveAttribute('aria-pressed', 'true')
-    await rx.click()
+    // The last star says it stays, and a click (forced past its aria-disabled) leaves it on.
+    await expect(rx).toHaveAttribute('aria-disabled', 'true')
+    await rx.click({ force: true })
     await expect(rx).toHaveAttribute('aria-pressed', 'true')
     await settings.getByRole('button', { name: /Show NVIDIA GeForce RTX 4090 on the Graphics tile/ }).click()
     await rx.click()
     await expect(rx).toHaveAttribute('aria-pressed', 'false')
 
     await settings.getByRole('switch', { name: 'Start with Windows' }).click()
-    await expect(page.locator('[data-build-demo="pulse"]').getByRole('tooltip')).toContainText('demo')
+    await expect(page.locator('[data-build-demo="pulse"]').getByRole('tooltip')).toContainText(/demo/i)
     await expect(settings.getByRole('switch', { name: 'Start with Windows' })).toHaveAttribute('aria-checked', 'false')
   })
 
   test('works from the keyboard: tips on focus, Esc closes without leaving, and a skip link', async ({ page }) => {
     const { frame, panel } = await openDemo(page)
-    const gear = panel.getByRole('button', { name: 'Settings' })
+    const gear = panel.getByRole('button', { name: 'Settings', exact: true })
     await gear.focus()
     await page.keyboard.press('Shift+Tab')
     await page.keyboard.press('Tab')
     await expect(gear).toBeFocused()
     await expect(frame.getByRole('tooltip')).toHaveText('Settings')
 
-    const cpu = panel.getByRole('button', { name: /^Processor/ })
+    const cpu = panel.getByRole('button', { name: /^Processor \d/ })
     await cpu.focus()
     await page.keyboard.press('Enter')
     await expect(cpu).toHaveAttribute('aria-expanded', 'true')
@@ -179,7 +181,7 @@ test.describe("Pulse's live demo", () => {
 
     await gear.click()
     await page.keyboard.press('Escape')
-    await expect(panel.getByRole('dialog', { name: 'Settings' })).toHaveCount(0)
+    await expect(panel.getByRole('dialog', { name: 'Settings', exact: true })).toHaveCount(0)
     await expect(gear).toBeFocused()
 
     const skip = page.getByRole('link', { name: 'Skip the Pulse demo' })
