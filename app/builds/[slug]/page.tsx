@@ -90,6 +90,8 @@ export default async function BuildPage({ params }: BuildPageProps) {
   const icon = BUILD_ICONS[build.slug]
   const caption = build.tryIt?.download ? await downloadCaption(build.tryIt.download) : undefined
   const facts = await buildFacts(build, activity)
+  // A picture or clip to put beside the header from 1024px.
+  const split = !!build.clip || build.images.length > 0
 
   // This site's own page is its own layout: a case study for developers
   // deciding whether to fork it (linked from the homepage's "Use as a template").
@@ -121,17 +123,24 @@ export default async function BuildPage({ params }: BuildPageProps) {
           </Link>
 
           <LightboxGallery images={build.images} title={build.name}>
-            {/* Header (owner, 2026-11-09): one column with everything about the
-                build (the kind, the name and tagline, the actions, Star |
-                GitHub), and the product itself full width under it. Above the
+            {/* Header (owner, 2026-11-09): everything about the build (the
+                kind, the name and tagline, the actions, Star | GitHub), then
+                the product. From 1024px a build with a picture or clip puts
+                the header on the left and the product on the right (owner,
+                2026-12-10: "on the left side not at the top"); otherwise, and
+                on narrower screens, the header is centred above it. Above the
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
-            <header className="mt-6 text-center md:mt-8">
+            <div
+              className={`mt-6 md:mt-8 ${split ? 'lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-10' : ''}`}
+              data-build-hero={split ? 'split' : 'centred'}
+            >
+            <header className={`text-center ${split ? 'lg:text-left' : ''}`}>
               <FadeIn>
                 <p className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-300/90 uppercase">
                   {build.category}
                   {build.status ? <span className="text-slate-450"> · {build.status}</span> : null}
                 </p>
-                <div className="mt-3 flex items-center justify-center gap-4">
+                <div className={`mt-3 flex items-center justify-center gap-4 ${split ? 'lg:justify-start' : ''}`}>
                   {icon && (
                     <Image
                       src={icon}
@@ -148,20 +157,20 @@ export default async function BuildPage({ params }: BuildPageProps) {
                     </span>
                   </h1>
                 </div>
-                <p className="mx-auto mt-2 max-w-2xl text-lg text-slate-300 md:text-xl">{build.tagline}</p>
+                <p className={`mx-auto mt-2 max-w-2xl text-lg text-balance text-slate-300 md:text-xl ${split ? 'lg:mx-0' : ''}`}>{build.tagline}</p>
 
-                <BuildActions build={build} caption={caption} />
+                <BuildActions build={build} caption={caption} left={split} />
               </FadeIn>
             </header>
 
-            {/* The product, full width: its clip and Try it live (ProductStage),
-                or for a build without them its first screenshot, large. */}
+            {/* The product: its clip and Try it live (ProductStage), or for a
+                build without them its first screenshot, large. */}
             {build.clip ? (
-              <FadeIn delay={0.12} className="mt-8 md:mt-10" data-build-picture="">
+              <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">
                 <ProductStage name={build.name} clip={build.clip} tryLive={build.tryLive} />
               </FadeIn>
             ) : build.images.length > 0 ? (
-              <FadeIn delay={0.12} className="mt-8 md:mt-10" data-build-picture="">
+              <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">
                 <LightboxThumb index={0} label={build.images[0].alt} className={`mx-auto w-full max-w-4xl rounded-2xl border border-white/8 bg-linear-to-br ${build.color}`}>
                   <span className="relative block aspect-video">
                     <Image
@@ -169,13 +178,14 @@ export default async function BuildPage({ params }: BuildPageProps) {
                       alt={build.images[0].alt}
                       fill
                       priority
-                      sizes="(max-width: 1024px) 100vw, 896px"
+                      sizes="(max-width: 1024px) 100vw, 680px"
                       className="object-contain p-3 transition-transform duration-500 group-hover/shot:scale-[1.02] motion-reduce:transition-none md:p-4"
                     />
                   </span>
                 </LightboxThumb>
               </FadeIn>
             ) : null}
+            </div>
 
             <BuildFactsPanel facts={facts} />
 
@@ -497,7 +507,10 @@ const away = (href: string) =>
  * a line of its own, larger; the rest share the next line, quieter. All
  * centred under the tagline since the header became one column (2026-11-09).
  */
-async function BuildActions({ build, caption }: { build: Build; caption?: string }) {
+async function BuildActions({ build, caption, left = false }: { build: Build; caption?: string; left?: boolean }) {
+  // From 1024px, beside the picture: everything starts at the left edge.
+  const start = left ? 'lg:items-start' : ''
+  const justify = left ? 'lg:justify-start' : ''
   const main = build.tryIt
   const quiet = (build.moreActions ?? []).filter((a) => a.quiet)
   const more = (build.moreActions ?? []).filter((a) => !a.quiet)
@@ -508,12 +521,12 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
   const perOs = isDesktopApp(main?.download) ? await desktopDownloads(main.download) : null
   const windowsOnly = build.availableOn ? isWindowsOnly(build.availableOn) : false
   return (
-    <div className="mt-8 flex flex-col items-center">
+    <div className={`mt-6 flex flex-col items-center ${start}`}>
       {perOs ? (
-        <PlatformDownload name={build.name} downloads={perOs} availableOn={build.availableOn} />
+        <PlatformDownload name={build.name} downloads={perOs} availableOn={build.availableOn} left={left} />
       ) : main ? (
         // A download carries what it fetches close under it.
-        <div className="flex max-w-full flex-col items-center gap-1.5">
+        <div className={`flex max-w-full flex-col items-center gap-1.5 ${start}`}>
           <a
             href={main.href}
             {...away(main.href)}
@@ -536,7 +549,7 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
           ) : null}
         </div>
       ) : null}
-      <div className={`flex flex-wrap items-center justify-center gap-2.5 ${main ? 'mt-4' : ''}`}>
+      <div className={`flex flex-wrap items-center justify-center gap-2.5 ${justify} ${main ? 'mt-4' : ''}`}>
         {more.map((action) => (
           <a key={action.href} href={action.href} {...away(action.href)} className={outline}>
             {action.label}
@@ -558,7 +571,7 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
       </div>
       {quiet.length > 0 && (
         // The quiet links share one line (Scribe's Mac and Linux betas), wrapping on phones.
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+        <div className={`mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 ${justify}`}>
           {quiet.map((action) => (
             <a
               key={action.href}
@@ -576,7 +589,7 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
           ))}
         </div>
       )}
-      {build.availableOn && !windowsOnly ? <AvailableOn availableOn={build.availableOn} /> : null}
+      {build.availableOn && !windowsOnly ? <AvailableOn availableOn={build.availableOn} left={left} /> : null}
     </div>
   )
 }
@@ -588,7 +601,7 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
  * (Scribe) gets one line with each system's mark and a few words, wrapping on
  * a phone. "Planned" is not available, and says so.
  */
-function AvailableOn({ availableOn }: { availableOn: NonNullable<Build['availableOn']> }) {
+function AvailableOn({ availableOn, left = false }: { availableOn: NonNullable<Build['availableOn']>; left?: boolean }) {
   if (isWindowsOnly(availableOn)) {
     return (
       <p
@@ -607,8 +620,8 @@ function AvailableOn({ availableOn }: { availableOn: NonNullable<Build['availabl
     ['Linux', FaLinux, availableOn.linux],
   ] as const
   return (
-    <section aria-label="Available on" data-available-on className="mt-4 flex max-w-xl flex-col items-center">
-      <dl className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm">
+    <section aria-label="Available on" data-available-on className={`mt-4 flex max-w-xl flex-col items-center ${left ? 'lg:items-start' : ''}`}>
+      <dl className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm ${left ? 'lg:justify-start' : ''}`}>
         {rows.map(([os, Mark, support]) => (
           <div key={os} data-works={String(support.works)} className="flex items-center gap-1.5">
             <dt className="flex items-center gap-1.5 font-semibold text-slate-200">
@@ -619,7 +632,7 @@ function AvailableOn({ availableOn }: { availableOn: NonNullable<Build['availabl
           </div>
         ))}
       </dl>
-      {availableOn.note ? <p className="mt-1.5 text-center text-xs text-slate-400">{availableOn.note}</p> : null}
+      {availableOn.note ? <p className={`mt-1.5 text-center text-xs text-slate-400 ${left ? 'lg:text-left' : ''}`}>{availableOn.note}</p> : null}
     </section>
   )
 }

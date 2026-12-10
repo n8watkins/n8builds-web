@@ -37,29 +37,34 @@ test.describe('a build page', () => {
     // The download is up top, through the same route as the Lab.
     await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
 
-    // The GitHub link sits with the other actions, after the download, and
-    // the header is one centred column (owner, 2026-11-09).
+    // The GitHub link sits with the other actions, after the download. From
+    // 1024px the header is a left-aligned column beside the product (owner,
+    // 2026-12-10: "on the left side not at the top").
     const download = (await header.getByRole('link', { name: 'Download for Windows' }).boundingBox())!
     const live = (await header.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true }).boundingBox())!
     expect(live.y).toBeGreaterThanOrEqual(download.y)
     const box = (await header.boundingBox())!
-    expect(Math.abs(download.x + download.width / 2 - (box.x + box.width / 2))).toBeLessThan(2)
-    expect(Math.abs(title.x + title.width / 2 - (box.x + box.width / 2))).toBeLessThan(50)
+    expect(Math.abs(download.x - box.x)).toBeLessThan(2)
+    const picture = (await page.locator('[data-build-picture]').boundingBox())!
+    expect(picture.x).toBeGreaterThanOrEqual(box.x + box.width)
+    expect(picture.y).toBeLessThan(box.y + box.height)
   })
 
   // Round 5 of 2026-11-02: over the screenshot the live site covered the app's
-  // Start button and window controls. Since 2026-11-09 the product sits full
-  // width under the header: every action is above it, at any width.
+  // Start button and window controls. Every action stays clear of the product:
+  // beside it from 1024px (2026-12-10), above it narrower.
   for (const width of [1440, 1024, 820, 390, 320]) {
     for (const slug of ['scribe', 'openping', 'solara']) {
-      test(`${slug}'s actions sit above its product, never over it, at ${width}px`, { tag: width === 1024 || width === 320 ? '@cross-browser' : [] }, async ({ page }) => {
+      test(`${slug}'s actions sit clear of its product, never over it, at ${width}px`, { tag: width === 1024 || width === 320 ? '@cross-browser' : [] }, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`/builds/${slug}`)
         const header = page.locator('main header').first()
         const picture = (await page.locator('[data-build-picture]').boundingBox())!
         for (const link of await header.getByRole('link').all()) {
+          if (!(await link.isVisible())) continue
           const box = (await link.boundingBox())!
-          expect(box.y + box.height, `${slug} at ${width}px: ${await link.textContent()}`).toBeLessThanOrEqual(picture.y)
+          const clear = width >= 1024 ? box.x + box.width <= picture.x : box.y + box.height <= picture.y
+          expect(clear, `${slug} at ${width}px: ${await link.textContent()}`).toBe(true)
         }
       })
     }

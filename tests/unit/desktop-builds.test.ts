@@ -18,7 +18,9 @@ describe('the desktop builds', () => {
       const a = getBuild(slug)!.availableOn!
       for (const os of [a.windows, a.mac, a.linux]) {
         expect(os.short.length, slug).toBeGreaterThan(0)
-        expect(os.here, slug).toMatch(/^[A-Z]/)
+        // Only a system it does not run on gets a sentence; elsewhere the download button says it.
+        if (!os.works) expect(os.here, slug).toMatch(/^[A-Z]/)
+        else expect('here' in os, slug).toBe(false)
       }
     }
   })
@@ -37,8 +39,8 @@ describe('the desktop builds', () => {
     const a = getBuild('pulse')!.availableOn!
     // Owner, 2026-12-10: one "Windows only", derived from the data, in place of a row per system.
     expect(isWindowsOnly(a)).toBe(true)
-    expect(a.mac.here).toBe('Pulse is Windows only.')
-    expect(a.linux.here).toBe('Pulse is Windows only.')
+    expect(a.mac).toMatchObject({ works: false, here: 'Pulse is Windows only.' })
+    expect(a.linux).toMatchObject({ works: false, here: 'Pulse is Windows only.' })
     // Owner, 2026-12-10: Pulse stays Windows only; there is no request link.
     expect('request' in a).toBe(false)
   })
@@ -46,15 +48,19 @@ describe('the desktop builds', () => {
   it('says Traybay works on Windows, and is Windows only, with no Mac or Linux version planned and no request link', () => {
     const a = getBuild('traybay')!.availableOn!
     expect(isWindowsOnly(a)).toBe(true)
-    expect(a.windows.here).toBe('Traybay works here.')
-    expect(a.mac.here).toBe('Traybay is Windows only.')
-    expect(a.linux.here).toBe('Traybay is Windows only.')
+    expect(a.mac).toMatchObject({ works: false, here: 'Traybay is Windows only.' })
+    expect(a.linux).toMatchObject({ works: false, here: 'Traybay is Windows only.' })
     // Owner, 2026-12-07: Traybay stays Windows only; there is no request link.
     expect('request' in a).toBe(false)
   })
 
-  it('keeps per-system rows for Scribe, which runs on all three', () => {
-    expect(isWindowsOnly(getBuild('scribe')!.availableOn!)).toBe(false)
+  it('keeps per-system rows for Scribe, which runs on all three, and never calls the Windows app native before it ships', () => {
+    const a = getBuild('scribe')!.availableOn!
+    expect(isWindowsOnly(a)).toBe(false)
+    // v0.20.0 (2026-12-10) still installs the Tauri app on Windows; the native one is coming.
+    expect(a.windows.short).toBe('Tauri build, native coming')
+    expect(a.mac.short).toBe('Tauri build (beta)')
+    expect(a.linux.short).toBe('Tauri build (beta)')
   })
 
   it('keep their copy free of em dashes, and call the app Traybay', () => {

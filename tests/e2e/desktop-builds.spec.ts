@@ -23,42 +23,30 @@ async function visit(page: Page, slug: string, os: Os | 'phone') {
   await page.addInitScript(os === 'phone' ? asPhone : AS[os])
   await page.goto(`/builds/${slug}`)
   const header = page.locator('main header')
-  await expect(header.locator('[data-os-line]:visible')).toHaveAttribute('data-os-line', os === 'phone' ? 'other' : os)
+  await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', os === 'phone' ? 'other' : os)
   return header
 }
 
-/** What each app says to a visitor on each system: whether it runs there, the exact line, and the download link if any. */
-const LINES: Record<string, Record<Os, { works: boolean; line: string; download?: { name: string; href: string } }>> = {
+/**
+ * What each app says to a visitor on each system. Where it runs, the download
+ * button says so and there is no line (owner, 2026-12-10: "this line seems
+ * unnecessary"); where it does not, one short line and no button.
+ */
+const LINES: Record<string, Record<Os, { line: string } | { download: { name: string; href: string } }>> = {
   scribe: {
-    windows: {
-      works: true,
-      line: "You're on Windows. Scribe works here. A native Windows app is coming; until then you get the current app.",
-      download: { name: 'Download for Windows', href: '/download/scribe' },
-    },
-    mac: {
-      works: true,
-      line: "You're on macOS. Scribe works here, as a beta that is not notarized by Apple.",
-      download: { name: 'Download for macOS', href: '/download/scribe-mac' },
-    },
-    linux: {
-      works: true,
-      line: "You're on Linux. Scribe works here, as a beta (AppImage and .deb) for 64-bit Intel and AMD (x64) PCs, not Arm (such as a Raspberry Pi).",
-      download: { name: 'Download for Linux', href: '/download/scribe-linux' },
-    },
+    windows: { download: { name: 'Download for Windows', href: '/download/scribe' } },
+    mac: { download: { name: 'Download for macOS', href: '/download/scribe-mac' } },
+    linux: { download: { name: 'Download for Linux', href: '/download/scribe-linux' } },
   },
   pulse: {
-    windows: { works: true, line: "You're on Windows. Pulse works here.", download: { name: 'Download for Windows', href: '/download/pulse' } },
-    mac: { works: false, line: "You're on macOS. Pulse is Windows only." },
-    linux: { works: false, line: "You're on Linux. Pulse is Windows only." },
+    windows: { download: { name: 'Download for Windows', href: '/download/pulse' } },
+    mac: { line: "You're on macOS. Pulse is Windows only." },
+    linux: { line: "You're on Linux. Pulse is Windows only." },
   },
   traybay: {
-    windows: {
-      works: true,
-      line: "You're on Windows. Traybay works here.",
-      download: { name: 'Download for Windows', href: '/download/traybay' },
-    },
-    mac: { works: false, line: "You're on macOS. Traybay is Windows only." },
-    linux: { works: false, line: "You're on Linux. Traybay is Windows only." },
+    windows: { download: { name: 'Download for Windows', href: '/download/traybay' } },
+    mac: { line: "You're on macOS. Traybay is Windows only." },
+    linux: { line: "You're on Linux. Traybay is Windows only." },
   },
 }
 
@@ -67,15 +55,16 @@ for (const [slug, perOs] of Object.entries(LINES)) {
     test(`${slug} says plainly whether it runs on ${NAME[os]}`, { tag: '@cross-browser' }, async ({ page }) => {
       const header = await visit(page, slug, os)
       const line = header.locator('[data-os-line]:visible')
-      await expect(line).toHaveText(expected.line)
-      await expect(line).toHaveAttribute('data-os-supported', String(expected.works))
       // One version of the block shows, the others are out of the page and the accessibility tree.
       await expect(header.locator('[data-build-platform]:visible')).toHaveCount(1)
-      if (expected.download) {
+      if ('download' in expected) {
+        await expect(line).toHaveCount(0)
         const link = header.getByRole('link', { name: expected.download.name })
         await expect(link).toHaveAttribute('href', expected.download.href)
         await expect(header.locator('[data-no-download]:visible')).toHaveCount(0)
       } else {
+        await expect(line).toHaveText(expected.line)
+        await expect(line).toHaveAttribute('data-os-supported', 'false')
         // Not available: the line says so, and there is no button, disabled or otherwise.
         await expect(line).toHaveAttribute('data-no-download', os)
         await expect(header.getByRole('link', { name: `Download for ${NAME[os]}` })).toHaveCount(0)
@@ -148,7 +137,7 @@ test("Scribe's availability is one line: each system with its mark and a few wor
   await page.goto('/builds/scribe')
   const line = page.locator('main header').getByRole('region', { name: 'Available on' })
   await expect(line.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
-  await expect(line.locator('dd')).toHaveText(['Works now', 'Works now (beta)', 'Works now (beta)'])
+  await expect(line.locator('dd')).toHaveText(['Tauri build, native coming', 'Tauri build (beta)', 'Tauri build (beta)'])
   await expect(page.locator('[data-windows-only]')).toHaveCount(0)
 })
 
@@ -206,7 +195,7 @@ test('/builds groups the desktop apps, with what runs on each system', async ({ 
     await expect(cards.nth(i).locator('[data-windows-only]')).toHaveText('Windows only')
     await expect(cards.nth(i).locator('dd')).toHaveCount(0)
   }
-  await expect(cards.nth(0).locator('dd')).toHaveText(['Works now', 'Works now (beta)', 'Works now (beta)'])
+  await expect(cards.nth(0).locator('dd')).toHaveText(['Tauri build, native coming', 'Tauri build (beta)', 'Tauri build (beta)'])
   await expect(group.getByRole('link', { name: 'Pulse' })).toHaveAttribute('href', '/builds/pulse')
   await expect(group.getByRole('link', { name: 'Traybay' })).toHaveAttribute('href', '/builds/traybay')
   // The page's back link goes to the group.

@@ -36,15 +36,21 @@ export interface BuildClip {
   alt: string
 }
 
-/** What one desktop system gets: whether it runs there today, a few words on it, and the sentence for a visitor on it. */
-export interface OsSupport {
-  /** A few words: the build page's availability row and the Desktop apps cards on /builds. */
-  short: string
-  /** It can be downloaded and used on this system today ("planned" is false). */
-  works: boolean
-  /** Said to a visitor on this system, after "You're on macOS.": whether the app runs there, plainly. */
-  here: string
-}
+/** What one desktop system gets: whether it runs there today, a few words on it, and what a visitor on it is told. */
+export type OsSupport =
+  | {
+      /** A few words: the build page's availability row and the Desktop apps cards on /builds. */
+      short: string
+      /** It can be downloaded and used on this system today: its download button says enough (owner, 2026-12-10). */
+      works: true
+    }
+  | {
+      short: string
+      /** Not available ("planned" is not available either). */
+      works: false
+      /** Said to a visitor on this system, after "You're on macOS.": plainly, that it does not run there. */
+      here: string
+    }
 
 export interface AvailableOn {
   windows: OsSupport
@@ -323,28 +329,26 @@ export const builds: Build[] = [
       { src: '/builds/scribe/app-models-language.webp', alt: 'Scribe models and language: the active Whisper model, the model catalog, language and GPU acceleration' },
       { src: '/builds/scribe/app-appearance-emerald.webp', alt: 'Scribe appearance: seven color themes, here switched to Emerald' },
     ],
+    // The app in use (owner, 2026-12-10: "the picture of scribe should preferably be a video"): the
+    // same screen recording as its Loadout row (scripts/scribe-tour/), 30 s, 1280x800.
+    clip: {
+      webm: '/builds/scribe/tour.webm',
+      mp4: '/builds/scribe/tour.mp4',
+      poster: '/builds/scribe/tour-poster.webp',
+      alt: 'A tour of the Scribe app, recorded as someone uses it: starting a dictation and watching the words appear live, then History, the Dictation, Words, Models and Hotkeys settings, and switching to the Emerald theme',
+    },
     builtWith: ['slint'],
     tryIt: { label: 'Download for Windows', href: '/download/scribe', download: 'scribe' },
     // macOS and Linux ship as betas since 2026-11-09 (owner; the Mac app is not notarized): its build
     // page leads with the visitor's OS and lists the others quietly (components/builds/PlatformDownload.tsx).
     github: 'https://github.com/n8watkins/scribe',
     availableOn: {
-      windows: {
-        short: 'Works now',
-        works: true,
-        here: 'Scribe works here. A native Windows app is coming; until then you get the current app.',
-      },
-      mac: {
-        short: 'Works now (beta)',
-        works: true,
-        here: 'Scribe works here, as a beta that is not notarized by Apple.',
-      },
-      linux: {
-        short: 'Works now (beta)',
-        works: true,
-        here: 'Scribe works here, as a beta (AppImage and .deb) for 64-bit Intel and AMD (x64) PCs, not Arm (such as a Raspberry Pi).',
-      },
-      note: 'A native Windows app is coming (built with Slint); new features usually reach Windows first.',
+      // Checked 2026-12-10 against v0.20.0 and the README: every system still installs the Tauri
+      // app; the native (Slint) Windows app is coming. Say "native" for Windows once a stable
+      // release ships it. The Mac beta is not notarized: its download facts say so.
+      windows: { short: 'Tauri build, native coming', works: true },
+      mac: { short: 'Tauri build (beta)', works: true },
+      linux: { short: 'Tauri build (beta)', works: true },
     },
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.
@@ -400,7 +404,7 @@ export const builds: Build[] = [
     repo: 'n8watkins/pulse',
     availableOn: {
       // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-10).
-      windows: { short: 'Works now', works: true, here: 'Pulse works here.' },
+      windows: { short: 'Works now', works: true },
       mac: { short: 'Not available', works: false, here: 'Pulse is Windows only.' },
       linux: { short: 'Not available', works: false, here: 'Pulse is Windows only.' },
     },
@@ -445,7 +449,7 @@ export const builds: Build[] = [
     availableOn: {
       // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-07).
       // The native Windows build that is coming is in its process notes.
-      windows: { short: 'Works now', works: true, here: 'Traybay works here.' },
+      windows: { short: 'Works now', works: true },
       mac: { short: 'Not available', works: false, here: 'Traybay is Windows only.' },
       linux: { short: 'Not available', works: false, here: 'Traybay is Windows only.' },
     },

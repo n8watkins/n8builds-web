@@ -49,9 +49,25 @@ test.describe('the product stage on a desktop', () => {
   })
 
   test('a build without a clip keeps its screenshot', async ({ page }) => {
-    await page.goto('/builds/scribe')
+    await page.goto('/builds/voicedock')
     await expect(page.locator('#demo')).toHaveCount(0)
     await expect(page.locator('[data-build-picture]').getByRole('button', { name: /^Open screenshot/ })).toBeVisible()
+  })
+
+  // Owner, 2026-12-10: "the picture of scribe should preferably be a video". Its Loadout tour, beside the header.
+  test("Scribe's stage is its tour video, with no Try it live and no switch", async ({ page }) => {
+    await page.goto('/builds/scribe')
+    const stage = page.getByTestId('product-stage')
+    const video = stage.locator('[data-tour] video').filter({ visible: true })
+    await expect(video).toHaveCount(1)
+    await expect(video).toHaveAttribute('aria-label', /^A tour of the Scribe app/)
+    await expect(video).toHaveAttribute('preload', 'none')
+    await expect(stage.getByRole('link', { name: /^Try it live/ })).toHaveCount(0)
+    await expect(stage.getByRole('button', { name: 'Phone' })).toHaveCount(0)
+    for (const file of ['tour.webm', 'tour.mp4', 'tour-poster.webp']) {
+      const response = await page.request.get(`/builds/scribe/${file}`)
+      expect(response.status(), file).toBe(200)
+    }
   })
 })
 
