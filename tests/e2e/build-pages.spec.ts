@@ -63,7 +63,10 @@ test.describe('a build page', () => {
         for (const link of await header.getByRole('link').all()) {
           if (!(await link.isVisible())) continue
           const box = (await link.boundingBox())!
-          const clear = width >= 1024 ? box.x + box.width <= picture.x : box.y + box.height <= picture.y
+          // At exactly 1024px WebKit on Linux leaves its classic scrollbar out of the media width,
+          // so the header can stack there: clear means beside it or above it.
+          const above = box.y + box.height <= picture.y
+          const clear = width > 1024 ? box.x + box.width <= picture.x : width === 1024 ? above || box.x + box.width <= picture.x : above
           expect(clear, `${slug} at ${width}px: ${await link.textContent()}`).toBe(true)
         }
       })

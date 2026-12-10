@@ -149,7 +149,7 @@ for (const slug of ['pulse', 'traybay']) {
     const chip = header.locator('[data-available-on]')
     await expect(chip).toHaveCount(1)
     await expect(chip).toHaveText('Windows only')
-    await expect(chip).toHaveAttribute('data-windows-only', '')
+    await expect(chip).toHaveAttribute('data-windows-only')
     await expect(header.locator('dt')).toHaveCount(0)
     const [star, only] = await Promise.all([header.getByRole('link', { name: /GitHub/ }).first().boundingBox(), chip.boundingBox()])
     expect(Math.abs(star!.y + star!.height / 2 - (only!.y + only!.height / 2)), `${slug}: on the Star | GitHub line`).toBeLessThan(4)

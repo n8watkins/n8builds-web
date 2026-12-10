@@ -700,9 +700,10 @@ test.describe('featured clips, with motion', () => {
 
 test("the row's stack and features moved to the build page", async ({ page }) => {
   for (const [title, tech, feature] of [
-    ['Scribe', 'whisper.cpp', 'Works in any app: hold Ctrl + Win, talk, let go'],
-    ['OpenPing', 'Hono', 'Schedule-aware: off-hours never count as downtime'],
-    ['Solara', 'Firebase', 'Live UV forecasts on a dashboard and a week calendar'],
+    // A feature is a short title with its detail beside it (2026-12-10).
+    ['Scribe', 'whisper.cpp', 'Works in any app'],
+    ['OpenPing', 'Hono', 'Schedule-aware'],
+    ['Solara', 'Firebase', 'Live UV forecasts'],
   ]) {
     await page.goto(`/builds/${SLUG[title]}`)
     const how = page.getByRole('region', { name: "How it's built" })
@@ -711,7 +712,7 @@ test("the row's stack and features moved to the build page", async ({ page }) =>
       if (await how.getByRole('tabpanel').getByText(tech).count()) break
     }
     await expect(how.getByRole('tabpanel').getByText(tech).first()).toBeVisible()
-    await expect(page.getByRole('region', { name: `What ${title} does` }).getByText(feature).filter({ visible: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: `What ${title} does` }).getByText(feature, { exact: true }).filter({ visible: true }).first()).toBeVisible()
   }
 })
 
