@@ -10,8 +10,8 @@ type Device = 'desktop' | 'phone'
 const PHONE = { width: 390, height: 760 }
 
 /**
- * The product in use, full width under a build page's header (owner,
- * 2026-11-09): its clip, a short silent take of the product in real use
+ * The product in use, beside a build page's header from 1024px and under it
+ * narrower (owner, 2026-11-09; beside it since 2026-12-10): its clip, a short silent take of the product in real use
  * (scripts/product-clips/), and "Try it live", a plain link to the real
  * product in a new tab, on a page that needs no sign-up. Nothing is embedded.
  *
@@ -35,7 +35,8 @@ export default function ProductStage({
     <section id="demo" aria-label={`${name} in use`} className="scroll-mt-24">
       {/* From 1024px: the stage, with its switch. */}
       <div className="hidden lg:block" data-testid="product-stage">
-        <div className="flex items-center justify-between gap-4">
+        {/* Try it live and the switch, when it has either (Scribe has neither). */}
+        <div className={`flex items-center justify-between gap-4 ${tryLive || clip.phone ? 'mb-4' : 'hidden'}`}>
           {tryLive ? <TryItLive name={name} href={tryLive} /> : <span />}
           {clip.phone ? (
             <div role="group" aria-label="Show it on" className="inline-flex shrink-0 rounded-full border border-white/10 bg-white/[0.04] p-1">
@@ -62,7 +63,7 @@ export default function ProductStage({
           ) : null}
         </div>
 
-        <div className="mt-4 flex justify-center">
+        <div className="flex justify-center">
           {phone && clip.phone ? (
             <div data-device="phone" className="rounded-[3rem] border border-white/15 bg-[#05080f] p-3 shadow-2xl shadow-black/50 ring-1 ring-black" style={{ width: PHONE.width + 26 }}>
               {/* The phone's status bar, with its camera island: the screen starts under it. */}
@@ -80,7 +81,7 @@ export default function ProductStage({
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
               </div>
-              <ProjectTour title={name} tour={clip} className="w-full" frameClassName="" sizes="(min-width: 1280px) 1152px, 100vw" noun="clip" />
+              <ProjectTour title={name} tour={clip} className="w-full" frameClassName="" sizes="(min-width: 1024px) 680px, 100vw" noun="clip" />
             </div>
           )}
         </div>

@@ -299,12 +299,11 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   await expect(header.getByRole('link', { name: 'Mac (beta, not notarized)' })).toHaveAttribute('href', '/download/scribe-mac')
   await expect(header.getByRole('link', { name: 'Linux (beta)' })).toHaveAttribute('href', '/download/scribe-linux')
 
-  // "Available on" (owner, 2026-11-29): native on Windows later, the Tauri app on Mac and Linux now.
-  const availableOn = header.locator('[data-available-on]')
-  await expect(availableOn.getByRole('heading', { name: 'Available on' })).toBeVisible()
+  // "Available on" (owner, 2026-11-29; one compact line since 2026-12-10): the Tauri build everywhere
+  // today (v0.20.0), native on Windows coming, betas on Mac and Linux.
+  const availableOn = header.getByRole('region', { name: 'Available on' })
   await expect(availableOn.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
-  await expect(availableOn.locator('dd').first()).toHaveText("Native app coming (built with Slint); today's app until then")
-  await expect(availableOn.locator('dd').nth(1)).toHaveText("Today's app (Tauri), works now")
+  await expect(availableOn.locator('dd')).toHaveText(['Tauri build, native coming', 'Tauri build (beta)', 'Tauri build (beta)'])
 })
 
 /**
@@ -701,9 +700,10 @@ test.describe('featured clips, with motion', () => {
 
 test("the row's stack and features moved to the build page", async ({ page }) => {
   for (const [title, tech, feature] of [
-    ['Scribe', 'whisper.cpp', 'Works in any app: hold Ctrl + Win, talk, let go'],
-    ['OpenPing', 'Hono', 'Schedule-aware: off-hours never count as downtime'],
-    ['Solara', 'Firebase', 'Live UV forecasts on a dashboard and a week calendar'],
+    // A feature is a short title with its detail beside it (2026-12-10).
+    ['Scribe', 'whisper.cpp', 'Works in any app'],
+    ['OpenPing', 'Hono', 'Schedule-aware'],
+    ['Solara', 'Firebase', 'Live UV forecasts'],
   ]) {
     await page.goto(`/builds/${SLUG[title]}`)
     const how = page.getByRole('region', { name: "How it's built" })
@@ -712,7 +712,7 @@ test("the row's stack and features moved to the build page", async ({ page }) =>
       if (await how.getByRole('tabpanel').getByText(tech).count()) break
     }
     await expect(how.getByRole('tabpanel').getByText(tech).first()).toBeVisible()
-    await expect(page.getByRole('region', { name: `What ${title} does` }).getByText(feature).filter({ visible: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: `What ${title} does` }).getByText(feature, { exact: true }).filter({ visible: true }).first()).toBeVisible()
   }
 })
 

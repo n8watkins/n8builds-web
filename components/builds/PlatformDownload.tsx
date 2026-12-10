@@ -53,15 +53,18 @@ export default function PlatformDownload({
   name: app,
   downloads,
   availableOn,
+  left = false,
 }: {
   name: string
   downloads: Record<DesktopOs, Download | null>
   availableOn?: AvailableOn
+  /** From 1024px, aligned to the left (a header beside its picture) instead of centred. */
+  left?: boolean
 }) {
   return (
     <>
       {VARIANTS.map((variant) => (
-        <Variant key={variant} variant={variant} app={app} downloads={downloads} availableOn={availableOn} />
+        <Variant key={variant} variant={variant} app={app} downloads={downloads} availableOn={availableOn} left={left} />
       ))}
     </>
   )
@@ -72,11 +75,13 @@ function Variant({
   app,
   downloads,
   availableOn,
+  left,
 }: {
   variant: Variant
   app: string
   downloads: Record<DesktopOs, Download | null>
   availableOn?: AvailableOn
+  left: boolean
 }) {
   // A phone or a crawler is offered the Windows download, as before.
   const os: DesktopOs = variant === 'other' ? 'windows' : variant
@@ -87,29 +92,31 @@ function Variant({
   const factsId = `build-download-facts-${variant}`
   const runsOn = availableOn ? list(ORDER.filter((o) => availableOn[o].works).map((o) => OS[o].name)) : ''
   const works = variant === 'other' || (support?.works ?? false)
+  // Whether this app runs on the visitor's system, said before anything to click (owner, 2026-11-29).
+  // Where it runs, the "Download for <system>" button says so: no line (owner, 2026-12-10, "this line seems unnecessary").
+  const line = availableOn && (variant === 'other' || support?.works === false)
   return (
-    <div className={`${SHOW[variant]} flex-col items-center`} data-build-platform={variant}>
-      {availableOn ? (
-        // Whether this app runs on the visitor's system, said before anything to click (owner, 2026-11-29).
+    <div className={`${SHOW[variant]} flex-col ${left ? 'items-center lg:items-start' : 'items-center'}`} data-build-platform={variant}>
+      {line ? (
         <p
           data-os-line={variant}
           data-os-supported={variant === 'other' ? undefined : String(works)}
           data-no-download={main ? undefined : os}
-          className={`max-w-xl text-center leading-relaxed ${main ? 'mb-4 text-sm' : 'text-base'} ${works ? 'text-slate-300' : 'text-amber-200'}`}
+          className={`max-w-xl text-center leading-relaxed ${left ? 'lg:text-left' : ''} ${main ? 'mb-4 text-sm' : 'text-base'} ${works ? 'text-slate-300' : 'text-amber-200'}`}
         >
-          {variant === 'other' ? (
+          {variant === 'other' || support?.works !== false ? (
             <>
               {app} is a desktop app for {runsOn}.
             </>
           ) : (
             <>
-              <span className="font-semibold text-slate-100">You&apos;re on {name}.</span> {support?.here}
+              <span className="font-semibold text-slate-100">You&apos;re on {name}.</span> {support.here}
             </>
           )}
         </p>
       ) : null}
       {main ? (
-        <div className="flex max-w-full flex-col items-center gap-1.5">
+        <div className={`flex max-w-full flex-col items-center gap-1.5 ${left ? 'lg:items-start' : ''}`}>
           <a
             href={main.href}
             aria-describedby={factsId}
@@ -122,7 +129,7 @@ function Variant({
             </span>
             {main.beta && <span className="rounded-md bg-white/15 px-1.5 py-px text-[0.65rem] font-bold tracking-wider uppercase">Beta</span>}
           </a>
-          <p id={factsId} className="text-center text-xs text-slate-400">
+          <p id={factsId} className={`text-center text-xs text-slate-400 ${left ? 'lg:text-left' : ''}`}>
             {main.facts}
             {main.alt && (
               <>
@@ -139,7 +146,7 @@ function Variant({
       null}
       {/* The other systems that have a download share one line, quiet, wrapping on phones. */}
       {others.length > 0 && (
-        <div className={`${main ? 'mt-3' : 'mt-2'} flex flex-wrap items-center justify-center gap-x-5 gap-y-1`} data-other-platforms>
+        <div className={`${main ? 'mt-3' : 'mt-2'} flex flex-wrap items-center justify-center gap-x-5 gap-y-1 ${left ? 'lg:justify-start' : ''}`} data-other-platforms>
           {others.map((o) => {
             const { quiet, icon: Mark } = OS[o]
             return (

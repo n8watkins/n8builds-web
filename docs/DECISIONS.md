@@ -697,6 +697,26 @@ Where these conflict with an older entry above, these win; the older entries are
   A system with no download shows the line alone.
 - Older entries in this file that describe Pulse's request link, "Mac and Linux on request" or Pulse for Mac and Linux being paused are history; this entry overrides them.
 
+## Tighter build pages (owner, 2026-12-10)
+
+- **Owner, 2026-12-10, on the Pulse page:** "i think we can make this a little tighter ... i'm not the biggest fan of the problem / the build paradigm, it's too wordy. i think we should have more icons and tighter descriptions instead of the checkmarks. just say windows only ... this needs to be tighter vertically."
+- **Windows only:** an app that runs only on Windows (derived from `availableOn` with `isWindowsOnly` in `data/builds.tsx`, never set per slug) shows one "Windows only" chip beside Star | GitHub on its page and one "Windows only" line on its /builds card, in place of a row per system.
+  The line for a visitor on macOS or Linux is short: "You're on macOS. Pulse is Windows only."
+  Scribe, which runs on all three, keeps per-system information as one compact line (each system's mark and a few words, from `short`); the long per-system `text` is gone.
+  This overrides the wording of the two entries above; the decisions themselves (Windows only, no request link) stand.
+- **Highlights:** no checkmarks. Each highlight is a mark (`lib/highlight-icons.tsx`, from the icon sets the site already uses), a label of a few words and at most one short line, in a compact grid (or beside its screenshot where it has one).
+- **Why and the build:** one sentence each, in one card labeled "Why" and "The build"; the sidebar link says "Why I built it".
+  Pulse's why is the owner's own reason: coding agents all day were eating his RAM, and a monitor that costs about 100 MB open defeats the point.
+- **Process notes:** the first two show; the rest fold under "N more notes".
+- Section gaps, headings and card padding on build pages are smaller throughout.
+- **Owner, later on 2026-12-10, on Scribe's page:** "for scribe we should just say there's a tauri build for mac and linux. for windows it's native. this line seems unnecessary ... scribe should be on the left side not at the top. and the picture of scribe should preferably be a video".
+  - Scribe's Windows download (v0.20.0, the latest stable) still installs the Tauri app; its README says "The app you install today is still the Tauri app on Windows, macOS and Linux". So the line says "Windows: Tauri build, native coming; macOS and Linux: Tauri build (beta)" until a stable release ships the native Windows app, then Windows says native.
+  - "You're on <system>. <App> works here." is gone on every desktop app: where it runs, the "Download for <system>" button says so. The line stays only where the app does not run ("You're on macOS. Pulse is Windows only.") and for phones and crawlers ("<App> is a desktop app for ...").
+  - From 1024px a build page with a picture or clip puts its header on the left, left-aligned, and the picture or clip on the right; narrower, and for a build with no picture, the header stays centered above.
+  - Scribe's picture is its tour video (the one on its Loadout row), through the same stage as OpenPing's and Solara's clips.
+- **Owner, 2026-12-10:** "we aren't using tauri with traybay anymore right? so update the tech stack for traybay." Traybay is a native Slint app since 0.7.0 (its README and CHANGELOG): its tags, stack, build line and process notes say so, and it credits Slint like Pulse.
+- **Owner, 2026-12-10:** "i'd like some screenshots and images of traybay on the build page", and the same for Pulse. Only real pictures: Traybay's from its CI's native end-to-end job (stand-in test apps), Pulse's from its CI's 0.8.0 pictures (sample data), never from the owner's PC or with real readings. They are lossless WebP in `public/builds/<slug>/`.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

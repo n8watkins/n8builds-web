@@ -32,7 +32,7 @@ export default function BuiltWith({ items }: { items: readonly BuiltWithKey[] })
     <section
       aria-label="Built with"
       data-built-with=""
-      className="mt-16 flex items-center justify-center gap-4 border-t border-white/8 pt-8 sm:justify-start"
+      className="mt-12 flex items-center justify-center gap-4 border-t border-white/8 pt-6 sm:justify-start"
     >
       <h2 className="text-xs font-bold uppercase tracking-widest text-slate-450">Built with</h2>
       <ul className="flex items-center gap-4">

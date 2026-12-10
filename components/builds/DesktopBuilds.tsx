@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
-import { builds, type Build, type OsSupport } from '@/data/builds'
+import { builds, isWindowsOnly, type Build, type OsSupport } from '@/data/builds'
 import { BUILD_ICONS } from '@/lib/build-meta'
 
 /**
@@ -51,20 +51,28 @@ export function DesktopAppCard({ app, heading: Heading = 'h3' }: { app: Build; h
         </Link>
       </Heading>
       <p className="mt-1.5 text-[0.95rem] leading-snug text-slate-300">{app.tagline}</p>
-      <dl className="mt-4 divide-y divide-white/6 border-t border-white/6 text-sm">
-        {OSES.map(({ key, name, icon: Mark }) => {
-          const support = app.availableOn![key]
-          return (
-            <div key={key} className="flex items-center justify-between gap-3 py-1.5" data-works={String(support.works)}>
-              <dt className="flex items-center gap-2 text-slate-200">
-                <Mark aria-hidden className="h-3.5 w-3.5" />
-                {name}
-              </dt>
-              <dd className={`text-right ${status(support)}`}>{support.short}</dd>
-            </div>
-          )
-        })}
-      </dl>
+      {isWindowsOnly(app.availableOn!) ? (
+        // One line for a Windows-only app (owner, 2026-12-10: "just say windows only").
+        <p className="mt-4 flex items-center gap-2 border-t border-white/6 pt-2.5 text-sm text-slate-200" data-windows-only>
+          <FaWindows aria-hidden className="h-3.5 w-3.5" />
+          Windows only
+        </p>
+      ) : (
+        <dl className="mt-4 divide-y divide-white/6 border-t border-white/6 text-sm">
+          {OSES.map(({ key, name, icon: Mark }) => {
+            const support = app.availableOn![key]
+            return (
+              <div key={key} className="flex items-center justify-between gap-3 py-1.5" data-works={String(support.works)}>
+                <dt className="flex items-center gap-2 text-slate-200">
+                  <Mark aria-hidden className="h-3.5 w-3.5" />
+                  {name}
+                </dt>
+                <dd className={`text-right ${status(support)}`}>{support.short}</dd>
+              </div>
+            )
+          })}
+        </dl>
+      )}
       <span className="mt-auto flex items-center gap-1 pt-4 font-mono text-xs text-slate-400">
         Full story
         <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
