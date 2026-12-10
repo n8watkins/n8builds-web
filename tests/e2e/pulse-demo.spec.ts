@@ -27,6 +27,8 @@ async function openDemo(page: Page) {
 test.describe("Pulse's live demo", () => {
   test("mounts in the still picture's box without moving the page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
+    // The header's fade-in slides the frame in; without motion only the demo's own mount could move it.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.addInitScript(() => {
       ;(window as unknown as { __shift: number }).__shift = 0
       new PerformanceObserver((list) => {
@@ -35,7 +37,10 @@ test.describe("Pulse's live demo", () => {
     })
     const errors = trackErrors(page)
     const requests: string[] = []
-    page.on('request', (r) => requests.push(r.url()))
+    // Data requests only: the page's own analytics and the Slint badge picture in Settings are not the demo asking for data.
+    page.on('request', (r) => {
+      if (['fetch', 'xhr', 'websocket', 'eventsource'].includes(r.resourceType()) && !r.url().includes('_rsc=') && !/google/.test(r.url())) requests.push(r.url())
+    })
     await page.goto('/builds/pulse')
     const frame = page.locator('[data-build-demo="pulse"]')
     const before = (await frame.boundingBox())!
@@ -50,10 +55,10 @@ test.describe("Pulse's live demo", () => {
     expect(await page.evaluate(() => (window as unknown as { __shift: number }).__shift)).toBeLessThan(0.01)
     // Clicking around asks the network for nothing.
     const sent = requests.length
-    await frame.getByRole('button', { name: /^Network/ }).click()
+    await frame.getByRole('button', { name: /^Network(?! settings)/ }).click()
     await frame.getByRole('button', { name: 'Settings', exact: true }).click()
     await page.keyboard.press('Escape')
-    expect(requests.slice(sent).filter((u) => !u.includes('/_next/') && !u.startsWith('data:'))).toEqual([])
+    expect(requests.slice(sent)).toEqual([])
     expect(errors).toEqual([])
   })
 
@@ -66,7 +71,7 @@ test.describe("Pulse's live demo", () => {
       [/^WSL \(Linux\)/, 'WSL (Linux) details'],
       [/^RX 7800 XT/, 'Graphics details'],
       [/^Drive C: free/, 'Drives details'],
-      [/^Network/, 'Network details'],
+      [/^Network(?! settings)/, 'Network details'],
     ] as const) {
       const tile = panel.getByRole('button', { name: label })
       await tile.click()
@@ -132,13 +137,13 @@ test.describe("Pulse's live demo", () => {
     await settings.getByRole('button', { name: 'Done' }).click()
     await expect(settings).toHaveCount(0)
     await expect(panel.getByRole('button', { name: 'Open Task Manager' })).toBeVisible()
-    await expect(panel.getByRole('button', { name: /^Network/ })).toHaveCount(0)
+    await expect(panel.getByRole('button', { name: /^Network(?! settings)/ })).toHaveCount(0)
     await panel.getByRole('button', { name: /^Memory \d/ }).click()
     await expect(panel.getByText('312 processes · 4,870 threads')).toBeVisible()
 
     // Reset puts it all back.
     await frame.getByRole('button', { name: /^Reset/ }).click()
-    await expect(panel.getByRole('button', { name: /^Network/ })).toBeVisible()
+    await expect(panel.getByRole('button', { name: /^Network(?! settings)/ })).toBeVisible()
     await expect(panel.getByRole('button', { name: 'Open Task Manager' })).toHaveCount(0)
   })
 
@@ -156,7 +161,11 @@ test.describe("Pulse's live demo", () => {
     await rx.click()
     await expect(rx).toHaveAttribute('aria-pressed', 'false')
 
-    await settings.getByRole('switch', { name: 'Start with Windows' }).click()
+    // Scrolling hides a tip, so bring the switch into view first (as a visitor would) and let the scroll settle.
+    const startup = settings.getByRole('switch', { name: 'Start with Windows' })
+    await startup.scrollIntoViewIfNeeded()
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+    await startup.click()
     await expect(page.locator('[data-build-demo="pulse"]').getByRole('tooltip')).toContainText(/demo/i)
     await expect(settings.getByRole('switch', { name: 'Start with Windows' })).toHaveAttribute('aria-checked', 'false')
   })
