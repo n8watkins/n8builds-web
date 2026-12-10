@@ -689,6 +689,14 @@ Where these conflict with an older entry above, these win; the older entries are
 - Unchanged: Scribe's and Pulse's entries, and the rename wording ("still say N8 Tray until the rename release", "native app coming", the n8watkins/n8tray links), which stays true until 0.8.0 is the stable download and is updated in a later change.
 - Older entries in this file that describe Traybay's request link or "Mac and Linux on request" are history; this entry overrides them.
 
+## Pulse is Windows only, with no macOS or Linux version planned (owner, 2026-12-10)
+
+- **Owner, 2026-12-10:** Pulse is a Windows app for good; the macOS and Linux versions are dropped and are no longer "made on request".
+  The Pulse page now reads exactly like Traybay's: the macOS and Linux rows say "Not available. Pulse is a Windows app, and no version for this system is planned.", the line for a visitor on those systems says there is no version and none is planned, and the "Request a Mac or Linux version on GitHub" link is gone.
+- With Pulse's request link gone, no build uses it, so the `request` field of `availableOn` and its rendering in `components/builds/PlatformDownload.tsx` are removed.
+  A system with no download shows the line alone.
+- Older entries in this file that describe Pulse's request link, "Mac and Linux on request" or Pulse for Mac and Linux being paused are history; this entry overrides them.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

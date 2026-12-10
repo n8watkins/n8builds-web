@@ -33,8 +33,11 @@ macOS and Linux keep the Tauri versions, because writing a native layer per plat
   A throwaway trial came first and said "go, with conditions" (`spikes/slint-trial/RESULTS.md` in the Scribe repo, PR #141).
 - 2026-11-29: native Slint on Windows first.
   macOS and Linux use Tauri versions of Scribe, Traybay and Pulse, because the owner does not want to invest in a native Mac and Linux layer.
-  Pulse for Mac and Linux is paused until someone asks.
+  Pulse for Mac and Linux was paused until someone asked (superseded on 2026-12-10, see below).
   Source: owner decision, recorded in the owner's project notes (notes only), and written into the repos by Scribe PR #178, Pulse PR #17 and Traybay PR #64.
+- 2026-12-10: Pulse is a Windows app for good.
+  The macOS and Linux versions are dropped, and nothing is made on request any more.
+  Source: owner decision, recorded in `docs/DECISIONS.md`.
 - The cost, stated up front: two sets of screens per app.
   Mac and Linux get core fixes at once but window features later, in batches (Traybay `docs/NATIVE-SWITCH.md`, PR #62, still open).
 
@@ -142,7 +145,7 @@ The 2026-11-30 run shows why: a hidden Scribe ranges from about 43 MB (long unto
 - n8builds-web PR #224, "feat: desktop builds with Scribe, Pulse and Traybay, and what runs on your system" (merged 2026-11-30): https://github.com/n8watkins/n8builds-web/pull/224
 - Live pages: https://n8builds.dev/builds/scribe, https://n8builds.dev/builds/pulse, https://n8builds.dev/builds/traybay (all checked to return 200 on 2026-11-30).
 - What the pages say about systems: Scribe is today's app on Windows with native coming, and Tauri on macOS and Linux.
-  Pulse is native on Windows only, and Mac and Linux versions are "made on request".
+  Pulse is native on Windows only, with no macOS or Linux version planned (Windows only for good since 2026-12-10).
   Traybay works on Windows today (renamed from N8 Tray with 0.9.0, 2026-12-08), with native coming, and no macOS or Linux version (Windows only since 2026-12-01, confirmed 2026-12-07).
 - Pulse repo: https://github.com/n8watkins/pulse (README Status, `scripts/measure.ps1`, PRs #13, #17, #18; webview shell kept on branch `spike/webview`, tag `parked/webview`).
 - Traybay repo (renamed from n8tray, 2026-12-08): https://github.com/n8watkins/traybay (README, `docs/DECISIONS.md` D33 for measurements, PRs #42 native skeleton, #62 switch plan (open), #64 platform note).
