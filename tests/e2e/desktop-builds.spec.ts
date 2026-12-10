@@ -48,8 +48,8 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
   },
   pulse: {
     windows: { works: true, line: "You're on Windows. Pulse works here.", download: { name: 'Download for Windows', href: '/download/pulse' } },
-    mac: { works: false, line: "You're on macOS. Pulse is a Windows app. There is no macOS version, and none is planned." },
-    linux: { works: false, line: "You're on Linux. Pulse is a Windows app. There is no Linux version, and none is planned." },
+    mac: { works: false, line: "You're on macOS. Pulse is Windows only." },
+    linux: { works: false, line: "You're on Linux. Pulse is Windows only." },
   },
   traybay: {
     windows: {
@@ -57,8 +57,8 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
       line: "You're on Windows. Traybay works here.",
       download: { name: 'Download for Windows', href: '/download/traybay' },
     },
-    mac: { works: false, line: "You're on macOS. Traybay is a Windows app. There is no macOS version, and none is planned." },
-    linux: { works: false, line: "You're on Linux. Traybay is a Windows app. There is no Linux version, and none is planned." },
+    mac: { works: false, line: "You're on macOS. Traybay is Windows only." },
+    linux: { works: false, line: "You're on Linux. Traybay is Windows only." },
   },
 }
 
@@ -96,7 +96,7 @@ test('the first paint already names the right system, before the page hydrates',
   await page.goto('/builds/pulse')
   const header = page.locator('main header')
   await expect(header.locator('[data-os-line]:visible')).toHaveText(
-    "You're on macOS. Pulse is a Windows app. There is no macOS version, and none is planned.",
+    "You're on macOS. Pulse is Windows only.",
   )
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/pulse')
   await expect(page.getByText("You're on Windows.")).toBeHidden()
@@ -144,27 +144,26 @@ test('a phone is told which systems the app is for, and still gets the Windows d
   }
 })
 
-const TABLES: Record<string, string[]> = {
-  scribe: ["Native app coming (built with Slint); today's app until then", "Today's app (Tauri), works now", "Today's app (Tauri), works now"],
-  pulse: [
-    'Native app, works now',
-    'Not available. Pulse is a Windows app, and no version for this system is planned.',
-    'Not available. Pulse is a Windows app, and no version for this system is planned.',
-  ],
-  traybay: [
-    'Works now; native app coming (built with Slint)',
-    'Not available. Traybay is a Windows app, and no version for this system is planned.',
-    'Not available. Traybay is a Windows app, and no version for this system is planned.',
-  ],
-}
+test("Scribe's availability is one line: each system with its mark and a few words", async ({ page }) => {
+  await page.goto('/builds/scribe')
+  const line = page.locator('main header').getByRole('region', { name: 'Available on' })
+  await expect(line.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
+  await expect(line.locator('dd')).toHaveText(['Works now', 'Works now (beta)', 'Works now (beta)'])
+  await expect(page.locator('[data-windows-only]')).toHaveCount(0)
+})
 
-for (const [slug, rows] of Object.entries(TABLES)) {
-  test(`${slug}'s Available on table lists Windows, macOS and Linux`, async ({ page }) => {
+// Owner, 2026-12-10: "just say windows only", not a row per system.
+for (const slug of ['pulse', 'traybay']) {
+  test(`${slug} says Windows only, beside Star | GitHub, with no row per system`, async ({ page }) => {
     await page.goto(`/builds/${slug}`)
-    const table = page.locator('[data-available-on]')
-    await expect(table.getByRole('heading', { name: 'Available on' })).toBeVisible()
-    await expect(table.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
-    await expect(table.locator('dd')).toHaveText(rows)
+    const header = page.locator('main header')
+    const chip = header.locator('[data-available-on]')
+    await expect(chip).toHaveCount(1)
+    await expect(chip).toHaveText('Windows only')
+    await expect(chip).toHaveAttribute('data-windows-only', '')
+    await expect(header.locator('dt')).toHaveCount(0)
+    const [star, only] = await Promise.all([header.getByRole('link', { name: /GitHub/ }).first().boundingBox(), chip.boundingBox()])
+    expect(Math.abs(star!.y + star!.height / 2 - (only!.y + only!.height / 2)), `${slug}: on the Star | GitHub line`).toBeLessThan(4)
   })
 }
 
@@ -202,8 +201,11 @@ test('/builds groups the desktop apps, with what runs on each system', async ({ 
   await expect(group.getByRole('heading', { level: 2, name: "Desktop apps I've built" })).toBeVisible()
   const cards = group.locator('[data-desktop-build]')
   expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-desktop-build')))).toEqual(['scribe', 'pulse', 'traybay'])
-  await expect(cards.nth(1).locator('dd')).toHaveText(['Works now', 'Not available', 'Not available'])
-  await expect(cards.nth(2).locator('dd')).toHaveText(['Works now', 'Not available', 'Not available'])
+  // Windows-only apps say so in one line (owner, 2026-12-10).
+  for (const i of [1, 2]) {
+    await expect(cards.nth(i).locator('[data-windows-only]')).toHaveText('Windows only')
+    await expect(cards.nth(i).locator('dd')).toHaveCount(0)
+  }
   await expect(cards.nth(0).locator('dd')).toHaveText(['Works now', 'Works now (beta)', 'Works now (beta)'])
   await expect(group.getByRole('link', { name: 'Pulse' })).toHaveAttribute('href', '/builds/pulse')
   await expect(group.getByRole('link', { name: 'Traybay' })).toHaveAttribute('href', '/builds/traybay')

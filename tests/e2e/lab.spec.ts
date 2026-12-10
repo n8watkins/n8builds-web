@@ -299,12 +299,10 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   await expect(header.getByRole('link', { name: 'Mac (beta, not notarized)' })).toHaveAttribute('href', '/download/scribe-mac')
   await expect(header.getByRole('link', { name: 'Linux (beta)' })).toHaveAttribute('href', '/download/scribe-linux')
 
-  // "Available on" (owner, 2026-11-29): native on Windows later, the Tauri app on Mac and Linux now.
-  const availableOn = header.locator('[data-available-on]')
-  await expect(availableOn.getByRole('heading', { name: 'Available on' })).toBeVisible()
+  // "Available on" (owner, 2026-11-29; one compact line since 2026-12-10): works now on Windows, betas on Mac and Linux.
+  const availableOn = header.getByRole('region', { name: 'Available on' })
   await expect(availableOn.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
-  await expect(availableOn.locator('dd').first()).toHaveText("Native app coming (built with Slint); today's app until then")
-  await expect(availableOn.locator('dd').nth(1)).toHaveText("Today's app (Tauri), works now")
+  await expect(availableOn.locator('dd')).toHaveText(['Works now', 'Works now (beta)', 'Works now (beta)'])
 })
 
 /**

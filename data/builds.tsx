@@ -1,5 +1,6 @@
 import type { TechKey } from '@/lib/tech-icons'
 import type { BuiltWithKey } from '@/components/builds/BuiltWith'
+import type { HighlightIcon } from '@/lib/highlight-icons'
 import { N8GAMES_REPO, N8GAMES_URL } from './n8games'
 
 /** Where a piece of the stack sits, for the tabs of a build page's "How it's built". */
@@ -35,11 +36,9 @@ export interface BuildClip {
   alt: string
 }
 
-/** What one desktop system gets: the table's text, whether it runs there today, and the sentence for a visitor on it. */
+/** What one desktop system gets: whether it runs there today, a few words on it, and the sentence for a visitor on it. */
 export interface OsSupport {
-  /** The table's row. */
-  text: string
-  /** A few words, for the Desktop builds cards on /builds. */
+  /** A few words: the build page's availability row and the Desktop apps cards on /builds. */
   short: string
   /** It can be downloaded and used on this system today ("planned" is false). */
   works: boolean
@@ -51,8 +50,28 @@ export interface AvailableOn {
   windows: OsSupport
   mac: OsSupport
   linux: OsSupport
-  /** A line under the table. */
+  /** A short line under the availability row. */
   note?: string
+}
+
+/**
+ * Runs on Windows and nowhere else (Pulse, Traybay): its page and card say
+ * "Windows only" in place of a row per system (owner, 2026-12-10: "just say
+ * windows only").
+ */
+export const isWindowsOnly = (a: AvailableOn) => a.windows.works && !a.mac.works && !a.linux.works
+
+/**
+ * One thing a build does: a mark, a label of a few words and at most one short
+ * line under it (owner, 2026-12-10: "more icons and tighter descriptions
+ * instead of the checkmarks"). With a `shot` (one of the build's `images`, by
+ * src) the page shows that screenshot beside it (owner, 2026-11-08).
+ */
+export interface Highlight {
+  icon: HighlightIcon
+  title: string
+  detail?: string
+  shot?: string
 }
 
 export interface Build {
@@ -73,12 +92,8 @@ export interface Build {
    */
   homepage?: false
   tags: string[]
-  /**
-   * What the build does, as a checklist near the top of its page. A feature
-   * with a `shot` (one of `images`, by src) shows that screenshot beside it
-   * (owner, 2026-11-08).
-   */
-  highlights?: (string | { text: string; shot: string })[]
+  /** What the build does, near the top of its page: a mark and a few words each. */
+  highlights?: Highlight[]
   color: string
   /** The problem the build solves, shown on its page (the n8builds case study has none). */
   problem?: string
@@ -162,17 +177,17 @@ export const builds: Build[] = [
     category: 'Chrome extension',
     tags: ['Chrome', 'Piper', 'Kokoro', 'Local AI'],
     highlights: [
-      { text: 'Highlight text, right-click or press Alt+Shift+R, and hear it read aloud', shot: '/builds/voicedock/popup.png' },
-      { text: 'Two voice engines on your own machine: Piper (fast) or Kokoro (54 voices, 9 languages)', shot: '/builds/voicedock/options-voices.png' },
-      { text: "Works at once with the browser's voice, and falls back to it when an engine is off", shot: '/builds/voicedock/options-settings.png' },
-      { text: 'Voice profiles that pick the engine, voice, speed and volume', shot: '/builds/voicedock/options-profiles.png' },
-      'No cloud and no API keys: no text leaves your computer',
+      { icon: 'volume', title: 'Highlight and listen', detail: 'Right-click or press Alt+Shift+R', shot: '/builds/voicedock/popup.png' },
+      { icon: 'cpu', title: 'Two local voice engines', detail: 'Piper for speed, Kokoro for 54 voices in 9 languages', shot: '/builds/voicedock/options-voices.png' },
+      { icon: 'globe', title: 'Browser voice fallback', detail: 'Works at once, and covers for an engine that is off', shot: '/builds/voicedock/options-settings.png' },
+      { icon: 'sliders', title: 'Voice profiles', detail: 'Engine, voice, speed and volume for each', shot: '/builds/voicedock/options-profiles.png' },
+      { icon: 'lock', title: 'No cloud, no API keys', detail: 'No text leaves your computer' },
     ],
     color: 'from-green-500/20 to-teal-600/20',
     problem:
       "Read-aloud tools send your text to someone else's server and want a subscription or an API key.",
     solution:
-      "VoiceDock reads any highlighted text aloud with a voice running on your own machine: Piper or Kokoro, chosen per profile. The browser's own voice covers the gaps, and no text leaves your computer.",
+      'A voice on your own machine, Piper or Kokoro, reads any highlighted text aloud, and no text leaves your computer.',
     stack: [
       { name: 'Chrome MV3', layer: 'Frontend', detail: 'Service worker for the context menu and shortcuts, plus an offscreen document for audio playback', tech: ['chrome'] },
       { name: 'React · esbuild', layer: 'Frontend', detail: 'Popup and options UI (profiles, voices, settings), bundled with esbuild', tech: ['react', 'esbuild'] },
@@ -201,18 +216,18 @@ export const builds: Build[] = [
     category: 'Chrome extension',
     tags: ['Chrome', 'Gemini', 'TypeScript'],
     highlights: [
-      "Summarises a video from its transcript, right on YouTube",
-      'Uses your own free Gemini key, or opens the video in Gemini, ChatGPT, Claude or NotebookLM',
-      'Prompt profiles and your own questions shape each summary',
-      'Automatic summaries for the channels you pick',
-      'Skips sponsor segments with SponsorBlock',
-      'No backend, no accounts and no analytics',
+      { icon: 'file', title: 'Summaries on YouTube', detail: "From the video's transcript, right on the page" },
+      { icon: 'key', title: 'Your own free Gemini key', detail: 'Or open it in Gemini, ChatGPT, Claude or NotebookLM' },
+      { icon: 'sliders', title: 'Prompt profiles', detail: 'Your own questions shape each summary' },
+      { icon: 'zap', title: 'Automatic summaries', detail: 'For the channels you pick' },
+      { icon: 'skip', title: 'Skips sponsors', detail: 'With SponsorBlock' },
+      { icon: 'lock', title: 'No backend', detail: 'No accounts and no analytics' },
     ],
     color: 'from-orange-500/20 to-yellow-600/20',
     problem:
-      'A 40-minute video might hold two minutes of answer, and asking an AI means copying the link and retyping the same prompt every time.',
+      'A 40-minute video can hold two minutes of answer, and asking an AI means pasting the link and the same prompt every time.',
     solution:
-      'TL;DW summarizes a YouTube video from its transcript right on the page, with your own free Gemini key, or opens it in Gemini, ChatGPT, Claude or NotebookLM. Prompt profiles shape each summary, and SponsorBlock skips the sponsor reads.',
+      'A summary from the transcript, right on YouTube, with your own free Gemini key or in the AI you already use.',
     stack: [
       { name: 'Chrome MV3 · TypeScript · React', layer: 'Frontend', detail: 'Reads the transcript, renders the summary on YouTube, and the options and history pages', tech: ['chrome', 'typescript', 'react'] },
       { name: 'Vite · CRXJS', layer: 'Frontend', detail: 'Builds the extension with @crxjs/vite-plugin', tech: ['vite'] },
@@ -234,17 +249,17 @@ export const builds: Build[] = [
     category: 'Chrome extension',
     tags: ['Chrome', 'yt-dlp', 'React'],
     highlights: [
-      'Archive buttons on YouTube watch, Shorts, playlist and channel pages',
-      { text: 'Downloads run on your machine with yt-dlp', shot: '/builds/tubevault/tubevault-options-status.png' },
-      { text: 'Playlists become a visible per-video queue', shot: '/builds/tubevault/tubevault-popup.png' },
-      { text: 'Pick video, audio, metadata and thumbnails', shot: '/builds/tubevault/tubevault-options-downloads.png' },
-      { text: 'A Setup tab for the local helper', shot: '/builds/tubevault/tubevault-options-setup.png' },
+      { icon: 'download', title: 'Archive buttons on YouTube', detail: 'Watch, Shorts, playlist and channel pages' },
+      { icon: 'terminal', title: 'Runs on your machine', detail: 'Downloads with yt-dlp', shot: '/builds/tubevault/tubevault-options-status.png' },
+      { icon: 'list', title: 'Playlists as a queue', detail: 'One visible job per video', shot: '/builds/tubevault/tubevault-popup.png' },
+      { icon: 'film', title: 'Pick what to keep', detail: 'Video, audio, metadata and thumbnails', shot: '/builds/tubevault/tubevault-options-downloads.png' },
+      { icon: 'tool', title: 'Guided setup', detail: 'A Setup tab for the local helper', shot: '/builds/tubevault/tubevault-options-setup.png' },
     ],
     color: 'from-red-500/20 to-rose-600/20',
     problem:
-      'Videos go private and channels disappear, and the usual fix is handing your library to a third-party downloader site.',
+      'Videos go private and channels disappear, and the usual fix is a third-party downloader site.',
     solution:
-      'TubeVault adds archive buttons to YouTube pages and hands each job to yt-dlp on your own machine. Playlists become a visible queue of per-video downloads, with no remote server involved.',
+      'Archive buttons on YouTube hand each job to yt-dlp on your own machine, with no remote server involved.',
     stack: [
       { name: 'Chrome MV3 · React · esbuild', layer: 'Frontend', detail: 'Content script UI on YouTube pages, popup queue, and options/history pages', tech: ['chrome', 'react', 'esbuild'] },
       { name: 'Node.js helper', layer: 'Backend', detail: 'Native-messaging host that drives yt-dlp in WSL', tech: ['node'] },
@@ -276,18 +291,18 @@ export const builds: Build[] = [
     mine: true,
     tags: ['Tauri', 'Rust', 'Whisper'],
     highlights: [
-      { text: 'Works in any app: hold Ctrl + Win, talk, let go', shot: '/builds/scribe/app-home.webp' },
-      'Text appears while you talk, phrase by phrase',
-      { text: '11 Whisper models, on your graphics card or the CPU', shot: '/builds/scribe/app-models-language.webp' },
-      { text: 'Search, play back and combine your history', shot: '/builds/scribe/app-history.webp' },
-      'Quick notes, a GitHub backup and Markdown, CSV or JSON export',
-      { text: 'Seven themes and shortcuts you can change', shot: '/builds/scribe/app-appearance-emerald.webp' },
+      { icon: 'mic', title: 'Works in any app', detail: 'Hold Ctrl + Win, talk, let go', shot: '/builds/scribe/app-home.webp' },
+      { icon: 'type', title: 'Text as you talk', detail: 'Phrase by phrase' },
+      { icon: 'cpu', title: '11 Whisper models', detail: 'On your graphics card or the CPU', shot: '/builds/scribe/app-models-language.webp' },
+      { icon: 'search', title: 'Searchable history', detail: 'Play back and combine dictations', shot: '/builds/scribe/app-history.webp' },
+      { icon: 'file', title: 'Notes and export', detail: 'GitHub backup, Markdown, CSV or JSON' },
+      { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', shot: '/builds/scribe/app-appearance-emerald.webp' },
     ],
     color: 'from-slate-500/20 to-blue-600/20',
     problem:
-      'Dictation tools stream your voice to the cloud and charge a subscription, for something you use in every app all day.',
+      'Dictation tools stream your voice to the cloud and charge a subscription, for something you use all day.',
     solution:
-      'Hold a hotkey, talk and let go: whisper.cpp transcribes on your PC and the words land at your cursor. History stays in a local database, and no audio leaves the machine.',
+      'Hold a hotkey, talk, let go: whisper.cpp transcribes on your PC and the words land at your cursor. No audio leaves the machine.',
     stack: [
       { name: 'Tauri 2 · Rust', layer: 'Backend', detail: 'The desktop app (Windows, with macOS and Linux in beta): tray menu, global hotkeys, audio capture, and text typed at your cursor with your clipboard put back', tech: ['tauri', 'rust'] },
       { name: 'whisper.cpp', layer: 'Backend', detail: 'Speech to text on your PC: a warm server keeps the model loaded, on your graphics card (Vulkan) or the CPU', tech: ['whispercpp'] },
@@ -315,24 +330,21 @@ export const builds: Build[] = [
     github: 'https://github.com/n8watkins/scribe',
     availableOn: {
       windows: {
-        text: "Native app coming (built with Slint); today's app until then",
         short: 'Works now',
         works: true,
         here: 'Scribe works here. A native Windows app is coming; until then you get the current app.',
       },
       mac: {
-        text: "Today's app (Tauri), works now",
         short: 'Works now (beta)',
         works: true,
         here: 'Scribe works here, as a beta that is not notarized by Apple.',
       },
       linux: {
-        text: "Today's app (Tauri), works now",
         short: 'Works now (beta)',
         works: true,
         here: 'Scribe works here, as a beta (AppImage and .deb) for 64-bit Intel and AMD (x64) PCs, not Arm (such as a Raspberry Pi).',
       },
-      note: 'On Windows the native build uses much less memory. On macOS and Linux the apps use the cross-platform version, and new features usually reach Windows first.',
+      note: 'A native Windows app is coming (built with Slint); new features usually reach Windows first.',
     },
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.
@@ -345,18 +357,21 @@ export const builds: Build[] = [
     category: 'Desktop app',
     tags: ['Slint', 'Rust', 'Windows'],
     highlights: [
-      'Lives only in the system tray: no taskbar button, no Alt+Tab entry',
-      'Processor and memory tiles with sparklines, and the top apps with their real icons',
-      'Graphics, drive, network and battery tiles',
-      'A WSL breakdown that marks coding-agent sessions and counts dev servers',
-      'A low memory alert, on at 90 percent by default',
-      'Open it by click or Alt+Shift+P, in an expanded or a compact view, light or dark',
+      { icon: 'tray', title: 'Tray only', detail: 'No taskbar button, no Alt+Tab entry' },
+      { icon: 'grid', title: 'Live tiles', detail: 'Processor, memory, graphics, drives, network, battery and top apps' },
+      { icon: 'chart', title: 'History per tile', detail: '3 minutes, 1 hour or 24 hours' },
+      { icon: 'terminal', title: 'WSL card', detail: 'Limits, agent sessions and dev servers' },
+      { icon: 'alert', title: 'Alerts on the title row', detail: 'Memory or a drive nearly full, or drive errors' },
+      { icon: 'star', title: 'Stars', detail: 'Starred drives and graphics cards take turns on their tile' },
+      { icon: 'refresh', title: 'Updates itself', detail: 'Each update checked against a signature' },
+      { icon: 'command', title: 'Click or Alt+Shift+P', detail: 'Expanded or compact, light or dark' },
     ],
     color: 'from-emerald-500/20 to-teal-600/20',
+    // In the owner's words (2026-12-10): "my constant use of agents were drawing my ram and i wanted to save 100 mb spikes".
     problem:
-      'Seeing what is using your processor and memory usually means opening a whole window, and a monitor you glance at all day should cost almost nothing.',
+      'I run coding agents all day and they were eating my RAM, so a monitor that costs about 100 MB every time I open it defeats the point.',
     solution:
-      'Pulse is a small native tray app: click the icon and a panel shows live processor, memory, graphics, drive, network and battery figures, plus the apps using the most. It measured about 7 MB while hidden in the tray.',
+      'Pulse is drawn natively: about 12 MB open and 7 MB hidden, where the webview version I built first took about 100 MB open and 28 MB hidden.',
     stack: [
       { name: 'Slint · Skia (software)', layer: 'Frontend', detail: 'The panel is drawn natively, with no webview, for memory', tech: ['rust'] },
       { name: 'Rust', layer: 'Backend', detail: 'The tray app, and a system reader for processor, memory, top apps with icons, graphics, drive, network and battery', tech: ['rust'] },
@@ -366,7 +381,7 @@ export const builds: Build[] = [
     process: [
       'I built a Tauri webview shell first and compared it with a native Slint panel. The webview measured about 28 MB hidden at best and about 100 MB open; the native build measured about 7 MB hidden and about 12 MB open (version 0.4.1, private working set). Memory decided it, on 2026-11-25.',
       'The webview shell is parked, not deleted: a branch and a tag in the repo.',
-      // Hiding tiles (and skipping their readings) is in 0.6.0, not released yet (v0.5.0 is the latest release).
+      '0.7.0 shipped with tiles that needed two clicks, because every test opened cards through a switch and none clicked. Now a test on a Windows runner clicks every tile with real mouse input before anything merges.',
       'It reads Windows counters for graphics and per-drive speed, the way Task Manager does, so a card busy on compute work does not read as idle.',
       'The WSL row reads from outside Linux, so it shows only what it can know: which agent sessions exist, their folder name, busy or idle, processor and memory. It never implies what an agent is thinking.',
     ],
@@ -384,21 +399,10 @@ export const builds: Build[] = [
     github: 'https://github.com/n8watkins/pulse',
     repo: 'n8watkins/pulse',
     availableOn: {
-      windows: { text: 'Native app, works now', short: 'Works now', works: true, here: 'Pulse works here.' },
-      mac: {
-        text: 'Not available. Pulse is a Windows app, and no version for this system is planned.',
-        short: 'Not available',
-        works: false,
-        here: 'Pulse is a Windows app. There is no macOS version, and none is planned.',
-      },
-      linux: {
-        text: 'Not available. Pulse is a Windows app, and no version for this system is planned.',
-        short: 'Not available',
-        works: false,
-        here: 'Pulse is a Windows app. There is no Linux version, and none is planned.',
-      },
-      note: 'Pulse is a Windows app, drawn natively for low memory.',
       // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-10).
+      windows: { short: 'Works now', works: true, here: 'Pulse works here.' },
+      mac: { short: 'Not available', works: false, here: 'Pulse is Windows only.' },
+      linux: { short: 'Not available', works: false, here: 'Pulse is Windows only.' },
     },
   },
   {
@@ -408,18 +412,18 @@ export const builds: Build[] = [
     category: 'Desktop app',
     tags: ['Tauri', 'Rust', 'Open contract'],
     highlights: [
-      'Hosts independent local apps in one hub, each still running on its own',
-      'Shows what each app costs in memory and CPU, not the whole PC',
-      'Apps join through an open contract: a small manifest and a status report',
-      'Supervises apps in Windows Job Objects and installs nothing without being asked',
-      'A hub with keyboard, screen reader and High Contrast support',
-      'Updates itself',
+      { icon: 'layers', title: 'One hub', detail: 'Your local apps together, each still running on its own' },
+      { icon: 'activity', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC' },
+      { icon: 'file', title: 'Open contract', detail: 'A small manifest and a status report' },
+      { icon: 'shield', title: 'Supervised', detail: 'Windows Job Objects; installs nothing unasked' },
+      { icon: 'eye', title: 'Accessible hub', detail: 'Keyboard, screen reader and High Contrast' },
+      { icon: 'refresh', title: 'Updates itself' },
     ],
     color: 'from-slate-500/20 to-cyan-600/20',
     problem:
       'Every local tool brings its own tray icon, and nothing shows what they cost together.',
     solution:
-      'Traybay is one tray that picks up each app that follows its open contract, shows it in a hub next to the others with its memory and CPU use, and lets the app\'s own icon step aside. The apps keep running on their own.',
+      'One tray hosts every app that follows its open contract and shows what each one costs, while the apps keep running on their own.',
     stack: [
       { name: 'Tauri 2 · Preact', layer: 'Frontend', detail: "Today's app: the tray icon with a level badge, the native menu and the hub window", tech: ['tauri', 'typescript'] },
       { name: 'Rust workspace', layer: 'Backend', detail: 'The contract types and validation, the conformance kit, the OS layer (process snapshots, Job Objects, memory, GPU counters) and the host core', tech: ['rust'] },
@@ -439,26 +443,11 @@ export const builds: Build[] = [
     // The repo was renamed from n8tray to traybay with the 0.9.0 release (2026-12-08).
     repo: 'n8watkins/traybay',
     availableOn: {
-      windows: {
-        text: 'Works now; native app coming (built with Slint)',
-        short: 'Works now',
-        works: true,
-        here: 'Traybay works here.',
-      },
-      mac: {
-        text: 'Not available. Traybay is a Windows app, and no version for this system is planned.',
-        short: 'Not available',
-        works: false,
-        here: 'Traybay is a Windows app. There is no macOS version, and none is planned.',
-      },
-      linux: {
-        text: 'Not available. Traybay is a Windows app, and no version for this system is planned.',
-        short: 'Not available',
-        works: false,
-        here: 'Traybay is a Windows app. There is no Linux version, and none is planned.',
-      },
-      note: 'Traybay is a Windows app. On Windows the native build, coming next, will use much less memory.',
       // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-07).
+      // The native Windows build that is coming is in its process notes.
+      windows: { short: 'Works now', works: true, here: 'Traybay works here.' },
+      mac: { short: 'Not available', works: false, here: 'Traybay is Windows only.' },
+      linux: { short: 'Not available', works: false, here: 'Traybay is Windows only.' },
     },
   },
   {
@@ -468,18 +457,18 @@ export const builds: Build[] = [
     category: 'Web tool',
     tags: ['Cloudflare Workers', 'D1', 'React'],
     highlights: [
-      { text: 'HTTP, TCP, DNS, SSL, domain-expiry and heartbeat checks', shot: '/builds/openping/features.webp' },
-      { text: "A check run every 12 minutes, on Cloudflare's free plan", shot: '/builds/openping/free-plan.webp' },
-      { text: 'Schedule-aware: off-hours never count as downtime', shot: '/builds/openping/schedule-aware.webp' },
-      { text: 'Public status pages, an embeddable widget and an SVG badge', shot: '/builds/openping/status.webp' },
-      'Alerts to Slack, Teams, Discord, Telegram, email, your phone or a webhook',
-      { text: 'Free tools with no sign-up', shot: '/builds/openping/is-it-down.webp' },
+      { icon: 'activity', title: 'Every kind of check', detail: 'HTTP, TCP, DNS, SSL, domain expiry and heartbeat', shot: '/builds/openping/features.webp' },
+      { icon: 'cloud', title: "On Cloudflare's free plan", detail: 'A check run every 12 minutes', shot: '/builds/openping/free-plan.webp' },
+      { icon: 'clock', title: 'Schedule-aware', detail: 'Off-hours never count as downtime', shot: '/builds/openping/schedule-aware.webp' },
+      { icon: 'globe', title: 'Public status pages', detail: 'Plus an embeddable widget and an SVG badge', shot: '/builds/openping/status.webp' },
+      { icon: 'bell', title: 'Alerts where you are', detail: 'Slack, Teams, Discord, Telegram, email, phone or webhook' },
+      { icon: 'tool', title: 'Free tools', detail: 'No sign-up', shot: '/builds/openping/is-it-down.webp' },
     ],
     color: 'from-sky-500/20 to-blue-600/20',
     problem:
       "Uptime monitors are subscriptions that keep your data, and they count an app's planned sleep as downtime.",
     solution:
-      "OpenPing runs in your own Cloudflare account on the free plan: a Worker checks your sites every 12 minutes and serves public status pages. Checks follow each app's schedule, so off-hours never cost uptime, and its free tools need no sign-up.",
+      "It runs in your own Cloudflare account on the free plan, checks every 12 minutes and follows each app's schedule, so off-hours never cost uptime.",
     stack: [
       { name: 'Cloudflare Workers · Hono · Zod', layer: 'Backend', detail: 'The API, the scheduled checks and the public status feed', tech: ['workers', 'hono', 'zod'] },
       { name: 'Cloudflare D1', layer: 'Cloud', detail: 'Monitors, incidents and uptime history, rolled up from samples to daily and monthly', tech: ['d1'] },
@@ -533,17 +522,17 @@ images: [
     category: 'Web app',
     tags: ['Next.js', 'Firebase', 'Stripe'],
     highlights: [
-      { text: 'Lower-UV windows for each activity, for your skin type and sunscreen', shot: '/builds/solara/app-activity-window.webp' },
-      { text: 'Live UV forecasts on a dashboard and a week calendar', shot: '/builds/solara/app-uv-today.webp' },
-      { text: 'Try it with no account; sign in free with Google to sync your plan', shot: '/builds/solara/app-skin-type.webp' },
-      { text: 'A vitamin D log, kept in your browser', shot: '/builds/solara/app-vitamin-d.webp' },
-      { text: 'In English and Spanish, installable on your phone like an app', shot: '/builds/solara/landing-es.webp' },
+      { icon: 'sun', title: 'Lower-UV windows', detail: 'For each activity, your skin type and sunscreen', shot: '/builds/solara/app-activity-window.webp' },
+      { icon: 'calendar', title: 'Live UV forecasts', detail: 'On a dashboard and a week calendar', shot: '/builds/solara/app-uv-today.webp' },
+      { icon: 'user', title: 'No account needed', detail: 'Sign in free with Google to sync your plan', shot: '/builds/solara/app-skin-type.webp' },
+      { icon: 'heart', title: 'Vitamin D log', detail: 'Kept in your browser', shot: '/builds/solara/app-vitamin-d.webp' },
+      { icon: 'smartphone', title: 'English and Spanish', detail: 'Installable on your phone like an app', shot: '/builds/solara/landing-es.webp' },
     ],
     color: 'from-yellow-500/20 to-orange-600/20',
     problem:
       "The UV index is a number, not an answer: whether you can be outside depends on your skin, the activity and how long you'll be out.",
     solution:
-      'Solara turns live UV, your skin type and your sunscreen into lower-UV windows for each activity, on a dashboard and a week calendar. Try it with no account, or sign in free to sync your plan.',
+      'Live UV, your skin type and your sunscreen become lower-UV windows for each activity, with no account needed.',
     stack: [
       { name: 'Next.js 16 · React 19 · TypeScript', layer: 'Frontend', detail: 'App Router with static export, installable as a PWA', tech: ['nextjs', 'react', 'typescript', 'pwa'] },
       { name: 'Tailwind CSS', layer: 'Frontend', detail: 'Dashboard and onboarding UI', tech: ['tailwind'] },
@@ -623,17 +612,17 @@ images: [
     category: 'Web app',
     tags: ['Next.js', 'TypeScript', 'Open source'],
     highlights: [
-      '1,700+ developer portfolios, each with a real screenshot',
-      'Head-to-head voting with ELO rankings',
-      'One vote per matchup, with GitHub sign-in',
-      'Lighthouse scores for every site',
-      'Synced daily from the open developer-portfolios list',
+      { icon: 'image', title: '1,700+ portfolios', detail: 'Each with a real screenshot' },
+      { icon: 'users', title: 'Head-to-head voting', detail: 'Ranked by ELO' },
+      { icon: 'github', title: 'One vote per matchup', detail: 'With GitHub sign-in' },
+      { icon: 'gauge', title: 'Lighthouse scores', detail: 'For every site' },
+      { icon: 'refresh', title: 'Synced daily', detail: 'From the open developer-portfolios list' },
     ],
     color: 'from-cyan-500/20 to-blue-600/20',
     problem:
       'Developer portfolios live in long lists sorted A to Z, with no way to find the great ones.',
     solution:
-      "Portfolio Rank ranks 1,700+ portfolios from Emma Bostian's open list by head-to-head votes, seeded by AI judging. Each gets a screenshot, Lighthouse scores and an AI review.",
+      "1,700+ portfolios from Emma Bostian's open list, ranked by head-to-head votes seeded by AI judging, each with a screenshot, Lighthouse scores and an AI review.",
     stack: [
       { name: 'Next.js · React · TypeScript', layer: 'Frontend', detail: 'Face-off voting, leaderboard, and the searchable catalog', tech: ['nextjs', 'react', 'typescript'] },
       { name: 'Tailwind CSS', layer: 'Frontend', detail: 'Browse UI and portfolio cards', tech: ['tailwind'] },
@@ -685,18 +674,18 @@ images: [
     category: 'Dev tool',
     tags: ['CLI', 'GitHub Actions', 'Open source'],
     highlights: [
-      'Checks every commit message, as it is written and again in CI',
-      'Picks each version from the commits: SemVer, no guessing',
-      'Writes release notes for users: New, Fixed, Faster and Safer',
-      'Publishes a GitHub Release when a version tag is pushed',
-      'An optional release train ships on a schedule, only when users would notice',
-      'Briefs your coding agents with the same rules, in AGENTS.md',
+      { icon: 'check', title: 'Checked commits', detail: 'As they are written, and again in CI' },
+      { icon: 'tag', title: 'Versions from commits', detail: 'SemVer, no guessing' },
+      { icon: 'file', title: 'Notes for users', detail: 'New, Fixed, Faster and Safer' },
+      { icon: 'package', title: 'GitHub Releases', detail: 'Published when a version tag is pushed' },
+      { icon: 'clock', title: 'Release train', detail: 'Optional: ships on a schedule, only when users would notice' },
+      { icon: 'terminal', title: 'Briefs your agents', detail: 'The same rules, in AGENTS.md' },
     ],
     color: 'from-cyan-500/20 to-blue-600/20',
     problem:
-      'Release notes are written last, by hand, from a history full of "wip" and "fix stuff". Versions are guessed, and on a repo where coding agents write most of the commits, a rule in a doc is not followed unless something checks it.',
+      'Release notes get written last, by hand, from a history full of "wip", and where coding agents write most commits, a rule in a doc is not followed unless something checks it.',
     solution:
-      'release-kit sets up a whole release process in a GitHub repo with one command. Commits follow Conventional Commits (feat, fix, perf and the rest), checked by a hook and by CI, so the history already says what changed and for whom. From that history it picks the next version, writes the notes and publishes the release. This site, its build log and every project in it release this way.',
+      'One command sets up checked Conventional Commits, and from that history it picks the version, writes the notes and publishes the release. This site and every project in it release this way.',
     stack: [
       { name: 'Node.js scripts', layer: 'Frontend', detail: 'The CLI and the commit hook: plain Node, with no runtime dependencies', tech: ['node'] },
       { name: 'GitHub Actions', layer: 'Cloud', detail: 'Commit checks on every push and pull request title, the Release workflow, the release train and a weekly OSV security scan; every action pinned to a commit', tech: ['actions'] },
@@ -733,17 +722,17 @@ images: [
     category: 'Website',
     tags: ['Next.js', 'Cloudflare Workers', 'Open source'],
     highlights: [
-      { text: 'A first screen that says who you are: a whoami terminal, your portrait and links to your other sites', shot: '/builds/portfolio/home-2026-11.webp' },
-      { text: 'About you, with where you are on a map and the stack you build with', shot: '/builds/portfolio/about-2026-11.webp' },
-      { text: 'Your experience as a timeline: each role and what you shipped in it', shot: '/builds/portfolio/experience-2026-11.webp' },
-      { text: 'Your own sites and side projects, each with a picture and a link', shot: '/builds/portfolio/workshop-2026-11.webp' },
-      { text: 'A contact block and a footer that has everything in one place', shot: '/builds/portfolio/contact-2026-11.webp' },
+      { icon: 'terminal', title: 'Who you are, first', detail: 'A whoami terminal, your portrait and your other sites', shot: '/builds/portfolio/home-2026-11.webp' },
+      { icon: 'map', title: 'About you', detail: 'Where you are on a map, and your stack', shot: '/builds/portfolio/about-2026-11.webp' },
+      { icon: 'briefcase', title: 'Experience timeline', detail: 'Each role and what you shipped', shot: '/builds/portfolio/experience-2026-11.webp' },
+      { icon: 'grid', title: 'Your projects', detail: 'Each with a picture and a link', shot: '/builds/portfolio/workshop-2026-11.webp' },
+      { icon: 'mail', title: 'Contact and footer', detail: 'Everything in one place', shot: '/builds/portfolio/contact-2026-11.webp' },
     ],
     color: 'from-teal-500/20 to-cyan-600/20',
     problem:
-      'A portfolio is the page someone hiring reads in a minute. Most start as a template full of placeholder projects, never get tested, and slow down as they grow.',
+      'Someone hiring reads a portfolio in a minute, and most start as a template full of placeholder projects that never gets tested.',
     solution:
-      'The developer portfolio is the hire-me page: selected projects, each with its own page, client work and experience, and links out to the sites you build in public. It is the same kind of codebase as n8builds.dev: Next.js 16 on Cloudflare Workers through OpenNext, tested in six browsers on every pull request, with releases written from its commits. Fork it, put in your projects, words and photos, and deploy.',
+      'A hire-me page on the same kind of codebase as n8builds.dev, Next.js 16 on Cloudflare Workers, tested in six browsers on every pull request. Fork it and make it yours.',
     stack: [
       { name: 'Next.js 16 · React 19 · TypeScript', layer: 'Frontend', detail: 'App Router, a page per project, and share cards drawn at build time', tech: ['nextjs', 'react', 'typescript'] },
       { name: 'Tailwind CSS 4 · Motion', layer: 'Frontend', detail: 'Dark only; Inter is bundled, so a build never fetches fonts', tech: ['tailwind'] },

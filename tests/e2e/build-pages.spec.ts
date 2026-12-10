@@ -69,6 +69,8 @@ test.describe('a build page', () => {
     await page.goto('/builds/scribe')
     const checklist = page.getByRole('region', { name: 'What Scribe does' })
     await expect(checklist.getByRole('listitem')).toHaveCount(6)
+    // A mark per feature, not a checkmark (owner, 2026-12-10).
+    for (const item of await checklist.getByRole('listitem').all()) await expect(item.locator('svg').first()).toBeAttached()
     // One section (owner, 2026-11-08): no separate Stack & choices, no animation box.
     await expect(page.getByRole('heading', { name: 'Stack & choices' })).toHaveCount(0)
     const how = page.getByRole('region', { name: "How it's built" })
@@ -195,6 +197,23 @@ test('every build page ends with More builds: three others, the featured ones fi
   }
   await page.getByRole('region', { name: 'More builds' }).getByRole('link', { name: /OpenPing/ }).click()
   await expect(page).toHaveURL(/\/builds\/openping$/)
+})
+
+// Owner, 2026-12-10: "more icons and tighter descriptions", a short why, and process notes that fold.
+test("Pulse's page is tight: a grid of marked features, a two-line why, and the later notes folded", async ({ page }) => {
+  await page.goto('/builds/pulse')
+  const features = page.getByRole('region', { name: 'What Pulse does' })
+  const items = features.locator('[data-feature-grid] > li')
+  await expect(items).toHaveCount(8)
+  await expect(items.first()).toContainText('Tray only')
+  for (const item of await items.all()) await expect(item.locator('svg')).toHaveCount(1)
+  const why = page.getByRole('region', { name: 'Why I built it' })
+  await expect(why.getByRole('heading', { level: 2 })).toHaveText(['Why', 'The build'])
+  await expect(why).toContainText('I run coding agents all day')
+  const notes = page.getByRole('region', { name: 'Process notes' })
+  await expect(notes.getByRole('listitem').filter({ visible: true })).toHaveCount(2)
+  await notes.getByText(/^\d+ more notes$/).click()
+  await expect(notes.getByRole('listitem').filter({ visible: true })).toHaveCount(5)
 })
 
 test('the section headings are centred', async ({ page }) => {

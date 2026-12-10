@@ -65,7 +65,7 @@ export default function BuildSidebar({ facts, parts }: { facts: BuildFacts; part
 /** Below 1024px: the same basics, folded into one panel. */
 export function BuildFactsPanel({ facts }: { facts: BuildFacts }) {
   return (
-    <details className="group mt-8 rounded-2xl border border-white/8 bg-white/3 lg:hidden" data-testid="build-facts-panel">
+    <details className="group mt-6 rounded-2xl border border-white/8 bg-white/3 lg:hidden" data-testid="build-facts-panel">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-bold text-slate-100 [&::-webkit-details-marker]:hidden">
         {facts.name} at a glance
         <span aria-hidden className="text-lg leading-none text-slate-400 transition-transform duration-200 group-open:rotate-45">

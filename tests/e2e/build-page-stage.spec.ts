@@ -85,7 +85,7 @@ test.describe('the sidebar', () => {
     await expect(sidebar.getByRole('link', { name: /n8watkins\/open-ping/ })).toHaveAttribute('href', 'https://github.com/n8watkins/open-ping')
 
     const nav = sidebar.getByRole('navigation', { name: 'On this page' })
-    await expect(nav.getByRole('link')).toHaveText(['See it in use', 'What it does', 'Problem and build', "How it's built", 'Process notes', 'Build log', 'More builds'])
+    await expect(nav.getByRole('link')).toHaveText(['See it in use', 'What it does', 'Why I built it', "How it's built", 'Process notes', 'Build log', 'More builds'])
 
     // It stays in view while you read.
     await nav.getByRole('link', { name: 'Process notes' }).click()

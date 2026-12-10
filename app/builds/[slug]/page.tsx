@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { FiArrowLeft, FiArrowUpRight, FiCheck, FiDownload, FiGithub } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowUpRight, FiChevronDown, FiDownload, FiGithub } from 'react-icons/fi'
+import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
 import Navbar from '@/components/layout/Navbar'
-import { builds, getBuild, type Build } from '@/data/builds'
+import { builds, getBuild, isWindowsOnly, type Build } from '@/data/builds'
 import { shelfMeta, getShelf } from '@/data/shelves'
 import { pageMetadata, summarize } from '@/lib/seo'
 import Reveal from '@/components/ui/Reveal'
@@ -83,8 +84,8 @@ export default async function BuildPage({ params }: BuildPageProps) {
   // How it's built: the layers this build has, in order.
   const layers = (['Frontend', 'Backend', 'Cloud'] as const).filter((layer) => build.stack.some((item) => item.layer === layer))
   // Its features, each with the index of its screenshot, if it has one.
-  const features: Feature[] = (build.highlights ?? []).map((h) =>
-    typeof h === 'string' ? { text: h } : { text: h.text, shot: build.images.findIndex((i) => i.src === h.shot) },
+  const features: Feature[] = (build.highlights ?? []).map(({ shot, ...h }) =>
+    shot ? { ...h, shot: build.images.findIndex((i) => i.src === shot) } : h,
   )
   const icon = BUILD_ICONS[build.slug]
   const caption = build.tryIt?.download ? await downloadCaption(build.tryIt.download) : undefined
@@ -109,7 +110,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
         tabIndex={-1}
         className="relative min-h-screen bg-darkBlue text-slate-100 focus:outline-none"
       >
-        <div className="mx-auto max-w-6xl px-5 pt-28 pb-10 sm:px-8 md:pt-32 md:pb-16">
+        <div className="mx-auto max-w-6xl px-5 pt-24 pb-10 sm:px-8 md:pt-28 md:pb-14">
           {/* Top nav */}
           <Link
             href={shelf.href}
@@ -124,13 +125,13 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 build (the kind, the name and tagline, the actions, Star |
                 GitHub), and the product itself full width under it. Above the
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
-            <header className="mt-8 text-center md:mt-10">
+            <header className="mt-6 text-center md:mt-8">
               <FadeIn>
                 <p className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-300/90 uppercase">
                   {build.category}
                   {build.status ? <span className="text-slate-450"> · {build.status}</span> : null}
                 </p>
-                <div className="mt-4 flex items-center justify-center gap-4">
+                <div className="mt-3 flex items-center justify-center gap-4">
                   {icon && (
                     <Image
                       src={icon}
@@ -147,7 +148,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                     </span>
                   </h1>
                 </div>
-                <p className="mx-auto mt-3 max-w-2xl text-lg text-slate-300 md:text-xl">{build.tagline}</p>
+                <p className="mx-auto mt-2 max-w-2xl text-lg text-slate-300 md:text-xl">{build.tagline}</p>
 
                 <BuildActions build={build} caption={caption} />
               </FadeIn>
@@ -156,11 +157,11 @@ export default async function BuildPage({ params }: BuildPageProps) {
             {/* The product, full width: its clip and Try it live (ProductStage),
                 or for a build without them its first screenshot, large. */}
             {build.clip ? (
-              <FadeIn delay={0.12} className="mt-10 md:mt-12" data-build-picture="">
+              <FadeIn delay={0.12} className="mt-8 md:mt-10" data-build-picture="">
                 <ProductStage name={build.name} clip={build.clip} tryLive={build.tryLive} />
               </FadeIn>
             ) : build.images.length > 0 ? (
-              <FadeIn delay={0.12} className="mt-10 md:mt-12" data-build-picture="">
+              <FadeIn delay={0.12} className="mt-8 md:mt-10" data-build-picture="">
                 <LightboxThumb index={0} label={build.images[0].alt} className={`mx-auto w-full max-w-4xl rounded-2xl border border-white/8 bg-linear-to-br ${build.color}`}>
                   <span className="relative block aspect-video">
                     <Image
@@ -179,21 +180,21 @@ export default async function BuildPage({ params }: BuildPageProps) {
             <BuildFactsPanel facts={facts} />
 
             {/* The story, beside the sidebar from 1024px (owner, 2026-11-09). */}
-            <div className="lg:mt-16 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-16">
+            <div className="lg:mt-12 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-16">
               <BuildSidebar facts={facts} parts={pageParts(build, features.length > 0, layers.length > 0, activity.length > 0)} />
               <div className="min-w-0">
-                {/* What it does: each feature beside its own screenshot (owner, 2026-11-08) */}
+                {/* What it does: a mark and a few words per feature, each beside its own screenshot when it has one */}
                 {features.length > 0 && (
                   <Reveal>
-                    <section id="features" aria-labelledby="highlights-heading" className="mt-14 scroll-mt-24 lg:mt-0">
-                      <h2 id="highlights-heading" className="text-center text-3xl font-bold tracking-tight">
+                    <section id="features" aria-labelledby="highlights-heading" className="mt-10 scroll-mt-24 lg:mt-0">
+                      <h2 id="highlights-heading" className={sectionHeading}>
                         <span className="sr-only">What {build.name} does</span>
                         <span aria-hidden>
                           What it{' '}
                           <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">does</span>
                         </span>
                       </h2>
-                      <div className="mt-6">
+                      <div className="mt-4">
                         <FeatureShots features={features} images={build.images} />
                       </div>
                     </section>
@@ -202,7 +203,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 <StoryParts build={build} layers={layers} />
                 {/* Its whole build log, by month */}
                 <div id="log" className="scroll-mt-24">
-                  <BuildPageLog name={build.name} entries={activity} className="mt-16" />
+                  <BuildPageLog name={build.name} entries={activity} className="mt-12" />
                 </div>
               </div>
             </div>
@@ -213,11 +214,11 @@ export default async function BuildPage({ params }: BuildPageProps) {
 
           {/* The next builds to look at */}
           <div id="more" className="scroll-mt-24">
-            <MoreBuilds current={build.slug} />
+            <MoreBuilds current={build.slug} className="mt-12" />
           </div>
 
           {/* Footer nav */}
-          <footer className="mt-16 pt-8 border-t border-white/8 flex flex-wrap items-center justify-between gap-4">
+          <footer className="mt-12 pt-6 border-t border-white/8 flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/builds"
               className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 hover:text-cyan-300 transition-colors"
@@ -250,30 +251,33 @@ export default async function BuildPage({ params }: BuildPageProps) {
 function StoryParts({ build, layers }: { build: Build; layers: ('Frontend' | 'Backend' | 'Cloud')[] }) {
   return (
     <>
-        {/* Problem / Solution */}
-        <Reveal>
-          <section id="story" className="mt-16 grid scroll-mt-24 gap-5 md:grid-cols-2" aria-label="Problem and solution">
-            <div className="rounded-2xl border border-white/8 bg-white/3 p-6">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-slate-450">
-                The problem
-              </h2>
-              <p className="mt-3 text-slate-300 leading-relaxed">{build.problem}</p>
-            </div>
-            <div className="rounded-2xl border border-cyan-400/15 bg-linear-to-br from-cyan-500/[0.07] to-blue-600/[0.07] p-6">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-cyan-400">
-                The build
-              </h2>
-              <p className="mt-3 text-slate-300 leading-relaxed">{build.solution}</p>
-            </div>
-          </section>
-        </Reveal>
+        {/* Why, and the build: a sentence each, in one card that reads in a
+            few seconds (owner, 2026-12-10: "too wordy"). */}
+        {build.problem && (
+          <Reveal>
+            <section
+              id="story"
+              className="mt-10 scroll-mt-24 divide-y divide-white/6 overflow-hidden rounded-2xl border border-white/8 bg-white/3"
+              aria-label="Why I built it"
+            >
+              <div className="grid gap-1 px-5 py-4 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-4">
+                <h2 className="text-xs font-bold tracking-widest text-slate-400 uppercase sm:pt-1">Why</h2>
+                <p className="leading-relaxed text-slate-200">{build.problem}</p>
+              </div>
+              <div className="grid gap-1 bg-linear-to-br from-cyan-500/[0.07] to-blue-600/[0.07] px-5 py-4 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-4">
+                <h2 className="text-xs font-bold tracking-widest text-cyan-400 uppercase sm:pt-1">The build</h2>
+                <p className="leading-relaxed text-slate-200">{build.solution}</p>
+              </div>
+            </section>
+          </Reveal>
+        )}
 
         {/* An invitation to the visitor, for a door the header doesn't already open */}
         {build.cta && (
           <Reveal>
             <section
               aria-labelledby="cta-heading"
-              className="mt-6 flex flex-col gap-4 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-6 sm:flex-row sm:items-center sm:justify-between"
+              className="mt-4 flex flex-col gap-4 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <h2 id="cta-heading" className="text-lg font-bold text-slate-50">
@@ -299,16 +303,16 @@ function StoryParts({ build, layers }: { build: Build; layers: ('Frontend' | 'Ba
         {build.credits && build.credits.length > 0 && (
           <Reveal>
             <section
-              className="mt-6 rounded-2xl border border-white/8 bg-white/3 p-6"
+              className="mt-4 rounded-2xl border border-white/8 bg-white/3 px-5 py-4"
               aria-labelledby="credits-heading"
             >
               <h2
                 id="credits-heading"
-                className="text-sm font-bold uppercase tracking-widest text-slate-450"
+                className="text-xs font-bold uppercase tracking-widest text-slate-400"
               >
                 Credits
               </h2>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-2 space-y-2">
                 {build.credits.map((credit) => (
                   <li key={credit.href} className="text-slate-300 leading-relaxed">
                     <a
@@ -332,12 +336,12 @@ function StoryParts({ build, layers }: { build: Build; layers: ('Frontend' | 'Ba
             cards and the one-line choice behind each (owner, 2026-11-08) */}
         {layers.length > 0 && (
           <Reveal>
-            <section id="built" className="mt-16 scroll-mt-24" aria-labelledby="how-built-heading">
-              <h2 id="how-built-heading" className="text-center text-3xl font-bold tracking-tight">
+            <section id="built" className="mt-12 scroll-mt-24" aria-labelledby="how-built-heading">
+              <h2 id="how-built-heading" className={sectionHeading}>
                 How it&apos;s{' '}
                 <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">built</span>
               </h2>
-              <div className="mt-6">
+              <div className="mt-4">
                 <StackTabs
                   tabs={layers.map((layer) => ({
                     label: layer,
@@ -378,28 +382,58 @@ function StoryParts({ build, layers }: { build: Build; layers: ('Frontend' | 'Ba
           </Reveal>
         )}
 
-        {/* Process notes */}
-        <Reveal>
-          <section id="process" className="mt-16 scroll-mt-24" aria-label="Process notes">
-            <h2 className="text-center text-3xl font-bold tracking-tight">
-              Process{' '}
-              <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                notes
-              </span>
-            </h2>
-            <ol className="mx-auto mt-6 max-w-3xl space-y-4">
-              {build.process.map((note, i) => (
-                <li key={i} className="flex gap-4">
-                  <span className="shrink-0 flex items-center justify-center w-7 h-7 rounded-full border border-cyan-400/20 bg-cyan-400/10 text-cyan-300 text-xs font-bold mt-0.5">
-                    {i + 1}
-                  </span>
-                  <p className="text-slate-300 leading-relaxed">{note}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </Reveal>
+        {/* Process notes: the first few open, the rest folded under "more"
+            (a native <details>, like the build log's "Earlier"). */}
+        {build.process.length > 0 && (
+          <Reveal>
+            <section id="process" className="mt-12 scroll-mt-24" aria-label="Process notes">
+              <h2 className={sectionHeading}>
+                Process{' '}
+                <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                  notes
+                </span>
+              </h2>
+              <div className="mx-auto mt-4 max-w-3xl">
+                <ProcessNotes notes={build.process.slice(0, OPEN_NOTES)} />
+                {build.process.length > OPEN_NOTES && (
+                  <details className="group/notes mt-2">
+                    <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/[0.04] hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300 [&::-webkit-details-marker]:hidden">
+                      <span className="group-open/notes:hidden">
+                        {build.process.length - OPEN_NOTES} more {build.process.length - OPEN_NOTES === 1 ? 'note' : 'notes'}
+                      </span>
+                      <span className="hidden group-open/notes:inline">Fewer notes</span>
+                      <FiChevronDown aria-hidden className="h-4 w-4 transition-transform group-open/notes:rotate-180 motion-reduce:transition-none" />
+                    </summary>
+                    <ProcessNotes notes={build.process.slice(OPEN_NOTES)} start={OPEN_NOTES} />
+                  </details>
+                )}
+              </div>
+            </section>
+          </Reveal>
+        )}
     </>
+  )
+}
+
+/** How many process notes show before "more". */
+const OPEN_NOTES = 2
+
+/** The build page's section headings (What it does, How it's built, Process notes). */
+const sectionHeading = 'text-center text-2xl font-bold tracking-tight md:text-[1.75rem]'
+
+/** Numbered process notes, from `start` + 1. */
+function ProcessNotes({ notes, start = 0 }: { notes: string[]; start?: number }) {
+  return (
+    <ol start={start + 1} className={`space-y-3 ${start > 0 ? 'mt-3' : ''}`}>
+      {notes.map((note, i) => (
+        <li key={start + i} className="flex gap-3">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-cyan-400/20 bg-cyan-400/10 text-[0.7rem] font-bold text-cyan-300">
+            {start + i + 1}
+          </span>
+          <p className="text-[0.95rem] leading-relaxed text-slate-300">{note}</p>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -408,7 +442,7 @@ function pageParts(build: Build, features: boolean, layers: boolean, log: boolea
   return [
     build.clip ? ({ id: 'demo', label: 'See it in use', icon: 'demo' } as const) : null,
     features ? ({ id: 'features', label: 'What it does', icon: 'features' } as const) : null,
-    build.problem ? ({ id: 'story', label: 'Problem and build', icon: 'story' } as const) : null,
+    build.problem ? ({ id: 'story', label: 'Why I built it', icon: 'story' } as const) : null,
     layers ? ({ id: 'built', label: "How it's built", icon: 'built' } as const) : null,
     build.process.length > 0 ? ({ id: 'process', label: 'Process notes', icon: 'process' } as const) : null,
     log ? ({ id: 'log', label: 'Build log', icon: 'log' } as const) : null,
@@ -472,6 +506,7 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
     build.liveSite && !(main && sameAs(main.href, build.liveSite)) ? build.liveSite : undefined
   // A desktop app with a build per OS (Scribe, Pulse, Traybay) leads with the visitor's OS, the others quiet under it.
   const perOs = isDesktopApp(main?.download) ? await desktopDownloads(main.download) : null
+  const windowsOnly = build.availableOn ? isWindowsOnly(build.availableOn) : false
   return (
     <div className="mt-8 flex flex-col items-center">
       {perOs ? (
@@ -519,6 +554,7 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
         {build.github ? (
           <RepoButtons href={build.github} name={build.name} className="[&>a]:py-2.5" />
         ) : null}
+        {windowsOnly ? <AvailableOn availableOn={build.availableOn!} /> : null}
       </div>
       {quiet.length > 0 && (
         // The quiet links share one line (Scribe's Mac and Linux betas), wrapping on phones.
@@ -540,36 +576,50 @@ async function BuildActions({ build, caption }: { build: Build; caption?: string
           ))}
         </div>
       )}
-      {build.availableOn ? <AvailableOn availableOn={build.availableOn} /> : null}
+      {build.availableOn && !windowsOnly ? <AvailableOn availableOn={build.availableOn} /> : null}
     </div>
   )
 }
 
 /**
- * "Available on" (owner, 2026-11-29): which system gets which build, and which
- * do not. A definition list, so it reads as three rows on a phone and a screen
- * reader. "Planned" is not available, and says so in the row.
+ * Which systems the app runs on (owner, 2026-11-29; made compact 2026-12-10:
+ * "just say windows only"). An app that runs only on Windows gets one chip,
+ * "Windows only", beside Star | GitHub; one with real support elsewhere
+ * (Scribe) gets one line with each system's mark and a few words, wrapping on
+ * a phone. "Planned" is not available, and says so.
  */
 function AvailableOn({ availableOn }: { availableOn: NonNullable<Build['availableOn']> }) {
+  if (isWindowsOnly(availableOn)) {
+    return (
+      <p
+        data-available-on
+        data-windows-only
+        className="inline-flex items-center gap-2 rounded-xl border border-white/8 px-3.5 py-2.5 text-sm font-semibold text-slate-300"
+      >
+        <FaWindows aria-hidden className="h-3.5 w-3.5 text-cyan-300" />
+        Windows only
+      </p>
+    )
+  }
   const rows = [
-    ['Windows', availableOn.windows],
-    ['macOS', availableOn.mac],
-    ['Linux', availableOn.linux],
+    ['Windows', FaWindows, availableOn.windows],
+    ['macOS', FaApple, availableOn.mac],
+    ['Linux', FaLinux, availableOn.linux],
   ] as const
   return (
-    <section aria-labelledby="available-on" data-available-on className="mt-6 w-full max-w-xl text-left">
-      <h2 id="available-on" className="text-center text-xs font-semibold tracking-wider text-slate-400 uppercase">
-        Available on
-      </h2>
-      <dl className="mt-2 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/5 text-sm">
-        {rows.map(([os, support]) => (
-          <div key={os} data-works={String(support.works)} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:gap-4">
-            <dt className="font-semibold text-slate-200 sm:w-20 sm:shrink-0">{os}</dt>
-            <dd className={support.works ? 'text-slate-300' : 'text-slate-400'}>{support.text}</dd>
+    <section aria-label="Available on" data-available-on className="mt-4 flex max-w-xl flex-col items-center">
+      <dl className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm">
+        {rows.map(([os, Mark, support]) => (
+          <div key={os} data-works={String(support.works)} className="flex items-center gap-1.5">
+            <dt className="flex items-center gap-1.5 font-semibold text-slate-200">
+              <Mark aria-hidden className="h-3.5 w-3.5" />
+              {os}
+            </dt>
+            <dd className={support.works ? 'text-emerald-300' : 'text-slate-400'}>{support.short}</dd>
           </div>
         ))}
       </dl>
-      {availableOn.note ? <p className="mt-2 text-center text-xs text-slate-400">{availableOn.note}</p> : null}
+      {availableOn.note ? <p className="mt-1.5 text-center text-xs text-slate-400">{availableOn.note}</p> : null}
     </section>
   )
 }
