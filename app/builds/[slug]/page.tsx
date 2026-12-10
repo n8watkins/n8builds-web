@@ -26,6 +26,7 @@ import StackTabs from '@/components/builds/StackTabs'
 import { BUILD_ICONS } from '@/lib/build-meta'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import ProductStage from '@/components/builds/ProductStage'
+import AppDemoFrame from '@/components/builds/demos/AppDemoFrame'
 import BuildSidebar, { BuildFactsPanel, type BuildFacts, type PagePart } from '@/components/builds/BuildSidebar'
 import { repoFacts, repoFromUrl } from '@/lib/github-stars'
 import { LOG_TIME_ZONE, type LogEntry } from '@/lib/build-log'
@@ -90,8 +91,8 @@ export default async function BuildPage({ params }: BuildPageProps) {
   const icon = BUILD_ICONS[build.slug]
   const caption = build.tryIt?.download ? await downloadCaption(build.tryIt.download) : undefined
   const facts = await buildFacts(build, activity)
-  // A picture or clip to put beside the header from 1024px.
-  const split = !!build.clip || build.images.length > 0
+  // A demo, clip or picture to put beside the header from 1024px.
+  const split = !!build.demo || !!build.clip || build.images.length > 0
 
   // This site's own page is its own layout: a case study for developers
   // deciding whether to fork it (linked from the homepage's "Use as a template").
@@ -131,10 +132,11 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 on narrower screens, the header is centred above it. Above the
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
             <div
-              className={`mt-6 md:mt-8 ${split ? 'lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-10' : ''}`}
+              className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10 ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
-            <header className={`text-center ${split ? 'lg:text-left' : ''}`}>
+            {/* Beside a tall live demo the text starts level with the demo's label, not centered on it. */}
+            <header className={`text-center ${split ? 'lg:text-left' : ''} ${build.demo ? 'lg:pt-6' : ''}`}>
               <FadeIn>
                 <p className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-300/90 uppercase">
                   {build.category}
@@ -163,9 +165,21 @@ export default async function BuildPage({ params }: BuildPageProps) {
               </FadeIn>
             </header>
 
-            {/* The product: its clip and Try it live (ProductStage), or for a
-                build without them its first screenshot, large. */}
-            {build.clip ? (
+            {/* The product: a live demo on sample data (AppDemoFrame), its clip
+                and Try it live (ProductStage), or for a build without them its
+                first screenshot, large. */}
+            {build.demo ? (
+              <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">
+                <AppDemoFrame
+                  id={build.demo.id}
+                  name={build.name}
+                  width={build.demo.width}
+                  height={build.demo.height}
+                  still={build.demo.still}
+                  className={`rounded-2xl sm:border sm:border-white/8 sm:bg-linear-to-br sm:p-6 ${build.color}`}
+                />
+              </FadeIn>
+            ) : build.clip ? (
               <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">
                 <ProductStage name={build.name} clip={build.clip} tryLive={build.tryLive} />
               </FadeIn>
