@@ -53,12 +53,6 @@ export interface AvailableOn {
   linux: OsSupport
   /** A line under the table. */
   note?: string
-  /**
-   * A way to ask for a system the app doesn't run on (Pulse: "Mac and Linux
-   * versions are made on request"). Shown as a link when `href` is set
-   * (Pulse: a new GitHub issue).
-   */
-  request?: { text: string; href?: string }
 }
 
 export interface Build {
@@ -392,23 +386,19 @@ export const builds: Build[] = [
     availableOn: {
       windows: { text: 'Native app, works now', short: 'Works now', works: true, here: 'Pulse works here.' },
       mac: {
-        text: 'Not available. Mac and Linux versions are made on request.',
+        text: 'Not available. Pulse is a Windows app, and no version for this system is planned.',
         short: 'Not available',
         works: false,
-        here: 'Pulse is not available on macOS. Mac and Linux versions are made on request.',
+        here: 'Pulse is a Windows app. There is no macOS version, and none is planned.',
       },
       linux: {
-        text: 'Not available. Mac and Linux versions are made on request.',
+        text: 'Not available. Pulse is a Windows app, and no version for this system is planned.',
         short: 'Not available',
         works: false,
-        here: 'Pulse is not available on Linux. Mac and Linux versions are made on request.',
+        here: 'Pulse is a Windows app. There is no Linux version, and none is planned.',
       },
       note: 'Pulse is a Windows app, drawn natively for low memory.',
-      // Requests are GitHub issues (owner, 2026-11-30: "we're just gonna link to GitHub issues").
-      request: {
-        text: 'Request a Mac or Linux version on GitHub',
-        href: 'https://github.com/n8watkins/pulse/issues/new?title=Request%3A%20Pulse%20for%20macOS%2FLinux',
-      },
+      // Windows only, no macOS or Linux version planned and no request link (owner, 2026-12-10).
     },
   },
   {

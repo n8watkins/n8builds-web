@@ -34,16 +34,17 @@ describe('the desktop builds', () => {
     }
   })
 
-  it("says Pulse is Windows only, made for Mac and Linux on request, with the request going to a new GitHub issue", () => {
+  it('says Pulse is Windows only, with no Mac or Linux version planned and no request link', () => {
     const a = getBuild('pulse')!.availableOn!
     expect(a.windows.works).toBe(true)
-    for (const os of [a.mac, a.linux]) {
-      expect(os.works).toBe(false)
-      expect(os.text).toBe('Not available. Mac and Linux versions are made on request.')
-    }
-    // Owner, 2026-11-30: requests are GitHub issues.
-    expect(a.request?.text).toBe('Request a Mac or Linux version on GitHub')
-    expect(a.request?.href).toBe('https://github.com/n8watkins/pulse/issues/new?title=Request%3A%20Pulse%20for%20macOS%2FLinux')
+    expect(a.mac.works).toBe(false)
+    expect(a.linux.works).toBe(false)
+    expect(a.mac.text).toBe('Not available. Pulse is a Windows app, and no version for this system is planned.')
+    expect(a.linux.text).toBe('Not available. Pulse is a Windows app, and no version for this system is planned.')
+    expect(a.mac.here).toBe('Pulse is a Windows app. There is no macOS version, and none is planned.')
+    expect(a.linux.here).toBe('Pulse is a Windows app. There is no Linux version, and none is planned.')
+    // Owner, 2026-12-10: Pulse stays Windows only; there is no request link.
+    expect('request' in a).toBe(false)
   })
 
   it('says Traybay works on Windows, and is Windows only, with no Mac or Linux version planned and no request link', () => {
@@ -58,7 +59,7 @@ describe('the desktop builds', () => {
     expect(a.mac.here).toBe('Traybay is a Windows app. There is no macOS version, and none is planned.')
     expect(a.linux.here).toBe('Traybay is a Windows app. There is no Linux version, and none is planned.')
     // Owner, 2026-12-07: Traybay stays Windows only; there is no request link.
-    expect(a.request).toBeUndefined()
+    expect('request' in a).toBe(false)
   })
 
   it('keep their copy free of em dashes, and call the app Traybay', () => {

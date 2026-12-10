@@ -48,8 +48,8 @@ const LINES: Record<string, Record<Os, { works: boolean; line: string; download?
   },
   pulse: {
     windows: { works: true, line: "You're on Windows. Pulse works here.", download: { name: 'Download for Windows', href: '/download/pulse' } },
-    mac: { works: false, line: "You're on macOS. Pulse is not available on macOS. Mac and Linux versions are made on request." },
-    linux: { works: false, line: "You're on Linux. Pulse is not available on Linux. Mac and Linux versions are made on request." },
+    mac: { works: false, line: "You're on macOS. Pulse is a Windows app. There is no macOS version, and none is planned." },
+    linux: { works: false, line: "You're on Linux. Pulse is a Windows app. There is no Linux version, and none is planned." },
   },
   traybay: {
     windows: {
@@ -82,14 +82,8 @@ for (const [slug, perOs] of Object.entries(LINES)) {
         await expect(header.getByRole('button')).toHaveCount(0)
         // Only the system that has a download is linked, under it.
         await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', `/download/${slug}`)
-        // Pulse's request goes to a new GitHub issue (owner, 2026-11-30); Traybay has none (owner, 2026-12-07).
-        const request = header.getByRole('link', { name: /Request a/ })
-        if (slug === 'pulse') {
-          await expect(request).toHaveText('Request a Mac or Linux version on GitHub (opens in a new tab)')
-          await expect(request).toHaveAttribute('href', /^https:\/\/github\.com\/n8watkins\/pulse\/issues\/new\?title=/)
-        } else {
-          await expect(request).toHaveCount(0)
-        }
+        // Pulse (owner, 2026-12-10) and Traybay (owner, 2026-12-07) are Windows only: no request link.
+        await expect(header.getByRole('link', { name: /Request a/ })).toHaveCount(0)
       }
     })
   }
@@ -102,7 +96,7 @@ test('the first paint already names the right system, before the page hydrates',
   await page.goto('/builds/pulse')
   const header = page.locator('main header')
   await expect(header.locator('[data-os-line]:visible')).toHaveText(
-    "You're on macOS. Pulse is not available on macOS. Mac and Linux versions are made on request.",
+    "You're on macOS. Pulse is a Windows app. There is no macOS version, and none is planned.",
   )
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/pulse')
   await expect(page.getByText("You're on Windows.")).toBeHidden()
@@ -152,7 +146,11 @@ test('a phone is told which systems the app is for, and still gets the Windows d
 
 const TABLES: Record<string, string[]> = {
   scribe: ["Native app coming (built with Slint); today's app until then", "Today's app (Tauri), works now", "Today's app (Tauri), works now"],
-  pulse: ['Native app, works now', 'Not available. Mac and Linux versions are made on request.', 'Not available. Mac and Linux versions are made on request.'],
+  pulse: [
+    'Native app, works now',
+    'Not available. Pulse is a Windows app, and no version for this system is planned.',
+    'Not available. Pulse is a Windows app, and no version for this system is planned.',
+  ],
   traybay: [
     'Works now; native app coming (built with Slint)',
     'Not available. Traybay is a Windows app, and no version for this system is planned.',
