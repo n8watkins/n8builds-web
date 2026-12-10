@@ -112,7 +112,10 @@ export default function AppDemoFrame({
           <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
           <span className="truncate">
             <span className="font-semibold text-slate-100">Live demo</span>
-            <span className="text-slate-400"> · sample data, not your PC</span>
+            <span className="text-slate-400">
+              {' '}
+              · sample data<span className="max-[420px]:hidden">, not your PC</span>
+            </span>
           </span>
         </p>
         <button
