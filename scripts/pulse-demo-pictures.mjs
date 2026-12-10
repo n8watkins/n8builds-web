@@ -73,6 +73,10 @@ for (const [vw, vh] of [
     await panel.getByRole('button', { name: /free/ }).click()
     await page.waitForTimeout(300)
     await shot('compact-drives')
+    await panel.getByRole('button', { name: /free/ }).click()
+    await panel.getByRole('button', { name: /^WSL \(Linux\)/ }).click()
+    await page.waitForTimeout(300)
+    await shot('compact-wsl')
     await page.close()
   }
 }

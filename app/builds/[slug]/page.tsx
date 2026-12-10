@@ -132,10 +132,11 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 on narrower screens, the header is centred above it. Above the
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
             <div
-              className={`mt-6 md:mt-8 ${split ? 'lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-10' : ''}`}
+              className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10 ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
-            <header className={`text-center ${split ? 'lg:text-left' : ''}`}>
+            {/* Beside a tall live demo the text starts level with the demo's label, not centered on it. */}
+            <header className={`text-center ${split ? 'lg:text-left' : ''} ${build.demo ? 'lg:pt-6' : ''}`}>
               <FadeIn>
                 <p className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-300/90 uppercase">
                   {build.category}

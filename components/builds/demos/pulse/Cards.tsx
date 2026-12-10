@@ -155,7 +155,7 @@ export function CardBody({ card, s, dispatch, width }: { card: CardKey; s: DemoS
       <>
         <div className="stack" role="img" aria-label={`In use ${used} GB, of which compressed 0.6 GB; cache ${MEMORY.cacheGb} GB; free ${free.toFixed(1)} GB`}>
           <i style={{ width: `${((used - MEMORY.compressedGb) / MEMORY.totalGb) * 100}%`, background: 'var(--mem)' }} />
-          <i className="hatch" style={{ width: `${(MEMORY.compressedGb / MEMORY.totalGb) * 100}%`, background: 'var(--mem)' }} />
+          <i className="hatch" style={{ width: `${(MEMORY.compressedGb / MEMORY.totalGb) * 100}%`, backgroundColor: 'var(--mem)' }} />
           <i style={{ width: `${(MEMORY.cacheGb / MEMORY.totalGb) * 100}%`, background: 'color-mix(in srgb, var(--mem) 35%, var(--sel))' }} />
         </div>
         <div className="leg">

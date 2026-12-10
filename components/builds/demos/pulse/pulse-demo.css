@@ -131,7 +131,7 @@
 .pd .row .val { font-size: 13.5px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 20px; }
 .pd .row .sb { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 10px; align-items: center; height: 19px; font-size: 12.5px; color: var(--mute); }
 .pd .row.tap, .pd .crow.tap { border-radius: 10px; }
-.pd .row.on, .pd .crow.on { border-bottom-color: transparent; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.pd .row.on, .pd .crow.on { border-bottom-color: transparent; border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-right: 4px; }
 .pd .bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .pd .bar > i { display: block; height: 100%; border-radius: 3px; transition: width 0.4s; }
 .pd .db .bar { background: color-mix(in srgb, var(--ink) 16%, transparent); }
