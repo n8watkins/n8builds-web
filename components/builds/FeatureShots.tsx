@@ -40,7 +40,16 @@ function Label({ feature }: { feature: Feature }) {
  * large in the lightbox (LightboxGallery, around this on the page). Narrower,
  * each feature with a screenshot carries a thumbnail that opens it.
  */
-export default function FeatureShots({ features, images }: { features: Feature[]; images: LightboxImage[] }) {
+export default function FeatureShots({
+  features,
+  images,
+  tall = false,
+}: {
+  features: Feature[]
+  images: LightboxImage[]
+  /** Some screenshots are tall window captures (Pulse's panel): a taller panel, so they are not shown tiny. */
+  tall?: boolean
+}) {
   const first = features.find((f) => f.shot !== undefined)?.shot
   const [shown, setShown] = useState(first)
   const hasShots = first !== undefined
@@ -121,7 +130,7 @@ export default function FeatureShots({ features, images }: { features: Feature[]
       {shown !== undefined && (
         <div className="sticky top-24 hidden lg:block">
           <LightboxThumb index={shown} label={images[shown].alt} className="w-full rounded-2xl border border-white/10 bg-[#07101d]">
-            <span className="relative block aspect-16/10">
+            <span className={`relative block ${tall ? 'aspect-4/5' : 'aspect-16/10'}`}>
               {/* Every feature's screenshot is in place, the shown one opaque, so switching is a crossfade with nothing to load. */}
               {features
                 .filter((f) => f.shot !== undefined)
@@ -133,7 +142,7 @@ export default function FeatureShots({ features, images }: { features: Feature[]
                     aria-hidden={f.shot === shown ? undefined : true}
                     fill
                     sizes="(min-width: 1024px) 560px, 0px"
-                    className={`object-contain transition-[opacity,scale] duration-300 group-hover/shot:scale-[1.015] motion-reduce:transition-none ${
+                    className={`object-scale-down transition-[opacity,scale] duration-300 group-hover/shot:scale-[1.015] motion-reduce:transition-none ${
                       f.shot === shown ? 'opacity-100' : 'opacity-0'
                     }`}
                   />

@@ -156,6 +156,22 @@ for (const slug of ['pulse', 'traybay']) {
   })
 }
 
+// Owner, 2026-12-10: Traybay is native (Slint) since 0.7.0, and shows real pictures of its window.
+test("Traybay's page shows its native stack and its CI's pictures, with no Tauri as today's app", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/builds/traybay')
+  const how = page.getByRole('region', { name: "How it's built" })
+  await how.scrollIntoViewIfNeeded()
+  await expect(how.getByRole('tabpanel')).toContainText('Slint · Rust')
+  for (const tab of await how.getByRole('tab').all()) {
+    await tab.click()
+    await expect(how.getByRole('tabpanel')).not.toContainText('Tauri')
+  }
+  await expect(page.getByRole('region', { name: 'Why I built it' })).not.toContainText('Tauri')
+  await expect(page.locator('[data-build-picture] img')).toHaveAttribute('alt', /^Traybay's hub/)
+  await expect(page.locator('[data-built-with] a[href="https://slint.dev"]')).toBeVisible()
+})
+
 test('Pulse and Traybay have their own pages, named Traybay, with their real downloads', async ({ page, request }) => {
   await page.goto('/builds/traybay')
   await expect(page.getByRole('heading', { level: 1, name: 'Traybay' })).toBeVisible()

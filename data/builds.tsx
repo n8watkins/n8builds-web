@@ -17,6 +17,8 @@ export interface BuildStackItem {
 export interface BuildImage {
   src: string
   alt: string
+  /** A tall window capture (Pulse's panel): the feature panel is taller, so it is not shown tiny. */
+  tall?: boolean
 }
 
 export interface BuildAction {
@@ -362,13 +364,13 @@ export const builds: Build[] = [
     tags: ['Slint', 'Rust', 'Windows'],
     highlights: [
       { icon: 'tray', title: 'Tray only', detail: 'No taskbar button, no Alt+Tab entry' },
-      { icon: 'grid', title: 'Live tiles', detail: 'Processor, memory, graphics, drives, network, battery and top apps' },
-      { icon: 'chart', title: 'History per tile', detail: '3 minutes, 1 hour or 24 hours' },
-      { icon: 'terminal', title: 'WSL card', detail: 'Limits, agent sessions and dev servers' },
-      { icon: 'alert', title: 'Alerts on the title row', detail: 'Memory or a drive nearly full, or drive errors' },
-      { icon: 'star', title: 'Stars', detail: 'Starred drives and graphics cards take turns on their tile' },
+      { icon: 'grid', title: 'Live tiles', detail: 'Processor, memory, graphics, drives, network, battery and top apps', shot: '/builds/pulse/panel-expanded-light.webp' },
+      { icon: 'chart', title: 'History per tile', detail: '3 minutes, 1 hour or 24 hours', shot: '/builds/pulse/memory-24h-dark.webp' },
+      { icon: 'terminal', title: 'WSL card', detail: 'Limits, agent sessions and dev servers', shot: '/builds/pulse/wsl-dark.webp' },
+      { icon: 'alert', title: 'Alerts on the title row', detail: 'Memory or a drive nearly full, or drive errors', shot: '/builds/pulse/alerts-dark.webp' },
+      { icon: 'star', title: 'Stars', detail: 'Starred drives and graphics cards take turns on their tile', shot: '/builds/pulse/drives-stars-dark.webp' },
       { icon: 'refresh', title: 'Updates itself', detail: 'Each update checked against a signature' },
-      { icon: 'command', title: 'Click or Alt+Shift+P', detail: 'Expanded or compact, light or dark' },
+      { icon: 'command', title: 'Click or Alt+Shift+P', detail: 'Expanded or compact, light or dark', shot: '/builds/pulse/panel-compact-light.webp' },
     ],
     color: 'from-emerald-500/20 to-teal-600/20',
     // In the owner's words (2026-12-10): "my constant use of agents were drawing my ram and i wanted to save 100 mb spikes".
@@ -389,7 +391,16 @@ export const builds: Build[] = [
       'It reads Windows counters for graphics and per-drive speed, the way Task Manager does, so a card busy on compute work does not read as idle.',
       'The WSL row reads from outside Linux, so it shows only what it can know: which agent sessions exist, their folder name, busy or idle, processor and memory. It never implies what an agent is thinking.',
     ],
-    images: [],
+    // Real pictures of 0.8.0 from Pulse's CI (sample data, both themes; 2026-12-09), never the owner's PC.
+    images: [
+      { src: '/builds/pulse/panel-compact-dark.webp', alt: "Pulse's compact panel, dark: processor and memory tiles, the top apps by memory with WSL first, and graphics, drive and network tiles (sample data)" },
+      { src: '/builds/pulse/panel-expanded-light.webp', alt: "Pulse's expanded panel, light: processor and memory tiles with sparklines, the top apps with their icons, and graphics, drive and network tiles (sample data)", tall: true },
+      { src: '/builds/pulse/memory-24h-dark.webp', alt: "Pulse's memory card open over 24 hours: the chart against the 90% alert level, what is in use, cached and free, and the app that grew most", tall: true },
+      { src: '/builds/pulse/wsl-dark.webp', alt: "Pulse's WSL card: memory, processors and swap against the .wslconfig limits, coding-agent sessions busy or idle, and the Linux programs (sample data)", tall: true },
+      { src: '/builds/pulse/alerts-dark.webp', alt: "Pulse's alerts open from the title row: memory nearly full, a drive reporting errors and a drive almost full, each with a link to its card", tall: true },
+      { src: '/builds/pulse/drives-stars-dark.webp', alt: "Pulse's drives card in the compact view: five drives, three of them starred, each with its free space and health" },
+      { src: '/builds/pulse/panel-compact-light.webp', alt: "Pulse's compact panel in the light theme (sample data)" },
+    ],
     // The mark Pulse's own installer and tray use (apps/native/assets/pulse.ico), at 256px.
     credits: [
       {
@@ -414,33 +425,47 @@ export const builds: Build[] = [
     name: 'Traybay',
     tagline: 'One tray for your local apps',
     category: 'Desktop app',
-    tags: ['Tauri', 'Rust', 'Open contract'],
+    // Native (Slint, no web view) since 0.7.0 (Traybay's CHANGELOG and README, checked 2026-12-10).
+    tags: ['Slint', 'Rust', 'Open contract'],
     highlights: [
-      { icon: 'layers', title: 'One hub', detail: 'Your local apps together, each still running on its own' },
-      { icon: 'activity', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC' },
+      { icon: 'layers', title: 'One hub', detail: 'Your local apps together, each still running on its own', shot: '/builds/traybay/hub.webp' },
+      { icon: 'activity', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC', shot: '/builds/traybay/app-panel.webp' },
       { icon: 'file', title: 'Open contract', detail: 'A small manifest and a status report' },
       { icon: 'shield', title: 'Supervised', detail: 'Windows Job Objects; installs nothing unasked' },
       { icon: 'eye', title: 'Accessible hub', detail: 'Keyboard, screen reader and High Contrast' },
-      { icon: 'refresh', title: 'Updates itself' },
+      { icon: 'refresh', title: 'Updates itself', detail: 'Nothing installs without a click', shot: '/builds/traybay/settings.webp' },
     ],
     color: 'from-slate-500/20 to-cyan-600/20',
     problem:
       'Every local tool brings its own tray icon, and nothing shows what they cost together.',
     solution:
-      'One tray hosts every app that follows its open contract and shows what each one costs, while the apps keep running on their own.',
+      'One native tray hosts every app that follows its open contract and shows what each one costs; its window measured about 5 MB, against 66 MB for the web view version.',
     stack: [
-      { name: 'Tauri 2 · Preact', layer: 'Frontend', detail: "Today's app: the tray icon with a level badge, the native menu and the hub window", tech: ['tauri', 'typescript'] },
+      { name: 'Slint · Rust', layer: 'Frontend', detail: 'The tray icon, its menu and the hub window, drawn natively with no web view', tech: ['rust'] },
       { name: 'Rust workspace', layer: 'Backend', detail: 'The contract types and validation, the conformance kit, the OS layer (process snapshots, Job Objects, memory, GPU counters) and the host core', tech: ['rust'] },
-      { name: 'The contract', layer: 'Backend', detail: 'A specification, JSON Schemas and fixtures that every implementation is tested against', tech: ['typescript'] },
-      { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Windows installers on GitHub Releases, which the app updates from', tech: ['actions'] },
+      { name: 'The contract', layer: 'Backend', detail: 'A specification, JSON Schemas and fixtures that every implementation is tested against' },
+      { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'A per-user Windows installer and a signed update feed on GitHub Releases, which the app updates from', tech: ['actions'] },
     ],
     process: [
       'The contract came first, alone: specification, schemas, fixtures and a conformance kit, before any tray code, so apps such as VoiceDock could build against something fixed.',
       'Windows came first. The host core, measurement, the hub and self-update are done; checks and opt-in setup are next.',
-      'A native Windows app, built with Slint, is coming for memory: in a measurement from the repo, the window used about 5 MB native against 66 MB in today\'s app.',
+      "0.7.0 moved it from a web view app to a native Slint window, for memory: the window measured about 5 MB, against 66 MB for the web view app of 0.6.x. The web view app stays in the repo only as a rollback build and is no longer released.",
       'Traybay was called N8 Tray until 0.9.0, the rename release. The installer and the repository now carry the new name.',
     ],
-    images: [],
+    // Real pictures from Traybay's CI (the native window end-to-end job on main, 2026-12-08), with the
+    // conformance kit's stand-in test apps, never a real desktop.
+    images: [
+      { src: '/builds/traybay/hub.webp', alt: "Traybay's hub in its CI test run: the status, one stand-in test app with its stop button, one more app folded, and Traybay itself at 7 MB" },
+      { src: '/builds/traybay/app-panel.webp', alt: "A hosted app's own panel: its state and its memory and CPU over the last 15 minutes, here a stand-in test app that is not running" },
+      { src: '/builds/traybay/settings.webp', alt: "Traybay's settings: start at sign-in, notifications only for problems, and update checks where nothing installs without a click" },
+    ],
+    credits: [
+      {
+        name: 'Slint',
+        href: 'https://slint.dev',
+        note: 'the native window is drawn with Slint, used under its royalty-free desktop license.',
+      },
+    ],
     builtWith: ['slint'],
     tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
     github: 'https://github.com/n8watkins/traybay',

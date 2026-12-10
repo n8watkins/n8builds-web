@@ -9,9 +9,9 @@ Anything that could not be checked against a repo, PR or measurement script is m
 
 Three small Windows tray apps kept in memory all day: Pulse (a system monitor), Traybay (a tray that manages local apps, formerly N8 Tray) and Scribe (dictation).
 Pulse was built native from the start, after a side-by-side with a webview build.
-Traybay's window and Scribe's whole interface are being moved from Tauri (a webview) to native Slint on Windows.
+Traybay moved from Tauri (a webview) to a native Slint window in 0.7.0 (2026-12-04), and Scribe's whole interface is being moved the same way on Windows.
 The reason is memory: a window that costs 5 MB instead of 66 MB is one you can leave running all day.
-macOS and Linux keep the Tauri versions, because writing a native layer per platform is not worth the time.
+Scribe's macOS and Linux builds keep the Tauri version, because writing a native layer per platform is not worth the time; Pulse and Traybay are Windows only (owner, 2026-12-07 and 2026-12-10).
 
 ## What changed and why
 

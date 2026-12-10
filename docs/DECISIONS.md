@@ -709,6 +709,13 @@ Where these conflict with an older entry above, these win; the older entries are
   Pulse's why is the owner's own reason: coding agents all day were eating his RAM, and a monitor that costs about 100 MB open defeats the point.
 - **Process notes:** the first two show; the rest fold under "N more notes".
 - Section gaps, headings and card padding on build pages are smaller throughout.
+- **Owner, later on 2026-12-10, on Scribe's page:** "for scribe we should just say there's a tauri build for mac and linux. for windows it's native. this line seems unnecessary ... scribe should be on the left side not at the top. and the picture of scribe should preferably be a video".
+  - Scribe's Windows download (v0.20.0, the latest stable) still installs the Tauri app; its README says "The app you install today is still the Tauri app on Windows, macOS and Linux". So the line says "Windows: Tauri build, native coming; macOS and Linux: Tauri build (beta)" until a stable release ships the native Windows app, then Windows says native.
+  - "You're on <system>. <App> works here." is gone on every desktop app: where it runs, the "Download for <system>" button says so. The line stays only where the app does not run ("You're on macOS. Pulse is Windows only.") and for phones and crawlers ("<App> is a desktop app for ...").
+  - From 1024px a build page with a picture or clip puts its header on the left, left-aligned, and the picture or clip on the right; narrower, and for a build with no picture, the header stays centered above.
+  - Scribe's picture is its tour video (the one on its Loadout row), through the same stage as OpenPing's and Solara's clips.
+- **Owner, 2026-12-10:** "we aren't using tauri with traybay anymore right? so update the tech stack for traybay." Traybay is a native Slint app since 0.7.0 (its README and CHANGELOG): its tags, stack, build line and process notes say so, and it credits Slint like Pulse.
+- **Owner, 2026-12-10:** "i'd like some screenshots and images of traybay on the build page", and the same for Pulse. Only real pictures: Traybay's from its CI's native end-to-end job (stand-in test apps), Pulse's from its CI's 0.8.0 pictures (sample data), never from the owner's PC or with real readings. They are lossless WebP in `public/builds/<slug>/`.
 
 ## Operations
 

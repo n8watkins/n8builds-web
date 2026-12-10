@@ -172,14 +172,15 @@ export default async function BuildPage({ params }: BuildPageProps) {
             ) : build.images.length > 0 ? (
               <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">
                 <LightboxThumb index={0} label={build.images[0].alt} className={`mx-auto w-full max-w-4xl rounded-2xl border border-white/8 bg-linear-to-br ${build.color}`}>
-                  <span className="relative block aspect-video">
+                  {/* A desktop app's picture is a small window capture: taller on a phone, so it is not tiny. */}
+                  <span className={`relative block ${build.category === 'Desktop app' ? 'aspect-4/3 sm:aspect-video' : 'aspect-video'}`}>
                     <Image
                       src={build.images[0].src}
                       alt={build.images[0].alt}
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 680px"
-                      className="object-contain p-3 transition-transform duration-500 group-hover/shot:scale-[1.02] motion-reduce:transition-none md:p-4"
+                      className="object-scale-down p-3 transition-transform duration-500 group-hover/shot:scale-[1.02] motion-reduce:transition-none md:p-4"
                     />
                   </span>
                 </LightboxThumb>
@@ -205,7 +206,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                         </span>
                       </h2>
                       <div className="mt-4">
-                        <FeatureShots features={features} images={build.images} />
+                        <FeatureShots features={features} images={build.images} tall={build.images.some((i) => i.tall)} />
                       </div>
                     </section>
                   </Reveal>
