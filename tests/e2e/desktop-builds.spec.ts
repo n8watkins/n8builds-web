@@ -191,7 +191,7 @@ test('Pulse and Traybay have their own pages, named Traybay, with their real dow
 test('Pulse and Traybay pass the Windows facts under their download', async ({ page }) => {
   const traybay = await visit(page, 'traybay', 'windows')
   await expect(traybay.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription(
-    'Windows 10 and 11, x64 · v0.9.0 · 8.1 MB',
+    'Windows 10 and 11, x64 · v0.9.0 · 8.1 MB Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
   )
   const pulse = await visit(page, 'pulse', 'windows')
   await expect(pulse.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription(

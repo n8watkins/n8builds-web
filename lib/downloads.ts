@@ -82,12 +82,13 @@ const DESKTOP: Record<string, Partial<Record<DesktopOs, OsDownload>>> = {
       note: 'Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
     },
   },
-  // Traybay: Windows only (an x64 installer).
+  // Traybay: Windows only (an x64 installer). Not code signed either (no signing step in its release workflows, checked 2026-12-10).
   traybay: {
     windows: {
       app: 'traybay',
       runsOn: 'Windows 10 and 11, x64',
       beta: false,
+      note: 'Not code signed: if SmartScreen says "Windows protected your PC", choose More info, then Run anyway.',
     },
   },
 }
