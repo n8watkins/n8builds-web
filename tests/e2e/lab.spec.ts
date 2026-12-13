@@ -383,27 +383,10 @@ test("each row's primary action is in its product's colour", async ({ page }) =>
   expect(new Set(colours).size).toBe(ROWS.length)
 })
 
-test('the homepage advertises the developer portfolio right after the Lab', async ({ page }) => {
+test('the homepage no longer carries the "Hiring?" portfolio ad below the games ad (2026-12-12)', async ({ page }) => {
   await page.goto('/')
-  const ad = page.getByRole('region', { name: 'The developer behind the build' })
-  await ad.scrollIntoViewIfNeeded()
-  await expect(ad.getByRole('link', { name: /See my portfolio/ })).toHaveAttribute('href', 'https://portfolio.n8builds.dev')
-  await expect(ad.getByRole('link', { name: /Jump to the projects/ })).toHaveAttribute('href', 'https://portfolio.n8builds.dev/#projects')
-  // Echo, Scout and GeminiGPT were retired on 2026-11-08: the ad names no project and links none.
-  await expect(ad.locator('a[href*="/projects/"]')).toHaveCount(0)
-  await expect(ad).not.toContainText(/voice agent|research agent|GeminiGPT/)
-  // The portfolio in use, a muted loop with a pause button, not a still (2026-11-09).
-  const clip = ad.locator('[data-tour] video')
-  await expect(clip).toHaveAttribute('aria-label', /developer portfolio's homepage/)
-  await expect(ad.locator('[data-tour] img[data-tour-poster]')).toHaveCount(1)
-  // No link around it: its pause button can't sit inside one.
-  await expect(ad.locator('a:has([data-tour])')).toHaveCount(0)
-  const order = await page.evaluate(() => {
-    const lab = document.getElementById('lab')!
-    const adEl = document.getElementById('portfolio-ad-heading')!
-    return Boolean(lab.compareDocumentPosition(adEl) & Node.DOCUMENT_POSITION_FOLLOWING)
-  })
-  expect(order).toBe(true)
+  await expect(page.getByRole('region', { name: 'The developer behind the build' })).toHaveCount(0)
+  await expect(page.locator('#portfolio-ad-heading')).toHaveCount(0)
 })
 
 test('each row names its own Full story, Star and GitHub controls for screen readers', async ({ page }) => {

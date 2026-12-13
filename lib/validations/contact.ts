@@ -3,7 +3,7 @@ import { z } from 'zod'
 // Zod JIT-compiles object parsers with new Function() after probing whether
 // eval is allowed. Our Content-Security-Policy forbids eval, so the probe would
 // log a violation on every page that loads this schema. Jitless parsing is
-// plenty fast for a five-field form.
+// plenty fast for a four-field form.
 z.config({ jitless: true })
 
 /** A visitor's email address, as the contact form and the quote request check it. */
@@ -15,6 +15,8 @@ export const emailSchema = z
     return parts.length === 2 && parts[1].includes('.')
   }, 'Please enter a valid email address')
 
+// The form is name, email and message (2026-12-12: no topic chooser). An older
+// page may still send a `subject`; zod drops keys the schema doesn't name, so it is ignored.
 export const contactFormSchema = z.object({
   name: z
     .string()
@@ -25,10 +27,6 @@ export const contactFormSchema = z.object({
     .regex(/^[a-zA-ZÀ-ÿ\u0100-\u017F\u0180-\u024F\u1E00-\u1EFF '.-]+$/, 'Name contains invalid characters'),
 
   email: emailSchema,
-
-  subject: z.enum(['project_opportunity', 'consulting', 'networking'], {
-    error: 'Please choose a topic',
-  }),
 
   message: z
     .string()
@@ -59,7 +57,3 @@ export const quoteRequestSchema = z.object({
 })
 
 export type QuoteRequest = z.infer<typeof quoteRequestSchema>
-
-// The topics live in their own module, without zod, so the contact form's
-// first JavaScript doesn't include the schema (it loads on first validation).
-export { subjectOptions } from './contactOptions'

@@ -299,7 +299,7 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
 - `lib/card.ts`, `app/card/`, `components/card/`: the networking card.
 - `lib/newsletter/`, `worker/index.js` (`NewsletterAdmin`, `Announcements` and `WaitlistAdmin` entrypoints, and the crons): the newsletter, its switch and the per-post emails.
 - `lib/live.ts`, `lib/live-shared.ts`, `components/live/`, `app/live/page.tsx`: live streams (see "Live streams").
-- `components/sections/`: `Hero`, `NowBuilding`, `FeaturedProjects`, `LabSubheader`, `ExtensionsShowcase`, `UpcomingStrip` (What's cookin'), `BuildLogStrip`, `HomeStack`, `HomePeople`, `NotionsStrip`, `PortfolioAd`, `N8gamesAd`, `Loadout` (with `LoadoutDevTools`: tools I use, people I follow, desktop apps and dev tools I built), `BuildStacks`.
+- `components/sections/`: `Hero`, `NowBuilding`, `FeaturedProjects`, `LabSubheader`, `ExtensionsShowcase`, `UpcomingStrip` (What's cookin'), `BuildLogStrip`, `HomeStack`, `HomePeople`, `NotionsStrip`, `N8gamesAd`, `Loadout` (with `LoadoutDevTools`: tools I use, people I follow, desktop apps and dev tools I built), `BuildStacks`.
 - `components/layout/`: `Navbar` (`labMenu[]` drives the Lab dropdown), `Footer` (contact card and form).
 - `components/ContactForm/`: form UI and `useContactFormSubmit` (submission and Turnstile handling).
 - `components/blog/`, `lib/sanity.ts`, `lib/blog-utils.ts`: N8's Notions.

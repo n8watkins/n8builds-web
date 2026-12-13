@@ -5,8 +5,8 @@ import { test, expect, type Page } from '@playwright/test'
  * on" (2026-11-08): the month's updates a page of three at a time, with the
  * staggered fade and the countdown bar (restored in round 9 of 2026-11-09 from
  * the 2026-11-02 version, #121), the build log card beside them (the
- * portfolio's, shared; its own behaviour is in build-log-card.spec.ts), a
- * release-kit ad and a link to /builds. Against the recorded GitHub
+ * portfolio's, shared; its own behaviour is in build-log-card.spec.ts) and a
+ * link to /builds (the release-kit ad moved there on 2026-12-12). Against the recorded GitHub
  * fixture (BUILD_LOG_FIXTURE=1), whose capture time is the strip's "now", so
  * these don't drift as the months pass.
  *
@@ -362,7 +362,7 @@ test('"See the full build log" goes to /builds', { tag: '@smoke' }, async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'The build log' })).toBeVisible()
 })
 
-test('works from the keyboard: the button, the card, each row, then release-kit', { tag: '@cross-browser' }, async ({ page }) => {
+test('works from the keyboard: the button, the card, each row', { tag: '@cross-browser' }, async ({ page }) => {
   await page.goto('/')
   const button = strip(page).getByRole('link', { name: 'See the full build log' })
   await button.scrollIntoViewIfNeeded()
@@ -405,11 +405,6 @@ test('works from the keyboard: the button, the card, each row, then release-kit'
   await page.keyboard.press('Enter')
   await expect(position(page)).toHaveText(/^2 \/ \d+$/)
   await expect(next).toBeFocused()
-  // Then the release-kit ad: How it works, then Get release-kit.
-  await page.keyboard.press('Tab')
-  await expect(strip(page).getByRole('link', { name: 'How it works' })).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(strip(page).getByRole('link', { name: /^Get release-kit/ })).toBeFocused()
 
   // The focused row shows a ring.
   await rows(page).first().locator('a').first().focus()
@@ -497,7 +492,11 @@ test("a day's rows stay put while focus is inside them, and the latest changes r
   await page.clock.pauseAt(new Date(Date.now() + 60_000))
   // A pointer resting on the build log (off the list and the chart, so it picks nothing) makes the
   // list wait RETURN_MS before it goes back, which is the window a Tab can land in.
-  await strip(page).getByRole('link', { name: 'How it works' }).hover()
+  // (The padding at the box's right edge since 2026-12-12: the release-kit ad that the pointer
+  // rested on left the homepage, and a pointer on the card itself would keep the day picked.)
+  const months = strip(page).locator('[data-log-months]')
+  const box = (await months.boundingBox())!
+  await months.hover({ position: { x: box.width - 4, y: box.height - 28 } })
   await card(page).getByRole('button', { name: /^Monday, October 26:/ }).focus()
   await page.clock.runFor(200)
   const dayRows = strip(page).locator('[data-day-rows]')
@@ -547,10 +546,13 @@ test('phones show three updates at a time too, with the date on the name line', 
   expect(await strip(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
-test('beside the log, an ad for release-kit: what it sets up, its one-command install, and Get release-kit with its stars', { tag: '@cross-browser' }, async ({ page }) => {
+test('on /builds, under the overview, an ad for release-kit: what it sets up, its one-command install, and Get release-kit with its stars', { tag: '@cross-browser' }, async ({ page }) => {
+  // Not in the homepage's build log any more (owner, 2026-12-12: it did not fit there).
   await page.goto('/')
+  await expect(strip(page).getByRole('complementary')).toHaveCount(0)
+  await page.goto('/builds')
   // A product ad, not a note (round 6 of 2026-11-09).
-  const ad = strip(page).getByRole('complementary', { name: 'release-kit Releases that write themselves' })
+  const ad = page.getByRole('complementary', { name: 'release-kit Releases that write themselves' })
   await ad.scrollIntoViewIfNeeded()
   await expect(ad).toContainText('Open source · MIT')
   // What it does (round 9 of 2026-11-09): three plain bullets, no check boxes, and a page on how it works.
@@ -574,11 +576,8 @@ test('beside the log, an ad for release-kit: what it sets up, its one-command in
   expect(lines).toBe(1)
   // Nothing in it spills past its column.
   expect(await ad.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
-  // From 1024px it is the card's third column, beside the updates (round 4 of 2026-11-08).
+  // "Releases that write themselves" on one line at desktop width (round 9 of 2026-11-09).
   if ((page.viewportSize()?.width ?? 0) >= 1100) {
-    const [note, updates] = [(await ad.boundingBox())!, (await list(page).boundingBox())!]
-    expect(note.x).toBeGreaterThan(updates.x + updates.width)
-    // "Releases that write themselves" on one line at desktop width (round 9 of 2026-11-09).
     const headline = await ad.locator('#release-kit-ad').evaluate((el) => new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size)
     expect(headline).toBe(1)
   }
@@ -843,13 +842,13 @@ for (const width of [1280, 820, 390]) {
   })
 }
 
-test('the release-kit column is as wide as the month card, so the card is symmetric', async ({ page }) => {
+test('the updates take the full width beside the month card, with no hole to the right', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   await card(page).scrollIntoViewIfNeeded()
-  const month = (await strip(page).locator('[data-log-card]').boundingBox())!
-  const ad = (await strip(page).getByRole('complementary').locator('xpath=..').boundingBox())!
-  expect(Math.abs(month.width - ad.width)).toBeLessThan(1.5)
+  const box = (await strip(page).locator('[data-log-months]').boundingBox())!
+  const updates = (await list(page).boundingBox())!
+  expect(box.x + box.width - (updates.x + updates.width)).toBeLessThan(40)
 })
 
 /**
