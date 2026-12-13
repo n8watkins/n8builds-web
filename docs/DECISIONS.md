@@ -877,6 +877,21 @@ Where these conflict with an older entry above, these win; the older entries are
   "Join the waitlist" (the same modal form) and "See all" to `/upcoming` sit beside the heading.
 - Chrome extensions and the template part are unchanged.
 
+## Even dev tool cards, slim extensions on a phone, and the portrait size (owner, 2026-12-13)
+
+- **Owner:** asked about three layout items ("address is this not started?"): the dev tool cards' uneven heights, the long Chrome extensions part on a phone, and one portrait size on phones across the portfolio and n8builds.
+- **Dev tool cards, live on `/` and `/loadout`:** pass-env's credit made its card taller than release-kit, devguard and demo-kit, which left an empty band inside the shorter cards.
+  The fix is the layout, not the copy: pass-env and dotfiles, the two cards with an extra part, now share the first row, and the three plain cards fill the second.
+  pass-env's credit sits in an inset tile like dotfiles' parts, and both take up any height the row adds, so the two cards end level with no gap above their buttons.
+  `tests/e2e/loadout-tools-i-built.spec.ts` checks that no card holds an empty band, on both pages at 1440, 1024 and 390 wide.
+- **Slim Chrome extensions on a phone, a preview only:** `/preview/sidebar` passes `extensionsSlim`, and below 768px each extension is a compact card like the slim Featured ones.
+  Each card has a still beside the name and tagline, the blurb, Star | GitHub and Read more.
+  The clip, the icon and the tags fold away; the still opens the extension's page, where the clip plays.
+  The part goes from 1600px to 866px tall at 390x844.
+  `/` is unchanged at every width, and the preview's desktop tabs, their stars and the detail panel are unchanged.
+- **Portrait size, measured and not changed:** on 2026-12-13 the hero portrait's photo is 122px across (128px with its border) on n8builds.dev and 272px on portfolio.n8builds.dev, at both 390x844 and 360x740.
+  Matching would more than double n8builds' portrait and push the name and chain down a phone's first screen, which is a design change, not a one-line fix, so it waits for the owner's pick of one size.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
