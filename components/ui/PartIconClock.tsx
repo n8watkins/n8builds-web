@@ -21,7 +21,8 @@ export default function PartIconClock() {
   const pathname = usePathname()
   useEffect(() => {
     const icons = [...document.querySelectorAll<SVGElement>('.part-icon:not([data-seen])')].filter(
-      (icon) => !icon.closest('[data-section-rail]')
+      // The home sidebar's icons too (components/sections/HomeSidebar.tsx): they play while current.
+      (icon) => !icon.closest('[data-section-rail], [data-icons-by-current]')
     )
     if (!icons.length) return
     const observer = new IntersectionObserver(

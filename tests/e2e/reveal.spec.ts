@@ -22,8 +22,8 @@ const seenOpacity = (locator: Locator) =>
 
 test('a section below the fold is hidden until scrolled to, then fades in', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
   await page.goto('/')
-  // The Lab's template part, well below the fold: its content reveals inside its full-bleed wash.
-  const section = page.locator('#template > .reveal')
+  // What's cookin', well below the fold: the Lab reveals its parts one by one.
+  const section = page.locator('.reveal:has(> #upcoming)')
   await expect(section).toBeAttached()
   expect(await seenOpacity(section)).toBe(0)
 
@@ -43,7 +43,7 @@ test.describe('with reduced motion', () => {
 
   test('sections are simply shown: no fade, no rise, nothing to wait for', { tag: '@cross-browser' }, async ({ page }) => {
     await page.goto('/')
-    const section = page.locator('#template > .reveal')
+    const section = page.locator('.reveal:has(> #upcoming)')
     // Hydration applies it (FADE also covers a slow hydration on a loaded machine).
     await expect
       .poll(async () => {
