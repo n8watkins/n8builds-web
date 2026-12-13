@@ -103,8 +103,9 @@ test.describe("Scribe's live demo", () => {
     await expect(app.locator('[data-pill="done"]')).toBeVisible({ timeout: 5000 })
   })
 
-  test('History: search, tabs, copy, and delete with a confirm that keeps focus in the demo', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('History: search, tabs, copy, and delete with a confirm that keeps focus in the demo', async ({ page, context, browserName }) => {
+    // Only Chromium has clipboard permissions to grant; elsewhere the copy is checked by its notice.
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     const { app } = await openDemo(page)
     await goTo(app, 'History')
     const archive = app.getByRole('region', { name: 'Transcript archive' })
@@ -116,7 +117,7 @@ test.describe("Scribe's live demo", () => {
     await expect(rows.first().locator('mark')).toHaveText('design review')
     await rows.first().getByRole('button', { name: 'Copy' }).click()
     await expect(app.getByText('Copied to clipboard')).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('design review')
+    if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('design review')
     await rows.first().getByRole('button', { name: 'Delete' }).click()
     const dialog = app.getByRole('alertdialog', { name: 'Delete this transcript?' })
     await expect(dialog).toBeVisible()

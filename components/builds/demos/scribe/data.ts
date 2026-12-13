@@ -4,8 +4,8 @@
  * history, and nothing is read from the visitor's PC. Times are fixed and
  * shown in UTC, so the demo reads the same everywhere.
  */
-import type { IconType } from 'react-icons'
 import {
+  type IconType,
   LuBookOpen,
   LuCloud,
   LuDatabase,
@@ -20,7 +20,7 @@ import {
   LuShieldCheck,
   LuSlidersHorizontal,
   LuSparkles,
-} from 'react-icons/lu'
+} from './icons'
 
 export type PageId =
   | 'home'

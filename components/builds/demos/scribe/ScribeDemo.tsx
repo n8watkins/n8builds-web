@@ -18,7 +18,7 @@
  */
 import Image from 'next/image'
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { LuEraser, LuMic, LuMinus, LuSearch, LuSquare, LuTriangleAlert, LuX } from 'react-icons/lu'
+import { LuEraser, LuMic, LuMinus, LuSearch, LuSquare, LuTriangleAlert, LuX } from './icons'
 import { NAV, PAGES, pageInfo, type PageId } from './data'
 import { ElsewherePage, PAGE_VIEWS } from './pages'
 import { Pill } from './Pill'

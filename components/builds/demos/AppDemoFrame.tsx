@@ -6,6 +6,7 @@ import { FiMaximize2, FiPlay, FiRotateCcw, FiX } from 'react-icons/fi'
 import { DEMOS } from './registry'
 import type { DemoProps } from './types'
 import { useDemoScene } from './scene'
+import styles from './AppDemoFrame.module.css'
 
 /**
  * The frame a build's live demo runs in, on its build page (owner, 2026-12-10:
@@ -188,12 +189,12 @@ export default function AppDemoFrame({
       {/* A window to watch uses a phone's whole width (the page's 1.25rem side padding back). */}
       <div
         ref={boxRef}
-        className={`relative mx-auto w-full ${watch ? 'max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none!' : ''}`}
+        className={`relative mx-auto w-full ${watch ? styles.bleed : ''}`}
         style={{ maxWidth: width, aspectRatio: `${width} / ${height}` }}
       >
       {/* Opened larger, this layer covers the screen; the box above keeps its place in the page. */}
       <div
-        className={open ? 'fixed inset-0 z-[100] bg-[#060a16]' : 'absolute inset-0'}
+        className={open ? styles.larger : 'absolute inset-0'}
         role={open ? 'dialog' : undefined}
         aria-modal={open ? true : undefined}
         aria-label={open ? `The ${name} demo, larger` : undefined}
@@ -241,7 +242,7 @@ export default function AppDemoFrame({
             type="button"
             onClick={() => play(watch.scene)}
             disabled={!ready}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 px-5 text-[0.95rem] font-semibold text-white shadow-lg shadow-cyan-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-60"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 px-5 text-[0.95rem] font-semibold text-white ${styles.playShadow} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-60`}
           >
             <FiPlay aria-hidden className="h-4 w-4" />
             {watch.label}

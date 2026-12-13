@@ -27,6 +27,7 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import ProductStage from '@/components/builds/ProductStage'
 import AppDemoFrame from '@/components/builds/demos/AppDemoFrame'
+import demoStyles from '@/components/builds/demos/AppDemoFrame.module.css'
 import { DemoSceneProvider } from '@/components/builds/demos/scene'
 import FeatureScenes from '@/components/builds/FeatureScenes'
 import BuildSidebar, { BuildFactsPanel, type BuildFacts, type PagePart } from '@/components/builds/BuildSidebar'
@@ -139,7 +140,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
             <DemoSceneProvider>
             <div
-              className={`mt-6 md:mt-8 ${split ? `lg:grid ${wideDemo ? 'lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]' : 'lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'} lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
+              className={`mt-6 md:mt-8 ${split ? `lg:grid ${wideDemo ? demoStyles.wideStage : 'lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'} lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
             {/* Beside a tall live demo the text starts level with the demo's label, not centered on it.

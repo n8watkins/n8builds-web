@@ -204,9 +204,9 @@
 .sd .archive-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .sd .archive-head h2 { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--s-text); }
 .sd .archive-head .count { margin-left: auto; color: var(--s-text-muted); font-size: 12px; white-space: nowrap; }
-.sd .select-all { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; color: var(--s-accent-bright); background: var(--s-accent-glow); border: 1px solid var(--s-accent-soft); border-radius: 6px; font-size: 11px; font-weight: 700; }
-.sd .select-all:hover:not(:disabled) { background: var(--s-accent-soft); }
-.sd .select-all:disabled { opacity: 0.45; }
+.sd .pick-all { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; color: var(--s-accent-bright); background: var(--s-accent-glow); border: 1px solid var(--s-accent-soft); border-radius: 6px; font-size: 11px; font-weight: 700; }
+.sd .pick-all:hover:not(:disabled) { background: var(--s-accent-soft); }
+.sd .pick-all:disabled { opacity: 0.45; }
 .sd .rows { display: grid; gap: 6px; align-content: start; }
 .sd .hrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 9px; border: 1px solid rgba(148, 163, 184, 0.13); border-radius: 6px; background: rgba(var(--s-surface-rgb), 0.32); }
 .sd .hrow.sel { border-color: var(--s-accent-soft); background: var(--s-accent-glow); }

@@ -6,7 +6,7 @@
  * confirm dialog, a copy).
  */
 import type { Dispatch, ReactNode } from 'react'
-import type { IconType } from 'react-icons'
+import type { IconType } from './icons'
 import type { Action, DemoState } from './state'
 
 export interface Ui {

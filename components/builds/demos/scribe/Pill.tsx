@@ -8,7 +8,7 @@
  * microphone is used.
  */
 import type { CSSProperties } from 'react'
-import { LuCheck } from 'react-icons/lu'
+import { LuCheck } from './icons'
 import { liveWords, type Dictation, type PillColors } from './state'
 import { SCRIPTS } from './data'
 

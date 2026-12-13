@@ -40,7 +40,7 @@ import {
   LuTrash2,
   LuType,
   LuX,
-} from 'react-icons/lu'
+} from './icons'
 import {
   CUSTOM_WORDS_LIMIT,
   HOTKEYS,
@@ -322,7 +322,7 @@ export function HistoryPage({ s, dispatch, ui }: PageProps) {
       </section>
       <section className="card panel archive" aria-label={tab === 'notes' ? 'Notes' : 'Transcript archive'}>
         <div className="archive-head">
-          <button type="button" className="select-all" disabled={shown.length === 0} onClick={() => setPicked(allPicked ? [] : shown.map((e) => e.id))}>
+          <button type="button" className="pick-all" disabled={shown.length === 0} onClick={() => setPicked(allPicked ? [] : shown.map((e) => e.id))}>
             <LuListChecks size={13} aria-hidden />
             {allPicked ? 'Select none' : 'Select all'}
           </button>
