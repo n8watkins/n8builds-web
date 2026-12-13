@@ -5,8 +5,8 @@ import { pageMetadata } from '@/lib/seo'
 export const metadata = pageMetadata({
   title: 'My Loadout | n8builds',
   description:
-    'My dev setup (Windows 11, WSL2, Claude Code and Codex), the desktop apps and dev tools I built, the tools I use, then the rig and desk.',
-  shareDescription: 'My dev setup, and the apps and tools I built and use.',
+    'How I work with AI, the stacks I build with, the desktop apps and dev tools I built, then my dev setup (Windows 11, WSL2, Claude Code and Codex), the tools I use, and the rig and desk.',
+  shareDescription: 'The AI I work with, the apps and tools I built, and my dev setup.',
   path: '/loadout',
 })
 

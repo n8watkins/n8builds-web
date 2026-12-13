@@ -22,15 +22,16 @@ import BuildStacks from '@/components/sections/BuildStacks'
 // assistive tech by its wrapper or its own aria-hidden.
 
 /**
- * The Loadout (/loadout): the tools I use and what each one is for. It
- * leads with how I work with AI (decide, build, fix: the tool and model for
- * each step), after my dev setup, then the AI inside the apps I build (it is
- * about AI too, the owner's call, 2026-11-02) and the stacks I build with
- * (how I build, back the same day), then the tools I built and
- * use (Scribe, out of the homepage Lab, then the small CLIs, 2026-11-01;
- * before the ones I use), the tools I use (honorable mentions included,
+ * The Loadout (/loadout): the tools I use and what each one is for, in the
+ * owner's order (2026-12-13: AI kit, tech stack, what I've built, then the
+ * dev setup as the round-off). It leads with how I work with AI (decide,
+ * build, fix: the tool and model for each step), then the AI inside the apps
+ * I build (it is about AI too, the owner's call, 2026-11-02) and the stacks I
+ * build with (how I build, back the same day), then the tools I built and
+ * use (Scribe, out of the homepage Lab, then the small CLIs, 2026-11-01),
+ * then my dev setup, the tools I use with it (honorable mentions included,
  * 2026-11-02), and the gear in one section
- * (rig, desk, stream kit). The people I follow moved to the homepage
+ * (rig, desk). The people I follow moved to the homepage
  * (2026-11-01). A server component: its
  * interactive parts (the scroll reveals) are client islands.
  */
@@ -196,7 +197,7 @@ const Loadout = () => {
             <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-6xl lg:text-7xl">My Loadout</h1>
           </div>
           <p className="mt-5 max-w-[600px] text-balance text-lg text-[#9cadc5] sm:text-xl">
-            My dev setup, the AI I work with, the apps and tools I built and use, and the gear it all runs on.
+            The AI I work with, the stacks I build with, the apps and tools I built, and the setup and gear it all runs on.
           </p>
           {/* Each pill carries its part's icon, in its colour, as the part's heading and the rail do. */}
           <nav aria-label="Loadout sections" className="mt-7 flex max-w-[760px] flex-wrap justify-center gap-2">
@@ -215,17 +216,11 @@ const Loadout = () => {
         </FadeIn>
       </div>
 
-      {/* My dev setup first: the machine and everything on it, at a glance.
-           Just under the header, so it fades in with it (no scroll reveal). */}
-      <Part id="dev-setup">
-        <FadeIn delay={0.1}>
-          <DevSetup />
-        </FadeIn>
-      </Part>
-
-      {/* How I work with AI: a sequence, so the steps are numbered and joined by arrows. */}
+      {/* How I work with AI first (owner, 2026-12-13: "start with the ai kit"): a sequence,
+           so the steps are numbered and joined by arrows. Just under the header, so it
+           fades in with it (no scroll reveal). */}
       <Part id="workflow">
-        <Reveal>
+        <FadeIn delay={0.1}>
           <section aria-labelledby="workflow-title">
             <SectionHead id="workflow-title" part="workflow" path="~/loadout/workflow" title="How I work with AI">
               One tool for each part of the job. A piece of work goes through them in this order.
@@ -257,7 +252,7 @@ const Loadout = () => {
               </ul>
             </div>
           </section>
-        </Reveal>
+        </FadeIn>
       </Part>
 
       {/* The AI inside the apps I build: about AI too, so right after How I work with AI. */}
@@ -334,6 +329,14 @@ const Loadout = () => {
             />
           </Reveal>
         </section>
+      </Part>
+
+      {/* My dev setup, as the round-off with what it runs on after it (owner, 2026-12-13:
+           "then the dev setup as a kinda round off"): the machine and everything on it,
+           at a glance. No scroll reveal: its tiles hold below the window and rise in
+           as they scroll into view on their own (SetupTilesMotion). */}
+      <Part id="dev-setup">
+        <DevSetup />
       </Part>
 
       {/* The tools I use and recommend (their makers link to People I follow, on the homepage) */}

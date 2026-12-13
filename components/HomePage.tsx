@@ -81,12 +81,15 @@ export default async function HomePage({
   posts,
   labSlim = false,
   extensionsSlim = false,
+  setupPicker = false,
 }: {
   posts: Post[]
   /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */
   labSlim?: boolean
   /** The preview's slimmer Chrome extensions on a phone (owner, 2026-12-13): compact cards; desktop unchanged. */
   extensionsSlim?: boolean
+  /** The preview's interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
+  setupPicker?: boolean
 }) {
   return (
     <>
@@ -211,11 +214,11 @@ export default async function HomePage({
           </SectionErrorBoundary>
         </Band>
 
-        {/* Homepage stack, the homepage's Loadout: AI marquee + Turso TL;DR, the
-             tools I built and use, and the dev setup teaser -> /loadout. */}
+        {/* Homepage stack, the homepage's Loadout (owner's order, 2026-12-13): the AI kit,
+             the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack />
+            <HomeStack setupPicker={setupPicker} />
           </SectionErrorBoundary>
         </Band>
 
