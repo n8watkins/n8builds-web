@@ -134,9 +134,10 @@ export interface Build {
    * of a still (owner, 2026-12-10: "a demo version ... that obviously doesn't
    * work but has dummy data"). `id` names it in
    * components/builds/demos/registry.ts; `width` and `height` are its real
-   * size; `still` is a picture of it at that size, shown until it is ready.
+   * size; `still` is a picture of it at that size, shown until it is ready;
+   * `narrow` is an upright size for phones, for a demo of a whole window.
    */
-  demo?: { id: string; width: number; height: number; still: { src: string; alt: string } }
+  demo?: { id: string; width: number; height: number; still: { src: string; alt: string }; narrow?: { width: number; height: number } }
   /** People and projects the build stands on, credited with links on its page. */
   credits?: { name: string; href: string; note: string }[]
   /** Attribution badges its license asks for, shown as a "Built with" row (components/builds/BuiltWith.tsx). */

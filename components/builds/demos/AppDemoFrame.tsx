@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useCallback, useEffect, useId, useRef, useState, type ComponentType } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from 'react'
 import { FiRotateCcw } from 'react-icons/fi'
 import { DEMOS } from './registry'
 import type { DemoProps } from './types'
@@ -25,6 +25,7 @@ export default function AppDemoFrame({
   width,
   height,
   still,
+  narrow,
   className = '',
 }: {
   /** The demo's key in the registry (components/builds/demos/registry.ts). */
@@ -36,6 +37,12 @@ export default function AppDemoFrame({
   height: number
   /** A picture of the app at the same size, shown until the demo is ready. */
   still: { src: string; alt: string }
+  /**
+   * An upright size for a phone (narrower than 640px), for a demo too wide to
+   * read scaled down there (a whole window): the demo lays itself out for the
+   * size it is given.
+   */
+  narrow?: { width: number; height: number }
   className?: string
 }) {
   const uid = useId().replace(/:/g, '')
@@ -50,16 +57,28 @@ export default function AppDemoFrame({
   const { scene, clear } = useDemoScene()
   const frameRef = useRef<HTMLDivElement>(null)
 
+  // On a phone the demo takes its upright size, if it has one. The box gets its
+  // shape from CSS (max-sm, the same 640px), so it is right before this runs.
+  const phone = useSyncExternalStore(onPhoneChange, isPhone, () => false)
+  const w = narrow && phone ? narrow.width : width
+  const h = narrow && phone ? narrow.height : height
+  const shape = {
+    '--demo-w': `${width}px`,
+    '--demo-ratio': `${width} / ${height}`,
+    '--demo-nw': `${(narrow ?? { width }).width}px`,
+    '--demo-nratio': narrow ? `${narrow.width} / ${narrow.height}` : `${width} / ${height}`,
+  } as CSSProperties
+
   // Scale to the box: the box keeps the demo's proportions, so only its width matters.
   useEffect(() => {
     const box = boxRef.current
     if (!box) return
-    const fit = () => setScale(Math.min(1, box.clientWidth / width))
+    const fit = () => setScale(Math.min(1, box.clientWidth / w))
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(box)
     return () => ro.disconnect()
-  }, [width])
+  }, [w])
 
   // Load the demo as it nears the screen, and know when it is on screen.
   useEffect(() => {
@@ -118,7 +137,7 @@ export default function AppDemoFrame({
       >
         Skip the {name} demo
       </a>
-      <div className="mx-auto flex w-full items-center justify-between gap-3 pb-2.5" style={{ maxWidth: width }}>
+      <div className="mx-auto flex w-full max-w-(--demo-w) items-center justify-between gap-3 pb-2.5 max-sm:max-w-(--demo-nw)" style={shape}>
         <p className="flex min-w-0 items-center gap-2 text-sm text-slate-300">
           <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
           <span className="truncate">
@@ -142,16 +161,16 @@ export default function AppDemoFrame({
       </div>
       <div
         ref={boxRef}
-        className="relative mx-auto w-full"
-        style={{ maxWidth: width, aspectRatio: `${width} / ${height}` }}
+        className="relative mx-auto aspect-(--demo-ratio) w-full max-w-(--demo-w) max-sm:aspect-(--demo-nratio) max-sm:max-w-(--demo-nw)"
+        style={shape}
       >
         {!ready && (
-          <Image src={still.src} alt={still.alt} fill priority sizes={`${width}px`} className="rounded-[14px] object-contain" />
+          <Image src={still.src} alt={still.alt} fill priority sizes={`${w}px`} className="rounded-[14px] object-contain" />
         )}
         {Demo && (
           <div
             className="absolute top-0 left-0 origin-top-left"
-            style={{ width, height, transform: `scale(${scale})`, visibility: ready ? 'visible' : 'hidden' }}
+            style={{ width: w, height: h, transform: `scale(${scale})`, visibility: ready ? 'visible' : 'hidden' }}
             role="region"
             aria-label={`${name} demo on sample data`}
           >
@@ -170,4 +189,13 @@ export default function AppDemoFrame({
       </p>
     </div>
   )
+}
+
+// Tailwind's `max-sm` (under 40rem), which shapes the box before any script runs.
+const PHONE = '(width < 40rem)'
+const isPhone = () => matchMedia(PHONE).matches
+function onPhoneChange(change: () => void) {
+  const m = matchMedia(PHONE)
+  m.addEventListener('change', change)
+  return () => m.removeEventListener('change', change)
 }
