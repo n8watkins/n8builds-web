@@ -79,14 +79,16 @@ export type LoadoutPart = RailPart & { accent: string }
  * where its gutter is too narrow for the full one (1440-1535px); the link's
  * accessible name stays whole.
  */
+// In the owner's order (2026-12-13): the AI kit (How I work, Inside my apps), the tech stack, what I've built,
+// then the dev setup as the round-off, with the tools I use in it and the gear it runs on after it.
 export const loadoutParts: readonly LoadoutPart[] = [
-  { id: 'dev-setup', label: 'Dev setup', icon: LuSquareTerminal, accent: '34 211 238' },
   { id: 'workflow', label: 'How I work', icon: LuWorkflow, accent: '251 146 60' },
   { id: 'in-apps', label: 'Inside my apps', icon: LuBot, accent: '96 165 250' },
   { id: 'stacks', label: 'Stacks I build with', short: 'Stacks', icon: LuLayers, accent: '52 211 153' },
   // Headed "Apps and tools I've built" since 2026-12-02 (owner: Scribe is a desktop app, not just a tool); the pill and
   // the rail say "What I've built", which fits the rail's gutter at 1536px as "Tools I've built" did. The id stays, for old links.
   { id: 'tools-i-built', label: "What I've built", short: 'My builds', icon: HammerIcon, accent: '251 191 36' },
+  { id: 'dev-setup', label: 'Dev setup', icon: LuSquareTerminal, accent: '34 211 238' },
   { id: 'tools-i-use', label: 'Tools I use', icon: LuWrench, accent: '129 140 248' },
   { id: 'gear', label: 'The gear', icon: LuHeadphones, accent: '244 114 182' },
 ]

@@ -52,11 +52,12 @@ const sections = (counts: SidebarCounts): Part[] => [
     id: 'loadout-band',
     label: 'Loadout',
     icon: <LuBackpack className={icon} aria-hidden />,
+    // The page's order (owner, 2026-12-13): the AI kit first, the dev setup as the round-off.
     parts: [
-      { id: 'my-setup', label: 'Dev setup', icon: <LuSquareTerminal className={partIcon} aria-hidden /> },
       { id: 'ai-kit', label: 'AI kit', icon: <LuSparkles className={partIcon} aria-hidden /> },
       { id: 'default-stack', label: 'Tech stacks', icon: <LuServer className={partIcon} aria-hidden /> },
       { id: 'tools-i-built', label: "What I've built", icon: <HammerIcon className={partIcon} /> },
+      { id: 'my-setup', label: 'Dev setup', icon: <LuSquareTerminal className={partIcon} aria-hidden /> },
     ],
   },
   { id: 'contact', label: 'Contact', icon: <LuMail className={icon} aria-hidden /> },

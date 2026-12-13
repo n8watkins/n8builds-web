@@ -411,6 +411,9 @@ test('each row has one primary action, then Full story, then Star | GitHub, and 
   for (const title of ROWS) {
     const row = await rowOf(page, title)
     const [primary, story, repo] = controls(row, title)
+    // Scribe's row is served as Windows and reorders once the page's script has read the
+    // visitor's system: wait for that, or a slow phone browser is read in the served order.
+    if (title === 'Scribe') await expect(row.locator('[data-scribe-platform]')).toHaveAttribute('data-scribe-platform', isMobile ? 'other' : 'windows')
     await primary.scrollIntoViewIfNeeded()
     // Exactly these links: the primary, Full story, and the repo twice (Star and GitHub).
     // On a phone Scribe's Full story leads, its Windows download second (ScribeActions, 2026-11-09).

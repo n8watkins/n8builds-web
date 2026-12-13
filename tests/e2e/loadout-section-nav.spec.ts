@@ -5,19 +5,20 @@ import { contentLeft, expectCleanJump, labelLines, railShape, placeIcon } from '
  * The Loadout's floating side nav (components/sections/LoadoutSectionNav.tsx,
  * on components/ui/SectionRail.tsx, the same rail as the Lab's): a
  * desktop-only rail in the left gutter that marks the part of /loadout on
- * screen and jumps to it. It appears once Dev setup's heading reaches the
+ * screen and jumps to it. It appears once the first part's heading reaches the
  * middle of the window (after the header and its pills), then holds there to
  * the page's foot. On phones and tablets the header pills do the job.
  */
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
+// The owner's order (2026-12-13): the AI kit first, the dev setup as the round-off.
 const PARTS = [
-  { id: 'dev-setup', label: 'Dev setup' },
   { id: 'workflow', label: 'How I work' },
   { id: 'in-apps', label: 'Inside my apps' },
   { id: 'stacks', label: 'Stacks I build with' },
   { id: 'tools-i-built', label: "What I've built" },
+  { id: 'dev-setup', label: 'Dev setup' },
   { id: 'tools-i-use', label: 'Tools I use' },
   { id: 'gear', label: 'The gear' },
 ] as const
@@ -101,7 +102,7 @@ test.describe('at 1440px', () => {
     const current = rail(page).locator('[aria-current]')
     await placeIcon(page, 'tools-i-use', 12)
     await expect(rail(page)).toBeVisible(SHOW)
-    await expect(current).toHaveAccessibleName("What I've built")
+    await expect(current).toHaveAccessibleName('Dev setup')
     await placeIcon(page, 'tools-i-use', -12)
     await expect(current).toHaveAccessibleName('Tools I use')
   })
@@ -115,7 +116,7 @@ test.describe('at 1440px', () => {
     await expect(nav).toBeVisible(SHOW)
     // Inside my apps is short, so the part after it passes the middle as soon
     // as it lands: the part jumped to must still be the one marked.
-    for (const part of [PARTS[5], PARTS[6], PARTS[5], PARTS[2], PARTS[0]]) {
+    for (const part of [PARTS[5], PARTS[6], PARTS[5], PARTS[1], PARTS[0]]) {
       await nav.getByRole('link', { name: part.label, exact: true }).click()
       await expect(page).toHaveURL(new RegExp(`#${part.id}$`))
       // Lands at the page's scroll-padding-top (80px), clear of the 68px navbar, like the Lab's parts.
@@ -217,8 +218,8 @@ test.describe('with motion', () => {
     await place(page, 'gear')
     const nav = rail(page)
     await expect(nav).toBeVisible(SHOW)
-    // Up past every part between the gear and the dev setup.
-    await expectCleanJump(page, nav, 'Dev setup', 'dev-setup', { selector: '#main-content', top: 0 })
+    // Up past every part between the gear and the first one.
+    await expectCleanJump(page, nav, 'How I work', 'workflow', { selector: '#main-content', top: 0 })
   })
 })
 

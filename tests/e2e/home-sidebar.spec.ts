@@ -56,6 +56,37 @@ test.describe('on a wide desktop', () => {
     await expect(sidebar(page).locator('a[href="#loadout-band"]')).toHaveAttribute('aria-current', 'location')
     await expect(sidebar(page).locator('a[href="#my-setup"]')).toBeVisible()
   })
+
+  test("the Loadout's parts, in the page's new order, each lit in turn with the wire through its chip's center", async ({ page }) => {
+    await openHome(page)
+    // The owner's order (2026-12-13): the AI kit first, the dev setup as the round-off.
+    const parts = ['ai-kit', 'default-stack', 'tools-i-built', 'my-setup']
+    const nav = sidebar(page)
+    expect(await nav.locator('a[href="#loadout-band"] + div a').evaluateAll((els) => els.map((el) => el.getAttribute('href')))).toEqual(parts.map((id) => `#${id}`))
+    for (const id of parts) {
+      // The part's top just under the navbar: it is the current one.
+      await page.evaluate((id) => window.scrollTo({ top: document.getElementById(id)!.getBoundingClientRect().top + window.scrollY - 100, behavior: 'instant' }), id)
+      const link = nav.locator(`a[href="#${id}"]`)
+      await expect(link, id).toHaveAttribute('aria-current', 'location')
+      await expect(nav.locator('a[aria-current="location"]')).toHaveCount(2)
+      // The parts' own wire, its fill and the light at the fill's end, against the lit chip.
+      const at = await link.evaluate((a) => {
+        const list = a.closest('ul')!
+        const wire = list.querySelector(':scope > span > span:nth-child(3)')!
+        const light = wire.children[1]
+        const chip = a.querySelector(':scope > span:first-child > span')!
+        const mid = (el: Element) => {
+          const r = el.getBoundingClientRect()
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+        }
+        return { wire: mid(wire).x, light: mid(light), chip: mid(chip), fill: wire.children[0].getBoundingClientRect().bottom }
+      })
+      expect(Math.abs(at.wire - at.chip.x), `${id}: the wire runs through the chip`).toBeLessThanOrEqual(1)
+      expect(Math.abs(at.light.x - at.chip.x), `${id}: the light sits on the wire`).toBeLessThanOrEqual(1)
+      expect(Math.abs(at.light.y - at.chip.y), `${id}: the light sits at the chip's center`).toBeLessThanOrEqual(1)
+      expect(Math.abs(at.fill - at.chip.y), `${id}: the fill ends at the chip's center`).toBeLessThanOrEqual(1)
+    }
+  })
 })
 
 test.describe('on a phone', () => {
