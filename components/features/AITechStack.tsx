@@ -1,16 +1,25 @@
 import type { CSSProperties } from 'react'
+import Image from 'next/image'
+import { isInlineSvgIcon, stackIconSrc } from '@/lib/stackIcons'
 import Marquee from '@/components/magicui/marquee'
 import StackTile from '@/components/ui/StackTile'
 import DinoEasterEgg from '@/components/features/dino/DinoEasterEgg'
 import { ai_agents, ai_tools, dev_stack, rowDuration, stackLinkHref, type AIStackItem } from '@/data/stack'
 
 // A tile, its project link resolved for this site: builds open their page here,
-// the portfolio's projects (NetTrailers) theirs on portfolio.n8builds.dev.
+// the portfolio's projects (NetTrailers) theirs on portfolio.n8builds.dev. Its
+// mark is a file, loaded lazily (lib/stackIcons.ts), sized like the inline one.
 const tile = (tech: AIStackItem) => (
   <StackTile
     key={tech.name}
     name={tech.name}
-    icon={tech.icon}
+    icon={
+      isInlineSvgIcon(tech.icon) ? (
+        <Image src={stackIconSrc(tech.name)} alt="" width={28} height={28} unoptimized className="h-7 w-7" />
+      ) : (
+        tech.icon
+      )
+    }
     description={tech.description}
     link={tech.link && { text: tech.link.text, ...stackLinkHref(tech.link, 'n8builds') }}
   />
@@ -27,11 +36,12 @@ const tile = (tech: AIStackItem) => (
  * Under reduced motion (no dino, the tiles wrap into a grid) they keep the
  * tighter default spacing.
  *
- * A server component: the tiles' brand icons render into the page's HTML and
- * never ship as JavaScript. As a client component it sent all 60 icons' path
- * data as a 30 KB script on every homepage load, which pushed the phone LCP
- * past its Lighthouse budget (2026-11-09). Marquee and StackTile stay client
- * components and take the tiles as children.
+ * A server component: the tiles' brand icons never ship as JavaScript. As a
+ * client component it sent all 60 icons' path data as a 30 KB script on every
+ * homepage load, which pushed the phone LCP past its Lighthouse budget
+ * (2026-11-09). Since 2026-12-13 they are not inline SVG in the HTML either,
+ * but lazily loaded files (lib/stackIcons.ts). Marquee and StackTile stay
+ * client components and take the tiles as children.
  */
 export function AITechStack({ dino = false }: { dino?: boolean }) {
   return (
