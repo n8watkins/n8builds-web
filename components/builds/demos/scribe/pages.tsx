@@ -205,7 +205,8 @@ function Highlight({ text, q }: { text: string; q: string }) {
 }
 
 export function HistoryPage({ s, dispatch, ui }: PageProps) {
-  const [tab, setTab] = useState<'dictations' | 'notes'>('dictations')
+  const tab = s.historyTab
+  const setTab = (t: typeof tab) => dispatch({ type: 'historyTab', tab: t })
   const [q, setQ] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')

@@ -21,7 +21,7 @@ import { LuEraser, LuMenu, LuMic, LuMinus, LuSearch, LuSquare, LuTriangleAlert, 
 import { NAV, PAGES, pageInfo, type PageId } from './data'
 import { ElsewherePage, PAGE_VIEWS } from './pages'
 import { Pill } from './Pill'
-import { initialState, reducer } from './state'
+import { SCENES, initialState, reducer, type SceneId } from './state'
 import { paletteOf, themeVars } from './theme'
 import type { Ui } from './ui'
 import type { DemoProps } from '../types'
@@ -53,7 +53,7 @@ interface Ask {
   onYes: () => void
 }
 
-export default function ScribeDemo({ active, onReady }: DemoProps) {
+export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
   const [s, dispatch] = useReducer(reducer, undefined, initialState)
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -72,6 +72,18 @@ export default function ScribeDemo({ active, onReady }: DemoProps) {
   const [searching, setSearching] = useState(false)
 
   useEffect(() => onReady?.(), [onReady])
+
+  // A scene the page's feature list asks for (components/builds/demos/scene.tsx). It puts the demo
+  // in that state without taking the focus (the visitor is pointing at the list, not the window),
+  // and a scene seen already is not replayed.
+  const sceneSeen = useRef(0)
+  useEffect(() => {
+    if (!scene || scene.n === sceneSeen.current) return
+    sceneSeen.current = scene.n
+    if (!SCENES.includes(scene.id as SceneId)) return
+    dispatch({ type: 'scene', scene: scene.id as SceneId })
+    mainRef.current?.scrollTo({ top: 0 })
+  }, [scene])
 
   // Under 560px the sidebar is a drawer.
   const [narrow, setNarrow] = useState(false)

@@ -50,6 +50,8 @@ export interface PillColors {
 
 export interface DemoState {
   page: PageId
+  /** History's open tab. */
+  historyTab: 'dictations' | 'notes'
   history: Entry[]
   /** Home's Clear empties the Last transcript card until the next dictation. */
   lastCleared: boolean
@@ -86,6 +88,7 @@ const idle = (): Dictation => ({ phase: 'idle', t: 0, script: 0, heard: 0, lengt
 
 export const initialState = (): DemoState => ({
   page: 'home',
+  historyTab: 'dictations',
   history: SAMPLE_HISTORY.map((e) => ({ ...e })),
   lastCleared: false,
   replacements: SAMPLE_REPLACEMENTS.map((r) => ({ ...r })),
@@ -106,8 +109,14 @@ export const initialState = (): DemoState => ({
   seq: 0,
 })
 
+/** The states the build page's feature list can ask for (`scene` on each of Scribe's features in data/builds.tsx). */
+export const SCENES = ['home', 'dictate', 'live', 'models', 'history', 'notes', 'themes'] as const
+export type SceneId = (typeof SCENES)[number]
+
 export type Action =
   | { type: 'page'; page: PageId }
+  | { type: 'historyTab'; tab: DemoState['historyTab'] }
+  | { type: 'scene'; scene: SceneId }
   | { type: 'start' }
   | { type: 'stop' }
   | { type: 'discard' }
@@ -228,6 +237,10 @@ export function reducer(s: DemoState, a: Action): DemoState {
   switch (a.type) {
     case 'page':
       return { ...s, page: a.page }
+    case 'historyTab':
+      return { ...s, historyTab: a.tab }
+    case 'scene':
+      return sceneState(a.scene)
     case 'start': {
       // One at a time: Start is a Stop while a dictation runs, and waits while one finishes.
       if (s.dictation.phase === 'recording' || s.dictation.phase === 'transcribing') return s
@@ -291,5 +304,31 @@ export function reducer(s: DemoState, a: Action): DemoState {
       return { ...s, gpu: a.on }
     case 'keepLoaded':
       return { ...s, keepLoaded: a.on }
+  }
+}
+
+/**
+ * The state for a scene, built from the starting state, not from wherever the
+ * visitor had taken the demo, so a scene always looks the same (as Pulse's do).
+ */
+export function sceneState(scene: SceneId): DemoState {
+  const s = initialState()
+  switch (scene) {
+    case 'home':
+      return s
+    case 'dictate':
+      // A dictation from its start: the pill, the words, then the text lands.
+      return reducer(s, { type: 'start' })
+    case 'live':
+      // Mid-sentence, the words so far in the pill and on Home.
+      return advance(reducer(s, { type: 'start' }), SCRIPTS[0].phrases[2].at)
+    case 'models':
+      return { ...s, page: 'models' }
+    case 'history':
+      return { ...s, page: 'history' }
+    case 'notes':
+      return { ...s, page: 'history', historyTab: 'notes' }
+    case 'themes':
+      return { ...s, page: 'appearance', theme: 'emerald' }
   }
 }

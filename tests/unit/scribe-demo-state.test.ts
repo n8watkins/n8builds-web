@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { builds } from '@/data/builds'
 import { DEMOS } from '@/components/builds/demos/registry'
 import { MODELS, SAMPLE_HISTORY, SCRIPTS, TIMING, applyReplacements, scriptEnd } from '@/components/builds/demos/scribe/data'
-import { dictations, initialState, lastEntry, liveWords, notes, reducer, stats, type Action, type DemoState } from '@/components/builds/demos/scribe/state'
+import { SCENES, dictations, initialState, lastEntry, liveWords, notes, reducer, stats, type Action, type DemoState } from '@/components/builds/demos/scribe/state'
 import { PRESETS, customPalette, luminance, paletteOf, themeVars } from '@/components/builds/demos/scribe/theme'
 
 /** The Scribe demo's state (components/builds/demos/scribe/state.ts), as the app behaves. */
@@ -101,6 +101,23 @@ describe('the Scribe demo', () => {
     const light = customPalette({ background: '#f5f5f4', surface: '#ffffff', accent: '#0e7490', text: '#1c1917', textMuted: '#57534e' })
     expect(luminance(light.bg)).toBeGreaterThan(0.5)
     expect(run({ type: 'theme', theme: 'custom' }, { type: 'custom', patch: { accent: '#ff0066' } }).custom.accent).toBe('#ff0066')
+  })
+
+  it("plays each feature's scene from the starting state, the same every time", () => {
+    const busy = run({ type: 'theme', theme: 'violet' }, { type: 'clearAll', notes: false }, { type: 'page', page: 'words' })
+    expect(reducer(busy, { type: 'scene', scene: 'history' })).toEqual({ ...initialState(), page: 'history' })
+    expect(reducer(busy, { type: 'scene', scene: 'notes' }).historyTab).toBe('notes')
+    expect(reducer(busy, { type: 'scene', scene: 'themes' })).toMatchObject({ page: 'appearance', theme: 'emerald' })
+    expect(reducer(busy, { type: 'scene', scene: 'dictate' }).dictation.phase).toBe('recording')
+    const live = reducer(busy, { type: 'scene', scene: 'live' })
+    expect(live.dictation.heard).toBe(3)
+    expect(reducer(busy, { type: 'scene', scene: 'home' })).toEqual(initialState())
+    // Every scene a Scribe feature names is one the demo knows.
+    const scribe = builds.find((b) => b.slug === 'scribe')!
+    for (const h of scribe.highlights ?? []) {
+      expect(SCENES, h.title).toContain(h.scene)
+      if (h.leave) expect(SCENES).toContain(h.leave)
+    }
   })
 
   it('is on the Scribe build page, registered, with a still that exists', () => {

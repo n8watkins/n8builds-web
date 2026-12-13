@@ -317,12 +317,13 @@ export const builds: Build[] = [
     mine: true,
     tags: ['Tauri', 'Rust', 'Whisper'],
     highlights: [
-      { icon: 'mic', title: 'Works in any app', detail: 'Hold Ctrl + Win, talk, let go', shot: '/builds/scribe/app-home.webp' },
-      { icon: 'type', title: 'Text as you talk', detail: 'Phrase by phrase' },
-      { icon: 'cpu', title: '11 Whisper models', detail: 'On your graphics card or the CPU', shot: '/builds/scribe/app-models-language.webp' },
-      { icon: 'search', title: 'Searchable history', detail: 'Play back and combine dictations', shot: '/builds/scribe/app-history.webp' },
-      { icon: 'file', title: 'Notes and export', detail: 'GitHub backup, Markdown, CSV or JSON' },
-      { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', shot: '/builds/scribe/app-appearance-emerald.webp' },
+      // Each plays its scene in the live demo beside them (components/builds/demos/scribe/state.ts `sceneState`).
+      { icon: 'mic', title: 'Works in any app', detail: 'Hold Ctrl + Win, talk, let go', scene: 'dictate' },
+      { icon: 'type', title: 'Text as you talk', detail: 'Phrase by phrase', scene: 'live' },
+      { icon: 'cpu', title: '11 Whisper models', detail: 'On your graphics card or the CPU', scene: 'models' },
+      { icon: 'search', title: 'Searchable history', detail: 'Play back and combine dictations', scene: 'history' },
+      { icon: 'file', title: 'Notes and export', detail: 'GitHub backup, Markdown, CSV or JSON', scene: 'notes' },
+      { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', scene: 'themes', leave: 'home' },
     ],
     color: 'from-slate-500/20 to-blue-600/20',
     problem:
