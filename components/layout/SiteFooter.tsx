@@ -44,7 +44,7 @@ const SITEMAP: { heading: string; links: { label: string; href: string; mark?: R
       // Counted, like the navbar's (lib/referrals.ts).
       { label: 'Developer portfolio', href: refHref('portfolio', 'footer') },
       // Counted, like the navbar's (lib/referrals.ts).
-      { label: TECH_FOR_PROS.domain, href: refHref('techforpros', 'footer'), mark: <TechForProsMark className="h-[18px] w-[18px] shadow-none" sizes="18px" /> },
+      { label: TECH_FOR_PROS.domain, href: refHref('techforpros', 'footer'), mark: <TechForProsMark className="h-[18px] w-[18px]" sizes="18px" /> },
       { label: 'Contact form', href: '/#contact' },
       { label: 'contact@n8builds.dev', href: 'mailto:contact@n8builds.dev' },
     ],
