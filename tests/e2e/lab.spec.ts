@@ -339,7 +339,8 @@ test("Scribe's row offers the Windows download to everyone, and leads with its f
     const page = await context.newPage()
     await page.addInitScript(as)
     const row = await rowOf(page, 'Scribe')
-    // The server's HTML says Windows; the row checks the platform once hydrated, so wait for that.
+    // The row is served as Windows and learns the visitor's system once the page's script runs:
+    // wait for that, or a slow browser is read halfway (the platform still Windows, the rest not).
     await expect(row.locator('[data-scribe-platform]')).toHaveAttribute('data-scribe-platform', platform)
     const download = row.getByRole('link', { name, exact: true })
     const story = row.getByRole('link', { name: 'Full story of Scribe', exact: true })
