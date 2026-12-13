@@ -29,15 +29,22 @@ const bringIn = (locator: Locator) =>
     window.scrollTo({ top: box.top + window.scrollY - window.innerHeight / 2 + box.height / 2, behavior: 'instant' })
   })
 
-test('on a desktop the tiles rise in from the first screen and end fully shown, chips too', { tag: '@cross-browser' }, async ({ page }) => {
-  // Tall enough that the first screen holds the machine's full-width tile and the row under it.
+test('on a desktop the tiles rise in as they scroll into view and end fully shown, chips too', { tag: '@cross-browser' }, async ({ page }) => {
+  // Tall enough that one scroll brings in the machine's full-width tile and the row under it.
   await page.setViewportSize({ width: 1440, height: 1200 })
-  // Landing on the dev setup: it rounds the page off since 2026-12-13, below the first screen.
-  await page.goto('/loadout#dev-setup')
+  // The dev setup rounds the page off (owner, 2026-12-13), so it is below the first screen: its
+  // tiles are held once hydrated, and play when a scroll brings them in.
+  await page.goto('/loadout')
   const first = tiles(page).first()
+  await expect(first).toHaveAttribute('data-wait', '', FADE)
+  await page.locator('#setup-tiles').evaluate((el) =>
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'instant' }),
+  )
+  await expect(first).not.toHaveAttribute('data-wait', '', FADE)
   await expect(first).toHaveCSS('animation-name', 'setup-rise')
   await expect(first.locator('.setup-chip').first()).toHaveCSS('animation-name', 'setup-chip-in')
-  // One after another: each tile on the first screen starts a little after the one before it.
+  // One after another: each tile the scroll brought in starts a little after the one before it.
+  await expect(tiles(page).nth(1)).not.toHaveAttribute('data-wait', '', FADE)
   const delays = await tiles(page).evaluateAll((els) => els.slice(0, 2).map((el) => parseFloat(getComputedStyle(el).animationDelay)))
   expect(delays[1]).toBeGreaterThan(delays[0])
   for (const tile of await tiles(page).all()) {
@@ -49,7 +56,7 @@ test('on a desktop the tiles rise in from the first screen and end fully shown, 
 
 test('on a phone a tile below the window waits for the scroll, then plays, without moving the layout', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/loadout#dev-setup')
+  await page.goto('/loadout')
   const last = tiles(page).last()
   // Hydrated: the tiles wholly below the window are held for their entrance.
   await expect(last).toHaveAttribute('data-wait', '', FADE)
@@ -61,8 +68,6 @@ test('on a phone a tile below the window waits for the scroll, then plays, witho
   await expect.poll(() => seenOpacity(last.locator('.setup-chip').last()), FADE).toBe(1)
   // Opacity and transform only: the tile never moved in the layout.
   expect(await last.evaluate((el) => (el as HTMLElement).offsetTop)).toBe(before)
-  // A tile already on screen at load never waited.
-  await expect(tiles(page).first()).not.toHaveAttribute('data-wait')
 })
 
 test('a tile lifts a little on hover and while a chip in it has keyboard focus', { tag: '@cross-browser' }, async ({ page, isMobile }) => {
