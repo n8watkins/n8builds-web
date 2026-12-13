@@ -20,6 +20,9 @@ import ShimmerWhenSeen from '@/components/ShimmerWhenSeen'
 import HomeStack from '@/components/sections/HomeStack'
 import HomeLoadoutNav from '@/components/sections/HomeLoadoutNav'
 import HomePeople from '@/components/sections/HomePeople'
+import HomeSidebar from '@/components/sections/HomeSidebar'
+import { UPCOMING_LISTED } from '@/data/upcoming'
+import { GAMES } from '@/data/games'
 import Footer from '@/components/layout/Footer'
 import type { Post } from '@/lib/sanity'
 
@@ -81,7 +84,7 @@ function Band({
  * contact form, and HomeEffects (analytics and the ambient glows). A phone
  * downloads and hydrates those, not every section's code.
  */
-export default async function HomePage({ posts }: { posts: Post[] }) {
+export default async function HomePage({ posts, sidebar = false }: { posts: Post[]; /** The whole-page sidebar in place of the Lab's and the Loadout's own rails (the preview at /preview/sidebar). */ sidebar?: boolean }) {
   return (
     <>
       <Navbar />
@@ -91,6 +94,7 @@ export default async function HomePage({ posts }: { posts: Post[] }) {
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
         <HomeEffects />
+        {sidebar ? <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} /> : null}
 
         <SectionErrorBoundary sectionName="Hero Section">
           <Hero />
@@ -123,7 +127,7 @@ export default async function HomePage({ posts }: { posts: Post[] }) {
           {/* No line into the Lab (round 5 of 2026-11-08): the build log's wash fades out
                above and the glow behind "The Lab" fades in, so one flows into the other. */}
           {/* Desktop only: a sticky rail in the left gutter marking the Lab part on screen. */}
-          <LabSectionNav />
+          {sidebar ? null : <LabSectionNav />}
           <ShimmerWhenSeen />
           {/* The intro: a faint cyan glow behind the heading, drawn by its own layer that
                fades to nothing well inside its edges and reaches past the intro both
@@ -187,7 +191,7 @@ export default async function HomePage({ posts }: { posts: Post[] }) {
         {/* ===== THE AD: n8games (owner, 2026-11-16: come play the games I've been
              making; switched off or swapped in data/n8games/index.ts). The portfolio
              "Hiring?" ad below it was removed on 2026-12-12. ===== */}
-        <Band>
+        <Band id="games">
           <SectionErrorBoundary sectionName="n8games Ad">
             <div className="py-10">
               <N8gamesAd />
@@ -212,7 +216,7 @@ export default async function HomePage({ posts }: { posts: Post[] }) {
         {/* Homepage stack, the homepage's Loadout: AI marquee + Turso TL;DR, the
              tools I built and use, and the dev setup teaser -> /loadout. Desktop
              only: a sticky rail in the left gutter marks its part on screen. */}
-        <Band id="loadout-band" tone="raised" rail={<HomeLoadoutNav />}>
+        <Band id="loadout-band" tone="raised" rail={sidebar ? undefined : <HomeLoadoutNav />}>
           <SectionErrorBoundary sectionName="My Stack">
             <HomeStack />
           </SectionErrorBoundary>
