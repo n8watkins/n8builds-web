@@ -462,7 +462,8 @@ test.describe('Loadout tools and people', () => {
   test('the header pills jump to every part of the page', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/loadout')
     const pills = page.getByRole('navigation', { name: 'Loadout sections' }).getByRole('link')
-    await expect(pills).toHaveText(['Dev setup', 'How I work', 'Inside my apps', 'Stacks I build with', "What I've built", 'Tools I use', 'The gear'])
+    // The owner's order (2026-12-13): the AI kit first, the dev setup as the round-off.
+    await expect(pills).toHaveText(['How I work', 'Inside my apps', 'Stacks I build with', "What I've built", 'Dev setup', 'Tools I use', 'The gear'])
     const hrefs = await pills.evaluateAll((els) => els.map((el) => el.getAttribute('href')!))
     for (const href of hrefs) await expect(page.locator(href)).toHaveCount(1)
     // In page order: Inside the apps I build right after How I work with AI (2026-11-02).
@@ -726,16 +727,14 @@ test.describe('Loadout tools and people', () => {
       'I let coding agents do most of the typing',
     )
     await expect(built.locator('[data-credit]')).toContainText('Created by Phaedrus Raznikov (opens in a new tab) at Misty Step')
-    // A part of the Loadout (#loadout): after the default stack. The setup teaser leads the band (round 3 of 2026-11-02).
+    // A part of the Loadout (#loadout): after the default stack. The setup teaser rounds the band off (owner, 2026-12-13).
     const loadout = page.locator('#loadout')
     await expect(loadout.locator('#tools-i-built')).toHaveCount(1)
-    const [stack, tools, teaser, kit] = await Promise.all(
-      [loadout.getByRole('heading', { name: 'Cloudflare stack' }), built, loadout.locator('[data-setup-teaser]'), loadout.locator('#ai-kit')].map((el) =>
-        el.boundingBox(),
-      ),
+    const [stack, tools, teaser] = await Promise.all(
+      [loadout.getByRole('heading', { name: 'Cloudflare stack' }), built, loadout.locator('[data-setup-teaser]')].map((el) => el.boundingBox()),
     )
     expect(tools!.y).toBeGreaterThan(stack!.y)
-    expect(teaser!.y + teaser!.height).toBeLessThanOrEqual(kit!.y)
+    expect(tools!.y + tools!.height).toBeLessThanOrEqual(teaser!.y)
     // Scribe's row sits in the Loadout's column, without the Lab's full-bleed wash.
     await expect(built.locator('.lab-row-wash')).toHaveCount(0)
     // After People I follow, and linked from the footer's sitemap with it.

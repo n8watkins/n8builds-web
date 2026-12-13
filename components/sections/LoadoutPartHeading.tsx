@@ -5,16 +5,16 @@ import type { CSSProperties, ReactNode } from 'react'
  * same as its stop on /loadout where it has one (data/loadout.tsx).
  */
 export const HOME_PART_ACCENTS = {
-  setup: '34 211 238',
   aiKit: '167 139 250',
   stacks: '52 211 153',
   tools: '251 191 36',
+  setup: '34 211 238',
 } as const
 
 /**
  * A part's heading in the homepage's Loadout (owner, round 9 of 2026-11-09:
- * Dev setup, AI kit, My tech stacks and Tools I've built "all get the same
- * treatment"): its own icon in a rounded tile in its colour, the title, an
+ * AI kit, My tech stacks, Tools I've built and Dev setup "all get the same
+ * treatment"; in that order since 2026-12-13): its own icon in a rounded tile in its colour, the title, an
  * optional line under it, and an optional action on the right. `accent` is
  * the part's colour as an `r g b` triple, the same one its rail stop and
  * /loadout's part use.

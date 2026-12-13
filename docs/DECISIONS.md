@@ -933,6 +933,18 @@ Where these conflict with an older entry above, these win; the older entries are
   On a phone the GitHub half shows only its mark in the featured cards and detail, so the name keeps its room.
   The slim extension cards now read name and stars, then the blurb, then the still beside Read more: 926px tall at 390 wide, up from 866px.
 
+## The Loadout's order, and a dev setup picker as a preview (owner, 2026-12-13)
+
+- **Owner:** "i also feel like the loadout setup should start with the ai kit. then the tech stack then what ive built and then the dev setup as a kinda round off. and make the dev setup a little more interactive."
+- **The order, live:** the homepage's Loadout runs AI kit, My tech stacks, Apps and tools I've built, then Dev setup, and its parts in the sidebar follow it.
+  `/loadout` runs How I work with AI and Inside the apps I build (its AI kit), Stacks I build with, Apps and tools I've built, then My dev setup, with Tools I use and The gear after it, as the rest of the setup.
+  Its pills and side rail follow `loadoutParts` in `data/loadout.tsx`, so they match.
+- **The dev setup picker, a preview only:** `/preview/sidebar` passes `setupPicker` to the home page, and its Dev setup turns the chips into a picker (`components/sections/DevSetupPicker.tsx`).
+  Pick a piece (the PC, Windows, WSL, the terminal tools, the editors, the agents, the monitor, keyboard, mouse or mic) by a click, a tap or the arrow keys, and a panel under the chips says what it is and what it is for, with a link to read more on `/loadout`.
+  It uses only what `data/loadout.tsx` already says: The gear's lines for the hardware, Tools I use's for herdr, the harnesses' for Claude Code and Codex, and for the rest what the piece sits with in My dev setup.
+  On a phone the chips are one row that scrolls sideways, so the part is no taller than the chips it replaced at 360, 390 and 412 wide.
+  `/` keeps the plain chips.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
