@@ -164,7 +164,12 @@ export default function ScribeDemo({ active, onReady }: DemoProps) {
 
   /* ---------- sidebar search ---------- */
   const q = query.trim().toLowerCase()
-  const hits = q ? PAGES.filter((p) => `${p.label} ${p.keywords ?? ''}`.toLowerCase().includes(q)) : []
+  // A page whose name matches comes before one that only mentions the words.
+  const hits = q
+    ? PAGES.filter((p) => `${p.label} ${p.keywords ?? ''}`.toLowerCase().includes(q)).sort(
+        (a, b) => Number(!a.label.toLowerCase().includes(q)) - Number(!b.label.toLowerCase().includes(q)),
+      )
+    : []
   const choose = (page: PageId) => {
     setQuery('')
     setSearching(false)

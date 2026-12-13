@@ -54,16 +54,14 @@ test.describe('the product stage on a desktop', () => {
     await expect(page.locator('[data-build-picture]').getByRole('button', { name: /^Open screenshot/ })).toBeVisible()
   })
 
-  // Owner, 2026-12-10: "the picture of scribe should preferably be a video". Its Loadout tour, beside the header.
-  test("Scribe's stage is its tour video, with no Try it live and no switch", async ({ page }) => {
+  // Owner, 2026-12-12: "a working web app version ... on the build page". Scribe's live demo
+  // (scribe-demo.spec.ts) takes the place of its tour video, which the home page still plays.
+  test("Scribe's stage is its live demo, in place of the tour, with no link to its parts", async ({ page }) => {
     await page.goto('/builds/scribe')
-    const stage = page.getByTestId('product-stage')
-    const video = stage.locator('[data-tour] video').filter({ visible: true })
-    await expect(video).toHaveCount(1)
-    await expect(video).toHaveAttribute('aria-label', /^A tour of the Scribe app/)
-    await expect(video).toHaveAttribute('preload', 'none')
-    await expect(stage.getByRole('link', { name: /^Try it live/ })).toHaveCount(0)
-    await expect(stage.getByRole('button', { name: 'Phone' })).toHaveCount(0)
+    await expect(page.getByTestId('product-stage')).toHaveCount(0)
+    await expect(page.locator('[data-build-demo="scribe"]')).toBeVisible()
+    await expect(page.locator('[data-tour] video')).toHaveCount(0)
+    await expect(page.locator('main a[href="#demo"]')).toHaveCount(0)
     for (const file of ['tour.webm', 'tour.mp4', 'tour-poster.webp']) {
       const response = await page.request.get(`/builds/scribe/${file}`)
       expect(response.status(), file).toBe(200)

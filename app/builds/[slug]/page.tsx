@@ -484,7 +484,7 @@ function ProcessNotes({ notes, start = 0 }: { notes: string[]; start?: number })
 /** The sidebar's links: the parts this build's page has, in order. */
 function pageParts(build: Build, features: boolean, layers: boolean, log: boolean): PagePart[] {
   return [
-    build.clip ? ({ id: 'demo', label: 'See it in use', icon: 'demo' } as const) : null,
+    build.clip && !build.demo ? ({ id: 'demo', label: 'See it in use', icon: 'demo' } as const) : null,
     features ? ({ id: 'features', label: 'What it does', icon: 'features' } as const) : null,
     build.problem ? ({ id: 'story', label: 'Why I built it', icon: 'story' } as const) : null,
     layers ? ({ id: 'built', label: "How it's built", icon: 'built' } as const) : null,
