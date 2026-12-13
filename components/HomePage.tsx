@@ -82,12 +82,15 @@ export default async function HomePage({
   posts,
   gamesV2 = false,
   labSlim = false,
+  extensionsSlim = false,
 }: {
   posts: Post[]
   /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
   gamesV2?: boolean
   /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */
   labSlim?: boolean
+  /** The preview's slimmer Chrome extensions on a phone (owner, 2026-12-13): compact cards; desktop unchanged. */
+  extensionsSlim?: boolean
 }) {
   return (
     <>
@@ -174,7 +177,7 @@ export default async function HomePage({
 
           <SectionErrorBoundary sectionName="Extensions">
             <Reveal>
-              <ExtensionsShowcase />
+              <ExtensionsShowcase slimPhone={extensionsSlim} />
             </Reveal>
           </SectionErrorBoundary>
 
