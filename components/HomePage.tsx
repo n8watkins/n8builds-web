@@ -9,16 +9,17 @@ import HomeEffects from '@/components/HomeEffects'
 import NowBuilding from '@/components/sections/NowBuilding'
 import BuildLogStrip from '@/components/sections/BuildLogStrip'
 import FeaturedProjects from '@/components/sections/FeaturedProjects'
-import UseAsTemplate from '@/components/sections/UseAsTemplate'
 import N8gamesAd from '@/components/sections/N8gamesAd'
+import GamesBandV2 from '@/components/sections/GamesBandV2'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
-import LabSectionNav from '@/components/sections/LabSectionNav'
 import ShimmerWhenSeen from '@/components/ShimmerWhenSeen'
 import HomeStack from '@/components/sections/HomeStack'
-import HomeLoadoutNav from '@/components/sections/HomeLoadoutNav'
 import HomePeople from '@/components/sections/HomePeople'
+import HomeSidebar from '@/components/sections/HomeSidebar'
+import { UPCOMING_LISTED } from '@/data/upcoming'
+import { GAMES } from '@/data/games'
 import Footer from '@/components/layout/Footer'
 import type { Post } from '@/lib/sanity'
 
@@ -44,7 +45,6 @@ function Band({
   fadeIn = false,
   reveal = true,
   as: Tag = 'div',
-  rail,
   children,
 }: {
   id?: string
@@ -52,8 +52,6 @@ function Band({
   fadeIn?: boolean
   reveal?: boolean
   as?: 'div' | 'section'
-  /** A side rail for the band's parts (components/ui/SectionRail.tsx): it sits in the band, beside its content column. */
-  rail?: React.ReactNode
   children: React.ReactNode
 }) {
   const background = fadeIn
@@ -64,10 +62,7 @@ function Band({
       ? 'border-t border-white/[0.06] bg-white/[0.022]'
       : 'border-t border-white/[0.06]'
   return (
-    // A band with a side rail is where its rail's first row lands: its top
-    // edge right under the 69px navbar (as #lab), with no strip of the band above.
-    <Tag id={id} className={`relative z-10 ${rail ? 'scroll-mt-[-11px]' : ''} ${background}`}>
-      {rail}
+    <Tag id={id} className={`relative z-10 ${background}`}>
       <div className="mx-auto max-w-site px-5 py-6 sm:px-8">{reveal ? <Reveal>{children}</Reveal> : children}</div>
     </Tag>
   )
@@ -83,18 +78,19 @@ function Band({
 export default async function HomePage({
   posts,
   hero,
-  sidebar,
+  gamesV2 = false,
 }: {
   posts: Post[]
   /**
-   * The hero, passed in by the page (Hero on /, HeroV2 on the preview) rather than
-   * imported here: a page ships the script of every client component it imports,
-   * rendered or not, and the unused hero's and sidebar's added ~8 KB to the phone
-   * LCP's critical bytes on / (2026-12-13).
+   * The hero, passed in by the page (Hero on /, the redesigned HeroV2 on the
+   * preview at /preview/sidebar) rather than chosen here: a page ships the
+   * script and styles of every client component it imports, rendered or not,
+   * so importing both put the unused hero's on every phone's critical path
+   * (2026-12-13).
    */
   hero: React.ReactNode
-  /** The preview at /preview/sidebar: the whole-page sidebar (HomeSidebar), in place of the Lab's and the Loadout's own rails. */
-  sidebar?: React.ReactNode
+  /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
+  gamesV2?: boolean
 }) {
   return (
     <>
@@ -105,7 +101,8 @@ export default async function HomePage({
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
         <HomeEffects />
-        {sidebar}
+        {/* The whole-page sidebar, from the first paint. */}
+        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 
         <SectionErrorBoundary sectionName="Hero Section">{hero}</SectionErrorBoundary>
 
@@ -124,19 +121,17 @@ export default async function HomePage({
 
         {/* ===== THE LAB: one section in parts, each in its own colour wash
              (app/globals.css, "The Lab's colour washes"): Featured
-             (FeaturedProjects), the template offer, the Chrome extensions,
-             then What's cookin'. No tools part: the owner's daily drivers
+             (FeaturedProjects), the Chrome extensions,
+             then What's cookin'. The template offer moved to the footer (2026-12-12). No tools part: the owner's daily drivers
              (Scribe) are on /loadout (2026-11-01). The parts are full-bleed, so the
              Lab sets its own content width instead of using a Band. The navbar
-             "Lab" menu and the side nav scroll to #lab and the part ids. ===== */}
+             "Lab" menu and the sidebar scroll to #lab and the part ids. ===== */}
         {/* Jumping to #lab (the navbar's Lab menu) lands its top edge right under the
              69px navbar, not 11px lower (html scroll-padding-top is 80px), so no strip
              of the band above shows between the two. */}
         <div id="lab" className="relative z-10 scroll-mt-[-11px]">
           {/* No line into the Lab (round 5 of 2026-11-08): the build log's wash fades out
                above and the glow behind "The Lab" fades in, so one flows into the other. */}
-          {/* Desktop only: a sticky rail in the left gutter marking the Lab part on screen. */}
-          {sidebar ? null : <LabSectionNav />}
           <ShimmerWhenSeen />
           {/* The intro: a faint cyan glow behind the heading, drawn by its own layer that
                fades to nothing well inside its edges and reaches past the intro both
@@ -177,11 +172,6 @@ export default async function HomePage({
             <FeaturedProjects />
           </SectionErrorBoundary>
 
-          {/* Right after the featured builds: building your own? Use mine as a template. */}
-          <SectionErrorBoundary sectionName="Use as Template">
-            <UseAsTemplate />
-          </SectionErrorBoundary>
-
           <SectionErrorBoundary sectionName="Extensions">
             <Reveal>
               <ExtensionsShowcase />
@@ -203,7 +193,7 @@ export default async function HomePage({
         <Band id="games">
           <SectionErrorBoundary sectionName="n8games Ad">
             <div className="py-10">
-              <N8gamesAd />
+              {gamesV2 ? <GamesBandV2 /> : <N8gamesAd />}
             </div>
           </SectionErrorBoundary>
         </Band>
@@ -223,9 +213,8 @@ export default async function HomePage({
         </Band>
 
         {/* Homepage stack, the homepage's Loadout: AI marquee + Turso TL;DR, the
-             tools I built and use, and the dev setup teaser -> /loadout. Desktop
-             only: a sticky rail in the left gutter marks its part on screen. */}
-        <Band id="loadout-band" tone="raised" rail={sidebar ? undefined : <HomeLoadoutNav />}>
+             tools I built and use, and the dev setup teaser -> /loadout. */}
+        <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
             <HomeStack />
           </SectionErrorBoundary>

@@ -118,7 +118,7 @@ describe('the area map (tests/e2e/areas.json)', () => {
 
   it('reads imports: path aliases, relative paths, dynamic imports and helpers', () => {
     expect([...(importers.get('components/sections/Hero.tsx') ?? [])]).toContain('app/page.tsx')
-    expect([...(importers.get('tests/e2e/section-rail.ts') ?? [])]).toContain('tests/e2e/lab-section-nav.spec.ts')
+    expect([...(importers.get('tests/e2e/section-rail.ts') ?? [])]).toContain('tests/e2e/loadout-section-nav.spec.ts')
     expect([...(importers.get('app/globals.css') ?? [])]).toContain('app/layout.tsx')
   })
 })
@@ -151,7 +151,7 @@ describe('choosing the specs for a pull request', () => {
   it('runs a changed spec, and the specs that use a changed helper', () => {
     expect(select('tests/e2e/hero.spec.ts').specs).toEqual([...new Set(['tests/e2e/hero.spec.ts', ...always])].sort())
     expect(select('tests/e2e/section-rail.ts').specs).toEqual(
-      expect.arrayContaining(['tests/e2e/lab-section-nav.spec.ts', 'tests/e2e/loadout-section-nav.spec.ts', 'tests/e2e/home-loadout-nav.spec.ts']),
+      expect.arrayContaining(['tests/e2e/loadout-section-nav.spec.ts']),
     )
   })
 

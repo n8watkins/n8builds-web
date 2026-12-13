@@ -5,7 +5,7 @@ import { E2E_PROJECTS, FEATURES, SPEED, SPEED_MORE, WORKFLOW } from '../../compo
 
 /**
  * The case study for this site (/builds/n8builds), its CSS animations, and the
- * Lab's template part ("Use mine as a template") that links to it.
+ * footer's template offer ("Use mine as a template") that links to it.
  */
 
 const PATH = '/builds/n8builds'
@@ -138,11 +138,11 @@ test.describe('with reduced motion', () => {
     expect(reached.size).toBe(linkCount)
   })
 
-  test('the homepage points to the case study from the Lab template part, not a featured row', async ({ page }) => {
+  test('the homepage points to the case study from the footer template offer, not a featured row', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#featured').locator(`a[href="${PATH}"]`)).toHaveCount(0)
-    // "Full story" since 2026-11-08 ("How it is built and tested" before).
-    const link = page.locator('#template').getByRole('link', { name: 'Full story of My personal site' })
+    // Moved from the Lab's template part to the footer on 2026-12-12.
+    const link = page.locator('[data-template-offer]').getByRole('link', { name: 'How the site is built' })
     await link.scrollIntoViewIfNeeded()
     await link.click()
     await expect(page).toHaveURL(new RegExp(`${PATH}$`))

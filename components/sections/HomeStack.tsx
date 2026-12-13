@@ -127,7 +127,7 @@ export default function HomeStack() {
         The AI kit and stack I build with, and the tools I built for myself, all in daily use.
       </SectionMark>
 
-      {/* Each part's id is a rail stop (components/sections/HomeLoadoutNav.tsx). */}
+      {/* Each part's id is a rail stop (components/sections/HomeSidebar.tsx). */}
       {/* My dev setup first (round 3 of 2026-11-02), condensed with its marks (round 8 of 2026-11-09). */}
       <div id="my-setup" role="group" aria-labelledby="my-setup-title" data-setup-teaser>
         <LoadoutPartHeading

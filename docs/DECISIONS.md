@@ -771,6 +771,31 @@ Where these conflict with an older entry above, these win; the older entries are
   A section's parts open and close smoothly, and the rail is placed from its closed height, so the rows above an opening section never move.
   Every icon sits in a chip on one wire that fills down to where you are, with the section headings' own icons where they have one.
 - The live home page keeps its hero and its two side rails until the owner chooses.
+  _Superseded for the sidebar the same day, see "The sidebar is the home page's default" below; the new hero is still preview only._
+
+## The sidebar is the home page's default (owner, 2026-12-12)
+
+- **Owner, after trying the preview:** "I like the sidebar. But I think the lab section ... the featured, templates, Chrome extensions, what's cooking could be indented slightly. And same thing with loadout."
+  The parts of The Lab and of Loadout sit slightly indented from their section's row, in the open rail, the hover rail and the phone sheet.
+- The sidebar is on `/` and replaces the Lab's and the Loadout's own rails, which are deleted.
+  It shows from the first paint over the live hero too: checked at 1280, 1440, 1536 and 1920px wide, it clears the hero's text and its terminal.
+  The new hero (`HeroV2`) stays on `/preview/sidebar` only (`heroV2` prop of `HomePage`) until the owner has judged it.
+- **Owner, earlier the same day:** "Don't have a site? Use mine as a template" moves to the footer, and the navbar's Lab menu gets icons.
+  The template part left the Lab (and the sidebar and its colour wash); the site footer has one compact row with both sites' repos and the build page of this site.
+  The two cards (what each template is for, what you get) are gone with the part.
+  Each Lab menu item, on desktop and in the phone menu, wears the icon its heading and the sidebar use, and the Lab link wears the flask.
+
+## Stars on the extension tabs, and a new games band as a preview (owner, 2026-12-12)
+
+- **Owner, on the Chrome extensions:** "GitHub stars in the Chrome extensions tab view", with the starring in "the little dock, that little preview section".
+- Each extension tab on the home page now carries a small star control with the repo's star count (just "Star" while GitHub gives none), beside the timer bar.
+  It reads the same cached star count as the detail panel's Star button and opens the repo on GitHub, like every Star button here.
+  It is a link of its own laid over the tab, not inside it, so the tab stays a plain button; pointing at it or focusing it shows its extension.
+  This is live on `/`.
+- **Owner, on the games band:** "come and play what I've been building", the games should not be just inside "What's cooking", and the games ad should be "dramatically improved".
+- **A preview only:** the redesigned band (`components/sections/GamesBandV2.tsx`) shows on the unlisted `/preview/sidebar` (the home page with `gamesV2` on); `/` keeps the current n8games ad until the owner chooses.
+- The preview band names the games: a tile per playable n8games game with its poster, its line, who plays and on what, and where it is played (in the room, at the table, one phone), plus a sixth tile for the party room.
+  Each tile is one link to where that game is played, and pointing at it switches on a lamp over it, after the room where you pick the next game by standing in its light.
 
 ## Operations
 

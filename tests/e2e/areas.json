@@ -98,7 +98,7 @@
       "sources": ["app/not-found.tsx", "app/global-error.tsx", "app/api/health/**", "app/monitoring/**", "app/privacy/**", "public/.well-known/**"]
     },
     "home": {
-      "specs": ["tests/e2e/reduced-motion.spec.ts", "tests/e2e/reveal.spec.ts"],
+      "specs": ["tests/e2e/reduced-motion.spec.ts", "tests/e2e/reveal.spec.ts", "tests/e2e/home-sidebar.spec.ts"],
       "sources": ["app/page.tsx", "app/preview/**", "components/HomePage.tsx", "components/HomeEffects.tsx", "components/sections/HomeSidebar.tsx"]
     },
     "chrome": {
@@ -106,7 +106,8 @@
         "tests/e2e/navigation.spec.ts",
         "tests/e2e/navigation-scroll.spec.ts",
         "tests/e2e/header-hovers.spec.ts",
-        "tests/e2e/socials.spec.ts"
+        "tests/e2e/socials.spec.ts",
+        "tests/e2e/template-offer.spec.ts"
       ],
       "sources": ["components/layout/**", "data/socials.ts", "public/brand/**", "public/footer-grid.svg"]
     },
@@ -171,18 +172,14 @@
     "lab": {
       "specs": [
         "tests/e2e/lab.spec.ts",
-        "tests/e2e/lab-section-nav.spec.ts",
-        "tests/e2e/template.spec.ts",
         "tests/e2e/extensions.spec.ts"
       ],
       "sources": [
         "components/sections/FeaturedProjects.tsx",
         "components/sections/FeaturedProjectIslands.tsx",
-        "components/sections/LabSectionNav.tsx",
         "components/sections/LabSubheader.tsx",
         "components/sections/ExtensionsShowcase.tsx",
         "components/sections/ExtensionsCarousel.tsx",
-        "components/sections/UseAsTemplate.tsx",
         "components/sections/ScribeActions.tsx",
         "app/portfolio/**",
         "public/projects/**",
@@ -195,7 +192,6 @@
         "tests/e2e/loadout-section-nav.spec.ts",
         "tests/e2e/loadout-setup-motion.spec.ts",
         "tests/e2e/loadout-tools-i-built.spec.ts",
-        "tests/e2e/home-loadout-nav.spec.ts",
         "tests/e2e/scribe-tour.spec.ts"
       ],
       "sources": [
@@ -203,7 +199,6 @@
         "components/sections/Loadout.tsx",
         "components/sections/LoadoutDevTools.tsx",
         "components/sections/LoadoutSectionNav.tsx",
-        "components/sections/HomeLoadoutNav.tsx",
         "components/sections/HomePeople.tsx",
         "components/sections/HomeStack.tsx",
         "components/sections/HomeToolsIBuilt.tsx",
@@ -263,7 +258,7 @@
     },
     "games": {
       "specs": ["tests/e2e/games.spec.ts"],
-      "sources": ["app/games/page.tsx", "data/games.ts", "public/games/**", "media/games/**", "components/sections/N8gamesAd.tsx"]
+      "sources": ["app/games/page.tsx", "data/games.ts", "public/games/**", "media/games/**", "components/sections/N8gamesAd.tsx", "components/sections/GamesBandV2.tsx"]
     },
     "newsletter": {
       "specs": ["tests/e2e/newsletter.spec.ts", "tests/e2e/api/newsletter.spec.ts"],

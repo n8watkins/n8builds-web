@@ -9,20 +9,25 @@ import NavLiveDot from '@/components/live/NavLiveDot'
 import { refHref } from '@/lib/referrals'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
 import TechForProsMark from '@/components/ui/TechForProsMark'
+import BubblingFlask from '@/components/ui/BubblingFlask'
+import { PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/components/ui/PartIcons'
 
 // The Lab is one homepage section; its parts live in a hover dropdown so the
 // top nav stays short. Each item scrolls to its anchor on the homepage.
 // `fallback`: where an item goes when its section isn't on the page (the build
 // log hides when the log can't load): the full log.
-type LabItem = { label: string; href: string; desc: string; fallback?: string }
+type LabItem = { label: string; href: string; desc: string; icon: React.ReactNode; fallback?: string }
+
+// Each item wears the icon its section's heading and the homepage sidebar use (2026-12-12).
+const itemIcon = 'size-4 shrink-0'
 const labMenu: LabItem[] = [
   // The build log sits under "What I'm working on", just above the Lab (owner, 2026-11-08),
   // so it leads the menu, in page order; the full log is its "See the full build log" link and the footer.
-  { label: 'Build log', href: '/#build-log', desc: 'What I shipped lately, every build', fallback: '/builds' },
-  { label: 'Featured', href: '/#featured', desc: 'OpenPing and Solara' },
-  { label: 'Chrome Extensions', href: '/#extensions', desc: 'Browser tools, local-first' },
+  { label: 'Build log', href: '/#build-log', desc: 'What I shipped lately, every build', icon: <ScrollIcon className={itemIcon} />, fallback: '/builds' },
+  { label: 'Featured', href: '/#featured', desc: 'OpenPing and Solara', icon: <StarIcon className={itemIcon} /> },
+  { label: 'Chrome Extensions', href: '/#extensions', desc: 'Browser tools, local-first', icon: <PuzzleIcon className={itemIcon} /> },
   // The Lab's last part: upcoming projects, each with a waitlist (full detail on /upcoming).
-  { label: "What's cookin'", href: '/#upcoming', desc: 'Upcoming projects, with a waitlist' },
+  { label: "What's cookin'", href: '/#upcoming', desc: 'Upcoming projects, with a waitlist', icon: <PotIcon className={itemIcon} /> },
 ]
 
 // The menus open and close with CSS transitions, not motion, so no page loads
@@ -223,8 +228,9 @@ const Navbar = () => {
                 }}
                 aria-haspopup="true"
                 aria-expanded={labOpen}
-                className="flex items-center gap-1 px-3 py-2 text-sm text-slate-400 hover:text-slate-100 rounded-lg hover:bg-white/5 transition-all duration-150"
+                className="flex items-center gap-1.5 px-3 py-2 text-sm text-slate-400 hover:text-slate-100 rounded-lg hover:bg-white/5 transition-all duration-150"
               >
+                <BubblingFlask className="size-4 shrink-0" />
                 Lab
                 <FiChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${labOpen ? 'rotate-180' : ''}`}
@@ -241,12 +247,16 @@ const Navbar = () => {
                       key={item.href}
                       href={item.href}
                       onClick={(e) => goToSection(e, item.href, item.fallback)}
-                      className="group/item flex flex-col gap-0.5 px-3 py-2 rounded-lg hover:bg-white/6 transition-colors"
+                      className="group/item grid grid-cols-[1rem_1fr] items-center gap-x-2.5 gap-y-0.5 px-3 py-2 rounded-lg hover:bg-white/6 transition-colors"
                     >
+                      {/* The icon sits on the label's line, quiet until the item is hovered. */}
+                      <span aria-hidden="true" className="text-slate-400 transition-colors group-hover/item:text-cyan-300">
+                        {item.icon}
+                      </span>
                       <span className="text-sm font-semibold text-slate-200 transition-colors group-hover/item:text-cyan-300">
                         {item.label}
                       </span>
-                      <span className="text-xs text-slate-450">{item.desc}</span>
+                      <span className="col-start-2 text-xs text-slate-450">{item.desc}</span>
                     </Link>
                   ))}
                 </div>
@@ -380,7 +390,8 @@ const Navbar = () => {
         }`}
       >
         {/* Lab group */}
-        <p className="px-3 pt-1 pb-1 text-[0.65rem] font-bold uppercase tracking-wider text-slate-475">
+        <p className="flex items-center gap-1.5 px-3 pt-1 pb-1 text-[0.65rem] font-bold uppercase tracking-wider text-slate-475">
+          <BubblingFlask className="size-3.5 shrink-0" />
           Lab
         </p>
         {labMenu.map((item) => (
@@ -388,8 +399,11 @@ const Navbar = () => {
             key={item.href}
             href={item.href}
             onClick={(e) => goToSection(e, item.href, item.fallback)}
-            className="px-3 py-2.5 text-sm text-slate-300 hover:text-slate-100 rounded-lg hover:bg-white/5 transition-colors"
+            className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-slate-300 hover:text-slate-100 rounded-lg hover:bg-white/5 transition-colors"
           >
+            <span aria-hidden="true" className="text-slate-400">
+              {item.icon}
+            </span>
             {item.label}
           </Link>
         ))}

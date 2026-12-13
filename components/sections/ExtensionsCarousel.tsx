@@ -1,6 +1,7 @@
 'use client'
 import React, { useEffect, useState, type KeyboardEvent } from 'react'
 import Image from 'next/image'
+import { FiStar } from 'react-icons/fi'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 const CYCLE_MS = 5000
@@ -10,6 +11,42 @@ export interface ExtensionCard {
   icon: string
   name?: string
   tagline?: string
+  /** The public repo, where the tab's star control goes. */
+  github?: string
+  /** Its star count, already formatted ("48", "1.2k"); null while GitHub has none to give. */
+  stars?: string | null
+}
+
+/**
+ * A tab's star control (owner, 2026-12-12: "GitHub stars in the Chrome extensions
+ * tab view"): the amber star of RepoButtons and StarButton with the repo's
+ * count, opening the repo like they do. A link of its own, laid over the
+ * tab's corner from a sibling grid rather than inside the tab, so the tab
+ * stays a plain button. Pointing at it or focusing it shows its extension.
+ */
+function TabStar({ card, onShow }: { card: ExtensionCard; onShow: () => void }) {
+  if (!card.github) return null
+  return (
+    <a
+      href={card.github}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-tab-star={card.slug}
+      onMouseEnter={onShow}
+      onFocus={onShow}
+      className="group/star pointer-events-auto inline-flex h-7 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 text-[0.8rem] font-semibold text-amber-200 transition-colors duration-200 hover:border-amber-300/60 hover:bg-amber-300/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+    >
+      <FiStar aria-hidden className="h-3.5 w-3.5 shrink-0 transition-[fill] group-hover/star:fill-current" />
+      <span className="sr-only">Star {card.name} on GitHub (opens in a new tab)</span>
+      {card.stars ? (
+        <span aria-hidden="true" data-stars className="tabular-nums">
+          {card.stars}
+        </span>
+      ) : (
+        <span aria-hidden="true">Star</span>
+      )}
+    </a>
+  )
 }
 
 /**
@@ -95,42 +132,54 @@ export default function ExtensionsCarousel({ cards, details }: { cards: Extensio
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
       }}
     >
-      <div role="tablist" aria-label="Chrome extensions" onKeyDown={onTabKey} className="grid grid-cols-3 gap-4">
-        {cards.map((ext, i) => {
-          const isActive = i === active
-          return (
-            <button
-              key={ext.slug}
-              type="button"
-              role="tab"
-              id={`ext-tab-${ext.slug}`}
-              aria-selected={isActive}
-              aria-controls={`ext-panel-${ext.slug}`}
-              tabIndex={isActive ? 0 : -1}
-              onMouseEnter={() => select(i)}
-              onFocus={() => select(i)}
-              className={`relative flex flex-col overflow-hidden rounded-2xl border p-5 text-left transition-[border-color,background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
-                isActive
-                  ? 'border-cyan-400/55 bg-cyan-400/[0.07] shadow-[0_0_28px_-8px_rgba(34,211,238,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
-                  : 'border-white/12 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Image src={ext.icon} alt="" width={32} height={32} unoptimized className="shrink-0 rounded-lg ring-1 ring-white/10" />
-                <div className="min-w-0">
-                  <p className={`text-lg font-bold leading-snug transition-colors duration-300 ${isActive ? 'text-white' : 'text-slate-200'}`}>{ext.name}</p>
-                  <p className={`text-sm leading-snug transition-colors duration-300 ${isActive ? 'text-slate-300' : 'text-slate-400'}`}>{ext.tagline}</p>
+      <div className="relative">
+        <div role="tablist" aria-label="Chrome extensions" onKeyDown={onTabKey} className="grid grid-cols-3 gap-4">
+          {cards.map((ext, i) => {
+            const isActive = i === active
+            return (
+              <button
+                key={ext.slug}
+                type="button"
+                role="tab"
+                id={`ext-tab-${ext.slug}`}
+                aria-selected={isActive}
+                aria-controls={`ext-panel-${ext.slug}`}
+                tabIndex={isActive ? 0 : -1}
+                onMouseEnter={() => select(i)}
+                onFocus={() => select(i)}
+                className={`relative flex flex-col overflow-hidden rounded-2xl border p-5 text-left transition-[border-color,background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                  isActive
+                    ? 'border-cyan-400/55 bg-cyan-400/[0.07] shadow-[0_0_28px_-8px_rgba(34,211,238,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
+                    : 'border-white/12 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Image src={ext.icon} alt="" width={32} height={32} unoptimized className="shrink-0 rounded-lg ring-1 ring-white/10" />
+                  <div className="min-w-0">
+                    <p className={`text-lg font-bold leading-snug transition-colors duration-300 ${isActive ? 'text-white' : 'text-slate-200'}`}>{ext.name}</p>
+                    <p className={`text-sm leading-snug transition-colors duration-300 ${isActive ? 'text-slate-300' : 'text-slate-400'}`}>{ext.tagline}</p>
+                  </div>
                 </div>
-              </div>
-              {/* the cycle's timer, on the active tab */}
-              <div className="mt-auto pt-4">
-                <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/8">
-                  {isActive && <ProgressBar key={`${progressKey}-${paused}-${holdMs}`} fast={paused} ms={holdMs} />}
+                {/* the cycle's timer, on the active tab; it stops short of the star control in the corner */}
+                <div className={`mt-auto pt-4 ${ext.github ? 'pr-[4.75rem]' : ''}`}>
+                  <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/8">
+                    {isActive && <ProgressBar key={`${progressKey}-${paused}-${holdMs}`} fast={paused} ms={holdMs} />}
+                  </div>
                 </div>
-              </div>
-            </button>
-          )
-        })}
+              </button>
+            )
+          })}
+        </div>
+        {/* Each tab's star control, in a grid of its own laid over the tabs: a link may not sit
+            inside a button, or inside a tablist, which holds only tabs. In the tab order they
+            come after the tabs and before the panel. */}
+        <div className="pointer-events-none absolute inset-0 grid grid-cols-3 gap-4">
+          {cards.map((ext, i) => (
+            <div key={ext.slug} className="flex items-end justify-end px-[1.0625rem] pb-[0.4375rem]">
+              <TabStar card={ext} onShow={() => select(i)} />
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Detail panel - carousels as active changes */}
