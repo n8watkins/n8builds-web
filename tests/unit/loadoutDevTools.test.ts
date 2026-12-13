@@ -37,10 +37,10 @@ describe('the loadout dev-tool lists', () => {
     expect(toolsIBuilt.filter((t) => t.group === 'featured').map((t) => t.id)).toEqual(['pr-post'])
     for (const tool of toolsIBuilt) if (tool.demo) expect(tool.demo).toMatch(/^https:\/\//)
     const passEnv = toolsIBuilt.find((t) => t.id === 'pass-env')
-    expect(passEnv?.pitch).toBe('Your AI coding agents use your API keys without ever seeing them.')
+    expect(passEnv?.pitch).toBe('Agents use your keys, never see them.')
     expect(passEnv?.credit?.author.name).toBe('Phaedrus Raznikov')
     expect(passEnv?.credit?.org?.name).toBe('Misty Step')
-    expect(passEnv?.credit?.note).toBe('my fork adds import, generate, doctor and more.')
+    expect(passEnv?.credit?.note).toBe('my fork adds import, generate and doctor.')
   })
 
   it('gives every built tool and creator a unique anchor id', () => {

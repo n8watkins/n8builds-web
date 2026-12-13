@@ -20,10 +20,10 @@ test.describe('Loadout tools and people', () => {
     // No pr-post (round 5 of 2026-11-02): The Pull Request Post's card on the homepage is its one place.
     await expect(built.getByRole('article').getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/, /^demo-kit/, /^dotfiles/])
     await expect(built.getByRole('heading', { name: 'Other things I built' })).toHaveCount(0)
-    await expect(built.getByText('Your AI coding agents use your API keys without ever seeing them.')).toBeVisible()
+    await expect(built.getByText('Agents use your keys, never see them.')).toBeVisible()
     await expect(built.locator('[data-credit]')).toHaveText(
       // Each name links out, and says so to screen readers.
-      'Created by Phaedrus Raznikov (opens in a new tab) at Misty Step (opens in a new tab); my fork adds import, generate, doctor and more.',
+      'Created by Phaedrus Raznikov (opens in a new tab) at Misty Step (opens in a new tab); my fork adds import, generate and doctor.',
     )
     await expect(built.getByRole('link', { name: 'Phaedrus Raznikov' })).toHaveAttribute('href', 'https://github.com/moomooskycow')
     await expect(built.getByRole('link', { name: 'Misty Step' })).toHaveAttribute('href', 'https://github.com/misty-step')

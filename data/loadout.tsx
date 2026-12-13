@@ -290,14 +290,14 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'pass-env',
     name: 'pass-env',
     group: 'dev',
-    pitch: 'Your AI coding agents use your API keys without ever seeing them.',
+    pitch: 'Agents use your keys, never see them.',
     detail:
       'The keys stay encrypted in pass, and each project lists only their names. Agents can run the app and push secrets to production, and the values never land in files, terminals or transcripts.',
     github: 'https://github.com/n8watkins/pass-env',
     credit: {
       author: { name: 'Phaedrus Raznikov', href: 'https://github.com/moomooskycow' },
       org: { name: 'Misty Step', href: 'https://github.com/misty-step' },
-      note: 'my fork adds import, generate, doctor and more.',
+      note: 'my fork adds import, generate and doctor.',
     },
     tags: ['CLI', 'pass', 'GPG', 'Bun'],
     icon: ownToolIcon('pass-env'),
@@ -306,7 +306,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'release-kit',
     name: 'release-kit',
     group: 'dev',
-    pitch: 'Conventional Commits, SemVer tags and GitHub Releases on any repo, with one command.',
+    pitch: 'Releases and notes from your commits.',
     detail:
       'Release notes are written from the commits. An optional release train ships on a schedule, only when there is work a user would notice. This site releases with it.',
     github: 'https://github.com/n8watkins/release-kit',
@@ -317,7 +317,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'devguard',
     name: 'devguard',
     group: 'dev',
-    pitch: 'Run many AI coding agents in parallel on one machine without running out of memory, ports or disk.',
+    pitch: 'Room for many agents on one machine.',
     detail:
       'A watchdog stops runaway and finished dev servers, each worktree gets a stable port, heavy jobs wait for a free slot, and a sweep finds build output you can delete. Plain Python, no dependencies.',
     github: 'https://github.com/n8watkins/devguard',
@@ -329,7 +329,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'demo-kit',
     name: 'demo-kit',
     group: 'dev',
-    pitch: 'Records product demo clips from a script: the real product, a calm camera and a large cursor.',
+    pitch: 'Scripted demo clips of the real product.',
     detail:
       'Playwright drives the product and logs what it does, a planner turns the log into a camera path, and Remotion renders the desktop and phone clips.',
     github: 'https://github.com/n8watkins/demo-kit',
@@ -341,7 +341,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'dotfiles',
     name: 'dotfiles',
     group: 'dev',
-    pitch: 'How my coding agents are set up: the rules every session reads, the playbooks they follow, and the guards around them.',
+    pitch: "My agents' rules, playbooks and guards.",
     detail:
       'The same rules and playbooks for Claude Code and Codex, with hooks that stop destructive commands before they run.',
     github: 'https://github.com/n8watkins/dotfiles',
@@ -349,17 +349,17 @@ export const toolsIBuilt: BuiltTool[] = [
       {
         name: 'Command guard',
         href: 'https://github.com/n8watkins/dotfiles#destructive-command-guard',
-        text: 'Blocks commands that destroy data, with my own rule pack for my databases and hosts on top of dcg.',
+        text: 'Blocks commands that destroy data.',
       },
       {
         name: 'agent-lock',
         href: 'https://github.com/n8watkins/dotfiles#config-lock',
-        text: 'Notices when agent config changes without my OK, and says so at the start of every session.',
+        text: 'Flags agent config I did not approve.',
       },
       {
         name: 'trash',
         href: 'https://github.com/n8watkins/dotfiles/blob/main/bin/trash',
-        text: 'Moves files to a dated trash folder instead of deleting them, kept for three days.',
+        text: 'Deletes to a trash kept three days.',
       },
     ],
     tags: ['Claude Code', 'Codex', 'Bash'],

@@ -114,6 +114,15 @@ const iconChip =
   'flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#081427] text-cyan-300 transition-transform duration-200 group-hover:scale-105'
 
 /**
+ * The frame every tool card shares, mine and other people's (so the two stay
+ * the same size and style), and its mark. Tightened on 2026-12-12 (owner:
+ * "descriptions much tighter"): one short line each, less padding.
+ */
+const toolCard =
+  'group flex h-full scroll-mt-24 rounded-2xl border border-white/8 bg-white/[0.02] p-4 transition-colors duration-200 target:border-cyan-300/40 hover:border-cyan-300/30 hover:bg-white/[0.04]'
+const toolMark = `${iconChip} h-10 w-10 p-2.5 [&_svg]:h-full [&_svg]:w-full`
+
+/**
  * One thing I built, as a card the size and style of Tools I use's
  * (ToolItem, round 3 of 2026-11-02): its mark, its name (linked to its
  * repo), what it does for you, the credit for a fork, and its buttons
@@ -123,10 +132,10 @@ const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: '
   <article
     id={tool.id}
     aria-labelledby={`${tool.id}-title`}
-    className="group flex h-full scroll-mt-24 flex-col rounded-2xl border border-white/8 bg-white/[0.02] p-5 transition-colors duration-200 target:border-cyan-300/40 hover:border-cyan-300/30 hover:bg-white/[0.04]"
+    className={`${toolCard} flex-col`}
   >
-    <div className="flex items-start gap-4">
-      <span aria-hidden="true" className={`${iconChip} h-11 w-11 p-2.5 [&_svg]:h-full [&_svg]:w-full`}>
+    <div className="flex items-start gap-3.5">
+      <span aria-hidden="true" className={toolMark}>
         {tool.icon}
       </span>
       <div className="min-w-0 flex-1">
@@ -136,9 +145,9 @@ const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: '
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </Heading>
-        <p className="mt-1 text-sm leading-relaxed text-pretty text-[#9cadc5]">{tool.pitch}</p>
+        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5]">{tool.pitch}</p>
         {tool.credit && (
-          <p className="mt-1.5 text-sm leading-relaxed text-pretty text-slate-400" data-credit>
+          <p className="mt-1 text-[0.8rem] leading-snug text-pretty text-slate-400" data-credit>
             Created by <External link={tool.credit.author} />
             {tool.credit.org && (
               <>
@@ -153,21 +162,21 @@ const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: '
     </div>
     {/* The smaller tools inside this repo (my dotfiles), side by side from 640px. */}
     {tool.parts && (
-      <ul className="mt-4 grid gap-3 sm:grid-cols-3" data-tool-parts>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-3" data-tool-parts>
         {tool.parts.map((part) => (
-          <li key={part.name} className="rounded-xl border border-white/8 bg-white/[0.025] px-3.5 py-3">
+          <li key={part.name} className="rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2.5">
             <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm`}>
               {part.name}
               <span className="sr-only"> in {tool.name} on GitHub (opens in a new tab)</span>
             </a>
-            <p className="mt-1 text-[0.8rem] leading-relaxed text-pretty text-[#9cadc5]">{part.text}</p>
+            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-[#9cadc5]">{part.text}</p>
           </li>
         ))}
       </ul>
     )}
     {/* Pinned to the card's foot and as wide as the card, so the buttons line
         up across a row and a third of a row still holds two of them. */}
-    <div className="mt-auto flex flex-wrap gap-2 pt-4">
+    <div className="mt-auto flex flex-wrap gap-2 pt-3">
       <RepoButtons href={tool.github} name={tool.name} className="w-full sm:w-auto" />
       {tool.demo && (
         <a href={tool.demo} target="_blank" rel="noopener noreferrer" className={`${linkButton} w-full justify-center sm:w-auto`}>
@@ -305,9 +314,9 @@ const ToolItem = ({ tool }: { tool: UsedTool }) => {
   return (
     <li
       id={tool.id}
-      className="group flex h-full scroll-mt-24 items-start gap-4 rounded-2xl border border-white/8 bg-white/[0.02] p-5 transition-colors duration-200 target:border-cyan-300/40 hover:border-cyan-300/30 hover:bg-white/[0.04]"
+      className={`${toolCard} items-start gap-3.5`}
     >
-      <span aria-hidden="true" className={`${iconChip} h-11 w-11 p-2.5 [&_svg]:h-full [&_svg]:w-full`}>
+      <span aria-hidden="true" className={toolMark}>
         {tool.icon}
       </span>
       <div className="flex min-w-0 flex-1 flex-col self-stretch">
@@ -339,9 +348,9 @@ const ToolItem = ({ tool }: { tool: UsedTool }) => {
             </>
           )}
         </h3>
-        <p className="mt-1 text-sm leading-relaxed text-pretty text-[#9cadc5]">{tool.whatFor}</p>
+        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5]">{tool.whatFor}</p>
         {/* Pinned to the card's foot, so the buttons line up across a row. */}
-        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+        <div className="mt-auto flex flex-wrap gap-2 pt-3">
           <RepoButtons href={tool.github} name={tool.name} className="w-full sm:w-auto" />
           {tool.site && (
             <a href={tool.site} target="_blank" rel="noopener noreferrer" className={`${linkButton} w-full justify-center sm:w-auto`}>
