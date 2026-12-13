@@ -84,7 +84,7 @@ export function ContactFormFields({
         if (hydrated && !isBusy) onSubmit()
       }}
       id="contact-form"
-      className="space-y-5 min-h-[370px]"
+      className="space-y-4 min-h-[330px]"
     >
       {/* Security: Honeypot field - hidden from users */}
       <div className="hidden">
@@ -99,7 +99,7 @@ export function ContactFormFields({
 
       {/* The fields fade up in a stagger, in CSS (FadeIn), so the form
           needs no animation library. */}
-      <FadeIn delay={0.1} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <FadeIn delay={0.1} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FadeIn delay={0.2}>
           <ContactInput
             {...register('name')}

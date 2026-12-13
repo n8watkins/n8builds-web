@@ -4,8 +4,8 @@ import { FiArrowRight, FiGithub, FiStar } from 'react-icons/fi'
 import { formatStars, repoStars } from '@/lib/github-stars'
 
 // The release-kit ad. It sat beside the homepage's build log until 2026-12-12
-// (owner: "it just doesn't fit"); it now leads the /builds build log's foot, right
-// under the overview card (app/builds/page.tsx).
+// (owner: "it just doesn't fit"); it now leads the /builds build log, right
+// under the overview card, as a full-width strip (two columns from 768px) (app/builds/page.tsx).
 
 const RELEASE_KIT = 'https://github.com/n8watkins/release-kit'
 
@@ -16,7 +16,7 @@ const RELEASE_KIT_POINTS = ['Checks every commit message', 'Picks each version f
 const RELEASE_KIT_INSTALL = 'npx --allow-git=root github:n8watkins/release-kit .'
 
 /**
- * Beside the log, an ad for what writes it (round 5 of 2026-11-02; a column of
+ * An ad for what writes the log (round 5 of 2026-11-02; a column of
  * the card since round 4 of 2026-11-08; a product ad, not a note, since round 6
  * of 2026-11-09): every project here runs release-kit, so its commits become
  * versions, release notes and this log on their own. Round 8 of 2026-11-09
@@ -25,22 +25,22 @@ const RELEASE_KIT_INSTALL = 'npx --allow-git=root github:n8watkins/release-kit .
  * /builds/release-kit), the
  * one-command install, and "Get release-kit" with its live star count beside
  * it (lib/github-stars.ts, the same hourly count as the Lab's Star buttons;
- * just the star while there is none). Stacked in the card's third column from
- * 1024px; across the card's foot below that, in two columns from 768px.
+ * just the star while there is none). Two columns from 768px, stacked below
+ * that. (It was the homepage build log's third column until 2026-12-12.)
  */
 export default async function ReleaseKitAd() {
   const stars = await repoStars('n8watkins/release-kit')
   return (
     <aside
       aria-labelledby="release-kit-name release-kit-ad"
-      className="relative flex h-full flex-col justify-center gap-3 overflow-hidden bg-linear-to-b from-cyan-400/[0.07] via-cyan-400/[0.025] to-transparent px-5 py-4 sm:py-5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:items-center md:gap-x-8 lg:flex lg:items-stretch lg:px-5"
+      className="relative flex h-full flex-col justify-center gap-3 overflow-hidden bg-linear-to-b from-cyan-400/[0.07] via-cyan-400/[0.025] to-transparent px-5 py-4 sm:py-5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] md:items-center md:gap-x-8"
     >
       {/* A soft glow behind the mark, so the column reads as its own little product. */}
       <span
         aria-hidden
         className="pointer-events-none absolute -top-16 -left-10 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,rgb(34_211_238/0.16),transparent)]"
       />
-      <div className="relative flex flex-col gap-2 md:row-span-2 lg:row-span-1">
+      <div className="relative flex flex-col gap-2 md:row-span-2">
         <p className="flex items-center gap-2.5">
           <Image src="/log/release-kit.svg" alt="" width={32} height={32} unoptimized className="h-8 w-8 shrink-0 rounded-lg" />
           <span className="min-w-0">
@@ -51,7 +51,7 @@ export default async function ReleaseKitAd() {
           </span>
         </p>
         {/* One line at desktop width (owner, round 9 of 2026-11-09). */}
-        <h4 id="release-kit-ad" className="text-[0.95rem] leading-snug font-bold text-balance text-slate-50 lg:text-[0.9rem] lg:whitespace-nowrap">
+        <h4 id="release-kit-ad" className="text-[0.95rem] leading-snug font-bold text-balance text-slate-50">
           Releases that{' '}
           <span className="bg-linear-to-r from-cyan-300 to-emerald-300 bg-clip-text text-transparent">write themselves</span>
         </h4>
@@ -85,7 +85,7 @@ export default async function ReleaseKitAd() {
           {RELEASE_KIT_INSTALL}
         </pre>
         {/* Get it, then its stars: the get link first, so it follows the updates from the keyboard. */}
-        <div className="flex items-stretch md:w-full lg:w-auto">
+        <div className="flex items-stretch md:w-full">
           <a
             href={RELEASE_KIT}
             target="_blank"
