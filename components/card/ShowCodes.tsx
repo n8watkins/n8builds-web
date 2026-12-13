@@ -72,7 +72,7 @@ function QrCode({ qr, label }: { qr: QrSvg; label: string }) {
  */
 function ChoiceSwitch({ choices, chosen, onChoose }: { choices: ShowCodeChoice[]; chosen: number; onChoose: (index: number) => void }) {
   return (
-    <div className="mt-3 flex items-center gap-3">
+    <div className="mt-3 flex items-center gap-3 max-[340px]:gap-1.5">
       <div role="group" aria-label="Which number the contact carries" className="grid grid-cols-2 rounded-full border border-white/10 bg-[#070c1a] p-1">
         {choices.map((choice, i) => (
           <button
@@ -81,7 +81,7 @@ function ChoiceSwitch({ choices, chosen, onChoose }: { choices: ShowCodeChoice[]
             aria-pressed={chosen === i}
             onClick={() => onChoose(i)}
             className={cn(
-              'min-h-9 rounded-full px-3.5 text-[0.82rem] font-semibold [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
+              'min-h-9 rounded-full px-3.5 text-[0.82rem] font-semibold max-[340px]:px-3 max-[340px]:text-[0.78rem] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
               chosen === i ? 'bg-cyan-300 text-slate-950' : 'text-slate-300 hover:text-white'
             )}
           >
@@ -91,7 +91,7 @@ function ChoiceSwitch({ choices, chosen, onChoose }: { choices: ShowCodeChoice[]
       </div>
       <a
         href={choices[chosen].saveHref}
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[0.82rem] font-semibold text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cyan-300"
+        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[0.82rem] font-semibold max-[340px]:px-1 max-[340px]:text-[0.78rem] text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cyan-300"
       >
         <FiDownload className="size-4" aria-hidden="true" />
         Save contact

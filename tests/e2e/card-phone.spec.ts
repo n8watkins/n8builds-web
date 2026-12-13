@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { test, expect, type APIRequestContext } from '@playwright/test'
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
 import { E2E_ACCESS, E2E_CARD_PHONES } from '../e2e-env'
 import { accessClaims, accessSigner, type AccessSigner } from './access-token'
 
@@ -22,6 +22,15 @@ async function trustedSigner(request: APIRequestContext): Promise<AccessSigner> 
   const added = await request.post('/api/test/access/cdn-cgi/access/certs', { data: signer.publicJwk })
   expect(added.status()).toBe(200)
   return signer
+}
+
+/** Taps "My contact" until the switch answers: a tap before hydration does nothing. */
+async function showContact(page: Page) {
+  const tab = page.getByRole('button', { name: 'My contact' })
+  await expect(async () => {
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-pressed', 'true', { timeout: 500 })
+  }).toPass()
 }
 
 const validToken = (signer: AccessSigner) => signer.sign(accessClaims(E2E_ACCESS.teamDomain, E2E_ACCESS.aud))
@@ -53,7 +62,7 @@ test.describe('the share screen', () => {
   test('shows the business contact with no choice to a request without Access', async ({ page }) => {
     const response = await page.goto('/card/show')
     expect(await response!.text()).not.toContain(personal)
-    await page.getByRole('button', { name: 'My contact' }).click()
+    await showContact(page)
     await expect(page.getByRole('img', { name: 'QR code: scan to save my contact' })).toBeVisible()
     await expect(page.getByRole('group', { name: 'Which number the contact carries' })).toHaveCount(0)
   })
@@ -73,7 +82,7 @@ test.describe('the share screen', () => {
     // Made for this one request: no browser or edge cache may keep it.
     expect(response!.headers()['cache-control']).toMatch(/no-store/)
 
-    await page.getByRole('button', { name: 'My contact' }).click()
+    await showContact(page)
     const choice = page.getByRole('group', { name: 'Which number the contact carries' })
     await expect(choice).toBeVisible()
     const save = page.getByRole('link', { name: 'Save contact' })
