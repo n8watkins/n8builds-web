@@ -128,6 +128,20 @@ export function ContactFormFields({
         </FadeIn>
       </FadeIn>
 
+      <FadeIn delay={0.35}>
+        <ContactInput
+          {...register('topic')}
+          id="topic"
+          label="Topic (optional)"
+          placeholder="A project, a question ..."
+          maxLength={120}
+          error={errors.topic?.message}
+          onFocus={() => handleFieldFocus('topic')}
+          autoComplete="off"
+          disabled={isSubmitting}
+        />
+      </FadeIn>
+
       <FadeIn delay={0.4}>
         <ContactTextarea
           {...register('message')}

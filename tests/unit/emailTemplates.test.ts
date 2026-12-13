@@ -88,13 +88,28 @@ describe('email subjects and plain text', () => {
     expect(contactEmailSubject(maya)).toBe('New message from Maya Lin')
   })
 
-  it("shows no topic anywhere, and ignores an old client's subject", () => {
+  it("shows no topic anywhere when none was typed, and ignores an old client's subject", () => {
     const old = { ...maya, subject: 'project_opportunity' } as ContactFormData
     for (const out of [createContactEmailHtml(old), createContactEmailText(old), createAutoReplyHtml(old), createAutoReplyText(old), contactEmailSubject(old)]) {
       expect(out).not.toMatch(/topic|new project|consulting|networking|reaching out about/i)
     }
     const at = { receivedAt: new Date('2026-10-28T23:12:00Z') }
     expect(createContactEmailHtml(old, at)).toBe(createContactEmailHtml(maya, at))
+    expect(createContactEmailHtml({ ...maya, topic: '' }, at)).toBe(createContactEmailHtml(maya, at))
+  })
+
+  it('puts a typed topic in the owner subject and a Topic row, escaped, never in the auto-reply', () => {
+    const typed: ContactFormData = { ...maya, topic: 'A site <b>redesign</b>' }
+    const at = { receivedAt: new Date('2026-10-28T23:12:00Z') }
+    expect(contactEmailSubject(typed)).toBe('New message from Maya Lin: A site <b>redesign</b>')
+    const html = createContactEmailHtml(typed, at)
+    expect(html).toContain('>Topic</td>')
+    expect(html).toContain('A site &lt;b&gt;redesign&lt;/b&gt;')
+    expect(html).not.toContain('<b>redesign</b>')
+    expect(createContactEmailText(typed, at)).toContain('Topic:   A site <b>redesign</b>')
+    expect(createAutoReplyHtml(typed)).toBe(createAutoReplyHtml(maya))
+    expect(createAutoReplyText(typed)).toBe(createAutoReplyText(maya))
+    expect(autoReplySubject(typed)).toBe(autoReplySubject(maya))
   })
 
   it('has one auto-reply: thanks, no topic, one tip', () => {

@@ -739,16 +739,20 @@ Where these conflict with an older entry above, these win; the older entries are
   The owner: "I don't like this on the right side. It just doesn't fit. Maybe that's better when you go to the actual build log."
   The log's month card and updates now use the full width.
   The ad (`components/sections/ReleaseKitAd.tsx`) now sits on /builds, right under the overview card, as a full-width strip.
-- **Tech for Pros uses its live icon.**
-  The owner: "techforpros.com is using the wrong icon, there's a different icon for techforpros.com now."
-  The site shows the live site's own `https://techforpros.com/icon.svg` (a blue rounded tile with "TP"), copied to `public/brands/techforpros.svg`, with no light tile behind it (`components/ui/TechForProsMark.tsx`).
-  The old worker-and-gear PNG and its generator script are gone, and the auto-reply email's Tech for Pros tile is the same icon (`scripts/gen-email-icons.mjs`).
-  This replaces the icon described under Tech for Pros in "Brand and content".
-- **The contact form is name, email and message.**
+- **Tech for Pros uses its own logo on the blue background.**
+  The owner: "we're not using the actual Tech for Pros icon ... There is a Tech for Pros icon."
+  The icon is the owner's "logo -blue background" artwork (a man at a laptop with a cyan arrow): `public/brands/techforpros.webp`, 256px, made from his 1254px master by `scripts/gen-techforpros-icon.mjs` (the master stays out of the repo).
+  Its corners are rounded in CSS, not baked in, and it sits on no light tile (`components/ui/TechForProsMark.tsx`).
+  It is the same full square in the navbar, the footer, the "What I'm working on" card and the auto-reply email's tile (`scripts/gen-email-icons.mjs`, which cuts the tile's corners itself).
+  A tighter crop on the head and arrow was tried for the 18-20px slots and read worse (the blue washed out), so it was dropped.
+  This replaces the "TP" tile from earlier on 2026-12-12, and the icon described under Tech for Pros in "Brand and content".
+- **The contact form is name, email, an optional typed topic and message.**
   The owner: "get rid of this clicking and let people type what they want to type ... so we can just have one default email to reply to people with."
-  There is no topic chooser; the API ignores a `subject` an older cached page still sends.
-  The owner notification and the visitor's auto-reply are one default version, with no topic pill, row, emoji or "about a new project" wording.
-  The owner's subject is "New message from <name>", and the auto-reply's is "Got your message, <first name>".
+  Then: "there should still be a topics input for the form on the bottom."
+  There is no topic chooser and no preset cards; "Topic (optional)" is one typed line (up to 120 characters, trimmed, no line breaks) between the Name and Email row and the message.
+  The API ignores a `subject` an older cached page still sends (it is not mapped to the topic, because its values were preset ids).
+  The owner notification shows a "Topic" row and its subject is "New message from <name>: <topic>" when a topic was typed; with none, it has no topic row and the subject is "New message from <name>".
+  The visitor's auto-reply is one default version, with no topic pill, row, emoji or "about a new project" wording, and its subject is "Got your message, <first name>".
   The Tech for Pros quote request and the card's message path are unchanged.
 
 ## Operations

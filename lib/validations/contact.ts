@@ -15,8 +15,10 @@ export const emailSchema = z
     return parts.length === 2 && parts[1].includes('.')
   }, 'Please enter a valid email address')
 
-// The form is name, email and message (2026-12-12: no topic chooser). An older
-// page may still send a `subject`; zod drops keys the schema doesn't name, so it is ignored.
+// The form is name, email, an optional typed topic and message (2026-12-12: no
+// topic chooser, no preset cards). An older cached page may still send the old
+// chooser's `subject`; zod drops keys the schema doesn't name, so it is ignored
+// (it is not mapped to `topic`: its values were preset ids, not words).
 export const contactFormSchema = z.object({
   name: z
     .string()
@@ -27,6 +29,16 @@ export const contactFormSchema = z.object({
     .regex(/^[a-zA-ZÀ-ÿ\u0100-\u017F\u0180-\u024F\u1E00-\u1EFF '.-]+$/, 'Name contains invalid characters'),
 
   email: emailSchema,
+
+  // What the visitor wants to talk about, in their own words. Optional, one
+  // line: trimmed, capped, and no control characters (it goes into the
+  // owner's email subject, so a newline must not get through).
+  topic: z
+    .string()
+    .trim()
+    .max(120, 'Topic must be less than 120 characters')
+    .regex(/^[^\u0000-\u001f\u007f]*$/, 'Topic must be a single line')
+    .optional(),
 
   message: z
     .string()

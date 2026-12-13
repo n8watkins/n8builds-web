@@ -89,6 +89,19 @@ describe('POST /api/contact', () => {
     expect(sendContactEmails.mock.calls[0][0]).not.toHaveProperty('subject')
   })
 
+  it('passes a typed topic on, trimmed, and treats it as optional', async () => {
+    expect((await post({ ...validForm, topic: '  A new website  ' })).status).toBe(200)
+    expect(sendContactEmails.mock.calls[0][0]).toMatchObject({ topic: 'A new website' })
+    expect((await post({ ...validForm, topic: '' })).status).toBe(200)
+    expect((await post(validForm)).status).toBe(200)
+  })
+
+  it('rejects a topic over 120 characters or with a line break', async () => {
+    expect((await post({ ...validForm, topic: 'a'.repeat(121) })).status).toBe(400)
+    expect((await post({ ...validForm, topic: 'Hi\nBcc: x@example.com' })).status).toBe(400)
+    expect(sendContactEmails).not.toHaveBeenCalled()
+  })
+
   it("passes the sender's country from Cloudflare's geolocation, never the IP", async () => {
     await post(validForm, 'application/json', { 'cf-ipcountry': 'gb' })
     expect(sendContactEmails).toHaveBeenCalledWith(expect.anything(), { autoReply: true, country: 'GB' })

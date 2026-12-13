@@ -49,6 +49,20 @@ test.describe('valid submissions', () => {
     }
   })
 
+  test('accepts a typed topic, empty or up to 120 characters', async ({ request }) => {
+    for (const topic of ['', 'A project, a question', 'a'.repeat(120)]) {
+      const response = await post(request, validForm({ topic }))
+      expect(response.status(), topic).toBe(200)
+    }
+  })
+
+  test('rejects a topic over 120 characters or with a line break', async ({ request }) => {
+    for (const topic of ['a'.repeat(121), 'Hi\nBcc: x@example.com']) {
+      const response = await post(request, validForm({ topic }))
+      expect(response.status(), topic).toBe(400)
+    }
+  })
+
   test('accepts the maximum message length', async ({ request }) => {
     const response = await post(request, validForm({ message: 'a'.repeat(1000) }))
     expect(response.status()).toBe(200)

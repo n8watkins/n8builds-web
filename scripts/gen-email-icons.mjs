@@ -50,13 +50,26 @@ const tiles = {
   lab: tile(glyph(LuFlaskConical, 52, '#22d3ee') + bubbles),
   portfolio: tile(glyph(FiBriefcase, 46, '#7dd3fc')),
   appturnity: tile(`<image x="27" y="23" width="42" height="49" href="data:image/png;base64,${appturnity}"/>`),
-  // Tech for Pros' own icon (public/brands/techforpros.svg, a blue "TP" tile), as it is, at the tile's size.
-  techforpros: readFileSync('public/brands/techforpros.svg', 'utf8').replace('<svg ', `<svg width="${TILE}" height="${TILE}" `),
 }
+// Tech for Pros' own logo on its blue background (public/brands/techforpros.webp,
+// scripts/gen-techforpros-icon.mjs), at the tile's size with the tiles' rounded corners
+// (email can't use CSS, so the corners are cut here).
+const tfpCorners = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${TILE}" height="${TILE}"><rect width="${TILE}" height="${TILE}" rx="22" fill="#fff"/></svg>`)
+const techforpros = await sharp('public/brands/techforpros.webp')
+  .resize(TILE, TILE)
+  .composite([{ input: tfpCorners, blend: 'dest-in' }])
+  .png()
+  .toBuffer()
 for (const [name, svg] of Object.entries(tiles)) {
   const path = `public/email/${name}.png`
   await sharp(Buffer.from(svg)).png().toFile(path)
   entries.push(`  ${name}: '${readFileSync(path).toString('base64')}',`)
+  console.log(`wrote ${path}`)
+}
+{
+  const path = 'public/email/techforpros.png'
+  writeFileSync(path, techforpros)
+  entries.push(`  techforpros: '${readFileSync(path).toString('base64')}',`)
   console.log(`wrote ${path}`)
 }
 

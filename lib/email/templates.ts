@@ -212,8 +212,14 @@ function socials(): string {
 // The owner's notification
 // ---------------------------------------------------------------------------
 
+/** The topic the visitor typed, or '' when they left it empty. */
+function topicOf(data: ContactFormData): string {
+  return data.topic?.trim() ?? ''
+}
+
 export function contactEmailSubject(data: ContactFormData): string {
-  return `New message from ${data.name}`
+  const topic = topicOf(data)
+  return topic ? `New message from ${data.name}: ${topic}` : `New message from ${data.name}`
 }
 
 type NotificationOptions = { autoReply?: boolean; receivedAt?: Date; country?: string }
@@ -225,6 +231,7 @@ export function createContactEmailHtml(
   const place = countryFor(country)
   const name = sanitizeHtml(data.name)
   const email = sanitizeHtml(data.email)
+  const topic = sanitizeHtml(topicOf(data))
   const first = sanitizeHtml(greetingName(data.name) === 'there' ? data.name : greetingName(data.name))
   // Opens a reply already addressed, titled and greeted: "Hi Maya," and a blank line.
   const replyQuery = new URLSearchParams({ subject: 'Re: Your message', body: `Hi ${greetingName(data.name)},\n\n` })
@@ -250,6 +257,7 @@ export function createContactEmailHtml(
                     <table role="presentation" class="stack" width="100%" cellspacing="0" cellpadding="0" border="0">
                       ${row('From', name)}
                       ${row('Email', `<a href="mailto:${email}" style="color:${C.cyan};text-decoration:none;">${email}</a>`)}
+                      ${topic ? row('Topic', topic) : ''}
                       ${place ? row('Country', `${place.flag} ${sanitizeHtml(place.name)}`) : ''}
                     </table>
                   </td>
@@ -296,6 +304,7 @@ export function createContactEmailText(
     '',
     `From:    ${data.name}`,
     `Email:   ${data.email}`,
+    ...(topicOf(data) ? [`Topic:   ${topicOf(data)}`] : []),
     ...(place ? [`Country: ${place.flag} ${place.name}`] : []),
     `When:    ${pacificTime(receivedAt)}`,
     '',
