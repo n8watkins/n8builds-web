@@ -1,4 +1,11 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+/**
+ * The home page hero (components/sections/HeroV2.tsx, the home page's own since
+ * 2026-12-13): the networking card's grid and running lights behind one centered
+ * nameplate - the portrait in its turning ring beside the name, the whoami lines,
+ * the prompt -> build -> ship -> repeat chain, the portfolio link and the profiles.
+ */
 
 /**
  * The hero at the narrowest phone width still in use (iPhone SE, 1st gen).
@@ -8,7 +15,7 @@ import { test, expect } from '@playwright/test'
 
 test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, contextOptions: { reducedMotion: 'reduce' } })
 
-test('the heading, subheader and prompt -> repeat chips all fit on a 320px screen', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+test('the heading, tagline and prompt -> repeat chips all fit on a 320px screen', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
   await page.goto('/')
   const hero = page.locator('#home')
   // The chain is prompt -> build -> ship -> repeat, in that order ("idea" was dropped).
@@ -26,8 +33,14 @@ test('the heading, subheader and prompt -> repeat chips all fit on a 320px scree
     expect(box!.x, `${target} left edge`).toBeGreaterThanOrEqual(0)
     expect(box!.x + box!.width, `${target} right edge`).toBeLessThanOrEqual(320)
   }
-  // Nothing on the page scrolls sideways (clientWidth excludes a desktop scrollbar).
-  // On failure, name the elements that stick out past the edge.
+  expect(await sidewaysCulprits(page)).toEqual({ over: 0, culprits: '' })
+})
+
+/**
+ * How far the page scrolls sideways (0 if it does not), and on failure the elements that stick
+ * out past the edge (clientWidth excludes a desktop scrollbar).
+ */
+async function sidewaysCulprits(page: Page) {
   const { scroll, client, culprits } = await page.evaluate(() => {
     const client = document.documentElement.clientWidth
     const culprits = [...document.querySelectorAll('body *')]
@@ -44,8 +57,8 @@ test('the heading, subheader and prompt -> repeat chips all fit on a 320px scree
       .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute('class')).slice(0, 80)}`)
     return { scroll: document.documentElement.scrollWidth, client, culprits }
   })
-  expect(scroll, `overflowing: ${culprits.join(' | ')}`).toBeLessThanOrEqual(client)
-})
+  return { over: Math.max(0, scroll - client), culprits: scroll > client ? culprits.join(' | ') : '' }
+}
 
 /**
  * The portrait (the page's LCP element) fades in with the rest of the hero,
@@ -147,329 +160,243 @@ test.describe('the hero portrait', () => {
 })
 
 /**
- * The hero's text column (2026-10-26): no CTA button, and the route for
- * someone hiring sits above the social icons.
+ * The hero's copy: the heading, the tagline, the whoami lines, the chain and its
+ * meter, the portfolio pill and its link, the three profiles and the portrait.
  */
-test.describe('the hero text column', () => {
+test.describe('the hero content', () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false })
 
-  test('has no "See what I\'m building" button', async ({ page }) => {
+  test('has the heading, the tagline, the whoami lines and no "See what I\'m building" button', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/')
     const hero = page.locator('#home')
     await expect(hero.getByRole('heading', { level: 1, name: 'n8builds.dev' })).toBeVisible()
+    await expect(hero.getByText('Think big. Ship fast.', { exact: true })).toBeVisible()
+    await expect(hero.locator('[data-terminal-title]')).toHaveText("~/whoami :: Nathan 'N8' Watkins")
+    await expect(hero.getByText('AI-first software developer.', { exact: true })).toBeVisible()
+    await expect(hero.getByText('I build apps and tools I wish existed.', { exact: true })).toBeVisible()
     await expect(hero.getByText(/See what I.m building/)).toHaveCount(0)
+    // Two lines, and no terminal window around them (the portfolio's hero has that).
+    await expect(hero.locator('.whoami-type')).toHaveCount(2)
+    await expect(hero).not.toContainText('Shipping with')
+    await expect(hero.locator('[data-terminal] .rounded-full')).toHaveCount(0)
   })
 
-  test('shows "Hiring? Check out my portfolio" with a briefcase above the social links', { tag: '@smoke' }, async ({ page }) => {
+  test('shows the chain prompt -> build -> ship -> repeat with its wire meter', { tag: '@smoke' }, async ({ page }) => {
+    await page.goto('/')
+    const chain = page.locator('#home .fade-in').filter({ has: page.locator('.n8-cnode') })
+    await expect(chain.locator('.n8-cnode')).toHaveText(['prompt', 'build', 'ship', 'repeat'])
+    await expect(chain.locator('.n8-carrow')).toHaveCount(3)
+    // The loop-back wire, and the meter (HeroChainMeter) once it has measured it: a stroke length per chip.
+    await expect(chain.locator('svg.n8-loop .n8-loop-base')).toHaveCount(1)
+    await expect(chain.locator('svg.n8-loop .n8-loop-comet')).toHaveCount(1)
+    await expect
+      .poll(() => chain.locator('.n8-cnode').first().evaluate((el) => el.style.getPropertyValue('--n8k')), { message: 'HeroChainMeter measured the chain' })
+      .not.toBe('')
+  })
+
+  test('shows "Hiring? Check out my portfolio" with a briefcase beside the three profiles', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/')
     const hero = page.locator('#home')
     const link = hero.getByRole('link', { name: 'Check out my portfolio (opens in a new tab)' })
     // A direct route to the developer portfolio for someone hiring: counted, in a new tab, like every Portfolio link.
-    // "Hiring?" leads in, the briefcase sits inside the link before its words (round 7, 2026-11-09).
     await expect(link).toBeVisible()
     await expect(link.locator('svg')).toHaveCount(1)
     await expect(hero.getByText('Hiring?', { exact: true })).toBeVisible()
     await expect(link).toHaveAttribute('href', '/portfolio?from=hero')
     await expect(link).toHaveAttribute('target', '_blank')
-    const hiring = await link.boundingBox()
-    const socials = await hero.getByRole('navigation', { name: 'Social links' }).boundingBox()
-    expect(hiring!.y + hiring!.height).toBeLessThanOrEqual(socials!.y)
+    const hiring = (await link.boundingBox())!
+    const socials = hero.getByRole('navigation', { name: 'Social links' })
+    await expect(socials.getByRole('link')).toHaveCount(3)
+    for (const [name, href] of [
+      ['GitHub (opens in a new tab)', 'https://github.com/n8watkins'],
+      ['LinkedIn (opens in a new tab)', /linkedin\.com\//],
+      ['X (opens in a new tab)', 'https://x.com/n8watkins'],
+    ] as const) {
+      const social = socials.getByRole('link', { name })
+      await expect(social).toBeVisible()
+      await expect(social).toHaveAttribute('href', href)
+      await expect(social).toHaveAttribute('target', '_blank')
+    }
+    // From sm up the pill and the profiles share a row; the pill comes first.
+    const box = (await socials.boundingBox())!
+    expect(hiring.x + hiring.width).toBeLessThanOrEqual(box.x)
+  })
+
+  test('shows the portrait in its ring, beside the name from md up and above it on a phone', async ({ page }) => {
+    await page.goto('/')
+    const portrait = page.locator('#home').getByRole('img', { name: /^Nathan Watkins/ })
+    await expect(portrait).toBeVisible()
+    let photo = (await page.locator('#home .hero-portrait-in').boundingBox())!
+    let heading = (await page.locator('#home h1').boundingBox())!
+    expect(photo.x + photo.width, 'beside the name').toBeLessThanOrEqual(heading.x)
+    await page.setViewportSize({ width: 390, height: 844 })
+    photo = (await page.locator('#home .hero-portrait-in').boundingBox())!
+    heading = (await page.locator('#home h1').boundingBox())!
+    expect(photo.y + photo.height, 'above the name').toBeLessThanOrEqual(heading.y)
   })
 })
 
 /**
- * The first screen (2026-10-26): "What I'm working on" peeks in under the
- * hero, its heading and the top of its card, so the visitor sees there is
- * more. Laptop and tablet sizes only: on phones the portrait comes first and
- * the hero runs past the fold. Reduced motion so the scroll reveal doesn't
- * move the heading while it's measured.
+ * The first screen at every size that matters: nothing sticks out sideways, the hero's
+ * copy clears the navbar (and, from 1280px, the sidebar rail), and on desktop
+ * "What I'm working on" peeks in under the hero, its heading and the top of its card, so the
+ * visitor sees there is more. Reduced motion so the scroll reveal doesn't move anything.
  */
 for (const [width, height] of [
-  [1280, 800],
-  [1440, 900],
-  [1366, 768],
-  [1536, 864],
   [1920, 1080],
-  [768, 1024],
+  [1440, 900],
+  [1280, 800],
+  [1024, 768],
+  [390, 844],
+  [360, 697],
 ]) {
   test.describe(`the first screen at ${width}x${height}`, () => {
-    test.use({ viewport: { width, height }, hasTouch: false, contextOptions: { reducedMotion: 'reduce' } })
+    const phone = width < 768
+    test.use({ viewport: { width, height }, hasTouch: phone, contextOptions: { reducedMotion: 'reduce' } })
 
-    test('shows "What I\'m working on" and the top of its card as a sneak peek', { tag: width === 1366 || width === 768 ? '@cross-browser' : [] }, async ({ page }) => {
+    const tag = width === 1280 || width === 390 ? ['@cross-browser'] : []
+
+    test('has no sideways scroll and its copy clears the navbar and the sidebar', { tag }, async ({ page }) => {
       await page.goto('/')
-      // The site styles its scrollbar (::-webkit-scrollbar), and WebKit then
-      // draws a classic 8px one and measures media queries without it: a
-      // 768px desktop Safari window lays out as 760px, the phone layout. The
-      // sizes here are content widths (a 768 iPad has overlay scrollbars), so
-      // widen the window by the scrollbar, if there is one.
+      // The site styles its scrollbar (::-webkit-scrollbar), and WebKit then draws a classic 8px one and
+      // measures media queries without it, so the sizes here are content widths: widen the window by it.
       const gutter = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
       if (gutter > 0) await page.setViewportSize({ width: width + gutter, height })
-      const heading = page.locator('#now').getByRole('heading', { level: 2, name: "What I'm working on" })
-      const box = (await heading.boundingBox())!
-      // The whole heading is on screen...
-      expect(box.y + box.height, 'heading on screen').toBeLessThanOrEqual(height)
-      // ...and so is the card's top edge (its gradient border and the start of
-      // the title row), but only the top of it.
-      const card = await page.locator('#now h2').evaluate((h2) => h2.closest('div.mb-8')!.nextElementSibling!.getBoundingClientRect().top)
-      expect(card, 'card top edge on screen').toBeLessThanOrEqual(height - 16)
-      expect(card, 'only the top of the card').toBeGreaterThanOrEqual(height - 140)
-      // From 800px tall, the card's title row (the project's name) shows too.
-      if (height >= 800) {
-        const title = await page.locator('#now h2').evaluate((h2) => h2.closest('div.mb-8')!.nextElementSibling!.querySelector('h3')!.getBoundingClientRect().bottom)
-        expect(title, 'title row on screen').toBeLessThanOrEqual(height)
+      expect(await sidewaysCulprits(page)).toEqual({ over: 0, culprits: '' })
+
+      const navbar = (await page.getByRole('navigation', { name: 'Primary' }).boundingBox())!
+      const sidebar = page.getByTestId('home-sidebar')
+      const rail = (await sidebar.isVisible()) ? await sidebar.boundingBox() : null
+      expect(rail !== null, 'the sidebar rail shows from 1280px').toBe(width >= 1280)
+      const blocks = await page.locator('#home [data-card-block]').all()
+      expect(blocks).toHaveLength(4)
+      for (const block of blocks) {
+        const box = (await block.boundingBox())!
+        expect(box.y, 'under the navbar').toBeGreaterThanOrEqual(navbar.y + navbar.height)
+        expect(box.x, 'inside the screen, left').toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width, 'inside the screen, right').toBeLessThanOrEqual(width + gutter)
+        if (rail) {
+          const apart = box.x >= rail.x + rail.width || box.x + box.width <= rail.x || box.y >= rail.y + rail.height || box.y + box.height <= rail.y
+          expect(apart, 'clear of the sidebar rail').toBe(true)
+        }
       }
     })
+
+    if (!phone) {
+      test('shows "What I\'m working on" and the top of its card as a sneak peek', { tag }, async ({ page }) => {
+        await page.goto('/')
+        const gutter = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
+        if (gutter > 0) await page.setViewportSize({ width: width + gutter, height })
+        const heading = page.locator('#now').getByRole('heading', { level: 2, name: "What I'm working on" })
+        const box = (await heading.boundingBox())!
+        // The whole heading is on screen...
+        expect(box.y + box.height, 'heading on screen').toBeLessThanOrEqual(height)
+        // ...and so is the card's top edge (its gradient border and the start of
+        // the title row), but only the top of it.
+        const card = await page.locator('#now h2').evaluate((h2) => h2.closest('div.mb-8')!.nextElementSibling!.getBoundingClientRect().top)
+        expect(card, 'card top edge on screen').toBeLessThanOrEqual(height - 16)
+        expect(card, 'only the top of the card').toBeGreaterThanOrEqual(height - 140)
+      })
+    }
   })
 }
 
 /**
- * The background grid (components/sections/HeroGrid.tsx): its lit cells
- * wander, but never touch (no shared edge or corner, counting cells still
- * fading out), hold still while the hero is off screen, and stand still under
- * reduced motion.
+ * The hero never moves after it has loaded: the heading's box right after load is the box
+ * 2 seconds later (the whoami lines' space is reserved, and the fonts and the portrait
+ * must not push it).
  */
-test.describe('the hero grid', () => {
-  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false })
-
-  /** The grid cells that are painted at all right now, as [x, y] cell indexes. */
-  const litCells = (page: import('@playwright/test').Page) =>
-    page.locator('#home svg rect[data-cell]').evaluateAll((rects) =>
-      rects
-        .filter((r) => Number(getComputedStyle(r).opacity) > 0.005)
-        .map((r) => [Number(r.getAttribute('data-x')), Number(r.getAttribute('data-y'))] as [number, number])
-    )
-
-  const touching = (cells: [number, number][]) => {
-    const pairs: string[] = []
-    for (let a = 0; a < cells.length; a++)
-      for (let b = a + 1; b < cells.length; b++)
-        if (Math.abs(cells[a][0] - cells[b][0]) <= 1 && Math.abs(cells[a][1] - cells[b][1]) <= 1)
-          pairs.push(`${cells[a]} & ${cells[b]}`)
-    return pairs
-  }
-
-  test.describe('with motion', () => {
-    test.use({ contextOptions: { reducedMotion: 'no-preference' } })
-
-    test('lights many cells, and no two lit cells ever touch', async ({ page }) => {
-      test.setTimeout(60_000)
-      await page.goto('/')
-      expect(await page.locator('#home svg rect[data-cell]').count()).toBeGreaterThanOrEqual(30)
-      let most = 0
-      const moved = new Set<string>()
-      // At least ~17s (the warm-up, then some wandering), and on until they
-      // have wandered: with few cells lit, MAX_OUT lets only one move at a
-      // time (one every ~2-4s), so a fixed window is a coin toss.
-      const deadline = Date.now() + 40_000
-      for (let i = 0; i < 110 || (moved.size <= most + 3 && Date.now() < deadline); i++) {
-        const cells = await litCells(page)
-        most = Math.max(most, cells.length)
-        cells.forEach((c) => moved.add(String(c)))
-        expect(touching(cells), `sample ${i}`).toEqual([])
-        await page.waitForTimeout(150)
-      }
-      // Sparse (2026-10-26): enough to read as a pattern, noticeably fewer
-      // than the 25-30 there used to be at this size.
-      expect(most, 'cells lit at once').toBeGreaterThanOrEqual(7)
-      expect(most, 'cells lit at once').toBeLessThanOrEqual(18)
-      // They wander: more distinct spots were lit than cells at once.
-      expect(moved.size).toBeGreaterThan(most + 3)
-    })
-
-    // Never an empty moment: once warmed up, plenty of cells are visibly lit
-    // (bright enough, on screen, inside the fade mask, not under the
-    // portrait) at every sample.
-    for (const [w, h, min] of [
-      [1280, 800, 6],
-      [375, 812, 4],
-    ] as const) {
-      test(`always has cells lit on screen at ${w}x${h}`, async ({ page }) => {
-        test.setTimeout(40_000)
-        await page.setViewportSize({ width: w, height: h })
-        await page.goto('/')
-        await page.waitForTimeout(7000) // the warm-up
-        const fewest: number[] = []
-        for (let i = 0; i < 40; i++) {
-          fewest.push(
-            await page.evaluate(() => {
-              const hero = document.getElementById('home')!.getBoundingClientRect()
-              const portrait = document.querySelector('.hero-portrait-in')!.getBoundingClientRect()
-              const width = document.documentElement.clientWidth
-              return [...document.querySelectorAll('#home svg rect[data-cell]')].filter((r) => {
-                const b = r.getBoundingClientRect()
-                const x = b.left + b.width / 2
-                const y = b.top + b.height / 2
-                const under = x > portrait.left && x < portrait.right && y > portrait.top && y < portrait.bottom
-                return Number(getComputedStyle(r).opacity) > 0.2 && x > 0 && x < width && y - hero.top < hero.height * 0.8 && !under
-              }).length
-            })
-          )
-          await page.waitForTimeout(250)
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+]) {
+  test(`the heading does not move after load at ${width}x${height}`, { tag: width === 390 ? ['@cross-browser'] : [] }, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/', { waitUntil: 'load' })
+    const heading = page.locator('#home h1')
+    // Its place in the layout, not its painted box: the entrance (FadeIn) slides it a few
+    // pixels with a transform, which moves nothing around it.
+    const place = () =>
+      heading.evaluate((h) => {
+        let x = 0
+        let y = 0
+        for (let el: HTMLElement | null = h as HTMLElement; el; el = el.offsetParent as HTMLElement | null) {
+          x += el.offsetLeft
+          y += el.offsetTop
         }
-        expect(Math.min(...fewest), `visibly lit cells per sample: ${fewest.join(' ')}`).toBeGreaterThanOrEqual(min)
+        return { x, y, width: (h as HTMLElement).offsetWidth, height: (h as HTMLElement).offsetHeight }
       })
-    }
-
-    test('on a wide screen, lights cells across the full width, which fades out at the sides', { tag: '@cross-browser' }, async ({ page }) => {
-      test.setTimeout(45_000)
-      await page.setViewportSize({ width: 1920, height: 1080 })
-      await page.goto('/')
-      // Where lit cells sit, as a share of the screen's width, over a while.
-      // The cells light at random, so it samples until it has seen both edges
-      // (up to about 18 seconds) rather than for a fixed few seconds, which
-      // now and then saw no lit cell near one edge.
-      const xs: number[] = []
-      for (let i = 0; i < 60 && !(xs.some((x) => x < 0.15) && xs.some((x) => x > 0.85)); i++) {
-        xs.push(
-          ...(await page.locator('#home svg rect[data-cell]').evaluateAll((rects) =>
-            rects
-              .filter((r) => Number(getComputedStyle(r).opacity) > 0.05)
-              .map((r) => {
-                const b = r.getBoundingClientRect()
-                return (b.left + b.width / 2) / document.documentElement.clientWidth
-              })
-          ))
-        )
-        await page.waitForTimeout(300)
-      }
-      // The old central band ended ~17% in from each side at this width.
-      expect(xs.some((x) => x < 0.15), 'a lit cell near the left edge').toBe(true)
-      expect(xs.some((x) => x > 0.85), 'a lit cell near the right edge').toBe(true)
-      expect(xs.every((x) => x > 0 && x < 1), 'all on screen').toBe(true)
-      // The grid's mask fades it out toward the left and right, not just the top and bottom.
-      const mask = await page.locator('#home .hero-grid-mask').evaluate((el) => {
-        const style = getComputedStyle(el)
-        return style.maskImage || style.webkitMaskImage
-      })
-      // Two gradients, intersected: top to bottom (the default direction) and left to right (90deg).
-      expect(mask.match(/linear-gradient/g)).toHaveLength(2)
-      expect(mask).toContain('linear-gradient(90deg')
-    })
-
-    test('holds still while the hero is scrolled off screen', { tag: '@cross-browser' }, async ({ page }) => {
-      await page.goto('/')
-      await page.waitForTimeout(2000)
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-      await expect(page.locator('#home')).toHaveAttribute('data-offscreen', '')
-      const spots = () => page.locator('#home svg rect[data-cell]').evaluateAll((rects) => rects.map((r) => `${r.getAttribute('data-x')},${r.getAttribute('data-y')}`).join(' '))
-      // Let any fade already under way finish, then nothing may move.
-      await page.waitForTimeout(2000)
-      const before = await spots()
-      expect(before, 'the grid has cells').not.toBe('')
-      await page.waitForTimeout(5000)
-      expect(await spots()).toBe(before)
-    })
+    const before = await place()
+    await page.waitForTimeout(2000)
+    expect(await place()).toEqual(before)
   })
+}
 
-  test.describe('with reduced motion', () => {
-    test.use({ contextOptions: { reducedMotion: 'reduce' } })
+/**
+ * The whoami lines on a phone: the title keeps Nathan's whole name on one line, and each
+ * line fits one line (a typed line can't wrap), down to 320px.
+ */
+test.describe('the whoami lines', () => {
+  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true })
 
-    test('shows a still pattern of separate cells', async ({ page }) => {
-      await page.goto('/')
-      // The pattern is drawn once the page hydrates, which a loaded runner can take
-      // well over half a second to do (mobile Safari on #136 had none lit at 500ms).
-      await expect.poll(async () => (await litCells(page)).length, { timeout: 15_000 }).toBeGreaterThanOrEqual(7)
-      const first = await litCells(page)
-      expect(touching(first)).toEqual([])
-      await page.waitForTimeout(3000)
-      expect(await litCells(page)).toEqual(first)
-    })
+  test('fit on one line each at 375px and at 320px, and the title shows the whole name', { tag: '@cross-browser' }, async ({ page }) => {
+    await page.goto('/')
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 812 })
+      const terminal = page.locator('#home [data-terminal]')
+      await expect(terminal).not.toContainText('$ whoami')
+      for (const line of await terminal.locator('.whoami-type').all()) {
+        const rows = await line.evaluate((el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
+        })
+        expect(rows, (await line.textContent()) ?? '').toBe(1)
+        const box = (await line.boundingBox())!
+        expect(box.x, `${width}px: inside the screen, left`).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width, `${width}px: inside the screen, right`).toBeLessThanOrEqual(width - 8)
+      }
+      const title = page.locator('#home [data-terminal-title]')
+      const box = (await title.boundingBox())!
+      expect(box.x + box.width).toBeLessThanOrEqual(width - 8)
+      // One line, never wrapped, and the whole name shows (nothing cut off).
+      expect(box.height).toBeLessThan(24)
+      await expect(title).toContainText("Nathan 'N8' Watkins")
+      expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    }
   })
 })
 
 /**
- * Phones (2026-10-26): the portrait sits above the heading and is on the
- * first screen, and the tagline stays on one line.
+ * Reduced motion: the whole text shows at once and nothing in the hero animates (the lights'
+ * canvas is off, the typing, the chain's comet and the entrances are all skipped).
  */
-for (const [width, height] of [
-  [375, 812],
-  [390, 844],
-  [320, 568],
-]) {
-  test.describe(`the hero on a ${width}x${height} phone`, () => {
-    test.use({ viewport: { width, height }, hasTouch: true, contextOptions: { reducedMotion: 'reduce' } })
+test.describe('the hero with reduced motion', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false, contextOptions: { reducedMotion: 'reduce' } })
 
-    test('shows the portrait above the heading, on the first screen', { tag: width === 320 ? '@cross-browser' : [] }, async ({ page }) => {
-      await page.goto('/')
-      const hero = page.locator('#home')
-      const portrait = (await hero.getByRole('img', { name: /^Nathan Watkins/ }).boundingBox())!
-      const heading = (await hero.getByRole('heading', { level: 1, name: 'n8builds.dev' }).boundingBox())!
-      expect(portrait.width, 'portrait size').toBeGreaterThanOrEqual(140)
-      expect(portrait.y, 'portrait clears the navbar').toBeGreaterThanOrEqual(68)
-      expect(portrait.y + portrait.height, 'portrait on the first screen').toBeLessThanOrEqual(height)
-      expect(portrait.y + portrait.height, 'portrait above the heading').toBeLessThanOrEqual(heading.y)
-      expect(heading.y, 'heading on the first screen').toBeLessThan(height)
-    })
-
-    test('keeps "Think big. Ship fast." on one line', { tag: width === 320 ? '@cross-browser' : [] }, async ({ page }) => {
-      await page.goto('/')
-      const tagline = page.locator('#home').getByText('Think big. Ship fast.')
-      const { lines, right } = await tagline.evaluate((el) => {
-        const range = document.createRange()
-        range.selectNodeContents(el)
-        const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
-        return { lines: tops.size, right: el.getBoundingClientRect().right }
-      })
-      expect(lines).toBe(1)
-      expect(right).toBeLessThanOrEqual(width - 16)
-    })
-  })
-}
-
-/**
- * The whoami terminal (2026-10-26): the name lives in its title bar, and the
- * body is two short sentences, the first one line even on a phone.
- */
-test.describe('the whoami terminal', () => {
-  test.use({ viewport: { width: 375, height: 812 }, hasTouch: true })
-
-  test('names Nathan in its title bar and keeps the body short', async ({ page }) => {
-    await page.goto('/')
-    const terminal = page.locator('#home [data-terminal]')
-    await expect(terminal.locator('[data-terminal-title]')).toHaveText("~/whoami :: Nathan 'N8' Watkins")
-    await expect(terminal.getByText('AI-first software developer.', { exact: true })).toBeVisible()
-    await expect(terminal.getByText('I build apps and tools I wish existed.', { exact: true })).toBeVisible()
-    await expect(terminal).not.toContainText('in LA')
-    await expect(terminal).not.toContainText('heavy lifting')
-    // Two lines: "Shipping with Claude Opus 5.5." went on 2026-11-01.
-    await expect(terminal.locator('.whoami-type')).toHaveCount(2)
-    await expect(terminal).not.toContainText('Shipping with')
-    const first = await terminal.getByText('AI-first software developer.', { exact: true }).evaluate((el) => {
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
-    })
-    expect(first, 'first sentence fits one line').toBe(1)
-  })
-
-  test('has no "$ whoami" line (the title bar says it), and each line fits on one line at 320px', { tag: '@cross-browser' }, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 })
-    await page.goto('/')
-    const terminal = page.locator('#home [data-terminal]')
-    await expect(terminal).not.toContainText('$ whoami')
-    for (const line of await terminal.locator('.whoami-type').all()) {
-      const rows = await line.evaluate((el) => {
-        const range = document.createRange()
-        range.selectNodeContents(el)
-        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
-      })
-      expect(rows, (await line.textContent()) ?? '').toBe(1)
-      const box = (await line.boundingBox())!
-      const term = (await terminal.boundingBox())!
-      expect(box.x + box.width, 'inside the terminal').toBeLessThanOrEqual(term.x + term.width - 8)
+  test('shows all the text at once with nothing animating', { tag: '@cross-browser' }, async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' })
+    const hero = page.locator('#home')
+    await expect(hero.getByText('AI-first software developer.', { exact: true })).toBeVisible()
+    await expect(hero.getByText('I build apps and tools I wish existed.', { exact: true })).toBeVisible()
+    await expect(hero.getByText('Think big. Ship fast.', { exact: true })).toBeVisible()
+    await page.waitForTimeout(500)
+    const running = await hero.evaluate((root) =>
+      root
+        .getAnimations({ subtree: true })
+        .filter((a) => a.playState === 'running' && (a.effect?.getComputedTiming().iterations ?? 1) === Infinity)
+        .map((a) => (a as CSSAnimation).animationName ?? a.id)
+    )
+    expect(running, 'no endless animation runs').toEqual([])
+    // Nothing is held back by an entrance: every part is fully painted at once.
+    for (const el of await hero.locator('h1, .whoami-type, .n8-cnode, nav[aria-label="Social links"]').all()) {
+      expect(await el.evaluate((node) => {
+        let opacity = 1
+        for (let n: Element | null = node; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity)
+        return opacity
+      })).toBe(1)
     }
-  })
-
-  test('the title bar fits a 320px screen', { tag: '@cross-browser' }, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 })
-    await page.goto('/')
-    const title = page.locator('#home [data-terminal-title]')
-    const box = (await title.boundingBox())!
-    expect(box.x + box.width).toBeLessThanOrEqual(300)
-    // One line, never wrapped, and the whole name shows (nothing cut off).
-    expect(box.height).toBeLessThan(24)
-    await expect(title).toContainText("Nathan 'N8' Watkins")
-    expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   })
 })
 
@@ -643,45 +570,3 @@ for (const width of [1280, 375, 320]) {
   })
 }
 
-/**
- * Big screens (2026-10-26): the hero text sits a little low, so the gap down
- * to "What I'm working on" is no bigger than the gap above the text.
- */
-for (const [width, height] of [
-  [1440, 900],
-  [1920, 1080],
-]) {
-  test(`at ${width}x${height} the gap under the hero text is smaller than the gap above it`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
-    const heading = (await page.locator('#home h1').boundingBox())!
-    const socials = (await page.locator('#home nav[aria-label="Social links"]').boundingBox())!
-    const eyebrow = (await page.locator('#now').getByText('Currently building').boundingBox())!
-    const above = heading.y - 68 // under the navbar
-    const below = eyebrow.y - (socials.y + socials.height)
-    expect(below).toBeLessThan(above)
-    expect(below).toBeGreaterThan(40)
-  })
-}
-
-/**
- * Tablets: the text column shares the row with the portrait, and the
- * one-line subheader must not run under it.
- */
-for (const width of [768, 900, 1023, 1024]) {
-  test(`at ${width}px the subheader stays clear of the portrait`, { tag: width === 768 ? '@cross-browser' : [] }, async ({ page }) => {
-    await page.setViewportSize({ width, height: 1024 })
-    await page.goto('/')
-    // A content width, as in the first-screen tests above: WebKit leaves the
-    // styled scrollbar out of its media queries.
-    const gutter = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
-    if (gutter > 0) await page.setViewportSize({ width: width + gutter, height: 1024 })
-    const sub = (await page.locator('#home').getByText('Think big. Ship fast.').boundingBox())!
-    const portrait = (await page.locator('#home .hero-portrait-in').boundingBox())!
-    expect(sub.height, 'one line').toBeLessThan(50)
-    // Beside the portrait, from md up.
-    expect(sub.y, 'the portrait is beside the text').toBeLessThan(portrait.y + portrait.height)
-    expect(sub.x + sub.width).toBeLessThanOrEqual(portrait.x)
-  })
-}
