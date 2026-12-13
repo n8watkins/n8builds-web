@@ -236,7 +236,8 @@
         "data/stack.tsx",
         "app/api/game/**",
         "public/tech/**",
-        "public/projectIcons/**"
+        "public/projectIcons/**",
+        "public/stack-icons/**"
       ]
     },
     "contact": {
