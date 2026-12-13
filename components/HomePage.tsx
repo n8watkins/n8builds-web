@@ -82,7 +82,10 @@ export default async function HomePage({
   labSlim = false,
   extensionsSlim = false,
   setupPicker = false,
+  ambient = false,
 }: {
+  /** The preview's ambient movement (owner, 2026-12-13): the page's glows drift slowly. */
+  ambient?: boolean
   posts: Post[]
   /** The preview's slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal, and three What's cookin' rows. */
   labSlim?: boolean
@@ -99,7 +102,7 @@ export default async function HomePage({
         tabIndex={-1}
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
-        <HomeEffects />
+        <HomeEffects ambient={ambient} />
         {/* The whole-page sidebar, from the first paint. */}
         <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 

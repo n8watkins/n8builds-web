@@ -1,11 +1,12 @@
-import React, { useId } from 'react'
+import React from 'react'
 import { FiBriefcase, FiGithub } from 'react-icons/fi'
 import { CiLinkedin } from 'react-icons/ci'
 import { FaXTwitter } from 'react-icons/fa6'
 import FadeIn from '@/components/ui/FadeIn'
 import CardLights from '@/components/card/CardLights'
 import { PortraitRing } from '@/components/card/CardBackdrop'
-import { CELL, COLS, ROWS } from '@/components/card/cardGrid'
+import { CELL } from '@/components/card/cardGrid'
+import { HERO_FIELD, heroFieldStyle } from '@/components/sections/HeroField'
 import { whoamiTyping } from '@/components/features/WhoamiTerminal'
 import HeroChainMeter from '@/components/sections/HeroChainMeter'
 import HeroPortraitPhoto from '@/components/sections/HeroPortraitPhoto'
@@ -45,7 +46,6 @@ const SOCIALS = [
  * hidden; under reduced motion it is off and the grid stands still.
  */
 export default function HeroV2() {
-  const grid = useId()
   return (
     <div
       id="home"
@@ -55,23 +55,10 @@ export default function HeroV2() {
       {/* The backdrop: a still pool of light, and the card's grid with its lights. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className={styles.glow} />
-        <div className={styles.grid}>
-          <svg
-            className="absolute top-0 left-1/2 -translate-x-1/2"
-            width={COLS * CELL}
-            height={ROWS * CELL}
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-          >
-            <defs>
-              <pattern id={grid} width={CELL} height={CELL} patternUnits="userSpaceOnUse">
-                <path d={`M.5 ${CELL}V.5H${CELL}`} stroke="rgba(148,163,184,0.085)" strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill={`url(#${grid})`} />
-          </svg>
-          {/* Subdued, and behind everything (owner on the card, 2026-12-09). */}
-          <CardLights dim={0.62} most={5} />
+        <div data-hero-field="" className={styles.grid} style={{ ...heroFieldStyle, ['--cell' as string]: `${CELL}px` }}>
+          <div className={styles.lines} />
+          {/* Subdued, and behind everything (owner on the card, 2026-12-09); only inside the fade. */}
+          <CardLights dim={0.62} most={5} field={HERO_FIELD} />
         </div>
       </div>
 
