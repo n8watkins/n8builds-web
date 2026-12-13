@@ -117,7 +117,7 @@ describe('the area map (tests/e2e/areas.json)', () => {
   })
 
   it('reads imports: path aliases, relative paths, dynamic imports and helpers', () => {
-    expect([...(importers.get('components/sections/Hero.tsx') ?? [])]).toContain('components/HomePage.tsx')
+    expect([...(importers.get('components/sections/Hero.tsx') ?? [])]).toContain('app/page.tsx')
     expect([...(importers.get('tests/e2e/section-rail.ts') ?? [])]).toContain('tests/e2e/lab-section-nav.spec.ts')
     expect([...(importers.get('app/globals.css') ?? [])]).toContain('app/layout.tsx')
   })

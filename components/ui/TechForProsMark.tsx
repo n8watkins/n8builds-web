@@ -19,8 +19,9 @@ export default function TechForProsMark({ className = 'h-7 w-7', sizes = '28px' 
       aria-hidden="true"
       width={256}
       height={256}
+      // Resized to its slot: the 256px source is 12 KB, and in the navbar it is
+      // fetched on every page's first paint for a 20px mark (2026-12-13).
       sizes={sizes}
-      unoptimized
       className={`shrink-0 rounded-md ${className}`}
     />
   )

@@ -1,4 +1,5 @@
 import HomePage from '@/components/HomePage'
+import Hero from '@/components/sections/Hero'
 import JsonLd from '@/components/JsonLd'
 import { pageMetadata, siteJsonLd } from '@/lib/seo'
 import { getRecentPosts, type Post } from '@/lib/sanity'
@@ -31,7 +32,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={siteJsonLd} />
-      <HomePage posts={posts} />
+      <HomePage posts={posts} hero={<Hero />} />
     </>
   )
 }

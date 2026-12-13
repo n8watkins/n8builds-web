@@ -1,8 +1,6 @@
 import React from 'react'
 import { FiCheck } from 'react-icons/fi'
 import BubblingFlask from '@/components/ui/BubblingFlask'
-import Hero from '@/components/sections/Hero'
-import HeroV2 from '@/components/sections/HeroV2'
 import Navbar from '@/components/layout/Navbar'
 import SectionErrorBoundary from '@/components/SectionErrorBoundary'
 import Reveal from '@/components/ui/Reveal'
@@ -21,9 +19,6 @@ import ShimmerWhenSeen from '@/components/ShimmerWhenSeen'
 import HomeStack from '@/components/sections/HomeStack'
 import HomeLoadoutNav from '@/components/sections/HomeLoadoutNav'
 import HomePeople from '@/components/sections/HomePeople'
-import HomeSidebar from '@/components/sections/HomeSidebar'
-import { UPCOMING_LISTED } from '@/data/upcoming'
-import { GAMES } from '@/data/games'
 import Footer from '@/components/layout/Footer'
 import type { Post } from '@/lib/sanity'
 
@@ -85,7 +80,22 @@ function Band({
  * contact form, and HomeEffects (analytics and the ambient glows). A phone
  * downloads and hydrates those, not every section's code.
  */
-export default async function HomePage({ posts, sidebar = false }: { posts: Post[]; /** The preview at /preview/sidebar: the whole-page sidebar in place of the Lab's and the Loadout's own rails, and the redesigned hero (HeroV2). */ sidebar?: boolean }) {
+export default async function HomePage({
+  posts,
+  hero,
+  sidebar,
+}: {
+  posts: Post[]
+  /**
+   * The hero, passed in by the page (Hero on /, HeroV2 on the preview) rather than
+   * imported here: a page ships the script of every client component it imports,
+   * rendered or not, and the unused hero's and sidebar's added ~8 KB to the phone
+   * LCP's critical bytes on / (2026-12-13).
+   */
+  hero: React.ReactNode
+  /** The preview at /preview/sidebar: the whole-page sidebar (HomeSidebar), in place of the Lab's and the Loadout's own rails. */
+  sidebar?: React.ReactNode
+}) {
   return (
     <>
       <Navbar />
@@ -95,12 +105,9 @@ export default async function HomePage({ posts, sidebar = false }: { posts: Post
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
         <HomeEffects />
-        {sidebar ? <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} /> : null}
+        {sidebar}
 
-        <SectionErrorBoundary sectionName="Hero Section">
-          {/* The preview tries a redesigned hero (2026-12-12); the live page keeps its own. */}
-          {sidebar ? <HeroV2 /> : <Hero />}
-        </SectionErrorBoundary>
+        <SectionErrorBoundary sectionName="Hero Section">{hero}</SectionErrorBoundary>
 
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
