@@ -1,5 +1,6 @@
 import { BuiltToolsGrid, TOOLS_I_BUILT_BLURB, TOOLS_I_BUILT_TITLE } from '@/components/sections/LoadoutDevTools'
 import ScribeToolRow from '@/components/sections/ScribeToolRow'
+import DesktopAppsEven from '@/components/sections/DesktopAppsEven'
 import { HammerIcon } from '@/components/ui/PartIcons'
 import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/LoadoutPartHeading'
 
@@ -13,7 +14,7 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
  * with no "Built by me" eyebrow and no accent bar (round 8 of 2026-11-09),
  * in the heading every Loadout part shares (LoadoutPartHeading, round 9).
  */
-export default function HomeToolsIBuilt() {
+export default function HomeToolsIBuilt({ appsEven = false }: { appsEven?: boolean }) {
   return (
     <section id="tools-i-built" aria-labelledby="tools-i-built-title" className="mt-14">
       <LoadoutPartHeading
@@ -24,7 +25,12 @@ export default function HomeToolsIBuilt() {
         accent={HOME_PART_ACCENTS.tools}
       />
       <div className="mt-6">
-        <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} />
+        {/* The preview's three equal desktop app cards (owner, 2026-12-13), else Scribe's row over Pulse and Traybay. */}
+        {appsEven ? (
+          <BuiltToolsGrid heading="h4" apps={<DesktopAppsEven heading="h5" />} />
+        ) : (
+          <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} />
+        )}
       </div>
     </section>
   )
