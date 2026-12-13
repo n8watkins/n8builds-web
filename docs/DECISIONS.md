@@ -690,19 +690,28 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The PDF can never be committed.**
   The script refuses an `--out` inside the repository or any git checkout, and `.gitignore` lists `n8-card.pdf` and `*.card.pdf` as a second guard.
 - The config's `phone` stays unset, so `/card`, `/card/show` and the `.vcf` are unchanged.
-  _Superseded the same day: see "The card's phone numbers" below._
+  _Superseded the same day: see "The card behind a token" below._
 
-## The card's phone numbers (owner, 2026-12-13)
+## The card behind a token (owner, 2026-12-13)
 
 - **The card carries his number, and he picks which one per person.**
   His words: "if I have people save my contact, either with the contact QR code, or if they go to my card and download my contact, I want to have my number there, either my personal or my Telnyx number. And I want to be able to pick which one depending on who I talk to."
-  The n8builds (Telnyx) number is public: `/card` gets Call and Text, and its Save contact and the default contact code on `/card/show` carry it.
-  It reaches the Worker at runtime as the `CARD_PHONE_BUSINESS` secret, never the repo or the build (`lib/card-phone.ts`), so `/card` and the contact file are made per request; the contact file stays cacheable for an hour.
-  Without the secret the card has no phone, exactly as before.
-  `/card/show` gets a Business | Personal switch under the contact code, with a "Save contact" link for the chosen number.
-  The personal number is only ever served to him: `/card/show` and `/card/show/personal.vcf` sit behind Cloudflare Access (his email only), and the Worker also checks the Access token itself (`lib/cloudflare-access.ts`) before it reads `CARD_PHONE_PERSONAL`.
-  Until `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are set, the Personal option does not exist and `/card/show/personal.vcf` is a 404.
-  The printed card's code and the PDF are unchanged.
+- **Neither number is public, and /card opens only from his code or a share link.**
+  His words: "I don't want to expose the Telnyx number either, I don't want that to get scraped. We shouldn't be able to go to /card unless we have the token created by the QR code. It should have a limited life and get updated often automatically. I can select business or personal and I get a different QR code for either, and if you go to /card it just redirects you, because you can only access it from my QR code, or maybe if I give you a temporary share link."
+  `/card` and its contact file need `?k=<token>`: a signed token (HMAC with the `CARD_TOKEN_KEY` secret, `lib/card-token.ts`) that says its kind and expiry, good for 7 days (`CARD_TOKEN_TTL_SECONDS`).
+  No token, a bad one or an expired one goes to `/` with nothing said about the card.
+  A business token shows the n8builds number (`CARD_PHONE_BUSINESS`), a personal token his cell (`CARD_PHONE_PERSONAL`), each read per request and never in the build.
+  Rotating `CARD_TOKEN_KEY` voids every link at once.
+- **`/card/show` is his app, installable on Android and locked by a passkey.**
+  His words: "is there a way to set it up as an app that I can log in with a passkey on Android."
+  It has a web app manifest (standalone, the n8 icons) and a passkey lock (WebAuthn, `@simplewebauthn`); passkeys live in the waitlist database (`card_passkeys`).
+  A passkey can only be added with the one-time enrollment code (`CARD_ENROLL_CODE`); an unlock starts a 30-day session cookie (HttpOnly, Secure, SameSite=Strict, signed with `CARD_SESSION_KEY`).
+  Unlocked, it shows a Business | Personal switch and a QR code to a fresh link of that kind, made again when the app opens, every five minutes while it is on screen and when it comes back on screen, plus "Copy share link" for texting.
+  Links are made only on the server, for a valid session.
+- **The printed card keeps working, with no number.**
+  The printed QR encodes `/card?src=card` and the PDF's first page `/card?src=pdf`; those exact two open the card as the "printed" kind (email and links, no phone), so nothing needs reprinting.
+  A future reprint can use a printed-kind token instead (`pass-env run -- node scripts/card-link.mjs`, five years).
+- The PDF keeps its contact codes with the numbers inside (they never touch the web); its first page is the printed kind.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
 

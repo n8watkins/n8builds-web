@@ -24,7 +24,7 @@ const DOTTED_ROUTES = new Set([
   '/builds/og.png', // app/builds/og.png/route.tsx
   '/games/og.png', // app/games/og.png/route.tsx
   '/card/nathan-watkins.vcf', // app/card/nathan-watkins.vcf/route.ts
-  '/card/show/personal.vcf', // app/card/show/personal.vcf/route.ts (behind Cloudflare Access)
+  '/card/show/manifest.webmanifest', // app/card/show/manifest.webmanifest/route.ts (the card app)
 ])
 
 /**

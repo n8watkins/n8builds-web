@@ -8,9 +8,10 @@ import HeroPortraitSwap from '@/components/sections/HeroPortraitSwap'
 import CardShareButton from '@/components/card/CardShareButton'
 import layout from '@/components/card/CardLayout.module.css'
 import { PORTRAIT_BLUR } from '@/components/sections/HeroPortraitBlur'
-import { connection } from 'next/server'
+import { redirect } from 'next/navigation'
 import { CARD, VCARD_PATH, cardSummary, fullName, primaryActions } from '@/lib/card'
-import { businessPhone } from '@/lib/card-phone'
+import { phoneFor } from '@/lib/card-phone'
+import { cardAccess } from '@/lib/card-token'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import { pageMetadata } from '@/lib/seo'
 
@@ -43,15 +44,23 @@ const tileHandle = 'min-w-0 flex-1 truncate text-[0.78rem] text-slate-400 max-[4
  * (the printed card's QR, his phone, or a shared link). Its job is to
  * connect: save his contact, reach him, send him yours. The whole card fits
  * one phone screen without scrolling (sizes in CardLayout.module.css). Unlisted for now
- * (app/card/layout.tsx); /card?src=card|phone|link says where a visit came from.
+ * (app/card/layout.tsx).
  *
- * Rendered per request: Call and Text carry the n8builds number from the
- * Worker's CARD_PHONE_BUSINESS secret (lib/card-phone.ts), so it is never in
- * the build. Without the secret the card has no phone, as before.
+ * Only with a card token (owner, 2026-12-13: "if you go to /card it just
+ * redirects you, because you can only access it from my QR code, or maybe if I
+ * give you a temporary share link"): `?k=<token>` from his card app, or the
+ * printed card's own `?src=card` (and the PDF's `?src=pdf`). Anything else goes
+ * home. The token's kind picks the number Call, Text and Save contact carry,
+ * read per request from the Worker's secrets (lib/card-phone.ts); the printed
+ * card has none.
  */
-export default async function CardPage() {
-  await connection()
-  const card = { ...CARD, phone: businessPhone() }
+export default async function CardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const query = await searchParams
+  const kind = await cardAccess(query)
+  if (!kind) redirect('/')
+  const card = { ...CARD, phone: phoneFor(kind) }
+  // The contact file takes the same pass as the page.
+  const vcardPath = `${VCARD_PATH}?${typeof query.k === 'string' ? `k=${encodeURIComponent(query.k)}` : `src=${query.src}`}`
   const name = fullName(card)
   return (
     <main
@@ -109,7 +118,7 @@ export default async function CardPage() {
           actions={primaryActions(card)}
           email={card.email}
           phone={card.phone}
-          vcardPath={VCARD_PATH}
+          vcardPath={vcardPath}
           turnstileSiteKey={turnstileSiteKey()}
         />
 

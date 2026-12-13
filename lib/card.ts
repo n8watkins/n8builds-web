@@ -5,10 +5,10 @@ import { X_PROFILE } from '@/lib/x-profile'
  * The networking card (/card, /card/show and the .vcf), one config for all of
  * them (owner, 2026-12-02; docs/DECISIONS.md, "Networking card").
  *
- * Only professional details belong here. `phone` stays unset in the repo: the
- * pages fill it in per request from the Worker's CARD_PHONE_BUSINESS secret
- * (lib/card-phone.ts), and Call, Text and the vCard's TEL line appear only
- * when it is set.
+ * Only professional details belong here. `phone` stays unset in the repo:
+ * /card fills it in per request, from the Worker's secrets, with the number of
+ * the visit's card token (lib/card-token.ts, lib/card-phone.ts), and Call,
+ * Text and the vCard's TEL line appear only when it is set.
  */
 export interface CardSocial {
   /** The network's name: the icon key on the page and the URL's label in the contact file. */
@@ -79,7 +79,11 @@ export function cardSource(value: string | null | undefined): CardSource | null 
   return (CARD_SOURCES as readonly string[]).includes(value ?? '') ? (value as CardSource) : null
 }
 
-/** The card's address with its source tag, as the QR codes and Share use it. */
+/**
+ * The card's address with its source tag. Only `?src=card` (the printed card)
+ * and `?src=pdf` (the PDF) still open it, as the printed kind
+ * (lib/card-token.ts cardAccess); every other visit needs a card token.
+ */
 export const cardUrl = (source: CardSource, site = CARD.site) => `${site}/card?src=${source}`
 
 /** The served contact file (app/card/nathan-watkins.vcf/route.ts). */

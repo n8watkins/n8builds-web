@@ -1,131 +1,217 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { test, expect, type APIRequestContext, type Page } from '@playwright/test'
-import { E2E_ACCESS, E2E_CARD_PHONES } from '../e2e-env'
-import { accessClaims, accessSigner, type AccessSigner } from './access-token'
+import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { E2E_BASE_URL, E2E_CARD_ENV, E2E_CARD_PHONES } from '../e2e-env'
+import { mintCardToken, mintSession, SESSION_COOKIE, type CardKind } from '../../lib/card-token'
 
 /**
- * The card's phone numbers (lib/card-phone.ts), against the test server, which
- * has fake CARD_PHONE_BUSINESS and CARD_PHONE_PERSONAL values and an Access
- * team of its own (playwright.config.ts): the n8builds number is on the public
- * card; the personal one only reaches a request with a valid Access token, on
- * /card/show and /card/show/personal.vcf, and never the build.
+ * The card behind a token, and the owner's card app (docs/DECISIONS.md, "The
+ * card behind a token"), against the test server, which has fake numbers and
+ * keys (tests/e2e-env.ts): /card and its contact file open only with a card
+ * token (or the printed card's own link), each kind shows only its own number,
+ * and /card/show is locked by a passkey (a virtual authenticator here) that
+ * only the enrollment code can add.
  */
 
 const { business, personal } = E2E_CARD_PHONES
-const PERSONAL_VCF = '/card/show/personal.vcf'
-const ACCESS_HEADER = 'cf-access-jwt-assertion'
+const env = E2E_CARD_ENV
 
-/** A signer whose public key the test server now lists as one of the team's keys. */
-async function trustedSigner(request: APIRequestContext): Promise<AccessSigner> {
-  const signer = await accessSigner()
-  const added = await request.post('/api/test/access/cdn-cgi/access/certs', { data: signer.publicJwk })
-  expect(added.status()).toBe(200)
-  return signer
+const tokenFor = async (kind: CardKind, options: { now?: number; ttlSeconds?: number } = {}) => (await mintCardToken(kind, { env, ...options }))!.token
+
+/** Logs a context in to the card app, as a passkey unlock would. */
+async function signIn(context: BrowserContext) {
+  const session = (await mintSession({ env }))!
+  const { hostname } = new URL(E2E_BASE_URL)
+  await context.addCookies([{ name: SESSION_COOKIE, value: session.value, domain: hostname, path: '/', httpOnly: true, secure: true, sameSite: 'Strict' }])
 }
 
-/** Taps "My contact" until the switch answers: a tap before hydration does nothing. */
-async function showContact(page: Page) {
-  const tab = page.getByRole('button', { name: 'My contact' })
-  await expect(async () => {
-    await tab.click()
-    await expect(tab).toHaveAttribute('aria-pressed', 'true', { timeout: 500 })
-  }).toPass()
+/** A passkey store on the test browser that says yes to every prompt (Chromium's WebAuthn domain). */
+async function virtualAuthenticator(page: Page) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('WebAuthn.enable')
+  await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  })
 }
 
-const validToken = (signer: AccessSigner) => signer.sign(accessClaims(E2E_ACCESS.teamDomain, E2E_ACCESS.aud))
+const codeFrame = (page: Page) => page.locator('[data-card-link]')
 
-test.describe('the public card', () => {
-  test('has Call and Text with the n8builds number, and no personal number', async ({ page }) => {
-    const response = await page.goto('/card')
+test.describe('/card without a token', () => {
+  for (const query of ['', '?k=nope', '?src=phone', '?src=link', '?src=card&x=1']) {
+    test(`goes home: /card${query}`, async ({ request }) => {
+      const response = await request.get(`/card${query}`, { maxRedirects: 0 })
+      expect(response.status()).toBe(307)
+      expect(response.headers()['location']).toMatch(/^(https?:\/\/[^/]+)?\/$/)
+      const body = await response.text()
+      expect(body).not.toContain(business)
+      expect(body).not.toContain(personal)
+    })
+  }
+
+  test('goes home with an expired token, and so does the contact file', async ({ request }) => {
+    const expired = await tokenFor('business', { now: Date.now() - 8 * 86_400_000 })
+    for (const path of [`/card?k=${expired}`, `/card/nathan-watkins.vcf?k=${expired}`, '/card/nathan-watkins.vcf']) {
+      const response = await request.get(path, { maxRedirects: 0 })
+      expect(response.status(), path).toBe(307)
+      expect(await response.text(), path).not.toContain(business)
+    }
+  })
+
+  test('lands a visitor on the home page', async ({ page }) => {
+    await page.goto('/card')
+    await expect(page).toHaveURL(/\/$/)
+  })
+})
+
+test.describe('/card with a token', () => {
+  test('business: Call, Text and Save contact carry the n8builds number, never the cell', async ({ page }) => {
+    const k = await tokenFor('business')
+    const response = await page.goto(`/card?k=${k}`)
     await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:${business}`)
     await expect(page.getByRole('link', { name: 'Text' })).toHaveAttribute('href', `sms:${business}`)
-    await expect(page.getByRole('link', { name: /Save my contact/ })).toHaveAttribute('href', '/card/nathan-watkins.vcf')
+    await expect(page.getByRole('link', { name: /Save my contact/ })).toHaveAttribute('href', `/card/nathan-watkins.vcf?k=${k}`)
     expect(await response!.text()).not.toContain(personal)
+    expect(response!.headers()['cache-control']).toMatch(/no-store/)
+  })
+
+  test('personal: the cell, never the n8builds number', async ({ page, request }) => {
+    const k = await tokenFor('personal')
+    const response = await page.goto(`/card?k=${k}`)
+    await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:${personal}`)
+    expect(await response!.text()).not.toContain(business)
+    const vcard = await (await request.get(`/card/nathan-watkins.vcf?k=${k}`)).text()
+    expect(vcard).toContain(`\r\nTEL;TYPE=CELL,VOICE:${personal}\r\n`)
+    expect(vcard).not.toContain(business)
+  })
+
+  test('printed: the printed card’s own link and a printed token show no number at all', async ({ page }) => {
+    for (const path of ['/card?src=card', '/card?src=pdf', `/card?k=${await tokenFor('printed')}`]) {
+      const response = await page.goto(path)
+      await expect(page.getByRole('link', { name: /Save my contact/ }), path).toBeVisible()
+      await expect(page.getByRole('link', { name: 'Call' }), path).toHaveCount(0)
+      const html = await response!.text()
+      expect(html, path).not.toContain(business)
+      expect(html, path).not.toContain(personal)
+    }
   })
 
   test('still fits one phone screen with the extra row of buttons', async ({ page }) => {
+    const k = await tokenFor('business')
     for (const size of [
       { width: 390, height: 844 },
       { width: 360, height: 740 },
       { width: 320, height: 568 },
     ]) {
       await page.setViewportSize(size)
-      await page.goto('/card')
+      await page.goto(`/card?k=${k}`)
       const overflow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
       expect(overflow, `${size.width}x${size.height}`).toBeLessThanOrEqual(0)
     }
   })
 })
 
-test.describe('the share screen', () => {
-  test('shows the business contact with no choice to a request without Access', async ({ page }) => {
+test.describe('the card app (/card/show)', () => {
+  test('is locked without a session, with no link or number in the page', async ({ page }) => {
     const response = await page.goto('/card/show')
-    expect(await response!.text()).not.toContain(personal)
-    await showContact(page)
-    await expect(page.getByRole('img', { name: 'QR code: scan to save my contact' })).toBeVisible()
-    await expect(page.getByRole('group', { name: 'Which number the contact carries' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Unlock with passkey' })).toBeVisible()
+    await expect(codeFrame(page)).toHaveCount(0)
+    const html = await response!.text()
+    for (const secret of [business, personal, '/card?k=']) expect(html).not.toContain(secret)
   })
 
-  test('ignores a token Access did not sign', async ({ page, request }) => {
-    const stranger = await accessSigner()
-    await page.setExtraHTTPHeaders({ [ACCESS_HEADER]: await stranger.sign(accessClaims(E2E_ACCESS.teamDomain, E2E_ACCESS.aud)) })
-    await page.goto('/card/show')
-    await expect(page.getByRole('group', { name: 'Which number the contact carries' })).toHaveCount(0)
-    expect((await request.get(PERSONAL_VCF, { headers: { [ACCESS_HEADER]: await stranger.sign(accessClaims(E2E_ACCESS.teamDomain, E2E_ACCESS.aud)) } })).status()).toBe(404)
+  test('makes links only for an unlocked session', async ({ request }) => {
+    const locked = await request.post('/api/card/link', { data: { kind: 'business' } })
+    expect(locked.status()).toBe(401)
+    const forged = await request.post('/api/card/link', { data: { kind: 'personal' }, headers: { cookie: `${SESSION_COOKIE}=AQ.AAAAAAAAAAAAAAAAAAAAAA` } })
+    expect(forged.status()).toBe(401)
   })
 
-  test('offers Business | Personal to the owner signed in through Access', async ({ page, request }) => {
-    const token = await validToken(await trustedSigner(request))
-    await page.setExtraHTTPHeaders({ [ACCESS_HEADER]: token })
-    const response = await page.goto('/card/show')
-    // Made for this one request: no browser or edge cache may keep it.
-    expect(response!.headers()['cache-control']).toMatch(/no-store/)
-
-    await showContact(page)
-    const choice = page.getByRole('group', { name: 'Which number the contact carries' })
-    await expect(choice).toBeVisible()
-    const save = page.getByRole('link', { name: 'Save contact' })
-    const businessButton = choice.getByRole('button', { name: 'Business' })
-    const personalButton = choice.getByRole('button', { name: 'Personal' })
-
-    await expect(businessButton).toHaveAttribute('aria-pressed', 'true')
-    await expect(save).toHaveAttribute('href', '/card/nathan-watkins.vcf')
-    const businessCode = await page.getByRole('img', { name: /business number/ }).locator('path').first().getAttribute('d')
-
-    await personalButton.click()
-    await expect(personalButton).toHaveAttribute('aria-pressed', 'true')
-    await expect(save).toHaveAttribute('href', PERSONAL_VCF)
-    const personalCode = await page.getByRole('img', { name: /personal number/ }).locator('path').first().getAttribute('d')
-    expect(personalCode).not.toBe(businessCode)
-  })
-})
-
-test.describe('/card/show/personal.vcf', () => {
-  test('is a 404 without an Access token', async ({ request }) => {
-    const response = await request.get(PERSONAL_VCF)
-    expect(response.status()).toBe(404)
-    expect(await response.text()).not.toContain(personal)
-  })
-
-  test('is a 404 for a token of another application or an expired one', async ({ request }) => {
-    const signer = await trustedSigner(request)
-    for (const claims of [
-      accessClaims(E2E_ACCESS.teamDomain, 'another-app'),
-      accessClaims(E2E_ACCESS.teamDomain, E2E_ACCESS.aud, { exp: Math.floor(Date.now() / 1000) - 600 }),
-    ]) {
-      expect((await request.get(PERSONAL_VCF, { headers: { [ACCESS_HEADER]: await signer.sign(claims) } })).status()).toBe(404)
+  test('adds a passkey only with the enrollment code', async ({ request }) => {
+    for (const code of [undefined, '', 'wrong-code', `${env.CARD_ENROLL_CODE}x`]) {
+      const response = await request.post('/api/card/passkey/register', { data: { step: 'options', code } })
+      expect(response.status(), String(code)).toBe(403)
     }
+    expect((await request.post('/api/card/passkey/register', { data: { step: 'options', code: env.CARD_ENROLL_CODE } })).status()).toBe(200)
   })
 
-  test('is the personal contact with a valid Access token, kept by no cache', async ({ request }) => {
-    const token = await validToken(await trustedSigner(request))
-    const response = await request.get(PERSONAL_VCF, { headers: { [ACCESS_HEADER]: token } })
-    expect(response.status()).toBe(200)
-    expect(response.headers()['cache-control']).toBe('private, no-store')
-    const body = await response.text()
-    expect(body).toContain(`\r\nTEL;TYPE=CELL,VOICE:${personal}\r\n`)
-    expect(body).not.toContain(business)
+  test('is installable: a standalone manifest with the n8 icons', async ({ page, request }) => {
+    await page.goto('/card/show')
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/card/show/manifest.webmanifest')
+    const manifest = await (await request.get('/card/show/manifest.webmanifest')).json()
+    expect(manifest).toMatchObject({ start_url: '/card/show', scope: '/card/show', display: 'standalone' })
+    expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(['192x192', '512x512'])
+    for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200)
+  })
+
+  test('enrolls a passkey with the code, then unlocks with it alone', async ({ page, browserName, context }) => {
+    test.skip(browserName !== 'chromium', 'The virtual authenticator is Chromium’s')
+    await virtualAuthenticator(page)
+    await page.goto('/card/show')
+
+    // The wrong code is refused before any passkey prompt.
+    await page.getByRole('button', { name: 'First time on this phone?' }).click()
+    await page.getByLabel('Setup code').fill('not-the-code')
+    await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
+    await expect(page.getByRole('alert')).toContainText('That code is not right.')
+
+    await page.getByLabel('Setup code').fill(env.CARD_ENROLL_CODE)
+    await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
+    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
+
+    // Locked again (the session cookie gone): the passkey alone opens it.
+    await context.clearCookies()
+    await page.reload()
+    await page.getByRole('button', { name: 'Unlock with passkey' }).click()
+    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
+  })
+
+  test('switches between Business and Personal, each with its own link', async ({ page, context }) => {
+    await signIn(context)
+    await page.goto('/card/show')
+    const frame = codeFrame(page)
+    await expect(frame).toHaveAttribute('data-card-kind', 'business')
+    const businessLink = (await frame.getAttribute('data-card-link'))!
+    expect(businessLink).toMatch(/\/card\?k=[\w-]+\.[\w-]+$/)
+
+    const personalButton = page.getByRole('button', { name: 'Personal' })
+    await expect(async () => {
+      await personalButton.click()
+      await expect(frame).toHaveAttribute('data-card-kind', 'personal', { timeout: 1000 })
+    }).toPass()
+    const personalLink = (await frame.getAttribute('data-card-link'))!
+    expect(personalLink).not.toBe(businessLink)
+
+    // Each link opens the card with its own number.
+    await page.goto(new URL(personalLink).pathname + new URL(personalLink).search)
+    await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:${personal}`)
+    await page.goto(new URL(businessLink).pathname + new URL(businessLink).search)
+    await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:${business}`)
+  })
+
+  test('copies a share link of the chosen kind', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Clipboard permissions are Chromium’s')
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await signIn(context)
+    await page.goto('/card/show')
+    const link = await codeFrame(page).getAttribute('data-card-link')
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Copy share link' }).click()
+      await expect(page.getByText('Link copied')).toBeVisible({ timeout: 1000 })
+    }).toPass()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link)
+  })
+
+  test('makes a fresh link every five minutes while open', async ({ page, context }) => {
+    await signIn(context)
+    await page.clock.install()
+    await page.goto('/card/show')
+    const frame = codeFrame(page)
+    const first = await frame.getAttribute('data-card-link')
+    const refreshed = page.waitForResponse((r) => r.url().endsWith('/api/card/link') && r.status() === 200)
+    await page.clock.runFor(5 * 60 * 1000 + 1000)
+    await refreshed
+    await expect(frame).not.toHaveAttribute('data-card-link', first!)
+    await expect(frame).toHaveAttribute('data-card-kind', 'business')
   })
 })
 
@@ -135,15 +221,16 @@ test('the build output holds neither number', async () => {
   const root = join(process.cwd(), '.next')
   test.skip(!existsSync(join(root, 'BUILD_ID')), 'No local build to read (a remote run)')
   const hits: string[] = []
+  const needles = [business, personal, business.slice(2), personal.slice(2)]
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {
       const path = join(dir, name)
-      // The dev server's and the build's own caches are not served.
+      // The build's own cache is not served.
       if (path === join(root, 'cache') || path === join(root, 'dev')) continue
       if (statSync(path).isDirectory()) walk(path)
       else {
         const text = readFileSync(path, 'latin1')
-        for (const phone of [business, personal, business.slice(2), personal.slice(2)]) if (text.includes(phone)) hits.push(`${path}: ${phone === personal || phone === personal.slice(2) ? 'personal' : 'business'}`)
+        for (const needle of needles) if (text.includes(needle)) hits.push(`${path}: ${needle.endsWith('99') ? 'personal' : 'business'}`)
       }
     }
   }

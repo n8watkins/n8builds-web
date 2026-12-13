@@ -39,8 +39,6 @@ describe('mayUseEdgeCache', () => {
     expect(mayUseEdgeCache(request('/blog', { headers: { cookie: 'a=1; __prerender_bypass=x' } }), site)).toBe(false)
     expect(mayUseEdgeCache(request('/', { headers: { 'x-prerender-revalidate': 'id' } }), site)).toBe(false)
     expect(mayUseEdgeCache(request('/', { headers: { authorization: 'Bearer x' } }), site)).toBe(false)
-    // Behind Cloudflare Access (the card's personal number): only for the signed-in person.
-    expect(mayUseEdgeCache(request('/card/show', { headers: { 'cf-access-jwt-assertion': 'a.b.c' } }), site)).toBe(false)
   })
 
   it('ignores cookies that change nothing on the page', () => {

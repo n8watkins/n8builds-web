@@ -45,9 +45,6 @@ export function mayUseEdgeCache(request, site) {
   if (url.hostname !== site.host) return false
   if (site.uncachedPaths.test(url.pathname)) return false
   if (request.headers.has('authorization')) return false
-  // A request Cloudflare Access let through is for the signed-in person only
-  // (the card's personal number, lib/card-phone.ts): never from or into the cache.
-  if (request.headers.has('cf-access-jwt-assertion')) return false
   // OpenNext's background revalidation must reach Next, not the cached copy.
   if (request.headers.has('x-prerender-revalidate')) return false
   // A draft preview is for the one browser that asked.

@@ -39,8 +39,9 @@ export default function CardActions({
   const pair = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Read after hydration, so the page itself stays static.
-    const src = cardSource(new URLSearchParams(window.location.search).get('src'))
+    // A link from his card app (?k=) counts as his phone; the printed card and the PDF say so in ?src=.
+    const params = new URLSearchParams(window.location.search)
+    const src = params.has('k') ? 'phone' : cardSource(params.get('src'))
     setSource(src)
     trackEvent('card_view', { event_category: 'Card', source: src ?? 'direct' })
   }, [])

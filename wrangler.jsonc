@@ -115,10 +115,10 @@
   // Secrets (wrangler secret put, see DEPLOY.md): TURNSTILE_SECRET_KEY, GITHUB_TOKEN,
   // SANITY_WEBHOOK_SECRET, SANITY_VIEWER_TOKEN, KIT_API_KEY (a Kit V4 key; the
   // newsletter stays off without it). KIT_FORM_ID is a var above, not a secret.
-  // The card's numbers (lib/card-phone.ts): CARD_PHONE_BUSINESS (public on /card;
-  // no phone without it) and CARD_PHONE_PERSONAL (only served behind Cloudflare
-  // Access, and only once CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD, the Access
-  // application's team and AUD tag, are added to "vars").
+  // The networking card (lib/card-token.ts, lib/card-phone.ts): CARD_TOKEN_KEY
+  // (signs the /card?k= links), CARD_SESSION_KEY (signs the card app's session),
+  // CARD_ENROLL_CODE (adds a passkey to the card app), CARD_PHONE_BUSINESS and
+  // CARD_PHONE_PERSONAL (each shown only with a link of its kind).
   "observability": { "enabled": true, "head_sampling_rate": 1 },
   // n8builds.dev and www as Workers custom domains: Cloudflare creates and
   // manages their DNS records and certificates. www redirects to the apex

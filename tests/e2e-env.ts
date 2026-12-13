@@ -10,16 +10,18 @@ export const E2E_REMOTE_URL = process.env.E2E_REMOTE_URL?.replace(/\/$/, '')
 export const E2E_BASE_URL = E2E_REMOTE_URL || `http://localhost:${E2E_PORT}`
 
 // The networking card's numbers in the test server (lib/card-phone.ts): fake,
-// from the 555-01xx range set aside for fiction. A server started by hand for
-// E2E_REMOTE_URL needs the same CARD_PHONE_* and CF_ACCESS_* values.
+// from the 555-01xx range set aside for fiction.
 export const E2E_CARD_PHONES = { business: '+15555550100', personal: '+15555550199' } as const
 
-// Cloudflare Access in the test server (lib/cloudflare-access.ts): the team is
-// the test server itself, which serves the keys the spec adds
-// (app/api/test/access), so a spec can sign a token the server accepts.
-export const E2E_ACCESS = {
-  teamDomain: `${E2E_BASE_URL}/api/test/access`,
-  aud: 'e2e-card-show-aud',
+// The card's secrets in the test server (lib/card-token.ts), made up for the
+// tests. The specs sign their own card tokens with the same key. A server
+// started by hand for E2E_REMOTE_URL needs these values too.
+export const E2E_CARD_ENV = {
+  CARD_PHONE_BUSINESS: E2E_CARD_PHONES.business,
+  CARD_PHONE_PERSONAL: E2E_CARD_PHONES.personal,
+  CARD_TOKEN_KEY: 'e2e-card-token-key-not-a-secret',
+  CARD_SESSION_KEY: 'e2e-card-session-key-not-a-secret',
+  CARD_ENROLL_CODE: 'e2e-card-enroll-code-not-a-secret',
 } as const
 
 // A successful contact-form send chains a real Cloudflare script load, a
