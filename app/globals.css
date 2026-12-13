@@ -384,7 +384,7 @@
 }
 
 @layer components {
-  /* The hero portrait's entrance (components/sections/Hero.tsx). CSS rather
+  /* The hero portrait's entrance (components/sections/HeroV2.tsx). CSS rather
      than motion, so it runs from the server HTML on first paint: the portrait
      is the page's LCP element and must not wait for hydration. Timing matches
      the hero's motion entrances. Only with no-preference: the reduced-motion
@@ -433,7 +433,7 @@
   }
 }
 
-/* The hero's prompt -> repeat chain (components/sections/Hero.tsx): an
+/* The hero's prompt -> repeat chain (components/sections/HeroV2.tsx): an
    electrified circuit. A comet traces each chip's outline left -> right, then
    runs the loop-back line from repeat under the whole chain back into prompt,
    and the loop starts again. Here, not in a <style> in the component, so it
@@ -689,21 +689,6 @@
 @keyframes whoami-blink {
   0%   { opacity: 1; }
   50%  { opacity: 0; }
-}
-
-/* The hero grid's fade (components/sections/HeroGrid.tsx): out at the top
-   and bottom, and out toward the left and right edges, the two masks
-   intersected, so on a wide screen the grid (and its lit cells, which use its
-   whole width) melts into the page instead of ending at the screen's edge. */
-.hero-grid-mask {
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent, black 120px, black 80%, transparent),
-    linear-gradient(to right, transparent, black clamp(48px, 16%, 320px), black calc(100% - clamp(48px, 16%, 320px)), transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, transparent, black 120px, black 80%, transparent),
-    linear-gradient(to right, transparent, black clamp(48px, 16%, 320px), black calc(100% - clamp(48px, 16%, 320px)), transparent);
-  mask-composite: intersect;
 }
 
 /* The "What I'm working on" phone (components/sections/TemplateCarousel.tsx):
