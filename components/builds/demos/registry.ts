@@ -8,4 +8,5 @@ import type { DemoProps } from './types'
  */
 export const DEMOS: Record<string, () => Promise<{ default: ComponentType<DemoProps> }>> = {
   pulse: () => import('./pulse/PulseDemo'),
+  scribe: () => import('./scribe/ScribeDemo'),
 }

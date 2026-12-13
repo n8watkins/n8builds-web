@@ -747,6 +747,20 @@ Where these conflict with an older entry above, these win; the older entries are
 - Pulse's "Stars" feature is now "Pin the drives you want": starred drives and graphics cards take turns on their tile.
 - Compact only previews: it goes back to the expanded panel when the pointer leaves, unless the feature was clicked.
 
+## Scribe's build page runs its window as a live demo (owner, 2026-12-12)
+
+- **Owner, 2026-12-12:** "look at the recent things we've done with n8builds and Pulse where we made a working web app version ... I want to have that on the build page for n8builds/builds/scribe".
+- Scribe's window, on invented sample data, takes the place of its tour video beside the header (`components/builds/demos/scribe/`), as Pulse's panel does; the tour stays for the home page.
+  It copies the native app (`native/ui` in the Scribe repo, which copies the React app value for value): the sidebar and its search, Home, History, Words, Models and language, Appearance and Hotkeys work on the sample data; the other pages say what they do and that they work with the PC.
+- Start plays a scripted dictation through the floating pill (level bars, the words as heard, Transcribing, Transcribed with Copy), and the text, with the replacements applied, lands in History and on Home.
+  There is no microphone or audio, nothing is read from the visitor or saved, and nothing goes to the network; Copy writes to the visitor's clipboard.
+- Controls that would act on a PC (window buttons, downloads, files, playback, hotkey capture, window size) are there and say "Demo: on a real PC this ..." when used.
+- **Owner, 2026-12-12, on phones:** "the purpose of the demo here is for people who visit the page to be able to see Scribe in action before they download it on Windows".
+  Scribe is never reshaped into a phone app: under 640px it is the same desktop window, scaled to the screen's full width, to watch.
+  It is driven from outside the window by full-size tap targets: a "Play a dictation" button under it (`watch` on `demo`) and the feature list.
+  Tablets and desktops use it directly, and have no such button.
+- Scribe's six features play scenes in it (Seven themes previews Emerald and goes back when the pointer leaves).
+
 ## Homepage cleanups (owner, 2026-12-12)
 
 - **No "Hiring?" ad below the games ad.**

@@ -124,7 +124,7 @@ describe('the Pulse demo', () => {
 
   it('is named by its build, and every named demo has a loader and a still of its own size', () => {
     const withDemo = builds.filter((b) => b.demo)
-    expect(withDemo.map((b) => b.slug)).toEqual(['pulse'])
+    expect(withDemo.map((b) => b.slug)).toEqual(['scribe', 'pulse'])
     for (const b of withDemo) {
       expect(DEMOS[b.demo!.id], b.slug).toBeTypeOf('function')
       expect(existsSync(`public${b.demo!.still.src}`), b.slug).toBe(true)
@@ -194,6 +194,10 @@ describe('the Pulse demo scenes', () => {
       const scenes = (b.highlights ?? []).filter((h) => h.scene)
       expect(scenes.length, b.slug).toBeGreaterThan(0)
       for (const h of b.highlights ?? []) expect(h.shot, `${b.slug}: ${h.title}`).toBeUndefined()
+    }
+    // Pulse's own; Scribe's are checked in scribe-demo-state.test.ts.
+    for (const b of builds.filter((x) => x.demo?.id === 'pulse')) {
+      const scenes = (b.highlights ?? []).filter((h) => h.scene)
       expect(scenes.map((h) => h.scene)).toEqual(expect.arrayContaining(['panel', 'history', 'wsl', 'alerts', 'pins', 'update', 'compact']))
       for (const h of scenes) {
         expect(SCENES, `${b.slug}: ${h.title}`).toContain(h.scene)

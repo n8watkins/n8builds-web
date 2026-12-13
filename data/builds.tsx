@@ -134,9 +134,11 @@ export interface Build {
    * of a still (owner, 2026-12-10: "a demo version ... that obviously doesn't
    * work but has dummy data"). `id` names it in
    * components/builds/demos/registry.ts; `width` and `height` are its real
-   * size; `still` is a picture of it at that size, shown until it is ready.
+   * size; `still` is a picture of it at that size, shown until it is ready;
+   * `watch`, for a demo of a whole window, makes it full width on a phone with
+   * a button under it that plays one of its scenes, to watch rather than tap.
    */
-  demo?: { id: string; width: number; height: number; still: { src: string; alt: string } }
+  demo?: { id: string; width: number; height: number; still: { src: string; alt: string }; watch?: { label: string; scene: string } }
   /** People and projects the build stands on, credited with links on its page. */
   credits?: { name: string; href: string; note: string }[]
   /** Attribution badges its license asks for, shown as a "Built with" row (components/builds/BuiltWith.tsx). */
@@ -316,12 +318,13 @@ export const builds: Build[] = [
     mine: true,
     tags: ['Tauri', 'Rust', 'Whisper'],
     highlights: [
-      { icon: 'mic', title: 'Works in any app', detail: 'Hold Ctrl + Win, talk, let go', shot: '/builds/scribe/app-home.webp' },
-      { icon: 'type', title: 'Text as you talk', detail: 'Phrase by phrase' },
-      { icon: 'cpu', title: '11 Whisper models', detail: 'On your graphics card or the CPU', shot: '/builds/scribe/app-models-language.webp' },
-      { icon: 'search', title: 'Searchable history', detail: 'Play back and combine dictations', shot: '/builds/scribe/app-history.webp' },
-      { icon: 'file', title: 'Notes and export', detail: 'GitHub backup, Markdown, CSV or JSON' },
-      { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', shot: '/builds/scribe/app-appearance-emerald.webp' },
+      // Each plays its scene in the live demo beside them (components/builds/demos/scribe/state.ts `sceneState`).
+      { icon: 'mic', title: 'Works in any app', detail: 'Hold Ctrl + Win, talk, let go', scene: 'dictate' },
+      { icon: 'type', title: 'Text as you talk', detail: 'Phrase by phrase', scene: 'live' },
+      { icon: 'cpu', title: '11 Whisper models', detail: 'On your graphics card or the CPU', scene: 'models' },
+      { icon: 'search', title: 'Searchable history', detail: 'Play back and combine dictations', scene: 'history' },
+      { icon: 'file', title: 'Notes and export', detail: 'GitHub backup, Markdown, CSV or JSON', scene: 'notes' },
+      { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', scene: 'themes' },
     ],
     color: 'from-slate-500/20 to-blue-600/20',
     problem:
@@ -357,6 +360,21 @@ export const builds: Build[] = [
       alt: 'A tour of the Scribe app, recorded as someone uses it: starting a dictation and watching the words appear live, then History, the Dictation, Words, Models and Hotkeys settings, and switching to the Emerald theme',
     },
     builtWith: ['slint'],
+    // The window itself, working on sample data, beside the header in place of the clip
+    // (owner, 2026-12-12: "a working web app version ... on the build page").
+    demo: {
+      id: 'scribe',
+      width: 800,
+      height: 620,
+      // A phone shows the same window, scaled down, to watch (owner, 2026-12-12: people should "see
+      // Scribe in action before they download it on Windows"); the features under it play scenes too.
+      watch: { label: 'Play a dictation', scene: 'dictate' },
+      still: {
+        // The demo's own Home, so nothing changes when it loads (scripts/scribe-demo-pictures.mjs ... still).
+        src: '/builds/scribe/demo-home.webp',
+        alt: "Scribe's window on its Home page: ready for dictation, today's stats and the last transcript",
+      },
+    },
     tryIt: { label: 'Download for Windows', href: '/download/scribe', download: 'scribe' },
     // macOS and Linux ship as betas since 2026-11-09 (owner; the Mac app is not notarized): its build
     // page leads with the visitor's OS and lists the others quietly (components/builds/PlatformDownload.tsx).

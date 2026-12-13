@@ -1,0 +1,36 @@
+/*
+ * The few styles only a build page with a demo needs. They live here, not in
+ * Tailwind classes, because every Tailwind class lands in the site-wide
+ * stylesheet that the home page loads too; a module loads with this route only.
+ * Breakpoints match Tailwind's: sm is 40rem, lg is 64rem.
+ */
+
+/* A window to watch uses a phone's whole width (the page's 1.25rem side padding back). */
+@media (width < 40rem) {
+  .bleed {
+    width: calc(100% + 2.5rem);
+    max-width: none !important;
+    margin-inline: -1.25rem;
+  }
+}
+
+/* Opened larger, the window's layer covers the screen. */
+.larger {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: #060a16;
+}
+
+.playShadow {
+  box-shadow:
+    0 10px 15px -3px rgb(6 182 212 / 0.2),
+    0 4px 6px -4px rgb(6 182 212 / 0.2);
+}
+
+/* A wide demo window gets more of the row on a large screen. */
+@media (width >= 64rem) {
+  .wideStage {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+}

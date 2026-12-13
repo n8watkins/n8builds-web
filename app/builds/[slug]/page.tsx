@@ -27,6 +27,7 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import ProductStage from '@/components/builds/ProductStage'
 import AppDemoFrame from '@/components/builds/demos/AppDemoFrame'
+import demoStyles from '@/components/builds/demos/AppDemoFrame.module.css'
 import { DemoSceneProvider } from '@/components/builds/demos/scene'
 import FeatureScenes from '@/components/builds/FeatureScenes'
 import BuildSidebar, { BuildFactsPanel, type BuildFacts, type PagePart } from '@/components/builds/BuildSidebar'
@@ -97,6 +98,8 @@ export default async function BuildPage({ params }: BuildPageProps) {
   const facts = await buildFacts(build, activity)
   // A demo, clip or picture to put beside the header from 1024px.
   const split = !!build.demo || !!build.clip || build.images.length > 0
+  // A demo of a whole window (Scribe's) gets more of the row, so it shows nearer its real size.
+  const wideDemo = (build.demo?.width ?? 0) > 700
 
   // This site's own page is its own layout: a case study for developers
   // deciding whether to fork it (linked from the homepage's "Use as a template").
@@ -137,7 +140,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
             <DemoSceneProvider>
             <div
-              className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
+              className={`mt-6 md:mt-8 ${split ? `lg:grid ${wideDemo ? demoStyles.wideStage : 'lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'} lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
             {/* Beside a tall live demo the text starts level with the demo's label, not centered on it.
@@ -187,6 +190,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                   width={build.demo.width}
                   height={build.demo.height}
                   still={build.demo.still}
+                  watch={build.demo.watch}
                 />
               </FadeIn>
             ) : build.clip ? (
@@ -483,7 +487,7 @@ function ProcessNotes({ notes, start = 0 }: { notes: string[]; start?: number })
 /** The sidebar's links: the parts this build's page has, in order. */
 function pageParts(build: Build, features: boolean, layers: boolean, log: boolean): PagePart[] {
   return [
-    build.clip ? ({ id: 'demo', label: 'See it in use', icon: 'demo' } as const) : null,
+    build.clip && !build.demo ? ({ id: 'demo', label: 'See it in use', icon: 'demo' } as const) : null,
     features ? ({ id: 'features', label: 'What it does', icon: 'features' } as const) : null,
     build.problem ? ({ id: 'story', label: 'Why I built it', icon: 'story' } as const) : null,
     layers ? ({ id: 'built', label: "How it's built", icon: 'built' } as const) : null,
