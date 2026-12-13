@@ -66,6 +66,9 @@ export function HomePage({ s, dispatch, ui }: PageProps) {
   const st = stats(s)
   const d = s.dictation
   const live = d.phase === 'recording' || d.phase === 'transcribing'
+  // While the pill is up at the window's foot, the transcript card moves to the top, so the
+  // pill never covers the words it is showing.
+  const bufferClass = `card buffer ${d.phase === 'idle' ? '' : 'up'}`
   const last = lastEntry(s)
   const model = modelById(s.model)
   const heard = live ? (d.phase === 'recording' ? liveWords(d) : d.text || liveWords({ ...d, phase: 'recording' })) : ''
@@ -125,7 +128,7 @@ export function HomePage({ s, dispatch, ui }: PageProps) {
         ))}
       </section>
       {live ? (
-        <section className="card buffer" aria-label="Last transcript">
+        <section className={bufferClass} aria-label="Last transcript">
           <div className="buffer-head">
             <div>
               <p className="eyebrow">
@@ -140,7 +143,7 @@ export function HomePage({ s, dispatch, ui }: PageProps) {
           </div>
         </section>
       ) : (
-        <section className="card buffer" aria-label="Last transcript">
+        <section className={bufferClass} aria-label="Last transcript">
           <div className="buffer-head">
             <div>
               <p className="eyebrow">Last transcript</p>
