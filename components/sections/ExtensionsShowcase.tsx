@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import RepoButtons from '@/components/ui/RepoButtons'
+import TagPill from '@/components/ui/TagPill'
 import { getBuild } from '@/data/builds'
 import { formatStars, repoFromUrl, repoStars } from '@/lib/github-stars'
 import LabSubheader from '@/components/sections/LabSubheader'
@@ -134,9 +135,7 @@ const Detail = ({ ext, starsTop = false }: { ext: Ext; starsTop?: boolean }) => 
         <p className="text-[#9cadc5] leading-relaxed">{ext.blurb}</p>
         <div className="flex flex-wrap gap-1.5">
           {build.tags.map((t) => (
-            <span key={t} className="rounded-md border border-white/8 bg-white/3 px-2 py-0.5 font-mono text-[0.68rem] text-slate-400">
-              {t}
-            </span>
+            <TagPill key={t} tag={t} />
           ))}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-3">
