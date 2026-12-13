@@ -20,6 +20,7 @@ function validForm(overrides: Record<string, unknown> = {}) {
   return {
     name: 'John Doe',
     email: 'john.doe@example.com',
+    topic: 'A new website',
     message: 'This is a test message that is longer than 10 characters.',
     turnstile: 'XXXX.DUMMY.TOKEN.XXXX',
     honeypot: '',
@@ -49,10 +50,19 @@ test.describe('valid submissions', () => {
     }
   })
 
-  test('accepts a typed topic, empty or up to 120 characters', async ({ request }) => {
-    for (const topic of ['', 'A project, a question', 'a'.repeat(120)]) {
+  test('accepts a typed topic up to 120 characters', async ({ request }) => {
+    for (const topic of ['A project, a question', 'a'.repeat(120)]) {
       const response = await post(request, validForm({ topic }))
       expect(response.status(), topic).toBe(200)
+    }
+  })
+
+  // Owner, 2026-12-13: "The topic should not be optional in sending a message."
+  test('rejects a message with no topic, an empty one or only spaces, and says why', async ({ request }) => {
+    for (const topic of [undefined, '', '   ']) {
+      const response = await post(request, validForm({ topic }))
+      expect(response.status(), String(topic)).toBe(400)
+      expect((await response.json()).error).toMatch(/add a topic/)
     }
   })
 

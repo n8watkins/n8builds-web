@@ -80,9 +80,16 @@ export async function POST(request: NextRequest) {
     const isQuote = typeof body === 'object' && body !== null && body.kind === QUOTE_KIND
     const validation = isQuote ? quoteRequestSchema.safeParse(body) : contactFormSchema.safeParse(body)
     if (!validation.success) {
-      // Security: don't expose detailed validation errors
+      // Security: don't expose detailed validation errors. The one exception is a
+      // missing topic (required since 2026-12-13): a page cached from before then
+      // still shows it as optional, so it gets a message saying what to fix.
+      const missingTopic = !isQuote && validation.error.issues.some((i) => i.path[0] === 'topic')
       return NextResponse.json(
-        { error: 'Invalid form data. Please check your inputs and try again.' },
+        {
+          error: missingTopic
+            ? 'Please add a topic, a few words on what your message is about.'
+            : 'Invalid form data. Please check your inputs and try again.',
+        },
         { status: 400 }
       )
     }

@@ -202,7 +202,7 @@ export const builds: Build[] = [
     name: 'VoiceDock',
     tagline: 'Read any page aloud, locally',
     category: 'Chrome extension',
-    tags: ['Chrome', 'Piper', 'Kokoro', 'Local AI'],
+    tags: ['Chrome', 'Piper', 'Kokoro'],
     highlights: [
       { icon: 'volume', title: 'Highlight and listen', detail: 'Right-click or press Alt+Shift+R', shot: '/builds/voicedock/popup.png' },
       { icon: 'cpu', title: 'Two local voice engines', detail: 'Piper for speed, Kokoro for 54 voices in 9 languages', shot: '/builds/voicedock/options-voices.png' },
@@ -576,11 +576,9 @@ images: [
     // Try it live: the free Is it down? tool, a real check with no sign-up.
     tryLive: 'https://openping.n8builds.dev/tools/is-it-down',
     // The landing page is the product's front door (owner, 2026-11-08).
-    tryIt: { label: 'Check it out', href: 'https://openping.n8builds.dev' },
+    tryIt: { label: 'Host your own', href: 'https://openping.n8builds.dev/install' },
     moreActions: [
       { label: 'Try the free tools', href: 'https://openping.n8builds.dev/tools' },
-      // The step-by-step install guide on its site.
-      { label: 'Deploy your own', href: 'https://openping.n8builds.dev/install' },
     ],
     github: 'https://github.com/n8watkins/open-ping',
     liveSite: 'https://openping.n8builds.dev',

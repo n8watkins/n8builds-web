@@ -15,6 +15,8 @@ import type { ContactFormData } from '@/lib/validations/contact'
 const hostile: ContactFormData = {
   name: "O'Brien",
   email: 'a"onmouseover="alert(1)@example.com',
+  // Required by the form since 2026-12-13; the templates still cope with an empty one.
+  topic: '',
   message: '<script>alert(1)</script><img src=x onerror=alert(2)> & "quotes"',
   turnstile: 'token',
   honeypot: '',

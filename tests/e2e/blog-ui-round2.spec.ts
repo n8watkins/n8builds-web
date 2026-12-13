@@ -146,8 +146,9 @@ test('blog cards in a row line up, whatever the length of the topic', async ({ p
   // The cards fade up on load, staggered: measure once they have settled.
   await expect
     .poll(async () => {
-      const tops = await page.locator('main a[href^="/blog/"] h3').evaluateAll((els) => els.slice(0, 3).map((el) => Math.round(el.getBoundingClientRect().top)))
-      return tops.length === 3 ? new Set(tops).size : -1
+      // Two across at 1440px, beside the newsletter column (2026-12-13).
+      const tops = await page.locator('main a[href^="/blog/"] h3').evaluateAll((els) => els.slice(0, 2).map((el) => Math.round(el.getBoundingClientRect().top)))
+      return tops.length === 2 ? new Set(tops).size : -1
     })
     .toBe(1)
 })

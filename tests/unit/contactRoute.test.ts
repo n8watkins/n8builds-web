@@ -42,6 +42,7 @@ const { POST } = await import('@/app/api/contact/route')
 const validForm = {
   name: 'John Doe',
   email: 'john.doe@example.com',
+  topic: 'A new website',
   message: 'This is a test message that is longer than 10 characters.',
   turnstile: 'token',
   honeypot: '',
@@ -89,11 +90,21 @@ describe('POST /api/contact', () => {
     expect(sendContactEmails.mock.calls[0][0]).not.toHaveProperty('subject')
   })
 
-  it('passes a typed topic on, trimmed, and treats it as optional', async () => {
+  it('passes a typed topic on, trimmed', async () => {
     expect((await post({ ...validForm, topic: '  A new website  ' })).status).toBe(200)
     expect(sendContactEmails.mock.calls[0][0]).toMatchObject({ topic: 'A new website' })
-    expect((await post({ ...validForm, topic: '' })).status).toBe(200)
-    expect((await post(validForm)).status).toBe(200)
+  })
+
+  // Owner, 2026-12-13: "The topic should not be optional in sending a message."
+  it('rejects a message with no topic, an empty one or only spaces', async () => {
+    const { topic: _omit, ...noTopic } = validForm
+    void _omit
+    for (const body of [noTopic, { ...validForm, topic: '' }, { ...validForm, topic: '   ' }]) {
+      const res = await post(body)
+      expect(res.status).toBe(400)
+      expect(JSON.stringify(res.json)).toMatch(/topic/i)
+    }
+    expect(sendContactEmails).not.toHaveBeenCalled()
   })
 
   it('rejects a topic over 120 characters or with a line break', async () => {
