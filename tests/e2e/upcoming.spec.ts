@@ -137,7 +137,10 @@ for (const [slug, name] of Object.entries(RETIRED)) {
       // 200, or 304 when the browser revalidates a page this context already holds (Firefox does
       // for a second link to the same path): either way the old link answers with the page.
       expect([200, 304], url).toContain((await page.goto(url))?.status())
-      await expect(page.locator('body')).not.toContainText(name)
+      // On the home page only the upcoming part and its waitlist are read: Who Am I? is also a
+      // game in the party room band there, which has nothing to do with the retired project.
+      const where = url.startsWith('/upcoming') ? page.locator('body') : page.locator('#upcoming, #waitlist')
+      for (const part of await where.all()) await expect(part).not.toContainText(name)
       await expect(page.locator(`[id="${slug}"], input[value="${slug}"]`)).toHaveCount(0)
       await expect(page.locator('#waitlist-projects input:checked')).toHaveCount(0)
       if (url.startsWith('/upcoming')) await expect(page.locator('main article')).toHaveCount(Object.keys(NAMES).length)
