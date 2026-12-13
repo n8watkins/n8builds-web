@@ -36,6 +36,35 @@ export interface CardConfig {
   socials: CardSocial[]
   /** The newsletter tile beside the profiles on /card. Not a profile, so it stays out of the contact file. */
   newsletter: { action: string; name: string; path: string }
+  /** Everything brand-specific about the card and its app, so a second brand is a second config (see CardBrand). */
+  brand: CardBrand
+}
+
+/**
+ * A brand's look and wiring for the card (/card) and the card app
+ * (/card/show): its name, mark, colors, the app's manifest and the Worker
+ * secrets that hold its numbers. The owner wants a Tech for Pros version of
+ * the same app later (2026-12-13): that is a second CardConfig with its own
+ * brand, not a fork of the components. (The pages' accent classes are still
+ * the site's cyan; a second brand would move them here too.)
+ */
+export interface CardBrand {
+  /** The brand's name beside its mark in the headers ("n8builds.dev"). */
+  siteLabel: string
+  /** The brand mark (public/), with its pixel size for next/image: in the headers, the lock and the middle of each QR code. */
+  mark: { src: string; width: number; height: number }
+  /** The installed app (app/card/show/manifest.webmanifest). */
+  app: {
+    name: string
+    shortName: string
+    description: string
+    /** The status bar and the splash screen, also the QR codes' ink. */
+    themeColor: string
+    backgroundColor: string
+    icons: { src: string; sizes: string }[]
+  }
+  /** The Worker secrets that hold this brand's numbers, per card kind (lib/card-phone.ts). */
+  phoneSecrets: { business: string; personal: string }
 }
 
 /**
@@ -64,6 +93,23 @@ export const CARD: CardConfig = {
   ],
   // The fourth tile, so the links make a two by two grid (owner, 2026-12-08). The signup is at the top of the blog.
   newsletter: { action: 'Read my newsletter', name: "N8's Notions", path: '/blog' },
+  brand: {
+    siteLabel: 'n8builds.dev',
+    mark: { src: '/brand/n8-mark.png', width: 1086, height: 826 },
+    app: {
+      name: "Nathan's card",
+      shortName: 'My card',
+      description: 'Show my card: a QR code to a fresh link, business or personal.',
+      // The site's dark blue (--color-darkBlue).
+      themeColor: '#050812',
+      backgroundColor: '#050812',
+      icons: [
+        { src: '/tab/n8-icon-192.png', sizes: '192x192' },
+        { src: '/tab/n8-icon.png', sizes: '512x512' },
+      ],
+    },
+    phoneSecrets: { business: 'CARD_PHONE_BUSINESS', personal: 'CARD_PHONE_PERSONAL' },
+  },
 }
 
 export const fullName = (card: CardConfig) => `${card.firstName} ${card.lastName}`

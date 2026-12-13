@@ -711,6 +711,12 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The printed card keeps working, with no number.**
   The printed QR encodes `/card?src=card` and the PDF's first page `/card?src=pdf`; those exact two open the card as the "printed" kind (email and links, no phone), so nothing needs reprinting.
   A future reprint can use a printed-kind token instead (`pass-env run -- node scripts/card-link.mjs`, five years).
+  He confirmed it the same day: the printed kind shows the card with no phone number, email and links only.
+  His future printed cards will be Tech for Pros cards with the public Tech for Pros business number, so the n8builds printed card never needs a number.
+- **One config per brand, so a Tech for Pros version is a new config, not a fork.**
+  He wants a Tech for Pros-branded version of this same app later, once this one works.
+  So the brand (name, mark, colors, the app's manifest, the secret names of its numbers) lives in one object, `CARD.brand` in `lib/card.ts`, and the components take it from there.
+  The Tech for Pros version is not built yet.
 - The PDF keeps its contact codes with the numbers inside (they never touch the web); its first page is the printed kind.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)

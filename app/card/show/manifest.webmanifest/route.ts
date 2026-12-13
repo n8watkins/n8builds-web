@@ -5,25 +5,23 @@ export const dynamic = 'force-static'
 
 /**
  * GET /card/show/manifest.webmanifest: makes the owner's card app (/card/show)
- * installable on his phone, standalone, with the site's n8 icon.
+ * installable on his phone, standalone, with the brand's icons (CARD.brand.app).
  */
 export function GET() {
+  const { app } = CARD.brand
   return Response.json(
     {
       id: '/card/show',
-      name: `${CARD.firstName}'s card`,
-      short_name: 'My card',
-      description: 'Show my card: a QR code to a fresh link, business or personal.',
+      name: app.name,
+      short_name: app.shortName,
+      description: app.description,
       start_url: '/card/show',
       scope: '/card/show',
       display: 'standalone',
       orientation: 'portrait',
-      background_color: '#050812',
-      theme_color: '#050812',
-      icons: [
-        { src: '/tab/n8-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: '/tab/n8-icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      ],
+      background_color: app.backgroundColor,
+      theme_color: app.themeColor,
+      icons: app.icons.map((icon) => ({ ...icon, type: 'image/png', purpose: 'any' })),
     },
     { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex' } }
   )

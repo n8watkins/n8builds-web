@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { FiArrowUpRight, FiCheck, FiCopy } from 'react-icons/fi'
 import CardBackdrop, { PortraitRing } from '@/components/card/CardBackdrop'
 import QrCode from '@/components/card/QrCode'
+import type { CardBrand } from '@/lib/card'
 import type { CardLink } from '@/lib/card-link'
 import { copyText } from '@/lib/copy-text'
 import { cn } from '@/lib/utils'
@@ -12,6 +13,9 @@ import { cn } from '@/lib/utils'
 export const REFRESH_MS = 5 * 60 * 1000
 
 type Kind = 'business' | 'personal'
+
+/** What the app shows of its brand (lib/card.ts CardBrand): no secret names reach the browser. */
+export type AppBrand = Pick<CardBrand, 'siteLabel' | 'mark' | 'app'>
 
 const KINDS: { kind: Kind; label: string }[] = [
   { kind: 'business', label: 'Business' },
@@ -27,7 +31,7 @@ const KINDS: { kind: Kind; label: string }[] = [
  * works for a week. While the app is open the screen is kept awake where the
  * browser can (Screen Wake Lock).
  */
-export default function CardApp({ name, title, initial }: { name: string; title: string; initial: CardLink }) {
+export default function CardApp({ name, title, brand, initial }: { name: string; title: string; brand: AppBrand; initial: CardLink }) {
   const [kind, setKind] = useState<Kind>('business')
   const [link, setLink] = useState<CardLink>(initial)
   const [loading, setLoading] = useState(false)
@@ -112,8 +116,8 @@ export default function CardApp({ name, title, initial }: { name: string; title:
 
       <header className="mx-auto flex h-14 w-full max-w-md items-center justify-between px-5">
         <span className="-ml-1 flex min-h-11 items-center gap-2 px-1 text-sm font-bold tracking-tight text-slate-200">
-          <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="30px" className="h-[22px] w-auto" />
-          n8builds.dev
+          <Image src={brand.mark.src} alt="" width={brand.mark.width} height={brand.mark.height} sizes="30px" className="h-[22px] w-auto" />
+          {brand.siteLabel}
         </span>
         {/* What the person scanning sees, in a new tab. */}
         <a
@@ -173,7 +177,7 @@ export default function CardApp({ name, title, initial }: { name: string; title:
             )}
           >
             <div className="overflow-hidden rounded-[calc(1.75rem-3px)] bg-white">
-              <QrCode qr={link.qr} label={`QR code: my card with my ${link.kind} number`} />
+              <QrCode qr={link.qr} brand={brand} label={`QR code: my card with my ${link.kind} number`} />
             </div>
           </div>
           <h2 className="mt-4 text-center text-xl font-extrabold tracking-tight text-slate-50">Scan to open my card</h2>

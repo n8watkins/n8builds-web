@@ -79,8 +79,8 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
       >
         <header className="flex h-(--header) items-center justify-between">
           <Link href="/" aria-label="n8builds.dev home" className="-ml-1 flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-bold tracking-tight text-slate-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400">
-            <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="30px" className="h-[22px] w-auto" />
-            n8builds.dev
+            <Image src={card.brand.mark.src} alt="" width={card.brand.mark.width} height={card.brand.mark.height} sizes="30px" className="h-[22px] w-auto" />
+            {card.brand.siteLabel}
           </Link>
           <CardShareButton />
         </header>
@@ -126,11 +126,11 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
         <Link href="/" data-card-block="" className={`${layout.site} group mt-(--gap) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}>
           <span className={`${layout.siteInner} gap-3 px-3.5 py-(--tile-pad) max-[340px]:gap-2.5`}>
             <span className={`${layout.neon} flex size-(--tile-logo) shrink-0 items-center justify-center rounded-xl`}>
-              <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="32px" className="h-auto w-[62%]" />
+              <Image src={card.brand.mark.src} alt="" width={card.brand.mark.width} height={card.brand.mark.height} sizes="32px" className="h-auto w-[62%]" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block whitespace-nowrap text-[1.1rem] font-extrabold leading-tight tracking-tight text-slate-50 max-[340px]:text-base">Check out my site</span>
-              <span className="mt-0.5 block text-[0.9rem] font-semibold leading-snug text-cyan-200">n8builds.dev</span>
+              <span className="mt-0.5 block text-[0.9rem] font-semibold leading-snug text-cyan-200">{card.brand.siteLabel}</span>
               <span className="block whitespace-nowrap text-[0.8rem] leading-snug text-slate-300 max-[340px]:text-[0.72rem]">The apps and tools I&rsquo;ve built</span>
             </span>
             <span className={`${layout.arrow} flex size-8 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-slate-950`}>

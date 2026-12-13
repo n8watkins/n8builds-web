@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { CARD } from '@/lib/card'
 
 // Unlisted for now (owner, 2026-12-02): kept out of search, the sitemap and every menu.
 export const metadata: Metadata = {
@@ -6,7 +7,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#050812',
+  themeColor: CARD.brand.app.themeColor,
 }
 
 /**

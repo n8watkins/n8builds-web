@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
 
 import { NextRequest } from 'next/server'
+import { CARD } from '@/lib/card'
 import { e164, phoneFor } from '@/lib/card-phone'
 import { mintCardToken } from '@/lib/card-token'
 import { GET as contactFile } from '@/app/card/nathan-watkins.vcf/route'
@@ -30,6 +31,14 @@ describe('phoneFor', () => {
     expect(phoneFor('personal', ENV)).toBe(PERSONAL)
     expect(phoneFor('printed', ENV)).toBeUndefined()
     expect(phoneFor('business', {})).toBeUndefined()
+  })
+
+  it('reads the secrets its brand names, so a second brand is only a second config', () => {
+    const other = { ...CARD, brand: { ...CARD.brand, phoneSecrets: { business: 'OTHER_BUSINESS', personal: 'OTHER_PERSONAL' } } }
+    const env = { ...ENV, OTHER_BUSINESS: '+15555550142', OTHER_PERSONAL: '+15555550143' }
+    expect(phoneFor('business', env, other)).toBe('+15555550142')
+    expect(phoneFor('personal', env, other)).toBe('+15555550143')
+    expect(phoneFor('printed', env, other)).toBeUndefined()
   })
 })
 

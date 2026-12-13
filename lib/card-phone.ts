@@ -1,4 +1,5 @@
 import 'server-only'
+import { CARD, type CardConfig } from '@/lib/card'
 import type { CardKind } from '@/lib/card-token'
 
 /**
@@ -10,6 +11,7 @@ import type { CardKind } from '@/lib/card-token'
  *
  * - `business`: CARD_PHONE_BUSINESS, the n8builds (Telnyx) number.
  * - `personal`: CARD_PHONE_PERSONAL, his own cell.
+ * (The secret names come from the brand's config, lib/card.ts.)
  * - `printed`: no number (the printed card's code cannot be taken back).
  *
  * Never log either value.
@@ -23,9 +25,12 @@ export function e164(value: string | undefined): string | undefined {
   return compact && /^\+[1-9]\d{6,14}$/.test(compact) ? compact : undefined
 }
 
-/** The number a card of this kind shows, or undefined (none for the printed kind, or while its secret is unset). */
-export function phoneFor(kind: CardKind, env: Env = process.env): string | undefined {
-  if (kind === 'business') return e164(env.CARD_PHONE_BUSINESS)
-  if (kind === 'personal') return e164(env.CARD_PHONE_PERSONAL)
-  return undefined
+/**
+ * The number a card of this kind shows, from the secret its brand names
+ * (CardBrand.phoneSecrets), or undefined: none for the printed kind, or while
+ * the secret is unset.
+ */
+export function phoneFor(kind: CardKind, env: Env = process.env, card: CardConfig = CARD): string | undefined {
+  if (kind === 'printed') return undefined
+  return e164(env[card.brand.phoneSecrets[kind]])
 }

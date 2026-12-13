@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   // Installable on his phone (owner, 2026-12-13: "set it up as an app that I can log in with a passkey on Android").
   manifest: '/card/show/manifest.webmanifest',
-  appleWebApp: { capable: true, title: 'My card', statusBarStyle: 'black-translucent' },
+  appleWebApp: { capable: true, title: CARD.brand.app.shortName, statusBarStyle: 'black-translucent' },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#050812',
+  themeColor: CARD.brand.app.themeColor,
 }
 
 /**
@@ -32,11 +32,14 @@ export const viewport: Viewport = {
  * no-store.
  */
 export default async function CardShowPage() {
+  // Only what the browser shows of the brand: the secret names stay on the server.
+  const { siteLabel, mark, app } = CARD.brand
+  const brand = { siteLabel, mark, app }
   const unlocked = await validSession((await cookies()).get(SESSION_COOKIE)?.value)
-  if (!unlocked) return <CardUnlock />
+  if (!unlocked) return <CardUnlock brand={brand} />
   const host = (await headers()).get('host') ?? new URL(CARD.site).host
   const protocol = host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https'
   const link = await cardLink('business', `${protocol}://${host}/card/show`)
-  if (!link) return <CardUnlock />
-  return <CardApp name={fullName(CARD)} title={CARD.title} initial={link} />
+  if (!link) return <CardUnlock brand={brand} />
+  return <CardApp name={fullName(CARD)} title={CARD.title} brand={brand} initial={link} />
 }

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser'
 import { FiKey, FiLock } from 'react-icons/fi'
+import type { AppBrand } from '@/components/card/CardApp'
 import CardBackdrop from '@/components/card/CardBackdrop'
 
 async function post(path: string, body: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
@@ -19,7 +20,7 @@ const errorOf = (data: Record<string, unknown>, fallback: string) => (typeof dat
  * one-time enrollment code (CARD_ENROLL_CODE). Either one starts a 30-day
  * session and reloads into the app.
  */
-export default function CardUnlock() {
+export default function CardUnlock({ brand }: { brand: AppBrand }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [enrolling, setEnrolling] = useState(false)
@@ -64,8 +65,8 @@ export default function CardUnlock() {
     <main id="main-content" tabIndex={-1} className="relative isolate flex min-h-svh flex-col items-center justify-center overflow-hidden bg-darkBlue px-6 text-slate-100 focus:outline-none">
       <CardBackdrop />
       <div data-card-block="" className="w-full max-w-xs rounded-3xl border border-white/8 bg-slate-950/90 px-6 py-8 text-center shadow-[0_30px_80px_-30px_rgba(8,145,178,0.35)]">
-        <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="48px" className="mx-auto h-9 w-auto" />
-        <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-50">My card</h1>
+        <Image src={brand.mark.src} alt="" width={brand.mark.width} height={brand.mark.height} sizes="48px" className="mx-auto h-9 w-auto" />
+        <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-50">{brand.app.shortName}</h1>
         <button
           type="button"
           onClick={unlock}
