@@ -219,7 +219,7 @@ test.describe("Scribe's live demo", () => {
       // Upright, taller than wide, and the type at nine pixels or more.
       expect(a.height).toBeGreaterThan(a.width)
       const size = await app.getByText('Ready for dictation').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-      const scale = a.width / (await app.evaluate((el) => el.offsetWidth))
+      const scale = a.width / (await app.evaluate((el) => (el as HTMLElement).offsetWidth))
       expect(size * scale).toBeGreaterThan(9)
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       const nav = app.getByRole('navigation', { name: 'Scribe pages' })
