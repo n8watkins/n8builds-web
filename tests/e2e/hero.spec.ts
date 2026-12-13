@@ -234,6 +234,16 @@ test.describe('the hero content', () => {
     heading = (await page.locator('#home h1').boundingBox())!
     expect(photo.y + photo.height, 'above the name').toBeLessThanOrEqual(heading.y)
   })
+
+  test('the portrait photo is 190px across on a phone (owner, 2026-12-13)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    const frame = page.locator('#home [data-portrait-frame]')
+    await expect(frame).toBeVisible()
+    const box = (await frame.boundingBox())!
+    expect(box.width, 'the photo, inside the 196px ring box and its 3px border').toBeCloseTo(190, 0)
+    expect(box.height).toBeCloseTo(190, 0)
+  })
 })
 
 /**

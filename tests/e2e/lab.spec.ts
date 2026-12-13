@@ -334,11 +334,14 @@ test("Scribe's build page offers only the Windows download, and tells a Mac or L
 
 test("Scribe's row offers the Windows download to everyone, and leads with its full story off Windows, without moving", { tag: '@cross-browser' }, async ({ browser }) => {
   // Windows only (owner, 2026-12-13).
-  const look = async (as: () => unknown, name: string) => {
+  const look = async (as: () => unknown, name: string, platform: string) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
     await page.addInitScript(as)
     const row = await rowOf(page, 'Scribe')
+    // The row is served as Windows and learns the visitor's system once the page's script runs:
+    // wait for that, or a slow browser is read halfway (the platform still Windows, the rest not).
+    await expect(row.locator('[data-scribe-platform]')).toHaveAttribute('data-scribe-platform', platform)
     const download = row.getByRole('link', { name, exact: true })
     const story = row.getByRole('link', { name: 'Full story of Scribe', exact: true })
     await download.scrollIntoViewIfNeeded()
@@ -357,14 +360,14 @@ test("Scribe's row offers the Windows download to everyone, and leads with its f
     await context.close()
     return result
   }
-  const win = await look(asWindows, 'Download for Windows')
+  const win = await look(asWindows, 'Download for Windows', 'windows')
   expect(win).toMatchObject({ platform: 'windows', href: '/download/scribe', download: true, story: false, note: 'Windows 10 and 11, 64-bit · v0.8.0 · 12 MB' })
   const note = 'Scribe is a desktop app for Windows.'
-  const mac = await look(asMac, 'Download for Windows')
+  const mac = await look(asMac, 'Download for Windows', 'mac')
   expect(mac).toMatchObject({ platform: 'mac', href: '/download/scribe', download: false, story: true, note })
-  const linux = await look(asLinux, 'Download for Windows')
+  const linux = await look(asLinux, 'Download for Windows', 'linux')
   expect(linux).toMatchObject({ platform: 'linux', href: '/download/scribe', download: false, story: true, note })
-  const phone = await look(asPhone, 'Download for Windows')
+  const phone = await look(asPhone, 'Download for Windows', 'other')
   expect(phone).toMatchObject({ platform: 'other', href: '/download/scribe', download: false, story: true, note })
   // Only colours and words change: the buttons keep their size.
   for (const other of [mac, linux, phone]) expect(other.boxes).toEqual(win.boxes)

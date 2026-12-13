@@ -15,7 +15,7 @@ import { refHref } from '@/lib/referrals'
 import styles from './HeroV2.module.css'
 
 /** The portrait's rendered width at each breakpoint (its size-* classes below), less its 3px border. */
-const PORTRAIT_SIZES = '(max-width: 359px) 7rem, (max-width: 767px) 8rem, (max-width: 1023px) 9rem, 10rem'
+const PORTRAIT_SIZES = '(max-width: 359px) 170px, (max-width: 767px) 190px, (max-width: 1023px) 9rem, 10rem'
 
 const SOCIALS = [
   { href: 'https://github.com/n8watkins', label: 'GitHub', icon: <FiGithub className="h-[1.6rem] w-[1.6rem]" /> },
@@ -78,7 +78,7 @@ export default function HeroV2() {
       <div className="relative mx-auto flex w-full max-w-site flex-col items-center px-5 pt-24 pb-16 text-center sm:px-8 md:pt-[5.5rem] md:pb-10">
         {/* The nameplate: the portrait in its turning ring, beside the name from md up, above it on phones. */}
         <div data-card-block="" className="flex flex-col items-center gap-5 md:flex-row md:gap-9">
-          <div className="hero-portrait-in relative size-28 shrink-0 min-[360px]:size-32 md:size-36 lg:size-40">
+          <div className="hero-portrait-in relative size-44 shrink-0 min-[360px]:size-[196px] md:size-36 lg:size-40">
             <PortraitRing />
             <div className="absolute inset-0 rounded-full bg-darkBlue p-[3px]">
               <HeroPortraitPhoto sizes={PORTRAIT_SIZES} />

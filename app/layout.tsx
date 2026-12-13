@@ -18,9 +18,14 @@ import PartIconClock from '@/components/ui/PartIconClock'
 // Inter, bundled (variable weight, Latin subset, from @fontsource-variable/inter
 // 5.3.0; OFL, see app/fonts/Inter-OFL.txt) instead of next/font/google: a
 // build fetching from Google Fonts failed whenever Google didn't answer.
+// Trimmed to what the site uses (2026-12-13, 48 KB to 34 KB): weights 400-900
+// (nothing is set lighter) and without the fraction features (frac, numr,
+// dnom), which no page turns on. Text renders pixel for pixel as before; the
+// commands are in docs/DECISIONS.md. Every page fetches this file before its
+// first paint, so on slow 4G each KB is about 5 ms of phone LCP.
 const inter = localFont({
-  src: './fonts/inter-latin-wght-normal.woff2',
-  weight: '100 900',
+  src: './fonts/inter-latin-wght-400-900.woff2',
+  weight: '400 900',
   display: 'swap',
   preload: true,
   fallback: ['system-ui', 'arial'],
