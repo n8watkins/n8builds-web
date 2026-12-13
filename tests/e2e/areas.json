@@ -99,7 +99,7 @@
     },
     "home": {
       "specs": ["tests/e2e/reduced-motion.spec.ts", "tests/e2e/reveal.spec.ts"],
-      "sources": ["app/page.tsx", "components/HomePage.tsx", "components/HomeEffects.tsx"]
+      "sources": ["app/page.tsx", "app/preview/**", "components/HomePage.tsx", "components/HomeEffects.tsx", "components/sections/HomeSidebar.tsx"]
     },
     "chrome": {
       "specs": [
