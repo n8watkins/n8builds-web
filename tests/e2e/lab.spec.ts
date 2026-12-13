@@ -323,7 +323,8 @@ test("Scribe's build page offers only the Windows download, and tells a Mac or L
     await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', platform)
     const main = header.getByRole('link', { name: 'Download for Windows', exact: true })
     await expect(main).toHaveAttribute('href', '/download/scribe')
-    await expect(main).toHaveAccessibleDescription(/^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB/)
+    // The facts sit under the main button; on Mac and Linux the Windows link is the quiet one.
+    if (platform === 'windows' || platform === 'other') await expect(main).toHaveAccessibleDescription(/^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB/)
     if (line) await expect(header.locator('[data-os-line]:visible')).toHaveText(line)
     else await expect(header.locator('[data-os-line]:visible')).toHaveCount(0)
     await expect(header.getByRole('link', { name: /macOS|Linux|Mac \(/ })).toHaveCount(0)
