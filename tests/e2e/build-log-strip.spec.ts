@@ -492,8 +492,11 @@ test("a day's rows stay put while focus is inside them, and the latest changes r
   await page.clock.pauseAt(new Date(Date.now() + 60_000))
   // A pointer resting on the build log (off the list and the chart, so it picks nothing) makes the
   // list wait RETURN_MS before it goes back, which is the window a Tab can land in.
-  // (The card's own link since 2026-12-12: the release-kit ad's "How it works" left the homepage.)
-  await card(page).getByRole('link', { name: 'Full build log' }).hover()
+  // (The padding at the box's right edge since 2026-12-12: the release-kit ad that the pointer
+  // rested on left the homepage, and a pointer on the card itself would keep the day picked.)
+  const months = strip(page).locator('[data-log-months]')
+  const box = (await months.boundingBox())!
+  await months.hover({ position: { x: box.width - 4, y: box.height - 28 } })
   await card(page).getByRole('button', { name: /^Monday, October 26:/ }).focus()
   await page.clock.runFor(200)
   const dayRows = strip(page).locator('[data-day-rows]')
