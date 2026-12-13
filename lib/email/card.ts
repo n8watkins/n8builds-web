@@ -18,6 +18,7 @@ const SOURCE_LABEL: Record<CardSource, string> = {
   card: 'Your printed card',
   phone: 'Your phone, in person',
   link: 'A shared link',
+  pdf: 'Your card PDF',
 }
 
 type Options = { receivedAt?: Date; country?: string }

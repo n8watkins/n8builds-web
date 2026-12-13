@@ -70,8 +70,8 @@ export const fullName = (card: CardConfig) => `${card.firstName} ${card.lastName
 /** The title and the tagline as one sentence pair, for share text and the page description. */
 export const cardSummary = (card: CardConfig) => `${card.title}. ${card.tagline}`
 
-/** Where a /card visit came from: the printed card's QR, the owner's phone, or a shared link. */
-export const CARD_SOURCES = ['card', 'phone', 'link'] as const
+/** Where a /card visit came from: the printed card's QR, the owner's phone, a shared link, or the PDF on his phone (scripts/card-pdf.mjs). */
+export const CARD_SOURCES = ['card', 'phone', 'link', 'pdf'] as const
 export type CardSource = (typeof CARD_SOURCES)[number]
 
 export function cardSource(value: string | null | undefined): CardSource | null {
@@ -101,8 +101,12 @@ function escapeText(value: string): string {
  * The contact as vCard 3.0 text, CRLF line endings. Each profile is a labeled
  * URL (itemN.URL plus X-ABLabel, which iOS shows as the label and Android
  * imports as a website). No photo, so the same text fits in a QR code.
+ *
+ * `phone` overrides the config's number for one contact file. The site never
+ * passes it: only scripts/card-pdf.mjs does, with numbers from the secrets
+ * store, so they stay out of the repo and the built site.
  */
-export function buildVCard(card: CardConfig): string {
+export function buildVCard(card: CardConfig, { phone = card.phone }: { phone?: string } = {}): string {
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
@@ -110,7 +114,7 @@ export function buildVCard(card: CardConfig): string {
     `FN:${escapeText(fullName(card))}`,
     `TITLE:${escapeText(card.title)}`,
     `EMAIL;TYPE=INTERNET,WORK:${card.email}`,
-    ...(card.phone ? [`TEL;TYPE=CELL,VOICE:${card.phone}`] : []),
+    ...(phone ? [`TEL;TYPE=CELL,VOICE:${phone}`] : []),
     `URL:${card.site}`,
     ...card.socials.flatMap((s, i) => [`item${i + 1}.URL:${s.url}`, `item${i + 1}.X-ABLabel:${escapeText(s.label)}`]),
     `NOTE:${escapeText(card.tagline)}`,
