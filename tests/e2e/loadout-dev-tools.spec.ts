@@ -662,13 +662,14 @@ test.describe('Loadout tools and people', () => {
     })
   })
 
-  test("the homepage's Scribe row is short, and offers the download for the visitor's OS, Full story on a phone", async ({ browser }) => {
-    // Windows, and macOS and Linux in beta (owner, 2026-11-09).
+  test("the homepage's Scribe row is short, and offers the Windows download to everyone, Full story first off Windows", async ({ browser }) => {
+    // Windows only (owner, 2026-12-13): off Windows the row says so and leads with Full story.
+    const off = 'Scribe is a desktop app for Windows.'
     for (const [userAgent, platform, name, href, note] of [
       ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'windows', 'Download for Windows', '/download/scribe', /^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB$/],
-      ['Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15', 'mac', 'Download for macOS Beta', '/download/scribe-mac', /^macOS, Apple silicon and Intel · v0\.8\.0 · \d+ MBNot notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway\.$/],
-      ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'linux', 'Download for Linux Beta', '/download/scribe-linux', /^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · \d+ MB · Also as a \.deb$/],
-      ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 'other', 'Download for Windows', '/download/scribe', 'Desktop app for Windows, with macOS and Linux in beta.'],
+      ['Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15', 'mac', 'Download for Windows', '/download/scribe', off],
+      ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'linux', 'Download for Windows', '/download/scribe', off],
+      ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 'other', 'Download for Windows', '/download/scribe', off],
     ] as const) {
       // A computer, also in the phone projects: their contexts are phones by default, and Chromium
       // then sends a phone's client hints whatever the user agent string says.
@@ -687,12 +688,11 @@ test.describe('Loadout tools and people', () => {
       await expect(story).toHaveAttribute('href', '/builds/scribe')
       // The leading button comes first; both are the same size, so nothing shifts.
       const [first] = await actions.getByRole('link').all()
-      await expect(first).toHaveAccessibleName(platform === 'other' ? 'Full story of Scribe' : name)
+      await expect(first).toHaveAccessibleName(platform === 'windows' ? name : 'Full story of Scribe')
       const [d, f] = [(await download.boundingBox())!, (await story.boundingBox())!]
       expect(Math.abs(d.width - f.width)).toBeLessThan(1)
       expect(Math.abs(d.height - f.height)).toBeLessThan(1)
       await expect(row.locator('#scribe-download-note')).toHaveText(note)
-      if (platform === 'linux') await expect(row.getByRole('link', { name: 'Also as a .deb' })).toHaveAttribute('href', '/download/scribe-deb')
       await context.close()
     }
   })

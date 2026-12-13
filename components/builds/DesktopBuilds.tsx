@@ -90,7 +90,7 @@ export default function DesktopBuilds() {
         <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">I&apos;ve built</span>
       </h2>
       <p className="mt-2 max-w-[640px] text-sm text-[#9cadc5]">
-        Apps that run on your computer. Each says what runs on Windows, macOS and Linux today, and what does not.
+        Apps that run on your computer. Each says which systems it runs on.
       </p>
       <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Desktop apps I've built">
         {desktopApps().map((app) => (

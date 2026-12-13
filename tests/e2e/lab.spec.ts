@@ -293,28 +293,27 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription('Windows 10 and 11, 64-bit · v0.8.0 · 12 MB')
   await expect(row.getByRole('link', { name: /Mac or Linux/ })).toHaveCount(0)
-  // Mac and Linux ship as betas (2026-11-09): direct downloads, no request link.
+  // Scribe is Windows only (2026-12-13): no Mac or Linux download, no request link.
   await expect(header.getByRole('link', { name: /Mac or Linux/ })).toHaveCount(0)
-  await expect(header.getByRole('link', { name: 'Mac (beta, not notarized)' })).toHaveAttribute('href', '/download/scribe-mac')
-  await expect(header.getByRole('link', { name: 'Linux (beta)' })).toHaveAttribute('href', '/download/scribe-linux')
+  await expect(header.locator('a[href*="scribe-mac"], a[href*="scribe-linux"], a[href*="scribe-deb"]')).toHaveCount(0)
 
-  // "Available on" (owner, 2026-11-29; one compact line since 2026-12-10): the Tauri build everywhere
-  // today (v0.20.0), native on Windows coming, betas on Mac and Linux.
-  const availableOn = header.getByRole('region', { name: 'Available on' })
-  await expect(availableOn.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
-  await expect(availableOn.locator('dd')).toHaveText(['Tauri build, native coming', 'Tauri build (beta)', 'Tauri build (beta)'])
+  // "Windows only" chip (owner, 2026-12-13), as Pulse's and Traybay's pages.
+  const availableOn = header.locator('[data-available-on]')
+  await expect(availableOn).toHaveText('Windows only')
+  await expect(availableOn).toHaveAttribute('data-windows-only')
 })
 
 /**
- * Round 7 of 2026-11-09 (owner): Scribe's build page leads with the download
- * for the visitor's OS, like its homepage row, the other two quiet under it.
+ * Scribe is Windows only (owner, 2026-12-13): its build page offers the Windows
+ * download to everyone, and tells a Mac or Linux visitor plainly, with no
+ * download for their system.
  */
-test("Scribe's build page leads with the download for the visitor's OS, the others quiet under it", async ({ browser }) => {
-  for (const [as, platform, name, href, quiet, describe] of [
-    [asWindows, 'windows', 'Download for Windows', '/download/scribe', ['Mac (beta, not notarized)', 'Linux (beta)'], /^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB$/],
-    [asMac, 'mac', 'Download for macOS Beta', '/download/scribe-mac', ['Windows', 'Linux (beta)'], /^macOS, Apple silicon and Intel · v0\.8\.0 · \d+ MB ?Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway\.$/],
-    [asLinux, 'linux', 'Download for Linux Beta', '/download/scribe-linux', ['Windows', 'Mac (beta, not notarized)'], /^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · \d+ MB · Also as a \.deb$/],
-    [asPhone, 'other', 'Download for Windows', '/download/scribe', ['Mac (beta, not notarized)', 'Linux (beta)'], /^Windows 10 and 11/],
+test("Scribe's build page offers only the Windows download, and tells a Mac or Linux visitor it is Windows only", async ({ browser }) => {
+  for (const [as, platform, line] of [
+    [asWindows, 'windows', null],
+    [asMac, 'mac', "You're on macOS. Scribe is Windows only."],
+    [asLinux, 'linux', "You're on Linux. Scribe is Windows only."],
+    [asPhone, 'other', 'Scribe is a desktop app for Windows.'],
   ] as const) {
     const context = await browser.newContext()
     const page = await context.newPage()
@@ -322,17 +321,18 @@ test("Scribe's build page leads with the download for the visitor's OS, the othe
     await page.goto('/builds/scribe')
     const header = page.locator('main header')
     await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', platform)
-    const main = header.getByRole('link', { name, exact: true })
-    await expect(main).toHaveAttribute('href', href)
-    await expect(main).toHaveAccessibleDescription(describe)
-    await expect(header.locator('[data-other-platforms]:visible a')).toHaveText([...quiet])
+    const main = header.getByRole('link', { name: 'Download for Windows', exact: true })
+    await expect(main).toHaveAttribute('href', '/download/scribe')
+    await expect(main).toHaveAccessibleDescription(/^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB/)
+    if (line) await expect(header.locator('[data-os-line]:visible')).toHaveText(line)
+    else await expect(header.locator('[data-os-line]:visible')).toHaveCount(0)
+    await expect(header.getByRole('link', { name: /macOS|Linux|Mac \(/ })).toHaveCount(0)
     await context.close()
   }
-
 })
 
-test("Scribe's row offers the download for the visitor's OS, and leads with its full story on a phone, without moving", { tag: '@cross-browser' }, async ({ browser }) => {
-  // Windows, and macOS and Linux in beta (owner, 2026-11-09).
+test("Scribe's row offers the Windows download to everyone, and leads with its full story off Windows, without moving", { tag: '@cross-browser' }, async ({ browser }) => {
+  // Windows only (owner, 2026-12-13).
   const look = async (as: () => unknown, name: string) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
@@ -358,14 +358,13 @@ test("Scribe's row offers the download for the visitor's OS, and leads with its 
   }
   const win = await look(asWindows, 'Download for Windows')
   expect(win).toMatchObject({ platform: 'windows', href: '/download/scribe', download: true, story: false, note: 'Windows 10 and 11, 64-bit · v0.8.0 · 12 MB' })
-  const mac = await look(asMac, 'Download for macOS Beta')
-  expect(mac).toMatchObject({ platform: 'mac', href: '/download/scribe-mac', download: true, story: false })
-  expect(mac.note).toMatch(/^macOS, Apple silicon and Intel · v0\.8\.0 · \d+ MB ?Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway\.$/)
-  const linux = await look(asLinux, 'Download for Linux Beta')
-  expect(linux).toMatchObject({ platform: 'linux', href: '/download/scribe-linux', download: true, story: false })
-  expect(linux.note).toMatch(/^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · \d+ MB · Also as a \.deb$/)
+  const note = 'Scribe is a desktop app for Windows.'
+  const mac = await look(asMac, 'Download for Windows')
+  expect(mac).toMatchObject({ platform: 'mac', href: '/download/scribe', download: false, story: true, note })
+  const linux = await look(asLinux, 'Download for Windows')
+  expect(linux).toMatchObject({ platform: 'linux', href: '/download/scribe', download: false, story: true, note })
   const phone = await look(asPhone, 'Download for Windows')
-  expect(phone).toMatchObject({ platform: 'other', download: false, story: true, note: 'Desktop app for Windows, with macOS and Linux in beta.' })
+  expect(phone).toMatchObject({ platform: 'other', href: '/download/scribe', download: false, story: true, note })
   // Only colours and words change: the buttons keep their size.
   for (const other of [mac, linux, phone]) expect(other.boxes).toEqual(win.boxes)
 })

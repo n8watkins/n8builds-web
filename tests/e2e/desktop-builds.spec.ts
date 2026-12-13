@@ -35,8 +35,8 @@ async function visit(page: Page, slug: string, os: Os | 'phone') {
 const LINES: Record<string, Record<Os, { line: string } | { download: { name: string; href: string } }>> = {
   scribe: {
     windows: { download: { name: 'Download for Windows', href: '/download/scribe' } },
-    mac: { download: { name: 'Download for macOS', href: '/download/scribe-mac' } },
-    linux: { download: { name: 'Download for Linux', href: '/download/scribe-linux' } },
+    mac: { line: "You're on macOS. Scribe is Windows only." },
+    linux: { line: "You're on Linux. Scribe is Windows only." },
   },
   pulse: {
     windows: { download: { name: 'Download for Windows', href: '/download/pulse' } },
@@ -109,7 +109,7 @@ test('a crawler, or a browser without script, gets the neutral line and the Wind
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   for (const [slug, line] of [
-    ['scribe', 'Scribe is a desktop app for Windows, macOS and Linux.'],
+    ['scribe', 'Scribe is a desktop app for Windows.'],
     ['pulse', 'Pulse is a desktop app for Windows.'],
     ['traybay', 'Traybay is a desktop app for Windows.'],
   ] as const) {
@@ -123,7 +123,7 @@ test('a crawler, or a browser without script, gets the neutral line and the Wind
 
 test('a phone is told which systems the app is for, and still gets the Windows download', async ({ page }) => {
   for (const [slug, line] of [
-    ['scribe', 'Scribe is a desktop app for Windows, macOS and Linux.'],
+    ['scribe', 'Scribe is a desktop app for Windows.'],
     ['pulse', 'Pulse is a desktop app for Windows.'],
     ['traybay', 'Traybay is a desktop app for Windows.'],
   ] as const) {
@@ -133,16 +133,8 @@ test('a phone is told which systems the app is for, and still gets the Windows d
   }
 })
 
-test("Scribe's availability is one line: each system with its mark and a few words", async ({ page }) => {
-  await page.goto('/builds/scribe')
-  const line = page.locator('main header').getByRole('region', { name: 'Available on' })
-  await expect(line.locator('dt')).toHaveText(['Windows', 'macOS', 'Linux'])
-  await expect(line.locator('dd')).toHaveText(['Tauri build, native coming', 'Tauri build (beta)', 'Tauri build (beta)'])
-  await expect(page.locator('[data-windows-only]')).toHaveCount(0)
-})
-
-// Owner, 2026-12-10: "just say windows only", not a row per system.
-for (const slug of ['pulse', 'traybay']) {
+// Owner, 2026-12-10 (Pulse, Traybay) and 2026-12-13 (Scribe): "just say windows only", not a row per system.
+for (const slug of ['scribe', 'pulse', 'traybay']) {
   test(`${slug} says Windows only, beside Star | GitHub, with no row per system`, async ({ page }) => {
     await page.goto(`/builds/${slug}`)
     const header = page.locator('main header')
@@ -207,11 +199,10 @@ test('/builds groups the desktop apps, with what runs on each system', async ({ 
   const cards = group.locator('[data-desktop-build]')
   expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-desktop-build')))).toEqual(['scribe', 'pulse', 'traybay'])
   // Windows-only apps say so in one line (owner, 2026-12-10).
-  for (const i of [1, 2]) {
+  for (const i of [0, 1, 2]) {
     await expect(cards.nth(i).locator('[data-windows-only]')).toHaveText('Windows only')
     await expect(cards.nth(i).locator('dd')).toHaveCount(0)
   }
-  await expect(cards.nth(0).locator('dd')).toHaveText(['Tauri build, native coming', 'Tauri build (beta)', 'Tauri build (beta)'])
   await expect(group.getByRole('link', { name: 'Pulse' })).toHaveAttribute('href', '/builds/pulse')
   await expect(group.getByRole('link', { name: 'Traybay' })).toHaveAttribute('href', '/builds/traybay')
   // The page's back link goes to the group.
