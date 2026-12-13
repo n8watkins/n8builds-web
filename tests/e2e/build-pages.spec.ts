@@ -125,13 +125,13 @@ test.describe('a build page', () => {
     await page.goto('/builds/openping')
     const header = page.locator('main header').first()
     await expect(header.getByRole('link', { name: /Download/ })).toHaveCount(0)
-    // OpenPing's landing page is the product (owner, 2026-11-08), offered once.
+    // OpenPing's main action is its install guide (owner, 2026-12-13: "Host your own"), offered once.
     const actions = header.getByRole('link')
-    const names = [/^Check it out/, /^Try the free tools/, /^Deploy your own/, /^Star OpenPing on GitHub/, /^OpenPing on GitHub/]
+    const names = [/^Host your own/, /^Try the free tools/, /^Visit the landing page/, /^Star OpenPing on GitHub/, /^OpenPing on GitHub/]
     await expect(actions).toHaveCount(names.length)
     for (const [i, name] of names.entries()) await expect(actions.nth(i)).toHaveAccessibleName(name)
-    await expect(actions.first()).toHaveAttribute('href', 'https://openping.n8builds.dev')
-    await expect(header.getByRole('link', { name: /Visit/ })).toHaveCount(0)
+    await expect(actions.first()).toHaveAttribute('href', 'https://openping.n8builds.dev/install')
+    await expect(header.getByRole('link', { name: /Visit live site/ })).toHaveCount(0)
     // In reading order on screen.
     const boxes = await Promise.all((await actions.all()).map((a) => a.boundingBox()))
     for (let i = 1; i < boxes.length; i++) {

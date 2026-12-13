@@ -16,7 +16,6 @@ import FeaturedSlim from '@/components/sections/FeaturedSlim'
 import UpcomingSlim from '@/components/sections/UpcomingSlim'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
-import ShimmerWhenSeen from '@/components/ShimmerWhenSeen'
 import HomeStack from '@/components/sections/HomeStack'
 import HomePeople from '@/components/sections/HomePeople'
 import HomeSidebar from '@/components/sections/HomeSidebar'
@@ -82,7 +81,11 @@ export default async function HomePage({
   labSlim = false,
   extensionsSlim = false,
   setupPicker = false,
+  notionsCta = false,
+  ambient = false,
 }: {
+  /** The preview's ambient movement (owner, 2026-12-13): the page's glows drift slowly. */
+  ambient?: boolean
   posts: Post[]
   /** The preview's slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal, and three What's cookin' rows. */
   labSlim?: boolean
@@ -90,6 +93,8 @@ export default async function HomePage({
   extensionsSlim?: boolean
   /** The preview's interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
   setupPicker?: boolean
+  /** The preview's newsletter sign-up at the end of the N8's Notions band (owner, 2026-12-13). */
+  notionsCta?: boolean
 }) {
   return (
     <>
@@ -99,7 +104,7 @@ export default async function HomePage({
         tabIndex={-1}
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
-        <HomeEffects />
+        <HomeEffects ambient={ambient} />
         {/* The whole-page sidebar, from the first paint. */}
         <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 
@@ -134,7 +139,6 @@ export default async function HomePage({
         <div id="lab" className="relative z-10 scroll-mt-[-11px]">
           {/* No line into the Lab (round 5 of 2026-11-08): the build log's wash fades out
                above and the glow behind "The Lab" fades in, so one flows into the other. */}
-          <ShimmerWhenSeen />
           {/* The intro: a faint cyan glow behind the heading, drawn by its own layer that
                fades to nothing well inside its edges and reaches past the intro both
                ways, so there is no band and no seam above or below it (2026-11-08: a
@@ -203,7 +207,7 @@ export default async function HomePage({
         {/* N8's Notions: latest blog posts */}
         <Band tone="raised">
           <SectionErrorBoundary sectionName="N8's Notions">
-            <NotionsStrip posts={posts} />
+            <NotionsStrip posts={posts} cta={notionsCta} />
           </SectionErrorBoundary>
         </Band>
 

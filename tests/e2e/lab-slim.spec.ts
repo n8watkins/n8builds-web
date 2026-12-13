@@ -18,7 +18,7 @@ async function expectLevel(title: Locator, right: Locator) {
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 const PRIMARY: Record<string, [RegExp, string]> = {
-  OpenPing: [/^Check it out/, 'https://openping.n8builds.dev'],
+  OpenPing: [/^Host your own/, 'https://openping.n8builds.dev/install'],
   Solara: [/^Find your sun window/, 'https://solara-uv.web.app/app/'],
 }
 
