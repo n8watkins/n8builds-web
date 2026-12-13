@@ -341,7 +341,8 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'release-kit',
     name: 'release-kit',
     group: 'dev',
-    pitch: 'Release notes from your commits.',
+    // The three plain cards' lines stay one line each at 1024px, so the row's cards end level (no empty band).
+    pitch: 'Release notes from commits.',
     detail:
       'Release notes are written from the commits. An optional release train ships on a schedule, only when there is work a user would notice. This site releases with it.',
     github: 'https://github.com/n8watkins/release-kit',
@@ -352,7 +353,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'devguard',
     name: 'devguard',
     group: 'dev',
-    pitch: 'Many agents, one machine.',
+    pitch: 'Many agents, one PC.',
     detail:
       'A watchdog stops runaway and finished dev servers, each worktree gets a stable port, heavy jobs wait for a free slot, and a sweep finds build output you can delete. Plain Python, no dependencies.',
     github: 'https://github.com/n8watkins/devguard',
@@ -364,7 +365,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'demo-kit',
     name: 'demo-kit',
     group: 'dev',
-    pitch: 'Demo clips of the real product.',
+    pitch: 'Clips of the real product.',
     detail:
       'Playwright drives the product and logs what it does, a planner turns the log into a camera path, and Remotion renders the desktop and phone clips.',
     github: 'https://github.com/n8watkins/demo-kit',

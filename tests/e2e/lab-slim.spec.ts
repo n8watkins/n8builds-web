@@ -72,7 +72,8 @@ test("What's cookin' shows every upcoming project, the waitlist and a link to /u
   const perLine = width >= 1024 ? 3 : width >= 640 ? 2 : 1
   const tops = new Set(await rows.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top))))
   expect(tops.size).toBe(Math.ceil(UPCOMING_LISTED.length / perLine))
-  const rowHeight = (await rows.first().boundingBox())!.height
+  // No taller than its lines of rows (a row's words may take two lines on a phone), the small gaps and its padding.
+  const rowHeight = Math.max(...(await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))))
   expect((await part.locator('ul').first().boundingBox())!.height).toBeLessThan(tops.size * (rowHeight + 8) + 16)
   await expect(part.getByRole('button', { name: 'Join the waitlist' })).toBeVisible()
   const seeAll = part.getByRole('link', { name: /^More on each/ })
