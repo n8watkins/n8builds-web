@@ -303,6 +303,38 @@ export const toolsIBuilt: BuiltTool[] = [
     icon: ownToolIcon('pass-env'),
   },
   {
+    // From its README and bin/ (n8watkins/dotfiles, public, MIT; checked 2026-12-02).
+    // Second, beside pass-env (2026-12-13): the two cards with an extra part (the fork's
+    // credit, the three smaller tools) share a row, so the three plain cards make an even
+    // row of their own and no card holds an empty band (BuiltToolsGrid).
+    id: 'dotfiles',
+    name: 'dotfiles',
+    group: 'dev',
+    pitch: "My agents' rules, playbooks and guards.",
+    detail:
+      'The same rules and playbooks for Claude Code and Codex, with hooks that stop destructive commands before they run.',
+    github: 'https://github.com/n8watkins/dotfiles',
+    parts: [
+      {
+        name: 'Command guard',
+        href: 'https://github.com/n8watkins/dotfiles#destructive-command-guard',
+        text: 'Blocks commands that destroy data.',
+      },
+      {
+        name: 'agent-lock',
+        href: 'https://github.com/n8watkins/dotfiles#config-lock',
+        text: 'Flags agent config I did not approve.',
+      },
+      {
+        name: 'trash',
+        href: 'https://github.com/n8watkins/dotfiles/blob/main/bin/trash',
+        text: 'Deletes to a trash kept three days.',
+      },
+    ],
+    tags: ['Claude Code', 'Codex', 'Bash'],
+    icon: ownToolIcon('dotfiles'),
+  },
+  {
     id: 'release-kit',
     name: 'release-kit',
     group: 'dev',
@@ -335,35 +367,6 @@ export const toolsIBuilt: BuiltTool[] = [
     github: 'https://github.com/n8watkins/demo-kit',
     tags: ['CLI', 'Playwright', 'Remotion'],
     icon: ownToolIcon('demo-kit'),
-  },
-  {
-    // From its README and bin/ (n8watkins/dotfiles, public, MIT; checked 2026-12-02).
-    id: 'dotfiles',
-    name: 'dotfiles',
-    group: 'dev',
-    pitch: "My agents' rules, playbooks and guards.",
-    detail:
-      'The same rules and playbooks for Claude Code and Codex, with hooks that stop destructive commands before they run.',
-    github: 'https://github.com/n8watkins/dotfiles',
-    parts: [
-      {
-        name: 'Command guard',
-        href: 'https://github.com/n8watkins/dotfiles#destructive-command-guard',
-        text: 'Blocks commands that destroy data.',
-      },
-      {
-        name: 'agent-lock',
-        href: 'https://github.com/n8watkins/dotfiles#config-lock',
-        text: 'Flags agent config I did not approve.',
-      },
-      {
-        name: 'trash',
-        href: 'https://github.com/n8watkins/dotfiles/blob/main/bin/trash',
-        text: 'Deletes to a trash kept three days.',
-      },
-    ],
-    tags: ['Claude Code', 'Codex', 'Bash'],
-    icon: ownToolIcon('dotfiles'),
   },
   {
     id: 'pr-post',
