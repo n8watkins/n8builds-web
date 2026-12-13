@@ -1,5 +1,4 @@
 import { ContactFormData } from '@/lib/validations/contact'
-import { subjectOptions } from '@/lib/validations/contact'
 import { EMAIL_CONFIG } from '@/lib/email/config'
 
 // Security: escape ALL markup in user input. Stricter than the previous
@@ -38,26 +37,6 @@ export const C = {
 }
 export const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 export const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
-
-type Topic = { value: string; label: string; emoji: string; short: string; noun: string }
-
-/** The form's topic as the emails show it ("🚀", "New project", "a new project"). */
-export function topicFor(subject: string): Topic {
-  const option = subjectOptions.find((o) => o.value === subject)
-  const label = option?.label ?? subject
-  const [emoji, ...rest] = label.split(' ')
-  const name = rest.join(' ')
-  switch (subject) {
-    case 'project_opportunity':
-      return { value: subject, label, emoji, short: 'New project', noun: 'a new project' }
-    case 'consulting':
-      return { value: subject, label, emoji, short: 'Consulting', noun: 'consulting' }
-    case 'networking':
-      return { value: subject, label, emoji, short: 'Networking', noun: 'connecting' }
-    default:
-      return { value: subject, label, emoji: '✉️', short: name || 'Message', noun: 'your message' }
-  }
-}
 
 /**
  * The sender's country from Cloudflare's request geolocation (an ISO code, never the IP),
@@ -234,8 +213,7 @@ function socials(): string {
 // ---------------------------------------------------------------------------
 
 export function contactEmailSubject(data: ContactFormData): string {
-  const topic = topicFor(data.subject)
-  return `${topic.emoji} ${topic.short}: ${data.name}`
+  return `New message from ${data.name}`
 }
 
 type NotificationOptions = { autoReply?: boolean; receivedAt?: Date; country?: string }
@@ -244,13 +222,12 @@ export function createContactEmailHtml(
   data: ContactFormData,
   { autoReply = true, receivedAt = new Date(), country }: NotificationOptions = {}
 ): string {
-  const topic = topicFor(data.subject)
   const place = countryFor(country)
   const name = sanitizeHtml(data.name)
   const email = sanitizeHtml(data.email)
   const first = sanitizeHtml(greetingName(data.name) === 'there' ? data.name : greetingName(data.name))
   // Opens a reply already addressed, titled and greeted: "Hi Maya," and a blank line.
-  const replyQuery = new URLSearchParams({ subject: `Re: ${topic.label.replace(/^\S+\s+/, '')}`, body: `Hi ${greetingName(data.name)},\n\n` })
+  const replyQuery = new URLSearchParams({ subject: 'Re: Your message', body: `Hi ${greetingName(data.name)},\n\n` })
   const replyHref = `mailto:${email}?${sanitizeHtml(replyQuery.toString().replace(/\+/g, '%20'))}`
   const row = (label: string, value: string) => `
                 <tr>
@@ -264,8 +241,7 @@ export function createContactEmailHtml(
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td class="px" style="padding:30px 36px 8px;">
-                    ${pill(`${topic.emoji}&nbsp; ${sanitizeHtml(topic.short)}`)}
-                    <h1 class="h1" style="margin:16px 0 6px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:800;color:${C.white};letter-spacing:-0.5px;">New message from ${name}</h1>
+                    <h1 class="h1" style="margin:0 0 6px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:800;color:${C.white};letter-spacing:-0.5px;">New message from ${name}</h1>
                     <p style="margin:0;font-family:${FONT};font-size:14px;color:${C.muted};">${pacificTime(receivedAt)}</p>
                   </td>
                 </tr>
@@ -274,7 +250,6 @@ export function createContactEmailHtml(
                     <table role="presentation" class="stack" width="100%" cellspacing="0" cellpadding="0" border="0">
                       ${row('From', name)}
                       ${row('Email', `<a href="mailto:${email}" style="color:${C.cyan};text-decoration:none;">${email}</a>`)}
-                      ${row('Topic', sanitizeHtml(topic.label))}
                       ${place ? row('Country', `${place.flag} ${sanitizeHtml(place.name)}`) : ''}
                     </table>
                   </td>
@@ -306,7 +281,7 @@ export function createContactEmailHtml(
 
   return shell({
     title: `New message from ${name}`,
-    preheader: `${topic.emoji} ${sanitizeHtml(topic.short)} from ${name}: ${sanitizeHtml(data.message.slice(0, 90))}`,
+    preheader: `${name}: ${sanitizeHtml(data.message.slice(0, 90))}`,
     body,
   })
 }
@@ -315,14 +290,12 @@ export function createContactEmailText(
   data: ContactFormData,
   { autoReply = true, receivedAt = new Date(), country }: NotificationOptions = {}
 ): string {
-  const topic = topicFor(data.subject)
   const place = countryFor(country)
   return [
-    `${topic.emoji} ${topic.short}: new message from ${data.name}`,
+    `New message from ${data.name}`,
     '',
     `From:    ${data.name}`,
     `Email:   ${data.email}`,
-    `Topic:   ${topic.label}`,
     ...(place ? [`Country: ${place.flag} ${place.name}`] : []),
     `When:    ${pacificTime(receivedAt)}`,
     '',
@@ -338,29 +311,8 @@ export function createContactEmailText(
 // The visitor's auto-reply
 // ---------------------------------------------------------------------------
 
-// Per-subject tip in the auto-reply's "what happens next".
-export function getSubjectSpecificLine(subject: string): { html: string; text: string } {
-  const link = (href: string, label: string) => `<a href="${href}" style="color:${C.cyan};text-decoration:none;">${label}</a>`
-  switch (subject) {
-    case 'project_opportunity':
-      return {
-        html: `Got a brief or a Loom? Send it as a reply, and I'll come back with something more useful.`,
-        text: `Got a brief or a Loom? Send it as a reply, and I'll come back with something more useful.`,
-      }
-    case 'consulting':
-      return {
-        html: `A quick note on your goals and timeline helps me show up prepared. For a feel of how I work, see ${link(`${EMAIL_CONFIG.siteUrl}/portfolio?from=email`, 'my portfolio')}.`,
-        text: `A quick note on your goals and timeline helps me show up prepared. For a feel of how I work, see my portfolio: ${EMAIL_CONFIG.siteUrl}/portfolio?from=email`,
-      }
-    case 'networking':
-      return {
-        html: `Always happy to connect. I'm on ${link(EMAIL_CONFIG.linkedinUrl, 'LinkedIn')} and ${link(EMAIL_CONFIG.xUrl, 'X')} if you'd like to stay in touch.`,
-        text: `Always happy to connect. I'm on LinkedIn (${EMAIL_CONFIG.linkedinUrl}) and X (${EMAIL_CONFIG.xUrl}) if you'd like to stay in touch.`,
-      }
-    default:
-      return { html: '', text: '' }
-  }
-}
+// The one tip in the auto-reply's "what happens next" (the same for every message).
+export const AUTO_REPLY_TIP = `Got a brief, a link or a Loom? Send it as a reply, and I'll come back with something more useful.`
 
 /**
  * First name for the auto-reply greeting. The auto-reply goes to whatever
@@ -375,7 +327,7 @@ export function greetingName(name: string): string {
 
 export function autoReplySubject(data: ContactFormData): string {
   const first = greetingName(data.name)
-  return first === 'there' ? '👋 Got your message' : `👋 Got your message, ${first}`
+  return first === 'there' ? 'Got your message' : `Got your message, ${first}`
 }
 
 // The links count clicks: /portfolio and /techforpros are n8builds.dev's
@@ -410,13 +362,11 @@ const PLACES = [
  * The visitor's message is never echoed here: this mail goes to whatever
  * address was typed, so repeating the text would let anyone send their own
  * words from contact@n8builds.dev. Only the first name (greetingName) and the
- * topic appear.
+ * name appears.
  */
 export function createAutoReplyHtml(data: ContactFormData): string {
   const firstName = greetingName(data.name)
   const greeting = firstName === 'there' ? 'Got your message' : `Got your message, ${sanitizeHtml(firstName)}`
-  const topic = topicFor(data.subject)
-  const tip = getSubjectSpecificLine(data.subject)
   const step = (n: number, title: string, text: string) => `
                       <tr>
                         <td valign="top" style="width:40px;padding:0 0 18px;">
@@ -450,9 +400,8 @@ export function createAutoReplyHtml(data: ContactFormData): string {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td class="px" style="padding:34px 36px 6px;">
-                    ${pill(`${topic.emoji}&nbsp; ${sanitizeHtml(topic.short)}`)}
-                    <h1 class="h1" style="margin:16px 0 10px;font-family:${FONT};font-size:30px;line-height:36px;font-weight:800;color:${C.white};letter-spacing:-0.6px;">${greeting} <span style="font-weight:400;">👋</span></h1>
-                    <p style="margin:0;font-family:${FONT};font-size:16px;line-height:26px;color:${C.text};">Thanks for reaching out about ${topic.noun}. I read every message myself, and I normally reply within <strong style="color:${C.white};">24 hours</strong>.</p>
+                    <h1 class="h1" style="margin:0 0 10px;font-family:${FONT};font-size:30px;line-height:36px;font-weight:800;color:${C.white};letter-spacing:-0.6px;">${greeting} <span style="font-weight:400;">👋</span></h1>
+                    <p style="margin:0;font-family:${FONT};font-size:16px;line-height:26px;color:${C.text};">Thanks for reaching out. I read every message myself, and I normally reply within <strong style="color:${C.white};">24 hours</strong>.</p>
                   </td>
                 </tr>
                 <tr>
@@ -461,7 +410,7 @@ export function createAutoReplyHtml(data: ContactFormData): string {
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                       ${step(1, 'I read it', 'Your message is in my inbox now, not a queue.')}
                       ${step(2, 'I reply within a day', `From <a href="mailto:${EMAIL_CONFIG.contactEmail}" style="color:${C.cyan};text-decoration:none;">${EMAIL_CONFIG.contactEmail}</a>, so keep an eye out for it.`)}
-                      ${tip.html ? step(3, 'Want to speed things up?', tip.html) : ''}
+                      ${step(3, 'Want to speed things up?', AUTO_REPLY_TIP)}
                     </table>
                   </td>
                 </tr>
@@ -509,13 +458,12 @@ export function createAutoReplyHtml(data: ContactFormData): string {
 
 export function createAutoReplyText(data: ContactFormData): string {
   const firstName = greetingName(data.name)
-  const topic = topicFor(data.subject)
-  const tip = getSubjectSpecificLine(data.subject).text
   return [
     `Hey ${firstName},`,
     '',
-    `Thanks for reaching out about ${topic.noun}. I read every message myself, and I normally reply within 24 hours, from ${EMAIL_CONFIG.contactEmail}.`,
-    ...(tip ? ['', tip] : []),
+    `Thanks for reaching out. I read every message myself, and I normally reply within 24 hours, from ${EMAIL_CONFIG.contactEmail}.`,
+    '',
+    AUTO_REPLY_TIP,
     '',
     'While you wait:',
     ...PLACES.map((p) => `- ${p.title}: ${p.href}`),

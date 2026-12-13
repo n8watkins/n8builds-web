@@ -20,7 +20,6 @@ function validForm(overrides: Record<string, unknown> = {}) {
   return {
     name: 'John Doe',
     email: 'john.doe@example.com',
-    subject: 'project_opportunity',
     message: 'This is a test message that is longer than 10 characters.',
     turnstile: 'XXXX.DUMMY.TOKEN.XXXX',
     honeypot: '',
@@ -42,12 +41,13 @@ test.describe('valid submissions', () => {
     expect(await response.json()).toEqual({ message: 'Message sent successfully!' })
   })
 
-  for (const subject of ['project_opportunity', 'consulting', 'networking']) {
-    test(`accepts subject "${subject}"`, async ({ request }) => {
+  // An older cached page still sends a topic: it is ignored, not rejected (2026-12-12).
+  test('accepts and ignores a subject from an older page', async ({ request }) => {
+    for (const subject of ['project_opportunity', 'consulting', 'networking', 'spam']) {
       const response = await post(request, validForm({ subject }))
-      expect(response.status()).toBe(200)
-    })
-  }
+      expect(response.status(), subject).toBe(200)
+    }
+  })
 
   test('accepts the maximum message length', async ({ request }) => {
     const response = await post(request, validForm({ message: 'a'.repeat(1000) }))
@@ -114,7 +114,6 @@ test.describe('input validation', () => {
     ['email without a TLD', { email: 'john@localhost' }],
     ['short message', { message: 'short' }],
     ['long message', { message: 'a'.repeat(1001) }],
-    ['unknown subject', { subject: 'spam' }],
     ['missing Turnstile token', { turnstile: '' }],
     ['filled honeypot', { honeypot: 'gotcha' }],
   ]

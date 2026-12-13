@@ -1,13 +1,11 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect } from 'react'
 import { UseFormReturn } from 'react-hook-form'
 import FadeIn from '@/components/ui/FadeIn'
 import { ContactInput } from '@/components/ui/ContactInput'
-import { ContactTopicCards } from '@/components/ui/ContactTopicCards'
 import { ContactTextarea } from '@/components/ui/ContactTextarea'
 import type { ContactFormData } from '@/lib/validations/contact'
-import { subjectOptions } from '@/lib/validations/contactOptions'
 import { CONTACT_PRESETS, CONTACT_PRESET_EVENT, isContactPresetId } from '@/lib/contactPresets'
 import { trackContactEvent } from '@/lib/analytics'
 import { useHydrated } from '@/hooks/useHydrated'
@@ -39,7 +37,7 @@ export function ContactFormFields({
     watch,
     setValue,
     getValues,
-    formState: { errors, isSubmitting, isSubmitted },
+    formState: { errors, isSubmitting },
   } = form
 
   const charCount = watch('message')?.length || 0
@@ -48,23 +46,13 @@ export function ContactFormFields({
   // click before then would be silently lost.
   const hydrated = useHydrated()
 
-  // The topic radios are uncontrolled (ContactTopicCards): one picked before
-  // hydration, on a slow connection, is only in the DOM, so adopt it.
-  const topicsRef = useRef<HTMLFieldSetElement>(null)
-  useEffect(() => {
-    const picked = topicsRef.current?.querySelector<HTMLInputElement>('input:checked')?.value
-    if (picked) setValue('subject', picked as ContactFormData['subject'])
-  }, [setValue])
   // A preset from a link (lib/contactPresets.ts): `?inquiry=<id>` on arrival,
-  // or the contact:preset event from a link on this page. It picks the topic
-  // and starts the message, unless the visitor has already typed one.
+  // or the contact:preset event from a link on this page. It starts the
+  // message, unless the visitor has already typed one.
   useEffect(() => {
     const apply = (id: unknown) => {
       if (!isContactPresetId(id)) return
       const preset = CONTACT_PRESETS[id]
-      const radio = topicsRef.current?.querySelector<HTMLInputElement>(`input[value="${preset.subject}"]`)
-      if (radio) radio.checked = true
-      setValue('subject', preset.subject, { shouldDirty: true })
       if (!getValues('message')?.trim()) setValue('message', preset.message, { shouldDirty: true })
     }
     const url = new URL(window.location.href)
@@ -79,9 +67,6 @@ export function ContactFormFields({
     window.addEventListener(CONTACT_PRESET_EVENT, onPreset)
     return () => window.removeEventListener(CONTACT_PRESET_EVENT, onPreset)
   }, [setValue, getValues])
-
-  const pickTopic = (value: string) =>
-    setValue('subject', value as ContactFormData['subject'], { shouldDirty: true, shouldValidate: isSubmitted })
 
   const handleFieldFocus = (fieldName: string) => {
     trackContactEvent('field_focus', fieldName)
@@ -141,20 +126,6 @@ export function ContactFormFields({
             disabled={isSubmitting}
           />
         </FadeIn>
-      </FadeIn>
-
-      <FadeIn delay={0.3}>
-        <ContactTopicCards
-          ref={topicsRef}
-          id="subject"
-          name="subject"
-          onChange={pickTopic}
-          label="Topic"
-          options={subjectOptions}
-          error={errors.subject?.message}
-          onFocus={() => handleFieldFocus('subject')}
-          disabled={isSubmitting}
-        />
       </FadeIn>
 
       <FadeIn delay={0.4}>
