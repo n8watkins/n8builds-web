@@ -18,7 +18,7 @@ test.describe('Loadout tools and people', () => {
     // Scribe's row (h3), then the cards (h4, under their groups' h3 subheadings).
     await expect(built.getByRole('article').getByRole('heading', { level: 3 })).toHaveText(['Scribe'])
     // No pr-post (round 5 of 2026-11-02): The Pull Request Post's card on the homepage is its one place.
-    await expect(built.getByRole('article').getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/, /^demo-kit/, /^dotfiles/])
+    await expect(built.getByRole('article').getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^dotfiles/, /^release-kit/, /^devguard/, /^demo-kit/])
     await expect(built.getByRole('heading', { name: 'Other things I built' })).toHaveCount(0)
     await expect(built.getByText('Agents use your keys, never see them.')).toBeVisible()
     await expect(built.locator('[data-credit]')).toHaveText(
@@ -260,7 +260,7 @@ test.describe('Loadout tools and people', () => {
   }
 
   // Owner, 2026-12-12: "there should be some animations on hover for the people".
-  test('a person card lights up on hover and on keyboard focus, without moving the cards around it', async ({ page }) => {
+  test('a person card lights up on hover and on keyboard focus, without moving the cards around it', async ({ page, isMobile }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/')
     const card = page.locator('#nate-herk')
@@ -270,13 +270,16 @@ test.describe('Loadout tools and people', () => {
     const rest = await card.evaluate((el) => getComputedStyle(el).borderTopColor)
     const neighbour = (await page.locator('#nick-saraev').boundingBox())!
     const height = (await card.boundingBox())!.height
-    // Hover: the edge lights cyan and the avatar wears a glowing ring.
-    await card.hover()
-    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(rest)
-    await expect.poll(() => avatar.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('rgba(34, 211, 238')
-    // Nothing reflows: the card keeps its height and the card beside it stays put.
-    expect((await card.boundingBox())!.height).toBe(height)
-    expect(await page.locator('#nick-saraev').boundingBox()).toEqual(neighbour)
+    // Hover: the edge lights cyan and the avatar wears a glowing ring. Not on a touch phone:
+    // Tailwind's hover styles apply only where the device can hover (`@media (hover: hover)`).
+    if (!isMobile) {
+      await card.hover()
+      await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(rest)
+      await expect.poll(() => avatar.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('rgba(34, 211, 238')
+      // Nothing reflows: the card keeps its height and the card beside it stays put.
+      expect((await card.boundingBox())!.height).toBe(height)
+      expect(await page.locator('#nick-saraev').boundingBox()).toEqual(neighbour)
+    }
     // Keyboard: focusing one of its links lights the card the same way.
     await page.mouse.move(0, 0)
     await page.locator('#phaedrus a').last().focus()
@@ -707,10 +710,10 @@ test.describe('Loadout tools and people', () => {
     await expect(built.getByRole('article').getByRole('heading', { level: 5 })).toHaveText([
       'Scribe',
       /^pass-env/,
+      /^dotfiles/,
       /^release-kit/,
       /^devguard/,
       /^demo-kit/,
-      /^dotfiles/,
     ])
     // Pulse and Traybay are on the homepage too, each linking its page.
     const apps = built.getByRole('group', { name: "Desktop apps I've built" })

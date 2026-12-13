@@ -122,6 +122,8 @@ const iconChip =
 const toolCard =
   'group flex h-full scroll-mt-24 rounded-2xl border border-white/8 bg-white/[0.02] p-4 transition-colors duration-200 target:border-cyan-300/40 hover:border-cyan-300/30 hover:bg-white/[0.04]'
 const toolMark = `${iconChip} h-10 w-10 p-2.5 [&_svg]:h-full [&_svg]:w-full`
+/** An inset tile inside a tool card: a part of my dotfiles, or a fork's credit. */
+const partTile = 'rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2.5'
 
 /**
  * One thing I built, as a card the size and style of Tools I use's
@@ -147,25 +149,30 @@ const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: '
           </a>
         </Heading>
         <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5]">{tool.pitch}</p>
-        {tool.credit && (
-          <p className="mt-1 text-[0.8rem] leading-snug text-pretty text-slate-400" data-credit>
-            Created by <External link={tool.credit.author} />
-            {tool.credit.org && (
-              <>
-                {' '}
-                at <External link={tool.credit.org} />
-              </>
-            )}
-            ; {tool.credit.note}
-          </p>
-        )}
       </div>
     </div>
-    {/* The smaller tools inside this repo (my dotfiles), side by side from 640px. */}
+    {/* A fork's credit, in an inset tile like a card's parts below (2026-12-13), so
+        pass-env and dotfiles, side by side from 1024px, share one structure. The
+        tile takes up any height the row adds, so its foot lines up with the parts'
+        and no empty band opens above the buttons. */}
+    {tool.credit && (
+      <p className={`mt-3 flex-1 ${partTile} text-[0.8rem] leading-snug text-pretty text-slate-400`} data-credit>
+        Created by <External link={tool.credit.author} />
+        {tool.credit.org && (
+          <>
+            {' '}
+            at <External link={tool.credit.org} />
+          </>
+        )}
+        ; {tool.credit.note}
+      </p>
+    )}
+    {/* The smaller tools inside this repo (my dotfiles), side by side from 640px;
+        like the credit tile, they take up any height the row adds. */}
     {tool.parts && (
-      <ul className="mt-3 grid gap-2 sm:grid-cols-3" data-tool-parts>
+      <ul className="mt-3 grid flex-1 gap-2 sm:grid-cols-3" data-tool-parts>
         {tool.parts.map((part) => (
-          <li key={part.name} className="rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2.5">
+          <li key={part.name} className={partTile}>
             <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm`}>
               {part.name}
               <span className="sr-only"> in {tool.name} on GitHub (opens in a new tab)</span>
@@ -214,7 +221,10 @@ const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan
  * Traybay as the cards /builds shows them (DesktopAppCard), two to a row from
  * 640px. The dev tools: how I build with them (`buildPhilosophy`), then their
  * cards, Tools I use's size and style (three to a row from lg up; a card with
- * parts, my dotfiles, takes two of them). `heading` is the subheadings' level;
+ * parts, my dotfiles, takes two of them). The order in data/loadout.tsx sets
+ * the rows (2026-12-13): pass-env and dotfiles, the two cards with an extra
+ * part, share the first row, so the three plain cards fill the second and no
+ * card is stretched around an empty band. `heading` is the subheadings' level;
  * the cards' names sit one below it (h3 and h4 on /loadout, under its h2; h4
  * and h5 on the homepage). `column` wraps the subheadings and cards, for a
  * page that runs `lead` full-bleed outside its content column (/loadout).

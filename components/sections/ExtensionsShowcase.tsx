@@ -134,13 +134,70 @@ const Detail = ({ ext }: { ext: Ext }) => {
 }
 
 /**
+ * One extension as a slim phone card (the preview's, owner 2026-12-13: the part
+ * was long on a phone), laid out like the slim Featured cards (FeaturedSlim): a
+ * still beside the name and tagline, the blurb under both, then Star | GitHub
+ * and Read more. Folded away against the full card: the clip (its poster is the
+ * still, and the clip plays on the extension's page, which the still opens),
+ * the icon beside the name (the still stands for it, as in FeaturedSlim) and
+ * the tags.
+ */
+const SlimRow = ({ ext }: { ext: Ext }) => {
+  const build = getBuild(ext.slug)
+  if (!build) return null
+  const still = ext.clip?.poster ?? ext.shot
+  return (
+    <article
+      aria-labelledby={`ext-slim-${ext.slug}`}
+      data-ext-slim-row={ext.slug}
+      className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-[1.25rem] border border-white/8 bg-white/2 p-3 [grid-template-areas:'media_head'_'text_text'_'actions_actions']"
+    >
+      <Link
+        href={`/builds/${build.slug}`}
+        aria-label={`${build.name}: full story`}
+        className="relative aspect-16/10 self-center overflow-hidden rounded-xl border border-white/8 bg-[#07101d] [grid-area:media]"
+      >
+        {still ? (
+          <Image src={still} alt="" fill sizes="240px" className="object-cover object-top" />
+        ) : (
+          <Image src={ext.icon} alt="" width={40} height={40} unoptimized className="m-auto mt-3 rounded-xl ring-1 ring-white/10" />
+        )}
+      </Link>
+      <div className="min-w-0 self-center [grid-area:head]">
+        <h3 id={`ext-slim-${ext.slug}`} className="text-lg leading-tight font-extrabold text-slate-50">
+          {build.name}
+        </h3>
+        <p className="mt-0.5 text-[0.8rem] leading-snug text-slate-400">{build.tagline}</p>
+      </div>
+      <p className="px-1 text-sm leading-relaxed text-[#9cadc5] [grid-area:text]">{ext.blurb}</p>
+      <div className="grid grid-cols-2 gap-2 [grid-area:actions]">
+        {build.github && <RepoButtons href={build.github} name={build.name} className="w-full" />}
+        <Link
+          href={`/builds/${build.slug}`}
+          className="flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/4 px-3 py-2 text-sm font-semibold text-slate-300 transition-colors duration-200 hover:bg-white/8"
+        >
+          Read more<span className="sr-only"> about {build.name}</span>
+          <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    </article>
+  )
+}
+
+/**
  * The Lab's Chrome extensions, rendered on the server. On desktop the three
  * cards and the detail panel cycle in a client island (ExtensionsCarousel),
- * which gets each detail already rendered; on phones they simply stack.
+ * which gets each detail already rendered; on phones they simply stack, as the
+ * full card or, with `slimPhone` (the preview's, 2026-12-13), as SlimRow.
  */
-const ExtensionsShowcase = async () => (
+const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }) => (
   // A full-bleed part of the Lab in its own indigo wash (`.lab-part-wash` in app/globals.css).
-  <section id="extensions" aria-label="Chrome Extensions" className="lab-accent-extensions lab-part-wash py-12">
+  <section
+    id="extensions"
+    aria-label="Chrome Extensions"
+    data-ext-slim={slimPhone || undefined}
+    className={`lab-accent-extensions lab-part-wash ${slimPhone ? 'py-10 md:py-12' : 'py-12'}`}
+  >
     <div className="mx-auto max-w-site px-5 sm:px-8">
     <LabSubheader title="Chrome Extensions" icon={<PuzzleIcon />} />
 
@@ -169,14 +226,22 @@ const ExtensionsShowcase = async () => (
       ))}
     />
 
-    {/* ===== Mobile: stacked, each with its detail (no hover/cycle) ===== */}
-    <div className="flex flex-col gap-5 md:hidden">
-      {exts.map((ext) => (
-        <div key={ext.slug} className="rounded-2xl border border-white/8 bg-white/2 p-5">
-          <Detail ext={ext} />
-        </div>
-      ))}
-    </div>
+    {/* ===== Mobile: stacked, each with its detail (no hover/cycle), or slim ===== */}
+    {slimPhone ? (
+      <div className="flex flex-col gap-3 md:hidden">
+        {exts.map((ext) => (
+          <SlimRow key={ext.slug} ext={ext} />
+        ))}
+      </div>
+    ) : (
+      <div className="flex flex-col gap-5 md:hidden">
+        {exts.map((ext) => (
+          <div key={ext.slug} className="rounded-2xl border border-white/8 bg-white/2 p-5">
+            <Detail ext={ext} />
+          </div>
+        ))}
+      </div>
+    )}
     </div>
   </section>
 )
