@@ -7,6 +7,7 @@ import { SOCIALS, isExternal, type Social } from '@/data/socials'
 import { isOutbound, refHref } from '@/lib/referrals'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
 import TechForProsMark from '@/components/ui/TechForProsMark'
+import { LuArrowUpRight, LuLayoutTemplate } from 'react-icons/lu'
 
 /**
  * The footer on every page: a sitemap (every page and section, so the build
@@ -22,7 +23,6 @@ const SITEMAP: { heading: string; links: { label: string; href: string; mark?: R
       { label: 'Chrome extensions', href: '/#extensions' },
       { label: 'Upcoming', href: '/upcoming' },
       { label: 'Games', href: '/games' },
-      { label: 'Use as a template', href: '/#template' },
       { label: "Apps and tools I've built", href: '/#tools-i-built' },
     ],
   },
@@ -59,6 +59,16 @@ const SITEMAP: { heading: string; links: { label: string; href: string; mark?: R
     cookieSettings: true,
   },
 ]
+/**
+ * The template offer (owner, 2026-12-12: move "Don't have a site? Use mine as a
+ * template" to the footer; it left the Lab): both of my sites are public, MIT-licensed
+ * repos. The personal site's build page tells how it is made.
+ */
+const TEMPLATES = [
+  { label: 'Personal site', href: 'https://github.com/n8watkins/n8builds-web', repo: 'n8builds-web' },
+  { label: 'Developer portfolio', href: 'https://github.com/n8watkins/dev-portfolio', repo: 'dev-portfolio' },
+]
+
 const ICON_SIZE: Record<Social['size'], string> = { sm: 'h-4.5 w-4.5', md: 'h-5 w-5', lg: 'h-6 w-6' }
 
 const SiteFooter = () => (
@@ -66,6 +76,46 @@ const SiteFooter = () => (
   <footer data-site-footer="" className="relative z-10 border-t border-white/8 bg-darkBlue">
     {/* Fades up as it scrolls into view, like the sections above it. */}
     <Reveal className="mx-auto max-w-site px-5 pb-10 pt-12 sm:px-8">
+ 
+      <section
+        aria-label="Use my sites as templates"
+        data-template-offer=""
+        className="mb-10 flex flex-col gap-3 rounded-2xl border border-white/8 bg-white/[0.025] px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5 sm:px-5"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300 ring-1 ring-cyan-300/30">
+            <LuLayoutTemplate className="size-[1.125rem]" aria-hidden="true" />
+          </span>
+          <p className="text-sm text-slate-300">
+            <span className="font-semibold text-slate-100">Don&apos;t have a site?</span> Use mine as a template.
+          </p>
+        </div>
+        <ul className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          {TEMPLATES.map((t) => (
+            <li key={t.repo}>
+              <a
+                href={t.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/4 px-3 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-300/30 hover:text-cyan-200"
+              >
+                {t.label}
+                <LuArrowUpRight className="size-3.5 text-slate-400" aria-hidden="true" />
+                <span className="sr-only"> on GitHub (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <Link
+              href="/builds/n8builds"
+              className="inline-flex min-h-9 items-center rounded-lg text-sm text-slate-400 underline sm:px-2 decoration-white/20 underline-offset-4 transition-colors hover:text-cyan-200 hover:decoration-cyan-200/50"
+            >
+              How the site is built
+            </Link>
+          </li>
+        </ul>
+      </section>
+
       <nav aria-label="Sitemap" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
         {SITEMAP.map((group) => (
           <div key={group.heading}>

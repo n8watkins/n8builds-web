@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 /**
  * Shared checks for the floating side rails (components/ui/SectionRail.tsx):
- * the homepage Lab's (lab-section-nav.spec.ts) and the Loadout's
+ * the Loadout page's
  * (loadout-section-nav.spec.ts).
  */
 

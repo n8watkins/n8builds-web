@@ -5,7 +5,6 @@ import { MdRadioButtonChecked } from 'react-icons/md'
 import {
   LuBackpack,
   LuGamepad2,
-  LuLayoutTemplate,
   LuList,
   LuMail,
   LuNotebookPen,
@@ -42,7 +41,6 @@ const sections = (counts: SidebarCounts): Part[] => [
     icon: <BubblingFlask className={icon} />,
     parts: [
       { id: 'featured', label: 'Featured', icon: <StarIcon className={partIcon} /> },
-      { id: 'template', label: 'Templates', icon: <LuLayoutTemplate className={partIcon} aria-hidden /> },
       { id: 'extensions', label: 'Chrome extensions', icon: <PuzzleIcon className={partIcon} /> },
       { id: 'upcoming', label: "What's cookin'", icon: <PotIcon className={partIcon} />, count: counts.upcoming },
     ],
@@ -86,6 +84,11 @@ const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:tran
  *   (grid rows 0fr to 1fr), and the rail is placed from a fixed top worked out
  *   from its closed height (--rows), not centered on its live height: opening
  *   the Lab moves only the rows under it, never the rows above.
+ *
+ * Third round (2026-12-12: "the lab section ... could be indented slightly.
+ * And same thing with loadout"): a section's parts are indented from its row.
+ * It is the page's sidebar on / now, over the live hero too: checked at 1280, 1440,
+ * 1536 and 1920px wide, the rail clears the hero's text and its terminal.
  *
  * From 1536px it sits open in the left gutter. From 1280px the gutter is too
  * narrow for labels, so it is a column of icon chips (the open section's
@@ -241,7 +244,8 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                             onClick={go(p.id)}
                             aria-current={lit ? 'location' : undefined}
                             aria-label={p.label}
-                            className={`flex h-(--part) items-center rounded-lg px-1 text-[0.78rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                            // Indented from the section's own row (owner, 2026-12-12); the wire runs behind each chip's left edge.
+                            className={`ml-2 flex h-(--part) items-center rounded-lg px-1 text-[0.78rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
                               lit ? 'text-cyan-200' : 'text-slate-400 hover:text-slate-100'
                             }`}
                           >
@@ -278,8 +282,9 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
       <nav
         aria-label="Page sections"
         data-testid="home-sidebar"
+        data-ready={present ? '' : undefined}
         style={{ '--rows': visible.length } as CSSProperties}
-        className="group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none"
+        className={`group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none`}
       >
         {rows(true)}
       </nav>
