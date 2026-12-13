@@ -135,8 +135,10 @@ export default async function BuildPage({ params }: BuildPageProps) {
               className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10 ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
-            {/* Beside a tall live demo the text starts level with the demo's label, not centered on it. */}
-            <header className={`text-center ${split ? 'lg:text-left' : ''} ${build.demo ? 'lg:pt-6' : ''}`}>
+            {/* Beside a tall live demo the text starts level with the demo's label, not centered on it.
+                The demo sits straight on the page, in no box of its own (owner, 2026-12-12:
+                "a box container that was kind of weird ... a flush container color"). */}
+            <header className={`text-center ${split ? 'lg:text-left' : ''}`}>
               <FadeIn>
                 <p className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-300/90 uppercase">
                   {build.category}
@@ -176,7 +178,6 @@ export default async function BuildPage({ params }: BuildPageProps) {
                   width={build.demo.width}
                   height={build.demo.height}
                   still={build.demo.still}
-                  className={`rounded-2xl sm:border sm:border-white/8 sm:bg-linear-to-br sm:p-6 ${build.color}`}
                 />
               </FadeIn>
             ) : build.clip ? (
