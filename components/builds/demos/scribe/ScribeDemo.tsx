@@ -193,6 +193,7 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
   const tip = useRef<HTMLElement | null>(null)
   const tipTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [tipText, setTipText] = useState<string | null>(null)
+  const pressedAt = useRef(0)
   const hideTip = () => {
     clearTimeout(tipTimer.current)
     tip.current = null
@@ -288,11 +289,15 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
         if (el && rootRef.current?.dataset.kbd !== undefined) showTip(el)
       }}
       onBlur={hideTip}
-      onScrollCapture={hideTip}
+      onScrollCapture={() => {
+        // A press can scroll its control into view just after: that scroll keeps the press's tip.
+        if (performance.now() - pressedAt.current > 400) hideTip()
+      }}
       onClick={(e) => {
         // A demo-only control says so when pressed, by mouse, touch or keyboard.
         const el = (e.target as Element).closest<HTMLElement>('[data-inert]')
         if (!el) return
+        pressedAt.current = performance.now()
         showTip(el)
         setSaid(el.dataset.tip ?? '')
         tipTimer.current = setTimeout(hideTip, 2800)
