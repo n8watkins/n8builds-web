@@ -932,6 +932,15 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Star | GitHub on the right of the title's line:** in the featured cards and their detail, in the slim extension cards on a phone, in the extensions' desktop tabs (the star count) and in their detail panel, where it no longer sits beside Read more.
   On a phone the GitHub half shows only its mark in the featured cards and detail, so the name keeps its room.
   The slim extension cards now read name and stars, then the blurb, then the still beside Read more: 926px tall at 390 wide, up from 866px.
+- **Second pass on the detail view (owner, 2026-12-13: "improve the ux ui of the detailed view"), still a preview only:**
+  The clip is the stage: the wide left column from 1024px, top-aligned, 16:10 and uncropped, narrowing only on a short screen so the whole clip fits.
+  The build's features drive the stage: picking one shows its screenshot there, and "Watch it in use" brings the clip back.
+  The clips are single takes with no marked scenes, so a feature shows its screenshot, not a point in the clip; a feature with no screenshot (OpenPing's alerts) is plain text.
+  One primary action sits in a bar pinned to the foot, with Full story and the build's other links as quiet links beside it (in the body on a phone).
+  On a phone it is a sheet nearly the screen's height that rises from the bottom, scrolls on its own, and has close in the pinned bar at thumb reach.
+  Back closes it: opening pushes one history entry and closing steps back off it, so none is left behind; a link to `#featured-<slug>` gets the same.
+  Previous and next move between the builds by button, arrow key or swipe, replacing the entry.
+  Tags sit under the name, the star control says "Star" while a repo has no count, and the page behind does not shift when the scroll locks.
 
 ## Operations
 

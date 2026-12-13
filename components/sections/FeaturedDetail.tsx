@@ -417,7 +417,8 @@ export function DetailScenes({
     }`
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-8">
-      <div className="min-w-0 lg:sticky lg:top-0 lg:self-start">
+      {/* On a short screen (1024x600) the stage narrows until the whole clip fits between the header and the bar. */}
+      <div className="min-w-0 lg:sticky lg:top-0 lg:mx-auto lg:w-full lg:max-w-[calc((100dvh-19.5rem)*1.6)] lg:self-start">
         <div ref={stage} className="scroll-mt-3" data-detail-stage={current ? `shot-${shown}` : 'clip'}>
           {current?.shot ? (
             <div className="relative aspect-16/10 overflow-hidden rounded-[1.1rem] border border-white/8 bg-[#07101d]">
