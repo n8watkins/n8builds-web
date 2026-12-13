@@ -1,0 +1,41 @@
+/*
+ * The games band's decoration (preview only, `gamesDecor`): each game's own little
+ * character perched on its chip, and a few of the room's props scattered around the band.
+ * Every move is a transform. They bob only while the band is on screen (GamesBandDecorMotion
+ * sets data-decor-run on the band), and never under reduced motion.
+ */
+.prop {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 4px 3px rgba(2, 5, 12, 0.55));
+}
+/* One that takes a place in its row, so it can never sit on its neighbours. */
+.prop.inFlow {
+  position: relative;
+  flex: none;
+}
+.prop img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bob {
+  rotate: var(--r, 0deg);
+  animation: bob var(--bob, 4.4s) ease-in-out var(--delay, 0s) infinite alternate both;
+  animation-play-state: paused;
+}
+[data-decor-run] .bob {
+  animation-play-state: running;
+}
+@keyframes bob {
+  to {
+    translate: 0 -4px;
+    rotate: calc(var(--r, 0deg) + 4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bob {
+    animation: none;
+  }
+}

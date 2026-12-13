@@ -82,6 +82,7 @@ export default async function HomePage({
   labSlim = false,
   extensionsSlim = false,
   setupPicker = false,
+  gamesDecor = false,
 }: {
   posts: Post[]
   /** The preview's slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal, and three What's cookin' rows. */
@@ -90,6 +91,8 @@ export default async function HomePage({
   extensionsSlim?: boolean
   /** The preview's interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
   setupPicker?: boolean
+  /** The preview's games band decoration (owner, 2026-12-13): each game's little character on its chip, and the robot and checkered flag around the words. */
+  gamesDecor?: boolean
 }) {
   return (
     <>
@@ -195,7 +198,7 @@ export default async function HomePage({
         <Band id="games">
           <SectionErrorBoundary sectionName="n8games Ad">
             <div className="py-10">
-              <GamesBandV2 />
+              <GamesBandV2 decor={gamesDecor} />
             </div>
           </SectionErrorBoundary>
         </Band>

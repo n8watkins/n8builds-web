@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi'
@@ -5,6 +6,8 @@ import { N8GAMES_AD, N8GAMES_PAGE } from '@/data/n8games'
 import { N8GAMES_GAMES } from '@/data/n8games/games'
 import { HERO } from '@/data/n8games/page'
 import { media, mediaClip } from '@/lib/media'
+import decorStyles from './GamesBandDecor.module.css'
+import GamesBandDecorMotion from './GamesBandDecorMotion'
 import GamesBandRoomClip from './GamesBandRoomClip'
 
 /**
@@ -25,9 +28,39 @@ import GamesBandRoomClip from './GamesBandRoomClip'
 
 const PLAYABLE = N8GAMES_GAMES.filter((g) => g.play.live)
 
-function GameChip({ game }: { game: (typeof PLAYABLE)[number] }) {
+/**
+ * Each game's own little character, the one that perches on its card on the games
+ * site (data-perch in n8-games site/index.html), for the preview's decoration
+ * (`decor`). The two drawings are copies of n8-games site/art/*.svg in
+ * public/games/n8games/props/; the pictures are the n8games page's own (media/).
+ */
+const PROPS = '/games/n8games/page'
+const CHARACTER: Record<string, string> = {
+  'cork-and-bell': '/games/n8games/props/fl-cork.svg',
+  'tin-derby': media(`${PROPS}/fl-key.webp`),
+  'hot-potato': '/games/n8games/props/fl-potato.svg',
+  'who-am-i': media(`${PROPS}/fl-card.webp`),
+  'paper-masks': media(`${PROPS}/fl-mask-fox.webp`),
+}
+
+/** One prop of the decoration: a picture that bobs a little while the band is in view (GamesBandDecor.module.css). */
+function Prop({ src, className, r = 0, delay = 0, bob = 4.4, inFlow = false }: { src: string; className: string; r?: number; delay?: number; bob?: number; inFlow?: boolean }) {
   return (
-    <li className="min-w-0">
+    <span aria-hidden="true" data-band-decor className={`${decorStyles.prop} ${inFlow ? decorStyles.inFlow : ''} ${className}`}>
+      <span className={decorStyles.bob} style={{ '--r': `${r}deg`, '--delay': `${delay}s`, '--bob': `${bob}s` } as CSSProperties}>
+        {/* Plain <img>: tiny, decorative, and the SVGs need no optimizer. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" loading="lazy" decoding="async" />
+      </span>
+    </span>
+  )
+}
+
+function GameChip({ game, decor, index }: { game: (typeof PLAYABLE)[number]; decor: boolean; index: number }) {
+  const character = decor ? CHARACTER[game.slug] : undefined
+  return (
+    <li className="relative min-w-0">
+      {character && <Prop src={character} className="-top-2.5 -right-1.5 w-6 sm:-top-3 sm:-right-2 sm:w-7" r={index % 2 ? 8 : -8} delay={-index * 1.3} />}
       <a
         href={game.play.href}
         target="_blank"
@@ -58,7 +91,17 @@ function GameChip({ game }: { game: (typeof PLAYABLE)[number] }) {
   )
 }
 
-export default function GamesBandV2({ id = 'n8games-band' }: { id?: string }) {
+export default function GamesBandV2({
+  id = 'n8games-band',
+  decor = false,
+}: {
+  id?: string
+  /**
+   * The preview's decoration (owner, 2026-12-13, /preview/sidebar only): each game's little
+   * character on its chip, and the room's robot and checkered flag around the words.
+   */
+  decor?: boolean
+}) {
   if (!N8GAMES_AD.show) return null
   const headingId = `${id}-heading`
   return (
@@ -91,11 +134,12 @@ export default function GamesBandV2({ id = 'n8games-band' }: { id?: string }) {
       </div>
 
       <div className="relative flex flex-col justify-center px-5 pt-5 pb-6 sm:px-8 sm:pt-6 sm:pb-8 lg:py-6 lg:pr-7 lg:pl-8 xl:py-7 xl:pr-8 xl:pl-9">
+        {decor && <Prop src={media(`${PROPS}/fl-robot.webp`)} className="top-3 right-3 w-10 sm:top-4 sm:right-5 sm:w-12" r={6} delay={-0.6} bob={4.8} />}
         <h2 id={headingId} className="text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance text-slate-50 sm:text-[2.1rem] lg:text-[1.85rem] xl:text-[2.3rem]">
           Come play what I&apos;ve been building.
         </h2>
         <p className="mt-3 max-w-xl leading-relaxed text-pretty text-[#9cadc5] lg:text-[0.94rem] xl:text-base">
-          A party room for friends in one place. Everyone joins from their own phone with a code, then picks the next game by standing in its light.
+          Party games on your friends&apos; phones, nothing to install. Share a code, walk into the room and stand in a game&apos;s light to play it.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5">
           <a
@@ -116,6 +160,7 @@ export default function GamesBandV2({ id = 'n8games-band' }: { id?: string }) {
             How it&apos;s made<span className="sr-only"> (n8games)</span>
             <FiArrowRight aria-hidden className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover/more:translate-x-0.5 motion-reduce:group-hover/more:translate-x-0" />
           </Link>
+          {decor && <Prop inFlow src={media(`${PROPS}/fl-flag.webp`)} className="ml-auto hidden w-10 sm:block lg:w-9 xl:w-11" r={-6} delay={-2.1} />}
         </div>
         {/* One row, however many are playable. */}
         <ul
@@ -123,11 +168,12 @@ export default function GamesBandV2({ id = 'n8games-band' }: { id?: string }) {
           className="mt-6 grid gap-2.5 sm:max-w-xl sm:gap-4 lg:mt-5 lg:gap-3 xl:mt-6"
           style={{ gridTemplateColumns: `repeat(${PLAYABLE.length}, minmax(0, 1fr))` }}
         >
-          {PLAYABLE.map((game) => (
-            <GameChip key={game.slug} game={game} />
+          {PLAYABLE.map((game, i) => (
+            <GameChip key={game.slug} game={game} decor={decor} index={i} />
           ))}
         </ul>
       </div>
+      {decor && <GamesBandDecorMotion bandId={id} />}
     </section>
   )
 }
