@@ -8,7 +8,7 @@ import { ClipSlot, ClipTurns, ProjectGallery, ProjectTour, type GalleryImage, ty
 import { getBuild, type BuildAction } from '@/data/builds'
 import LabSubheader from '@/components/sections/LabSubheader'
 import { StarIcon } from '@/components/ui/PartIcons'
-import { scribeDownloads } from '@/lib/downloads'
+import { scribeDownload } from '@/lib/downloads'
 import ScribeActions from '@/components/sections/ScribeActions'
 
 /**
@@ -79,7 +79,7 @@ export const featured: FeaturedProject[] = [
     title: 'Scribe',
     icon: '/builds/scribe/app-icon.png',
     group: 'daily',
-    subtitle: 'Speech-to-text for Windows, Mac and Linux',
+    subtitle: 'Speech-to-text for Windows',
     description:
       'I dictate with Scribe every day: hold a hotkey, talk and let go, and your words land at the cursor. Your audio never leaves your PC.',
     // The app itself, not its landing page (round 4 of 2026-11-02): since
@@ -165,9 +165,8 @@ const slugOf = (project: FeaturedProject) => project.buildSlug
 const ProjectRow = async ({ project, flipped }: { project: FeaturedProject; flipped: boolean }) => {
   const build = getBuild(project.buildSlug)
   const action = build?.tryIt
-  // A desktop app's download (Scribe) offers the file for the visitor's OS, in beta
-  // on Mac and Linux, and leads with Full story on a phone (ScribeActions, 2026-11-09).
-  const downloads = action?.download === 'scribe' ? await scribeDownloads() : undefined
+  // Scribe's download is Windows only: off Windows (a Mac, Linux, a phone) the row leads with Full story (ScribeActions).
+  const download = action?.download === 'scribe' ? await scribeDownload() : undefined
   const lead = (
     <>
       {action ? (
@@ -225,10 +224,10 @@ const ProjectRow = async ({ project, flipped }: { project: FeaturedProject; flip
             the size container `lab-actions`); below that the primary takes the first
             line and the other two share the next. A column is never narrower
             than its button. */}
-        {downloads ? (
+        {download ? (
           <>
             <div className="mt-5">
-              <ScribeActions downloads={downloads} story={`/builds/${project.buildSlug}`} />
+              <ScribeActions download={download} story={`/builds/${project.buildSlug}`} />
             </div>
             {project.github && (
               <RepoButtons href={project.github} name={project.title} className="mt-1 w-full" />

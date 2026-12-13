@@ -95,7 +95,7 @@ test("Apps and tools I've built is two groups, its tool cards the size and style
   await expect(apps.getByRole('article', { name: 'Scribe' })).toHaveCount(1)
   await expect(apps.getByRole('heading', { level: 4 })).toHaveText(['Pulse', 'Traybay'])
   const dev = part.getByRole('group', { name: 'Dev tools I rely on daily' })
-  await expect(dev.getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/, /^demo-kit/, /^dotfiles/])
+  await expect(dev.getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^dotfiles/, /^release-kit/, /^devguard/, /^demo-kit/])
   await expect(part.getByRole('group', { name: 'Other things I built' })).toHaveCount(0)
   // My dotfiles card holds its three tools, each linked into the repo.
   const dotfiles = dev.getByRole('article', { name: 'dotfiles' })
@@ -110,18 +110,57 @@ test("Apps and tools I've built is two groups, its tool cards the size and style
   const built = await part.getByRole('article', { name: 'pass-env' }).evaluate(look)
   const used = await page.locator('#tools-i-use li#herdr').evaluate(look)
   expect(built).toEqual(used)
-  // Three to a row, as tall as each other; my dotfiles, the fifth, takes two columns, so both rows fill.
+  // Two rows that fill (2026-12-13): pass-env and my dotfiles (two columns wide) first, the
+  // three plain cards after them, each row's cards as tall as each other.
   const boxes = await dev.getByRole('article').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect))
   expect(boxes).toHaveLength(5)
-  for (const box of boxes.slice(0, 3)) {
-    expect(Math.abs(box.y - boxes[0].y)).toBeLessThan(1)
-    expect(Math.abs(box.height - boxes[0].height)).toBeLessThan(1)
+  const [first, second, ...plain] = boxes
+  expect(Math.abs(second.y - first.y)).toBeLessThan(1)
+  expect(Math.abs(second.height - first.height)).toBeLessThan(1)
+  for (const box of plain) {
+    expect(Math.abs(box.y - plain[0].y)).toBeLessThan(1)
+    expect(Math.abs(box.height - plain[0].height)).toBeLessThan(1)
   }
-  const [, , third, fourth, fifth] = boxes
-  expect(Math.abs(fourth.y - fifth.y)).toBeLessThan(1)
-  expect(Math.abs(fourth.x - boxes[0].x)).toBeLessThan(1)
-  expect(Math.abs(fifth.x + fifth.width - (third.x + third.width))).toBeLessThan(1)
+  expect(Math.abs(plain[0].x - first.x)).toBeLessThan(1)
+  expect(Math.abs(second.x + second.width - (plain[2].x + plain[2].width))).toBeLessThan(1)
 })
+
+/**
+ * No dead band inside a dev tool card (owner, 2026-12-13): pass-env's credit made its
+ * row taller than the cards beside it, which left empty space inside the shorter ones.
+ * Every card's content (its children and the gaps between them) fills it, give or take
+ * a few pixels, on the homepage's Loadout and on /loadout, at desktop, laptop and phone.
+ */
+for (const path of ['/', '/loadout']) {
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [390, 844],
+  ]) {
+    test(`no empty band inside a dev tool card on ${path} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto(path)
+      const dev = page.locator('[data-built-group="dev"]')
+      await expect(dev.getByRole('article')).toHaveCount(5)
+      const slack = await dev.getByRole('article').evaluateAll((els) =>
+        els.map((el) => {
+          const box = el.getBoundingClientRect()
+          const s = getComputedStyle(el)
+          const inner = box.height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth)
+          // Its parts' heights and set margins; the buttons' row is pushed to the foot by an auto
+          // margin, which is exactly the empty band this measures, so its margin is left out.
+          const kids = [...el.children]
+          const used = kids.reduce(
+            (sum, k, i) => sum + k.getBoundingClientRect().height + (i < kids.length - 1 ? parseFloat(getComputedStyle(k).marginTop) : 0),
+            0,
+          )
+          return { id: el.id, slack: Math.round(inner - used) }
+        }),
+      )
+      for (const card of slack) expect(card.slack, card.id).toBeLessThanOrEqual(2)
+    })
+  }
+}
 
 test("old links land on Apps and tools I've built: the Lab's /#my-tools, and /loadout#daily-drivers", { tag: '@cross-browser' }, async ({ page }) => {
   await page.goto('/#my-tools')

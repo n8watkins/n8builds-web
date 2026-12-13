@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { DOWNLOADS, formatSize, latestAsset, scribeDownloads } from '@/lib/downloads'
+import { DOWNLOADS, desktopDownloads, formatSize, latestAsset, scribeDownload } from '@/lib/downloads'
 import { detectPlatform, PLATFORM_ATTRIBUTE, PLATFORM_SCRIPT } from '@/lib/platform'
 
 describe('formatSize', () => {
@@ -29,7 +29,7 @@ describe('latestAsset', () => {
   })
 })
 
-describe('Scribe on every desktop OS (2026-11-09)', () => {
+describe('Scribe is Windows only (2026-12-13)', () => {
   const before = process.env.BUILD_LOG_FIXTURE
   beforeEach(() => {
     process.env.BUILD_LOG_FIXTURE = '1'
@@ -39,20 +39,16 @@ describe('Scribe on every desktop OS (2026-11-09)', () => {
     else process.env.BUILD_LOG_FIXTURE = before
   })
 
-  it('finds the Mac and Linux files by their type', async () => {
-    expect((await latestAsset(DOWNLOADS['scribe-mac']))?.url).toMatch(/\.dmg$/)
-    expect((await latestAsset(DOWNLOADS['scribe-linux']))?.url).toMatch(/\.AppImage$/)
-    expect((await latestAsset(DOWNLOADS['scribe-deb']))?.url).toMatch(/\.deb$/)
+  it('has no Mac or Linux download links left', () => {
+    expect(Object.keys(DOWNLOADS).filter((k) => k.startsWith('scribe'))).toEqual(['scribe'])
   })
 
-  it('marks Mac and Linux as beta, with the Mac first-run step and the .deb beside the AppImage', async () => {
-    const all = await scribeDownloads()
-    expect(all.windows).toEqual({ href: '/download/scribe', facts: 'Windows 10 and 11, 64-bit · v0.8.0 · 12 MB', beta: false })
-    expect(all.mac.href).toBe('/download/scribe-mac')
-    expect(all.mac.facts).toMatch(/^macOS, Apple silicon and Intel · v0\.8\.0 · /)
-    expect(all.mac.note).toBe('Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway.')
-    expect(all.linux).toMatchObject({ href: '/download/scribe-linux', beta: true, alt: { href: '/download/scribe-deb', label: '.deb' } })
-    expect(all.linux.facts).toMatch(/^Linux, x64 \(Intel or AMD, not Arm\) · v0\.8\.0 · /)
+  it('offers only the Windows installer, found by its file type', async () => {
+    expect((await latestAsset(DOWNLOADS.scribe))?.url).toMatch(/_x64-setup\.exe$/)
+    expect(await scribeDownload()).toEqual({ href: '/download/scribe', facts: 'Windows 10 and 11, 64-bit · v0.8.0 · 12 MB', beta: false })
+    const all = await desktopDownloads('scribe')
+    expect(all.mac).toBeNull()
+    expect(all.linux).toBeNull()
   })
 })
 
