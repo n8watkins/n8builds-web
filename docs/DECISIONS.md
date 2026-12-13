@@ -792,6 +792,19 @@ Where these conflict with an older entry above, these win; the older entries are
   A section's parts open and close smoothly, and the rail is placed from its closed height, so the rows above an opening section never move.
   Every icon sits in a chip on one wire that fills down to where you are, with the section headings' own icons where they have one.
 - The live home page keeps its hero and its two side rails until the owner chooses.
+  _Superseded for the sidebar the same day, see "The sidebar is the home page's default" below; the new hero is still preview only._
+
+## The sidebar is the home page's default (owner, 2026-12-12)
+
+- **Owner, after trying the preview:** "I like the sidebar. But I think the lab section ... the featured, templates, Chrome extensions, what's cooking could be indented slightly. And same thing with loadout."
+  The parts of The Lab and of Loadout sit slightly indented from their section's row, in the open rail, the hover rail and the phone sheet.
+- The sidebar is on `/` and replaces the Lab's and the Loadout's own rails, which are deleted.
+  It shows from the first paint over the live hero too: checked at 1280, 1440, 1536 and 1920px wide, it clears the hero's text and its terminal.
+  The new hero (`HeroV2`) stays on `/preview/sidebar` only (`heroV2` prop of `HomePage`) until the owner has judged it.
+- **Owner, earlier the same day:** "Don't have a site? Use mine as a template" moves to the footer, and the navbar's Lab menu gets icons.
+  The template part left the Lab (and the sidebar and its colour wash); the site footer has one compact row with both sites' repos and the build page of this site.
+  The two cards (what each template is for, what you get) are gone with the part.
+  Each Lab menu item, on desktop and in the phone menu, wears the icon its heading and the sidebar use, and the Lab link wears the flask.
 
 ## Operations
 
