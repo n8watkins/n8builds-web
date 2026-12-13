@@ -13,6 +13,8 @@ import FeaturedProjects from '@/components/sections/FeaturedProjects'
 import N8gamesAd from '@/components/sections/N8gamesAd'
 import GamesBandV2 from '@/components/sections/GamesBandV2'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
+import FeaturedSlim from '@/components/sections/FeaturedSlim'
+import UpcomingSlim from '@/components/sections/UpcomingSlim'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
 import ShimmerWhenSeen from '@/components/ShimmerWhenSeen'
@@ -79,10 +81,13 @@ function Band({
 export default async function HomePage({
   posts,
   gamesV2 = false,
+  labSlim = false,
 }: {
   posts: Post[]
   /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
   gamesV2?: boolean
+  /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */
+  labSlim?: boolean
 }) {
   return (
     <>
@@ -164,7 +169,7 @@ export default async function HomePage({
           </div>
 
           <SectionErrorBoundary sectionName="Featured Projects">
-            <FeaturedProjects />
+            {labSlim ? <FeaturedSlim /> : <FeaturedProjects />}
           </SectionErrorBoundary>
 
           <SectionErrorBoundary sectionName="Extensions">
@@ -177,7 +182,7 @@ export default async function HomePage({
                waitlist (owner, 2026-11-01). The full detail lives on /upcoming. */}
           <SectionErrorBoundary sectionName="Upcoming">
             <Reveal>
-              <UpcomingStrip />
+              {labSlim ? <UpcomingSlim /> : <UpcomingStrip />}
             </Reveal>
           </SectionErrorBoundary>
         </div>

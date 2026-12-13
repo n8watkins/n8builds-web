@@ -852,6 +852,17 @@ Where these conflict with an older entry above, these win; the older entries are
 - The copy, the prompt -> build -> ship -> repeat chain, the portfolio link and the portrait swap are unchanged.
   `tests/e2e/hero.spec.ts` now tests the new layout: the lit-squares and terminal-window tests are gone.
 
+## A slimmer Lab, as a preview (owner, 2026-12-13)
+
+- **A preview only:** it shows on the unlisted `/preview/sidebar` (the home page with `labSlim` on); the Lab on `/` is unchanged.
+- **Owner:** "yes build the slimmer lab on the preview", to a proposal for less scrolling on the home page, where the Lab is the longest stretch.
+- Featured (`components/sections/FeaturedSlim.tsx`) shows OpenPing and Solara as cards about half the height of the full ones.
+  Each has a cropped still of the app beside its name and tagline, and keeps the main action, Full story and Star | GitHub.
+  A still, not the clip: at that size the clips' screens are too small to read, and a still costs no video download.
+- What's cookin' (`components/sections/UpcomingSlim.tsx`) shows the first three listed projects as one row each, every row a link to its landing page.
+  "Join the waitlist" (the same modal form) and "See all" to `/upcoming` sit beside the heading.
+- Chrome extensions and the template part are unchanged.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
