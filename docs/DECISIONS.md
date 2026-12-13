@@ -1115,3 +1115,8 @@ Where these conflict with an older entry above, these win; the older entries are
   There are no Mac or Linux downloads: `/download/scribe-mac`, `/download/scribe-linux` and `/download/scribe-deb` are gone (they answer 404), and the Mac and Linux wording in the entries above is superseded.
   The homepage and Lab rows lead with "Download for Windows" on Windows and with "Full story" anywhere else, with the line "Scribe is a desktop app for Windows."; the Windows download stays offered to every visitor.
   Windows still installs the Tauri app, and "native coming" is not claimed until a stable release ships it.
+
+- **Hero portrait is 190px across on phones, on both sites** (owner, 2026-12-13: "190px"): n8builds.dev and portfolio.n8builds.dev now show the same portrait size on a phone.
+  Here the ring box is 196px (the photo is 190px inside its 3px border) from 360px wide to below `md`; it was 128px.
+  Below 360px the box is 176px (photo 170px) so the hero does not crowd a 320px screen.
+  From `md` up nothing changed (144px, 160px from `lg`), and `PORTRAIT_SIZES` in `components/sections/HeroV2.tsx` matches so the served image stays sharp.
