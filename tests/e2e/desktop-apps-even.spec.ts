@@ -49,6 +49,11 @@ test('at 1440 the cards sit side by side, the same width and height', async ({ p
     expect(Math.abs(other.height - scribe.height)).toBeLessThanOrEqual(2)
     expect(Math.abs(other.y - scribe.y)).toBeLessThanOrEqual(2)
   }
+  // Each part starts level across the three cards, however many lines a tagline or line takes.
+  for (const part of ['[data-app-row="line"]', '[data-windows-only]', '[data-app-row="actions"]']) {
+    const tops = await Promise.all(APPS.map(async (slug) => (await page.locator(`[data-desktop-app-card="${slug}"] ${part}`).boundingBox())!.y))
+    expect(Math.max(...tops) - Math.min(...tops), part).toBeLessThanOrEqual(2)
+  }
   expect(pulse.x).toBeGreaterThan(scribe.x + scribe.width)
   expect(traybay.x).toBeGreaterThan(pulse.x + pulse.width)
   // Scribe is smaller than its old row, which spanned the whole column.
@@ -88,6 +93,8 @@ test("each card keeps its app's own actions: download, Full story and Star | Git
     for (const name of [`Star ${NAMES[slug]} on GitHub`, `${NAMES[slug]} on GitHub`]) {
       await expect(card.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveAttribute('href', `https://github.com/n8watkins/${slug}`)
     }
+    // Never a bare star: its count, or "Star" while the repo has none.
+    await expect(card.getByRole('link', { name: new RegExp(`^Star ${NAMES[slug]} on GitHub`) }).locator('span[aria-hidden="true"]')).toHaveText(/^(\d[\d.]*k?|Star)$/)
   }
 })
 

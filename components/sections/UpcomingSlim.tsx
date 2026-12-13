@@ -25,11 +25,11 @@ function Row({ project: p }: { project: UpcomingProject }) {
       >
         <Image src={p.icon} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-[11px] ring-1 ring-white/10" />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[0.95rem] leading-tight font-semibold text-slate-50 transition-colors group-hover/row:text-orange-100">
+          <span className="block text-[0.95rem] leading-tight font-semibold text-slate-50 transition-colors group-hover/row:text-orange-100">
             {p.name}
           </span>
-          {/* Whole on a phone (the row has the full width there); one line beside its neighbours from 1024px. */}
-          <span className="mt-0.5 block text-[0.84rem] lg:truncate leading-snug text-[#9cadc5]" title={p.short}>
+          {/* Always whole, never cut short: it wraps to a second line where it must, and the rows on a line share that height. */}
+          <span className="mt-0.5 block text-[0.84rem] leading-snug text-pretty text-[#9cadc5]">
             {p.short}
           </span>
         </span>

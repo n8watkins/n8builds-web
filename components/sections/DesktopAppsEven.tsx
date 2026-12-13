@@ -82,11 +82,13 @@ async function AppCard({ app, heading: Heading }: { app: Build; heading: 'h4' | 
   const icon = BUILD_ICONS[app.slug]
   const download = (await desktopDownloads(app.slug)).windows
   return (
-    <li className="min-w-0">
+    // From 1024px each card takes the list's five rows (a subgrid): its window, name and tagline,
+    // line, "Windows only" and buttons, so each row lines up across the three cards whatever wraps.
+    <li className="min-w-0 lg:row-span-5 lg:grid lg:grid-rows-subgrid">
       <article
         aria-labelledby={`${app.slug}-app-title`}
         data-desktop-app-card={app.slug}
-        className="group/app flex h-full flex-col rounded-2xl border border-white/8 bg-white/[0.02] p-2 transition-colors duration-200 hover:border-white/15 hover:bg-white/[0.035]"
+        className="group/app flex h-full flex-col rounded-2xl border border-white/8 bg-white/[0.02] p-2 transition-colors duration-200 hover:border-white/15 hover:bg-white/[0.035] lg:row-span-5 lg:grid lg:grid-rows-subgrid"
       >
         {/* The app's window on a glow of its colour. */}
         <div
@@ -101,8 +103,7 @@ async function AppCard({ app, heading: Heading }: { app: Build; heading: 'h4' | 
             className="object-contain p-4 drop-shadow-[0_12px_24px_rgb(0_0_0/0.45)] sm:p-5"
           />
         </div>
-        <div className="flex flex-1 flex-col px-2 pt-4 pb-2 sm:px-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 px-2 pt-4 sm:px-3" data-app-row="name">
             {icon && (
               <Image
                 src={icon}
@@ -120,20 +121,23 @@ async function AppCard({ app, heading: Heading }: { app: Build; heading: 'h4' | 
               <p className="text-sm font-semibold text-blue-300">{app.tagline}</p>
             </div>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-pretty text-[#9cadc5]">{look.line}</p>
-          <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-slate-300" data-windows-only>
+          <p className="px-2 pt-3 text-sm leading-relaxed text-pretty text-[#9cadc5] sm:px-3" data-app-row="line">
+            {look.line}
+          </p>
+          <p className="flex items-center gap-1.5 self-start px-2 pt-2 text-xs font-semibold text-slate-300 sm:px-3" data-windows-only>
             <FaWindows aria-hidden className="h-3 w-3" />
             Windows only
           </p>
-          <div className="mt-auto pt-4">
+          <div className="mt-auto px-2 pt-4 pb-2 sm:px-3" data-app-row="actions">
             {app.slug === 'scribe' && download ? (
               <ScribeActions download={download} story="/builds/scribe" />
             ) : download ? (
               <AppActions app={app} download={download} solid={look.solid} />
             ) : null}
-            {app.github && <RepoButtons href={app.github} name={app.name} className="mt-1 w-full" halfClassName="h-10" />}
+            {app.github && (
+              <RepoButtons href={app.github} name={app.name} className="mt-1 w-full" halfClassName="h-10" emptyStarLabel="Star" />
+            )}
           </div>
-        </div>
       </article>
     </li>
   )
@@ -149,7 +153,8 @@ async function AppCard({ app, heading: Heading }: { app: Build; heading: 'h4' | 
  */
 export default function DesktopAppsEven({ heading = 'h5' }: { heading?: 'h4' | 'h5' }) {
   return (
-    <ul className="grid gap-4 lg:grid-cols-3 lg:gap-5" aria-label="Desktop apps I've built" data-desktop-apps-even>
+    // No row gap from 1024px: the cards' subgrids share the rows, and a gap would open inside each card.
+    <ul className="grid gap-4 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-0" aria-label="Desktop apps I've built" data-desktop-apps-even>
       {desktopApps()
         .filter((app) => LOOK[app.slug])
         .map((app) => (

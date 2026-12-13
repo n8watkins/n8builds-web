@@ -75,6 +75,20 @@ test("What's cookin' shows every upcoming project, the waitlist and a link to /u
   // No taller than its lines of rows (a row's words may take two lines on a phone), the small gaps and its padding.
   const rowHeight = Math.max(...(await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))))
   expect((await part.locator('ul').first().boundingBox())!.height).toBeLessThan(tops.size * (rowHeight + 8) + 16)
+  // Every name and line whole (owner's review, 2026-12-13: no ellipsis), and the rows on a line one height.
+  const cut = await rows.evaluateAll((els) =>
+    els.flatMap((row) => [...row.querySelectorAll('span:not(.sr-only)')]).filter((s) => getComputedStyle(s).textOverflow === 'ellipsis' || s.scrollWidth > s.clientWidth + 1).length,
+  )
+  expect(cut).toBe(0)
+  const lines = await rows.evaluateAll((els) => {
+    const byTop = new Map<number, number[]>()
+    for (const el of els) {
+      const { top, height } = el.getBoundingClientRect()
+      byTop.set(Math.round(top), [...(byTop.get(Math.round(top)) ?? []), height])
+    }
+    return [...byTop.values()]
+  })
+  for (const heights of lines) expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1)
   await expect(part.getByRole('button', { name: 'Join the waitlist' })).toBeVisible()
   const seeAll = part.getByRole('link', { name: /^More on each/ })
   await expect(seeAll).toHaveAttribute('href', '/upcoming')
