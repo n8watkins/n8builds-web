@@ -44,9 +44,26 @@ const CHARACTER: Record<string, string> = {
 }
 
 /** One prop of the decoration: a picture that bobs a little while the band is in view (GamesBandDecor.module.css). */
-function Prop({ src, className, r = 0, delay = 0, bob = 4.4, inFlow = false }: { src: string; className: string; r?: number; delay?: number; bob?: number; inFlow?: boolean }) {
+function Prop({
+  src,
+  className,
+  r = 0,
+  delay = 0,
+  bob = 4.4,
+  inFlow = false,
+  byHeight = false,
+}: {
+  src: string
+  className: string
+  r?: number
+  delay?: number
+  bob?: number
+  inFlow?: boolean
+  byHeight?: boolean
+}) {
+  const kind = `${inFlow ? decorStyles.inFlow : ''} ${byHeight ? decorStyles.byHeight : ''}`
   return (
-    <span aria-hidden="true" data-band-decor className={`${decorStyles.prop} ${inFlow ? decorStyles.inFlow : ''} ${className}`}>
+    <span aria-hidden="true" data-band-decor className={`${decorStyles.prop} ${kind} ${className}`}>
       <span className={decorStyles.bob} style={{ '--r': `${r}deg`, '--delay': `${delay}s`, '--bob': `${bob}s` } as CSSProperties}>
         {/* Plain <img>: tiny, decorative, and the SVGs need no optimizer. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,7 +77,7 @@ function GameChip({ game, decor, index }: { game: (typeof PLAYABLE)[number]; dec
   const character = decor ? CHARACTER[game.slug] : undefined
   return (
     <li className="relative min-w-0">
-      {character && <Prop src={character} className="-top-2.5 -right-1.5 w-6 sm:-top-3 sm:-right-2 sm:w-7" r={index % 2 ? 8 : -8} delay={-index * 1.3} />}
+      {character && <Prop src={character} byHeight className="-top-2.5 -right-1.5 h-6 sm:-top-3 sm:-right-2 sm:h-7" r={index % 2 ? 8 : -8} delay={-index * 1.3} />}
       <a
         href={game.play.href}
         target="_blank"
@@ -160,7 +177,7 @@ export default function GamesBandV2({
             How it&apos;s made<span className="sr-only"> (n8games)</span>
             <FiArrowRight aria-hidden className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover/more:translate-x-0.5 motion-reduce:group-hover/more:translate-x-0" />
           </Link>
-          {decor && <Prop inFlow src={media(`${PROPS}/fl-flag.webp`)} className="ml-auto hidden w-10 sm:block lg:w-9 xl:w-11" r={-6} delay={-2.1} />}
+          {decor && <Prop inFlow src={media(`${PROPS}/fl-flag.webp`)} className="ml-auto hidden w-10 sm:block lg:hidden xl:block xl:w-11" r={-6} delay={-2.1} />}
         </div>
         {/* One row, however many are playable. */}
         <ul

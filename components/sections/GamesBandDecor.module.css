@@ -20,7 +20,16 @@
   width: 100%;
   height: auto;
 }
+/* Sized by its height instead (the chips' characters: tall, wide or round, all read as one size). */
+.prop.byHeight .bob,
+.prop.byHeight img {
+  height: 100%;
+}
+.prop.byHeight img {
+  width: auto;
+}
 .bob {
+  display: block;
   rotate: var(--r, 0deg);
   animation: bob var(--bob, 4.4s) ease-in-out var(--delay, 0s) infinite alternate both;
   animation-play-state: paused;

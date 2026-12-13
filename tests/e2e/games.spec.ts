@@ -136,4 +136,91 @@ test('the games band on the home page (GamesBandV2): the real room in its frame,
   // The old ad is gone from the home page, and the sidebar's anchor lands on the band.
   await expect(page.locator('section#n8games-ad')).toHaveCount(0)
   await expect(page.locator('#games section#n8games-band')).toHaveCount(1)
+  // The owner's tighter line (2026-12-13), and no preview decoration on the live page.
+  await expect(band).toContainText("Party games on your friends' phones, nothing to install.")
+  await expect(band.locator('[data-band-decor]')).toHaveCount(0)
+})
+
+/**
+ * The preview's decoration (gamesDecor, /preview/sidebar only): each game's little character on
+ * its chip, the robot and the checkered flag by the words. Each picture loads, and none of them
+ * covers a word, a link or the room's clip, at every width the owner checks.
+ */
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 800],
+  [1024, 800],
+  [390, 844],
+  [320, 568],
+] as const) {
+  test(`the preview's games band decoration loads and covers no words, links or the clip at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/preview/sidebar')
+    const band = page.locator('section#n8games-band')
+    await band.scrollIntoViewIfNeeded()
+    const live = N8GAMES_GAMES.filter((g) => g.play.live)
+    // A character on every chip, whatever else shows at this width.
+    await expect(band.locator('li [data-band-decor]')).toHaveCount(live.length)
+    // The pictures load lazily: wait for them to take their size.
+    const props = band.locator('[data-band-decor]:visible')
+    await expect.poll(() => props.count()).toBeGreaterThanOrEqual(live.length + 1)
+    for (const img of await props.locator('img').all()) {
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+    }
+    // Words (each line's own boxes, not their blocks), links and the clip, against each prop's picture.
+    const overlaps = await band.evaluate((root) => {
+      const boxes: { what: string; r: DOMRect }[] = []
+      const range = document.createRange()
+      for (const el of root.querySelectorAll('h2, p, a span, a')) {
+        // The chips: each character perches on its own poster's corner on purpose, far above its name.
+        if (el.closest('[data-band-decor], ul[aria-label="The games"]')) continue
+        if (el.tagName === 'A') {
+          boxes.push({ what: `link ${el.textContent?.trim()}`, r: el.getBoundingClientRect() })
+          continue
+        }
+        range.selectNodeContents(el)
+        for (const r of range.getClientRects()) if (r.width && r.height) boxes.push({ what: el.textContent?.trim().slice(0, 30) ?? '', r })
+      }
+      const clip = root.querySelector('video[data-room-clip]')
+      if (clip) boxes.push({ what: 'the clip', r: clip.getBoundingClientRect() })
+      const hits: string[] = []
+      for (const prop of root.querySelectorAll('[data-band-decor] img')) {
+        const p = prop.getBoundingClientRect()
+        if (!p.width) continue
+        for (const b of boxes) {
+          if (p.left < b.r.right && p.right > b.r.left && p.top < b.r.bottom && p.bottom > b.r.top) hits.push(`${(prop as HTMLImageElement).src.split('/').pop()} on ${b.what}`)
+        }
+      }
+      return hits
+    })
+    expect(overlaps).toEqual([])
+  })
+}
+
+test.describe('the preview decoration moves', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  test('it bobs only while the band is on screen', async ({ page }) => {
+    await page.goto('/preview/sidebar')
+    const band = page.locator('section#n8games-band')
+    const bob = band.locator('[data-band-decor] > span').first()
+    // Off screen at first: nothing runs.
+    await expect(band).not.toHaveAttribute('data-decor-run')
+    await expect.poll(() => bob.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('paused')
+    await band.scrollIntoViewIfNeeded()
+    await expect(band).toHaveAttribute('data-decor-run', '')
+    await expect.poll(() => bob.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running')
+    // Scrolled away again: it stops.
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await expect(band).not.toHaveAttribute('data-decor-run')
+  })
+})
+
+test('the preview decoration stands still under reduced motion', async ({ page }) => {
+  await page.goto('/preview/sidebar')
+  const band = page.locator('section#n8games-band')
+  await band.scrollIntoViewIfNeeded()
+  for (const bob of await band.locator('[data-band-decor] > span').all()) {
+    expect(await bob.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+  }
 })
