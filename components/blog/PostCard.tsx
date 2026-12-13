@@ -44,12 +44,14 @@ function MetaLine({ post, className = '' }: { post: Post; className?: string }) 
 }
 
 // Blog post card - cover banner on top (real image or themed fallback), then
-// topic and date / title / excerpt.
-export default function PostCard({ post, priority = false }: { post: Post; priority?: boolean }) {
+// topic and date / title / excerpt. `compact` is the homepage's N8's Notions
+// band (owner, 2026-12-12: "vertically tighter"): a wider, shorter cover and
+// less padding; /blog keeps the full card.
+export default function PostCard({ post, priority = false, compact = false }: { post: Post; priority?: boolean; compact?: boolean }) {
   return (
     <Link
       href={`/blog/${post.slug.current}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-white/2 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4"
+      className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-white/2 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4 motion-reduce:hover:translate-y-0"
     >
       <CoverBanner
         coverUrl={post.coverUrl}
@@ -57,24 +59,28 @@ export default function PostCard({ post, priority = false }: { post: Post; prior
         seed={post.slug.current}
         topic={post.topics?.[0]}
         priority={priority}
+        className={compact ? 'aspect-[2/1]' : 'aspect-video'}
       />
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className={`flex flex-1 flex-col ${compact ? 'gap-2 p-4' : 'gap-3 p-5'}`}>
         <MetaLine post={post} />
 
         <div>
-          <h3 className="text-lg font-bold leading-tight text-slate-50">{post.title}</h3>
+          <h3 className={`font-bold leading-tight text-slate-50 ${compact ? 'text-base transition-colors group-hover:text-cyan-100' : 'text-lg'}`}>{post.title}</h3>
           {post.excerpt && (
-            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#9cadc5]">
+            <p className={`mt-1.5 line-clamp-2 text-sm text-[#9cadc5] ${compact ? 'leading-snug' : 'leading-relaxed'}`}>
               {post.excerpt}
             </p>
           )}
         </div>
 
-        <span className="mt-auto flex items-center gap-1 border-t border-white/6 pt-3 font-mono text-[0.7rem] text-slate-475 transition-colors group-hover:text-cyan-400">
-          read
-          <FiArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </span>
+        {/* The compact card drops its "read" foot: the whole card is the link, and its title lights on hover. */}
+        {!compact && (
+          <span className="mt-auto flex items-center gap-1 border-t border-white/6 pt-3 font-mono text-[0.7rem] text-slate-475 transition-colors group-hover:text-cyan-400">
+            read
+            <FiArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
+        )}
       </div>
     </Link>
   )
@@ -91,17 +97,19 @@ export function FeaturedPostCard({ post }: { post: Post }) {
     <Link
       href={`/blog/${post.slug.current}`}
       data-featured-post
-      className="group relative grid overflow-hidden rounded-2xl border border-cyan-400/20 bg-linear-to-br from-cyan-500/[0.06] via-white/2 to-blue-600/[0.04] shadow-xl shadow-cyan-950/30 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+      className="group relative grid overflow-hidden rounded-2xl border border-cyan-400/20 bg-linear-to-br from-cyan-500/[0.06] via-white/2 to-blue-600/[0.04] shadow-xl shadow-cyan-950/30 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40 motion-reduce:hover:translate-y-0 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
     >
+      {/* Beside the text from 768px, at the text's height (at least 15rem);
+          a short 2:1 strip above it below that (owner, 2026-12-12: "vertically tighter"). */}
       <CoverBanner
         coverUrl={post.coverUrl}
         coverAlt={post.coverAlt}
         seed={post.slug.current}
         topic={post.topics?.[0]}
-        className="aspect-video lg:aspect-auto lg:h-full lg:min-h-80"
+        className="aspect-[2/1] md:aspect-auto md:h-full md:min-h-60"
       />
 
-      <div className="flex flex-col gap-4 p-5 sm:p-7 lg:justify-center lg:p-9">
+      <div className="flex flex-col gap-3 p-5 sm:p-6 md:justify-center lg:px-8 lg:py-7">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-300">
             Featured
@@ -110,11 +118,11 @@ export function FeaturedPostCard({ post }: { post: Post }) {
         </div>
 
         <div>
-          <h3 className="text-2xl font-bold leading-tight tracking-tight text-balance text-slate-50 sm:text-3xl">{post.title}</h3>
-          {post.excerpt && <p className="mt-3 text-pretty leading-relaxed text-[#9cadc5] sm:text-lg">{post.excerpt}</p>}
+          <h3 className="text-2xl font-bold leading-tight tracking-tight text-balance text-slate-50 lg:text-[1.75rem]">{post.title}</h3>
+          {post.excerpt && <p className="mt-2 text-pretty leading-relaxed text-[#9cadc5]">{post.excerpt}</p>}
         </div>
 
-        <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 transition-colors group-hover:text-cyan-200">
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 transition-colors group-hover:text-cyan-200">
           Read the note
           <FiArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
@@ -133,7 +141,7 @@ export function PostRow({ post }: { post: Post }) {
   return (
     <Link
       href={`/blog/${post.slug.current}`}
-      className="group flex items-start gap-3.5 rounded-xl border border-white/8 bg-white/2 p-3 transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4 motion-reduce:hover:translate-y-0"
+      className="group flex items-start gap-3 rounded-xl border border-white/8 bg-white/2 p-2.5 transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4 motion-reduce:hover:translate-y-0"
     >
       <CoverBanner
         coverUrl={post.coverUrl}

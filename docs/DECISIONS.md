@@ -773,6 +773,27 @@ Where these conflict with an older entry above, these win; the older entries are
   The visitor's auto-reply is one default version, with no topic pill, row, emoji or "about a new project" wording, and its subject is "Got your message, <first name>".
   The Tech for Pros quote request and the card's message path are unchanged.
 
+## People I follow, N8's Notions and the dev tools, tightened (owner, 2026-12-12)
+
+- **Owner:** "people I follow should be its own thing", "there should be some animations on hover for the people", and the People grid should be responsive.
+  On N8's Notions: "vertically tighter".
+  On the dev tools: "descriptions much tighter".
+- **People I follow:** a card lights up on hover and on keyboard focus, in the card page's language (`components/sections/PersonCard.module.css`).
+  Its edge turns cyan with a soft glow, a running light travels round it, a faint cyan wash rises behind the avatar, the avatar lifts inside a neon ring, and the name brightens.
+  Only transforms, colours, opacity and shadows change, so no card around it moves.
+  Touch screens keep the resting card, which already shows every link and line.
+  With reduced motion the edge and ring still light, without the running light or the lift.
+  The Pull Request Post's card sits further below the people (3rem), so the people read as their own section under their own heading.
+  The grid stays one column on phones and two from 768px (two rows of two, no lone card).
+  A person's links show their @handles from a 360px phone up; only under 17rem (a 320px phone) are they icons alone, now centred in their buttons.
+- **N8's Notions:** the band is about 15% shorter (1096px to 928px at 1440x900; 859px to 789px at 390x844).
+  The band's padding is smaller, the featured note's cover sits beside its text from 768px at a 15rem minimum height (a 2:1 strip above it below that), and its title and excerpt are a step smaller.
+  The three cards under it use a compact `PostCard` (a 2:1 cover, less padding, no "read" foot; the whole card is the link and its title lights on hover); /blog keeps the full card.
+  From 640px to 767px only two cards show, so the third never sits alone on a row.
+  The phone rows have a little less padding and gap.
+- **Dev tools I rely on daily:** each tool's line is one short sentence, and so is each part of the dotfiles card; the old and new lines are in pull request history.
+  Every tool card, mine and other people's on /loadout, has less padding and a 40px mark, and they still match each other.
+
 ## A new hero and a closer sidebar, as a preview (owner, 2026-12-12)
 
 - **A preview only:** both live on the unlisted `/preview/sidebar` (the home page with `sidebar` on); `/` and `/card` look exactly as before.

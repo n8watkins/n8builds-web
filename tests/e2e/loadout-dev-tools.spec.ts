@@ -20,10 +20,10 @@ test.describe('Loadout tools and people', () => {
     // No pr-post (round 5 of 2026-11-02): The Pull Request Post's card on the homepage is its one place.
     await expect(built.getByRole('article').getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^release-kit/, /^devguard/, /^demo-kit/, /^dotfiles/])
     await expect(built.getByRole('heading', { name: 'Other things I built' })).toHaveCount(0)
-    await expect(built.getByText('Your AI coding agents use your API keys without ever seeing them.')).toBeVisible()
+    await expect(built.getByText('Agents use your keys, never see them.')).toBeVisible()
     await expect(built.locator('[data-credit]')).toHaveText(
       // Each name links out, and says so to screen readers.
-      'Created by Phaedrus Raznikov (opens in a new tab) at Misty Step (opens in a new tab); my fork adds import, generate, doctor and more.',
+      'Created by Phaedrus Raznikov (opens in a new tab) at Misty Step (opens in a new tab); my fork adds import, generate and doctor.',
     )
     await expect(built.getByRole('link', { name: 'Phaedrus Raznikov' })).toHaveAttribute('href', 'https://github.com/moomooskycow')
     await expect(built.getByRole('link', { name: 'Misty Step' })).toHaveAttribute('href', 'https://github.com/misty-step')
@@ -258,6 +258,32 @@ test.describe('Loadout tools and people', () => {
       }
     })
   }
+
+  // Owner, 2026-12-12: "there should be some animations on hover for the people".
+  test('a person card lights up on hover and on keyboard focus, without moving the cards around it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const card = page.locator('#nate-herk')
+    const avatar = card.locator('span', { has: page.getByRole('img', { name: 'Nate Herk' }) })
+    await card.scrollIntoViewIfNeeded()
+    await page.mouse.move(0, 0)
+    const rest = await card.evaluate((el) => getComputedStyle(el).borderTopColor)
+    const neighbour = (await page.locator('#nick-saraev').boundingBox())!
+    const height = (await card.boundingBox())!.height
+    // Hover: the edge lights cyan and the avatar wears a glowing ring.
+    await card.hover()
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(rest)
+    await expect.poll(() => avatar.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('rgba(34, 211, 238')
+    // Nothing reflows: the card keeps its height and the card beside it stays put.
+    expect((await card.boundingBox())!.height).toBe(height)
+    expect(await page.locator('#nick-saraev').boundingBox()).toEqual(neighbour)
+    // Keyboard: focusing one of its links lights the card the same way.
+    await page.mouse.move(0, 0)
+    await page.locator('#phaedrus a').last().focus()
+    await page.keyboard.press('Tab')
+    await expect(card.getByRole('link').first()).toBeFocused()
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(rest)
+  })
 
   test('shows each person\'s self-hosted avatar, with the initials behind it as a fallback', { tag: '@cross-browser' }, async ({ page }) => {
     await page.goto('/')
