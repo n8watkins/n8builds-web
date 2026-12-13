@@ -82,6 +82,7 @@ export default async function HomePage({
   labSlim = false,
   extensionsSlim = false,
   setupPicker = false,
+  appsEven = false,
 }: {
   posts: Post[]
   /** The preview's slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal, and three What's cookin' rows. */
@@ -90,6 +91,8 @@ export default async function HomePage({
   extensionsSlim?: boolean
   /** The preview's interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
   setupPicker?: boolean
+  /** The preview's desktop apps as three equal cards, Scribe no bigger than Pulse and Traybay (owner, 2026-12-13). */
+  appsEven?: boolean
 }) {
   return (
     <>
@@ -218,7 +221,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={setupPicker} />
+            <HomeStack setupPicker={setupPicker} appsEven={appsEven} />
           </SectionErrorBoundary>
         </Band>
 

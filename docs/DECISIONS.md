@@ -954,6 +954,20 @@ Where these conflict with an older entry above, these win; the older entries are
   On a phone the chips are one row that scrolls sideways, so the part is no taller than the chips it replaced at 360, 390 and 412 wide.
   `/` keeps the plain chips.
 
+## Three equal desktop apps as a preview, all of What's cookin', shorter dev tool copy (owner, 2026-12-13)
+
+- **Desktop apps, a preview only** (owner: "the amount of emphasis we put on Scribe, it just being at the top. I feel like Traybay and Pulse also should have a similar kind of emphasis. Maybe make Scribe a little bit smaller. We can just have Scribe, Pulse and Traybay all kind of being there together.").
+  `/preview/sidebar` passes `appsEven` to the home page, and the Loadout's "Desktop apps I've built" shows Scribe, Pulse and Traybay as three equal cards (`components/sections/DesktopAppsEven.tsx`): three across from 1024px, stacked below that.
+  Each card has a picture of the app's window, its name, tagline and one line, "Windows only", its download, Full story, and Star | GitHub.
+  Scribe keeps its system-aware buttons (`ScribeActions`); Pulse's and Traybay's download leads for everyone, with what it fetches under it.
+  `/` and `/loadout` keep Scribe's row over the two smaller cards.
+- **What's cookin' shows every project, on the preview** (owner: "What's cooking can display all of what we're working on. I think what's cooking is a little bit short.").
+  The slim part lists every project the live part and `/upcoming` list, still one row each: two across from 640px, three from 1024px, a short last line centred.
+  Its link to `/upcoming` says "More on each", since nothing is left out any more.
+- **Shorter dev tools copy, live** (owner: "The dev tools description is too long.").
+  The "How I build" line over the dev tools is one sentence, and the cards' lines and the dotfiles parts are a few words each.
+  pass-env's credit line is unchanged (a standing decision above).
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

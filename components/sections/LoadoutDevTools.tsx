@@ -232,10 +232,13 @@ const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan
 export const BuiltToolsGrid = ({
   heading = 'h3',
   lead,
+  apps: appsOverride,
   column = '',
 }: {
   heading?: 'h3' | 'h4'
   lead?: ReactNode
+  /** The desktop apps in place of `lead` and the cards under it (the preview's three equal cards, DesktopAppsEven). */
+  apps?: ReactNode
   column?: string
 }) => {
   const Sub = heading
@@ -247,7 +250,7 @@ export const BuiltToolsGrid = ({
       {BUILT_GROUPS.map((group) => {
         const tools = toolsIBuilt.filter((tool) => tool.group === group.id)
         // A group with nothing in it (Other things I built, since PR Post has its own card) is left out, heading and all.
-        if (group.id === 'apps' ? !lead && !apps.length : !tools.length) return null
+        if (group.id === 'apps' ? !appsOverride && !lead && !apps.length : !tools.length) return null
         return (
           <div
             key={group.id}
@@ -264,7 +267,9 @@ export const BuiltToolsGrid = ({
                 {group.title}
               </Sub>
             </div>
-            {group.id === 'apps' ? (
+            {group.id === 'apps' && appsOverride ? (
+              <div className={column}>{appsOverride}</div>
+            ) : group.id === 'apps' ? (
               <>
                 {lead && <div className="mb-8 md:mb-10">{lead}</div>}
                 <div className={column}>

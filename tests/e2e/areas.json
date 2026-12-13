@@ -204,7 +204,8 @@
         "tests/e2e/loadout-tools-i-built.spec.ts",
         "tests/e2e/loadout-order.spec.ts",
         "tests/e2e/loadout-setup-picker.spec.ts",
-        "tests/e2e/scribe-tour.spec.ts"
+        "tests/e2e/scribe-tour.spec.ts",
+        "tests/e2e/desktop-apps-even.spec.ts"
       ],
       "sources": [
         "app/loadout/**",
@@ -218,6 +219,7 @@
         "components/sections/HomeToolsIBuilt.tsx",
         "components/sections/SetupTilesMotion.tsx",
         "components/sections/ScribeToolRow.tsx",
+        "components/sections/DesktopAppsEven.tsx",
         "components/sections/DevSetupShare.tsx",
         "components/sections/ScribeDownloadButton.tsx",
         "components/sections/LoadoutPartHeading.tsx",

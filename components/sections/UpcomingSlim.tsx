@@ -7,9 +7,6 @@ import WaitlistDialog from '@/components/upcoming/WaitlistDialog'
 import WaitlistPanel from '@/components/upcoming/WaitlistPanel'
 import { UPCOMING_LISTED, type UpcomingProject } from '@/data/upcoming'
 
-/** How many projects the slim part shows; the rest are one click away on /upcoming. */
-const SHOWN = 3
-
 /**
  * One project as one link to its landing page: its mark, its name and its few
  * words, and an arrow that leans toward the corner on hover. The whole row is
@@ -17,7 +14,8 @@ const SHOWN = 3
  */
 function Row({ project: p }: { project: UpcomingProject }) {
   return (
-    <li className="min-w-0">
+    // Two across from 640px and three from 1024px, each a column's width (the gap is 0.375rem), so a short last line is centred.
+    <li className="min-w-0 sm:w-[calc((100%-0.375rem)/2)] lg:w-[calc((100%-0.75rem)/3)]">
       <a
         href={p.landing}
         target="_blank"
@@ -47,15 +45,16 @@ function Row({ project: p }: { project: UpcomingProject }) {
 
 /**
  * The slim What's cookin', for the preview at /preview/sidebar (owner,
- * 2026-12-13: "yes build the slimmer lab on the preview"): the first three
- * listed projects as one row each, in a single panel (three across from
- * 1024px), with "Join the waitlist" (the same modal form as the full part) and
- * "See all" to /upcoming beside the heading. Same id as the full part, so the
- * sidebar's scroll spy finds it.
+ * 2026-12-13: "yes build the slimmer lab on the preview"): every listed
+ * project (owner, 2026-12-13: "What's cooking can display all of what we're
+ * working on"), one row each in a single panel, two across from 640px and three
+ * from 1024px, a short last line centred; with "Join the waitlist" (the same
+ * modal form as the full part) and "More on each" to /upcoming, with their full
+ * cards, beside the heading. Same id as the full part, so the sidebar's scroll
+ * spy finds it.
  */
 export default function UpcomingSlim() {
-  const projects = UPCOMING_LISTED.slice(0, SHOWN)
-  const total = UPCOMING_LISTED.length
+  const projects = UPCOMING_LISTED
   return (
     <section id="upcoming" aria-label="What's cookin': upcoming projects" className="lab-accent-upcoming lab-part-wash py-8" data-lab-slim>
       <div className="mx-auto max-w-site px-5 sm:px-8">
@@ -74,13 +73,16 @@ export default function UpcomingSlim() {
               className="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 transition-colors hover:text-cyan-200"
               data-upcoming-see-all
             >
-              See all {total}
-              <span className="sr-only"> upcoming projects</span>
+              More on each
+              <span className="sr-only"> upcoming project</span>
               <FiArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
             </Link>
           </div>
         </div>
-        <ul className="grid gap-1 rounded-2xl border border-white/8 bg-[#0a1222]/70 p-1.5 lg:grid-cols-3 lg:gap-1.5" aria-label="Three upcoming projects">
+        <ul
+          className="flex flex-col gap-1 rounded-2xl border border-white/8 bg-[#0a1222]/70 p-1.5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-1.5"
+          aria-label={`${projects.length} upcoming projects`}
+        >
           {projects.map((p) => (
             <Row key={p.slug} project={p} />
           ))}
