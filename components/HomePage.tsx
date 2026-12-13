@@ -11,6 +11,7 @@ import NowBuilding from '@/components/sections/NowBuilding'
 import BuildLogStrip from '@/components/sections/BuildLogStrip'
 import FeaturedProjects from '@/components/sections/FeaturedProjects'
 import N8gamesAd from '@/components/sections/N8gamesAd'
+import GamesBandV2 from '@/components/sections/GamesBandV2'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
@@ -75,7 +76,14 @@ function Band({
  * contact form, and HomeEffects (analytics and the ambient glows). A phone
  * downloads and hydrates those, not every section's code.
  */
-export default async function HomePage({ posts }: { posts: Post[] }) {
+export default async function HomePage({
+  posts,
+  gamesV2 = false,
+}: {
+  posts: Post[]
+  /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
+  gamesV2?: boolean
+}) {
   return (
     <>
       <Navbar />
@@ -180,7 +188,7 @@ export default async function HomePage({ posts }: { posts: Post[] }) {
         <Band id="games">
           <SectionErrorBoundary sectionName="n8games Ad">
             <div className="py-10">
-              <N8gamesAd />
+              {gamesV2 ? <GamesBandV2 /> : <N8gamesAd />}
             </div>
           </SectionErrorBoundary>
         </Band>

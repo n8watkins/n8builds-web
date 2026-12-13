@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { GAMES } from '../../data/games'
 import { N8GAMES_AD, N8GAMES_PAGE, N8GAMES_URL } from '../../data/n8games'
 import { HERO } from '../../data/n8games/page'
+import { N8GAMES_GAMES } from '../../data/n8games/games'
 
 /**
  * /games: one card per playable game, each with its picture, a line, its tags
@@ -95,4 +96,31 @@ test('the footer links /games', async ({ page }) => {
   await page.goto('/upcoming')
   const link = page.getByRole('contentinfo').getByRole('link', { name: 'Games', exact: true })
   await expect(link).toHaveAttribute('href', '/games')
+})
+
+test('the games band on the preview (GamesBandV2): a tile per playable game and the party room, each one link to where it is played', async ({ page }) => {
+  await page.goto('/preview/sidebar')
+  const band = page.locator('section#n8games-band')
+  await band.scrollIntoViewIfNeeded()
+  await expect(band.getByRole('heading', { level: 2 })).toHaveText("Come play what I've been building.")
+  const live = N8GAMES_GAMES.filter((g) => g.play.live)
+  const tiles = band.locator('[data-game-tile]')
+  await expect(tiles).toHaveCount(live.length + 1)
+  for (const [i, game] of live.entries()) {
+    const tile = tiles.nth(i)
+    await expect(tile).toHaveAccessibleName(`Play: ${game.name} (opens in a new tab)`)
+    await expect(tile).toHaveAttribute('href', game.play.href)
+    await expect(tile).toHaveAttribute('target', '_blank')
+    await expect(tile.getByRole('heading', { level: 3 })).toHaveText(game.name)
+    await expect(tile).toContainText(game.card.meta.split(', ')[0])
+    const img = tile.locator('img')
+    await img.scrollIntoViewIfNeeded()
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+  }
+  await expect(tiles.last()).toHaveAttribute('href', N8GAMES_URL)
+  await expect(band.getByRole('link', { name: /^How it's made/ })).toHaveAttribute('href', N8GAMES_PAGE)
+  // The live homepage keeps the current ad.
+  await page.goto('/')
+  await expect(page.locator('section#n8games-band')).toHaveCount(0)
+  await expect(page.locator('section#n8games-ad')).toHaveCount(1)
 })
