@@ -98,27 +98,44 @@ test('the footer links /games', async ({ page }) => {
   await expect(link).toHaveAttribute('href', '/games')
 })
 
-test('the games band on the preview (GamesBandV2): a tile per playable game and the party room, each one link to where it is played', async ({ page }) => {
+test('the games band on the preview (GamesBandV2): the real room in its frame, one link to n8games, and a chip per playable game', async ({ page }) => {
   await page.goto('/preview/sidebar')
   const band = page.locator('section#n8games-band')
   await band.scrollIntoViewIfNeeded()
   await expect(band.getByRole('heading', { level: 2 })).toHaveText("Come play what I've been building.")
+
+  // The clip of the real room, with its still in the frame before (and, under reduced motion, instead of) playing.
+  const clip = band.locator('video[data-room-clip]')
+  await expect(clip).toHaveCount(1)
+  await expect(clip).toBeVisible()
+  await expect(clip).toHaveAttribute('aria-label', HERO.clip.alt)
+  await expect(clip).toHaveJSProperty('muted', true)
+  await expect(clip).toHaveJSProperty('loop', true)
+  const poster = await clip.evaluate((el) => getComputedStyle(el).backgroundImage.match(/url\("?([^")]+)"?\)/)?.[1] ?? '')
+  expect(poster).toMatch(/hero-(tall|wide)-poster/)
+  expect((await page.request.get(poster)).status()).toBe(200)
+  // Reduced motion (this file's setting): it stays its still and never plays.
+  await expect(clip).toHaveJSProperty('paused', true)
+  await expect(clip.locator('source')).toHaveCount(0)
+  await expect(band).toContainText('The real room')
+
+  const primary = band.getByRole('link', { name: 'See the games on n8games (opens in a new tab)' })
+  await expect(primary).toHaveAttribute('href', N8GAMES_URL)
+  await expect(primary).toHaveAttribute('target', '_blank')
+  await expect(band.getByRole('link', { name: /^How it's made/ })).toHaveAttribute('href', N8GAMES_PAGE)
+
   const live = N8GAMES_GAMES.filter((g) => g.play.live)
-  const tiles = band.locator('[data-game-tile]')
-  await expect(tiles).toHaveCount(live.length + 1)
+  const chips = band.locator('[data-game-chip]')
+  await expect(chips).toHaveCount(live.length)
   for (const [i, game] of live.entries()) {
-    const tile = tiles.nth(i)
-    await expect(tile).toHaveAccessibleName(`Play: ${game.name} (opens in a new tab)`)
-    await expect(tile).toHaveAttribute('href', game.play.href)
-    await expect(tile).toHaveAttribute('target', '_blank')
-    await expect(tile.getByRole('heading', { level: 3 })).toHaveText(game.name)
-    await expect(tile).toContainText(game.card.meta.split(', ')[0])
-    const img = tile.locator('img')
-    await img.scrollIntoViewIfNeeded()
+    const chip = chips.nth(i)
+    await expect(chip).toHaveAccessibleName(`Play ${game.name} (opens in a new tab)`)
+    await expect(chip).toHaveAttribute('href', game.play.href)
+    await expect(chip).toHaveAttribute('target', '_blank')
+    await expect(chip).toHaveText(game.name)
+    const img = chip.locator('img')
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
   }
-  await expect(tiles.last()).toHaveAttribute('href', N8GAMES_URL)
-  await expect(band.getByRole('link', { name: /^How it's made/ })).toHaveAttribute('href', N8GAMES_PAGE)
   // The live homepage keeps the current ad.
   await page.goto('/')
   await expect(page.locator('section#n8games-band')).toHaveCount(0)

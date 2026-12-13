@@ -15,7 +15,8 @@ export default function HomePeople() {
         What each of them is working on in public.
       </SectionMark>
       <PeopleGrid />
-      <div className="mt-5">
+      {/* Set apart from the people (owner, 2026-12-12: "people I follow should be its own thing"). */}
+      <div className="mt-10 sm:mt-12">
         <PrPostCard />
       </div>
     </section>

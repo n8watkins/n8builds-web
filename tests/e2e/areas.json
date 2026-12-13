@@ -58,6 +58,7 @@
     "vercel.json",
     ".vercelignore",
     ".env.example",
+    ".env.pass",
     ".gitignore",
     ".prettierrc.json",
     ".release.json",
@@ -172,7 +173,8 @@
     "lab": {
       "specs": [
         "tests/e2e/lab.spec.ts",
-        "tests/e2e/extensions.spec.ts"
+        "tests/e2e/extensions.spec.ts",
+        "tests/e2e/lab-slim.spec.ts"
       ],
       "sources": [
         "components/sections/FeaturedProjects.tsx",
@@ -181,6 +183,8 @@
         "components/sections/ExtensionsShowcase.tsx",
         "components/sections/ExtensionsCarousel.tsx",
         "components/sections/ScribeActions.tsx",
+        "components/sections/FeaturedSlim.tsx",
+        "components/sections/UpcomingSlim.tsx",
         "app/portfolio/**",
         "public/projects/**",
         "public/bridge/**"
@@ -200,6 +204,7 @@
         "components/sections/LoadoutDevTools.tsx",
         "components/sections/LoadoutSectionNav.tsx",
         "components/sections/HomePeople.tsx",
+        "components/sections/PersonCard.module.css",
         "components/sections/HomeStack.tsx",
         "components/sections/HomeToolsIBuilt.tsx",
         "components/sections/SetupTilesMotion.tsx",
@@ -259,7 +264,7 @@
     },
     "games": {
       "specs": ["tests/e2e/games.spec.ts"],
-      "sources": ["app/games/page.tsx", "data/games.ts", "public/games/**", "media/games/**", "components/sections/N8gamesAd.tsx", "components/sections/GamesBandV2.tsx"]
+      "sources": ["app/games/page.tsx", "data/games.ts", "public/games/**", "media/games/**", "components/sections/N8gamesAd.tsx", "components/sections/GamesBandV2.tsx", "components/sections/GamesBandRoomClip.tsx"]
     },
     "newsletter": {
       "specs": ["tests/e2e/newsletter.spec.ts", "tests/e2e/api/newsletter.spec.ts"],

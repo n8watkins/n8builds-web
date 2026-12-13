@@ -48,7 +48,7 @@ A file the map doesn't name runs everything.
 To see what a change would run:
 
 ```sh
-node scripts/e2e-matrix.mjs --explain components/sections/Hero.tsx lib/sanity.ts
+node scripts/e2e-matrix.mjs --explain components/sections/HeroV2.tsx lib/sanity.ts
 ```
 
 `tests/unit/e2e-matrix.test.ts` fails when a spec isn't in exactly one area, when a file in the repo isn't in the map, when a component folder, section or route has no area of its own, or when an entry matches nothing.

@@ -117,7 +117,7 @@ describe('the area map (tests/e2e/areas.json)', () => {
   })
 
   it('reads imports: path aliases, relative paths, dynamic imports and helpers', () => {
-    expect([...(importers.get('components/sections/Hero.tsx') ?? [])]).toContain('app/page.tsx')
+    expect([...(importers.get('components/sections/HeroV2.tsx') ?? [])]).toContain('components/HomePage.tsx')
     expect([...(importers.get('tests/e2e/section-rail.ts') ?? [])]).toContain('tests/e2e/loadout-section-nav.spec.ts')
     expect([...(importers.get('app/globals.css') ?? [])]).toContain('app/layout.tsx')
   })
@@ -128,7 +128,7 @@ describe('choosing the specs for a pull request', () => {
 
   it('runs everything for a shared file, and for a path the map does not know', () => {
     for (const f of ['app/layout.tsx', 'app/globals.css', 'next.config.mjs', 'package-lock.json', 'playwright.config.ts', 'tests/e2e-env.ts', '.github/workflows/ci.yml'])
-      expect(select('components/sections/Hero.tsx', f).full, f).toBe(true)
+      expect(select('components/sections/HeroV2.tsx', f).full, f).toBe(true)
     expect(select('brand-new-folder/thing.ts').full).toBe(true)
     expect(select('app/brand-new-route/page.tsx').full).toBe(true)
   })
@@ -138,7 +138,7 @@ describe('choosing the specs for a pull request', () => {
   })
 
   it("runs a section's own area, the areas that contain it, and the always-on group", () => {
-    expect(select('components/sections/HeroGrid.tsx').specs).toEqual(specsOf('hero', 'home', ...areas.always))
+    expect(select('components/sections/HeroV2.tsx').specs).toEqual(specsOf('hero', 'home', ...areas.always))
     expect(select('components/log/LogFeed.tsx').specs).toEqual(specsOf('build-log', ...areas.always))
   })
 
@@ -160,7 +160,7 @@ describe('choosing the specs for a pull request', () => {
   })
 
   it('reads globs like the map means them', () => {
-    expect(globToRegExp('components/sections/Hero*.tsx').test('components/sections/HeroGrid.tsx')).toBe(true)
+    expect(globToRegExp('components/sections/Hero*.tsx').test('components/sections/HeroV2.tsx')).toBe(true)
     expect(globToRegExp('app/builds/[slug]/**').test('app/builds/[slug]/og.png/route.tsx')).toBe(true)
     expect(globToRegExp('app/**/og.png/**').test('app/builds/og.png/route.tsx')).toBe(true)
     expect(globToRegExp('**/*.md').test('README.md')).toBe(true)
@@ -186,7 +186,7 @@ describe('the affected tier', () => {
   })
 
   it('runs @smoke and the selected files in one Chromium filter that names each file exactly', () => {
-    const chromium = jobsFor('components/sections/HeroGrid.tsx').jobs.filter((j) => j.project === 'chromium')
+    const chromium = jobsFor('components/sections/HeroV2.tsx').jobs.filter((j) => j.project === 'chromium')
     expect(chromium.length).toBeGreaterThan(0)
     const grep = new RegExp(chromium[0].grep)
     expect(grep.test('chromium hero.spec.ts the hero fits')).toBe(true)
@@ -197,7 +197,7 @@ describe('the affected tier', () => {
   })
 
   it('runs the API project only for selected API specs', () => {
-    expect(jobsFor('components/sections/HeroGrid.tsx').jobs.some((j) => j.project === 'api')).toBe(false)
+    expect(jobsFor('components/sections/HeroV2.tsx').jobs.some((j) => j.project === 'api')).toBe(false)
     const api = jobsFor('app/api/contact/route.ts').jobs.filter((j) => j.project === 'api')
     expect(api.map((j) => j.files)).toEqual(['tests/e2e/api/contact.spec.ts'])
   })
@@ -264,9 +264,9 @@ describe('Lighthouse on a pull request', () => {
 
   it('audits only the pages whose route uses the change', () => {
     expect(pagesFor('components/log/LogFeed.tsx')).toEqual(['/builds'])
-    expect(pagesFor('components/sections/HeroGrid.tsx')).toEqual(['/'])
+    expect(pagesFor('components/sections/HeroV2.tsx')).toEqual(['/'])
     expect(pagesFor('components/builds/BuildSidebar.tsx')).toEqual(['/builds/solara'])
-    expect(pagesFor('components/sections/HeroGrid.tsx', 'components/log/LogFeed.tsx')).toEqual(['/', '/builds'])
+    expect(pagesFor('components/sections/HeroV2.tsx', 'components/log/LogFeed.tsx')).toEqual(['/', '/builds'])
   })
 
   it("audits an image's pages through the areas that own it, and every page for one no area owns", () => {

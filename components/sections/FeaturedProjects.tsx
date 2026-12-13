@@ -37,7 +37,7 @@ const accents = {
  * buttons. The stack, the features and every other way in live on the build's
  * full story page (/builds/<slug>), one click away.
  */
-interface FeaturedProject {
+export interface FeaturedProject {
   title: string
   /** The app's own icon, shown left of its name. */
   icon: string
@@ -73,7 +73,8 @@ interface FeaturedProject {
 // portfolio; its page (/builds/portfolio-rank) stays. n8builds itself is not a
 // row: how it is built and tested lives in the Lab's template part, right after
 // these rows (UseAsTemplate.tsx).
-const featured: FeaturedProject[] = [
+// Exported, with the button styles below, for the slim Featured on /preview/sidebar (FeaturedSlim.tsx).
+export const featured: FeaturedProject[] = [
   {
     title: 'Scribe',
     icon: '/builds/scribe/app-icon.png',
@@ -128,7 +129,7 @@ const featured: FeaturedProject[] = [
 ]
 
 /** A Lab button. None of them grows on hover: the row's buttons sit level. */
-const buttonBase =
+export const buttonBase =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-200'
 
 /**
@@ -136,13 +137,13 @@ const buttonBase =
  * app/globals.css): tighter padding and gap and 13px labels, so every label
  * stays on one line.
  */
-const tightButton = 'lab-tight:gap-1.5 lab-tight:px-2.5 lab-tight:text-[0.8125rem]'
+export const tightButton = 'lab-tight:gap-1.5 lab-tight:px-2.5 lab-tight:text-[0.8125rem]'
 
 /** The quiet look of Full story (and of a Windows download elsewhere). */
-const outline = 'border-white/12 bg-white/4 text-slate-200 hover:bg-white/8 hover:text-slate-50'
+export const outline ='border-white/12 bg-white/4 text-slate-200 hover:bg-white/8 hover:text-slate-50'
 
 /** The row's one primary button, to the live thing, in the product's colour. */
-const PrimaryButton = ({ project, action, captionId }: { project: FeaturedProject; action: BuildAction; captionId?: string }) => {
+export const PrimaryButton = ({ project, action, captionId }: { project: FeaturedProject; action: BuildAction; captionId?: string }) => {
   const external = action.href.startsWith('http')
   return (
     <a

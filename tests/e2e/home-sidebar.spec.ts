@@ -26,7 +26,7 @@ test.describe('on a wide desktop', () => {
 
   test('lists the sections, and clicking one scrolls to it and marks it current', { tag: '@smoke' }, async ({ page }) => {
     await openHome(page)
-    // Shown from the first paint, over the live hero too.
+    // Shown from the first paint, over the hero too.
     await expect(sidebar(page)).toBeVisible()
     for (const id of SECTIONS) await expect(sidebar(page).locator(`a[href="#${id}"]`), id).toHaveCount(1)
     // The template offer left the Lab for the footer.

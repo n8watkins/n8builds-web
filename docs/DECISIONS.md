@@ -673,6 +673,24 @@ Where these conflict with an older entry above, these win; the older entries are
       The newsletter tile reads "Read my newsletter" (shortened from his "check out my newsletter" so it fits half a phone's width on one line) and goes to `/blog`, where the signup is; it is not in the contact file.
     - Opening "Send me yours" scrolls the row with that button to the top of the screen, so the form's heading and first fields show above the phone's keyboard.
 
+## The card PDF (owner, 2026-12-13)
+
+- **The owner wants to give out phone numbers by QR code without putting them on the web.**
+  His words: "the share card page being a pdf that has the qr code" and "switching between 2 contact qrcodes, one that has my personal and one that has my n8builds number".
+- **The PDF is made locally by `scripts/card-pdf.mjs`**, never by the site.
+  Run `pass-env run -- node scripts/card-pdf.mjs --out <path>` (the default path is `/mnt/c/Users/natha/Downloads/n8-card.pdf`), then keep the file on his phone.
+- **It has one phone-shaped page per code, so a swipe switches codes.**
+  Page 1 is the code to `/card?src=pdf`, "Open my card".
+  Page 2 is a contact code (vCard) with the n8builds number, "n8builds contact".
+  Page 3 is a contact code with the personal number, "Personal contact".
+  The codes are drawn like the ones on `/card/show` (same `qrSvg` and `buildVCard`, with the n8 mark in the middle).
+- **The numbers live only in the secrets store.**
+  They come from `CARD_PHONE_BUSINESS` and `CARD_PHONE_PERSONAL` (E.164), listed by name in `.env.pass`.
+  A page whose number is not set is left out, and the script says so; it never prints a number.
+- **The PDF can never be committed.**
+  The script refuses an `--out` inside the repository or any git checkout, and `.gitignore` lists `n8-card.pdf` and `*.card.pdf` as a second guard.
+- The config's `phone` stays unset, so `/card`, `/card/show` and the `.vcf` are unchanged.
+
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
 
 - **Form notifications (contact, quote, card, announcements) are sent to `contact@n8builds.dev`**, which Cloudflare Email Routing forwards to the owner's inbox.
@@ -755,6 +773,27 @@ Where these conflict with an older entry above, these win; the older entries are
   The visitor's auto-reply is one default version, with no topic pill, row, emoji or "about a new project" wording, and its subject is "Got your message, <first name>".
   The Tech for Pros quote request and the card's message path are unchanged.
 
+## People I follow, N8's Notions and the dev tools, tightened (owner, 2026-12-12)
+
+- **Owner:** "people I follow should be its own thing", "there should be some animations on hover for the people", and the People grid should be responsive.
+  On N8's Notions: "vertically tighter".
+  On the dev tools: "descriptions much tighter".
+- **People I follow:** a card lights up on hover and on keyboard focus, in the card page's language (`components/sections/PersonCard.module.css`).
+  Its edge turns cyan with a soft glow, a running light travels round it, a faint cyan wash rises behind the avatar, the avatar lifts inside a neon ring, and the name brightens.
+  Only transforms, colours, opacity and shadows change, so no card around it moves.
+  Touch screens keep the resting card, which already shows every link and line.
+  With reduced motion the edge and ring still light, without the running light or the lift.
+  The Pull Request Post's card sits further below the people (3rem), so the people read as their own section under their own heading.
+  The grid stays one column on phones and two from 768px (two rows of two, no lone card).
+  A person's links show their @handles from a 360px phone up; only under 17rem (a 320px phone) are they icons alone, now centred in their buttons.
+- **N8's Notions:** the band is about 15% shorter (1096px to 928px at 1440x900; 859px to 789px at 390x844).
+  The band's padding is smaller, the featured note's cover sits beside its text from 768px at a 15rem minimum height (a 2:1 strip above it below that), and its title and excerpt are a step smaller.
+  The three cards under it use a compact `PostCard` (a 2:1 cover, less padding, no "read" foot; the whole card is the link and its title lights on hover); /blog keeps the full card.
+  From 640px to 767px only two cards show, so the third never sits alone on a row.
+  The phone rows have a little less padding and gap.
+- **Dev tools I rely on daily:** each tool's line is one short sentence, and so is each part of the dotfiles card; the old and new lines are in pull request history.
+  Every tool card, mine and other people's on /loadout, has less padding and a 40px mark, and they still match each other.
+
 ## A new hero and a closer sidebar, as a preview (owner, 2026-12-12)
 
 - **A preview only:** both live on the unlisted `/preview/sidebar` (the home page with `sidebar` on); `/` and `/card` look exactly as before.
@@ -771,7 +810,8 @@ Where these conflict with an older entry above, these win; the older entries are
   A section's parts open and close smoothly, and the rail is placed from its closed height, so the rows above an opening section never move.
   Every icon sits in a chip on one wire that fills down to where you are, with the section headings' own icons where they have one.
 - The live home page keeps its hero and its two side rails until the owner chooses.
-  _Superseded for the sidebar the same day, see "The sidebar is the home page's default" below; the new hero is still preview only._
+  _Superseded for the sidebar the same day, see "The sidebar is the home page's default" below; for the hero on 2026-12-13, see "The new hero is the home page's hero" below._
+- _Superseded 2026-12-13: the "preview only" note above no longer holds, the new hero is on `/`._
 
 ## The sidebar is the home page's default (owner, 2026-12-12)
 
@@ -779,7 +819,8 @@ Where these conflict with an older entry above, these win; the older entries are
   The parts of The Lab and of Loadout sit slightly indented from their section's row, in the open rail, the hover rail and the phone sheet.
 - The sidebar is on `/` and replaces the Lab's and the Loadout's own rails, which are deleted.
   It shows from the first paint over the live hero too: checked at 1280, 1440, 1536 and 1920px wide, it clears the hero's text and its terminal.
-  The new hero (`HeroV2`) stays on `/preview/sidebar` only (`heroV2` prop of `HomePage`) until the owner has judged it.
+  The new hero (`HeroV2`) stayed on `/preview/sidebar` only until the owner had judged it.
+  _Superseded 2026-12-13: the new hero is on `/`, see "The new hero is the home page's hero" below._
 - **Owner, earlier the same day:** "Don't have a site? Use mine as a template" moves to the footer, and the navbar's Lab menu gets icons.
   The template part left the Lab (and the sidebar and its colour wash); the site footer has one compact row with both sites' repos and the build page of this site.
   The two cards (what each template is for, what you get) are gone with the part.
@@ -796,6 +837,31 @@ Where these conflict with an older entry above, these win; the older entries are
 - **A preview only:** the redesigned band (`components/sections/GamesBandV2.tsx`) shows on the unlisted `/preview/sidebar` (the home page with `gamesV2` on); `/` keeps the current n8games ad until the owner chooses.
 - The preview band names the games: a tile per playable n8games game with its poster, its line, who plays and on what, and where it is played (in the room, at the table, one phone), plus a sixth tile for the party room.
   Each tile is one link to where that game is played, and pointing at it switches on a lamp over it, after the room where you pick the next game by standing in its light.
+- **2026-12-13, owner, on that preview:** "i want a party room ad that takes us to n8games to see the games, i just like the idea of having some video of the real room in our ad".
+  The preview band is now a party room ad: the looping clip of the real room from the n8games page's hero is its centerpiece, set into the band like a window.
+  Beside it are the headline, one line on what the room is, one action ("See the games", to the games site) and "How it's made" as the quiet second link.
+  The six poster tiles are gone; each playable game is a small poster under the action that links to it, and pointing at one stands it in a pool of light.
+  It is still a preview only, and `/` keeps the current n8games ad.
+
+## The new hero is the home page's hero (owner, 2026-12-13)
+
+- **Owner, after trying the preview:** "i like the new hero" and "yes make the new hero the real home page hero now".
+- `HeroV2` is the hero of `/` and the old hero is retired: `components/sections/Hero.tsx` (the split with the terminal window) and `HeroGrid.tsx` (the lit squares), the grid's fade in `app/globals.css`, and the terminal component in `WhoamiTerminal.tsx` are deleted.
+  The old notes above that the hero stays as it was, or is preview only, are superseded.
+  `HomePage` has no `heroV2` prop any more, and `/preview/sidebar` is kept for trying the games band and the slimmer Lab.
+- The copy, the prompt -> build -> ship -> repeat chain, the portfolio link and the portrait swap are unchanged.
+  `tests/e2e/hero.spec.ts` now tests the new layout: the lit-squares and terminal-window tests are gone.
+
+## A slimmer Lab, as a preview (owner, 2026-12-13)
+
+- **A preview only:** it shows on the unlisted `/preview/sidebar` (the home page with `labSlim` on); the Lab on `/` is unchanged.
+- **Owner:** "yes build the slimmer lab on the preview", to a proposal for less scrolling on the home page, where the Lab is the longest stretch.
+- Featured (`components/sections/FeaturedSlim.tsx`) shows OpenPing and Solara as cards about half the height of the full ones.
+  Each has a cropped still of the app beside its name and tagline, and keeps the main action, Full story and Star | GitHub.
+  A still, not the clip: at that size the clips' screens are too small to read, and a still costs no video download.
+- What's cookin' (`components/sections/UpcomingSlim.tsx`) shows the first three listed projects as one row each, every row a link to its landing page.
+  "Join the waitlist" (the same modal form) and "See all" to `/upcoming` sit beside the heading.
+- Chrome extensions and the template part are unchanged.
 
 ## Headroom under the phone LCP budget on the home page (2026-12-13)
 
@@ -805,10 +871,11 @@ Where these conflict with an older entry above, these win; the older entries are
 - Lighthouse's mobile number is Lantern's simulation, not that trace: it counts every request that finished before the portrait painted, and nearly everything had (the 140 KB HTML, the 48 KB of CSS, the 50 KB font and about 200 KB of scripts).
   The scripts count because each one's evaluation task is under the 10 ms Lantern keeps, so it cannot prove they were not needed; only React DOM (a longer task, after the paint) drops out.
   On slow 4G every gzipped KB in that set is about 5 ms, so the phone LCP is set by bytes, not by the portrait's priority, size or entrance (all already right).
-- Three cuts, none visible:
+- Two cuts, none visible:
   Inter is trimmed to the weights the site uses (400 to 900) and without the fraction features no page turns on, 48 KB to 34 KB (fontTools: `instancer` with `wght=400:900`, then `pyftsubset` keeping calt, ccmp, locl, kern, mark, mkmk, tnum, pnum and liga), and renders pixel for pixel the same at every weight;
-  the AI kit's 34 brand marks are files in `public/stack-icons/`, loaded lazily, instead of inline SVG in the HTML and again in the React payload (the HTML went from 140 KB to 111 KB gzipped);
-  and `HomePage` takes its hero from the page, so `/` no longer ships HeroV2's scripts and styles and the preview no longer ships the live hero's.
+  and the AI kit's 34 brand marks are files in `public/stack-icons/`, loaded lazily, instead of inline SVG in the HTML and again in the React payload (the HTML went from 140 KB to 111 KB gzipped).
+- A third cut, `HomePage` taking its hero from the page as a prop, was dropped because the old hero was deleted (#324) and HeroV2 is the only hero, so there is nothing left to leave out of `/`.
+- The numbers below were measured before that merge, with all three cuts, so the home page's gain from the first two alone is not measured yet.
 - Measured locally the CI way (`npm run build` with CI's env, `next start`, `scripts/lighthouse.mjs`'s mobile settings), median of five runs against `main`: `/` went from 4066 ms to 3559 ms with the CPU slowdown calibrated as CI does it, and from 3775 ms to 3500 ms at a fixed 4x slowdown (the steadier comparison on a busy PC).
   `/preview/sidebar` (HeroV2, whose LCP is its heading) went from 1957 ms to 1806 ms; desktop LCP is no worse on either page (`/` 832 to 712 ms, the preview 487 to 446 ms).
 - Keep it that way: anything fetched before the hero paints on `/` (a font, a stylesheet, a client component's script, inline SVG in the HTML) costs phone LCP at about 5 ms per gzipped KB.

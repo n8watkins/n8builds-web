@@ -24,11 +24,11 @@ const SOCIALS = [
 ]
 
 /**
- * The home page hero, redesigned, on the preview at /preview/sidebar only
- * (owner, 2026-12-12: "dramatically change how the hero looks", keep the
- * copy and the prompt -> build -> ship -> repeat chain, and "do what we did
- * with the card ... have that line animation on our hero section"). The live
- * hero (Hero.tsx) is unchanged.
+ * The home page hero (owner, 2026-12-12: "dramatically change how the hero
+ * looks", keep the copy and the prompt -> build -> ship -> repeat chain, and
+ * "do what we did with the card ... have that line animation on our hero
+ * section"; live on / since 2026-12-13). It replaced the split hero with the
+ * terminal window and the lit squares.
  *
  * One idea: the networking card's grid, with its lights racing along the
  * lines, spread across the whole hero, and the hero's copy set on it as one
@@ -136,7 +136,7 @@ export default function HeroV2() {
           </FadeIn>
         </div>
 
-        {/* The build loop, as on the live hero: a comet traces each chip, then
+        {/* The build loop: a comet traces each chip, then
             runs the loop-back wire from repeat back into prompt. Its styles are
             .n8-cnode and friends in app/globals.css. */}
         <div data-card-block="" className="mt-8 md:mt-9">

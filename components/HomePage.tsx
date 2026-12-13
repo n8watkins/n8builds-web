@@ -1,6 +1,7 @@
 import React from 'react'
 import { FiCheck } from 'react-icons/fi'
 import BubblingFlask from '@/components/ui/BubblingFlask'
+import HeroV2 from '@/components/sections/HeroV2'
 import Navbar from '@/components/layout/Navbar'
 import SectionErrorBoundary from '@/components/SectionErrorBoundary'
 import Reveal from '@/components/ui/Reveal'
@@ -12,6 +13,8 @@ import FeaturedProjects from '@/components/sections/FeaturedProjects'
 import N8gamesAd from '@/components/sections/N8gamesAd'
 import GamesBandV2 from '@/components/sections/GamesBandV2'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
+import FeaturedSlim from '@/components/sections/FeaturedSlim'
+import UpcomingSlim from '@/components/sections/UpcomingSlim'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
 import ShimmerWhenSeen from '@/components/ShimmerWhenSeen'
@@ -77,20 +80,14 @@ function Band({
  */
 export default async function HomePage({
   posts,
-  hero,
   gamesV2 = false,
+  labSlim = false,
 }: {
   posts: Post[]
-  /**
-   * The hero, passed in by the page (Hero on /, the redesigned HeroV2 on the
-   * preview at /preview/sidebar) rather than chosen here: a page ships the
-   * script and styles of every client component it imports, rendered or not,
-   * so importing both put the unused hero's on every phone's critical path
-   * (2026-12-13).
-   */
-  hero: React.ReactNode
   /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
   gamesV2?: boolean
+  /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */
+  labSlim?: boolean
 }) {
   return (
     <>
@@ -104,7 +101,10 @@ export default async function HomePage({
         {/* The whole-page sidebar, from the first paint. */}
         <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 
-        <SectionErrorBoundary sectionName="Hero Section">{hero}</SectionErrorBoundary>
+        <SectionErrorBoundary sectionName="Hero Section">
+          {/* The redesigned hero, the home page's own since 2026-12-13. */}
+          <HeroV2 />
+        </SectionErrorBoundary>
 
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
@@ -169,7 +169,7 @@ export default async function HomePage({
           </div>
 
           <SectionErrorBoundary sectionName="Featured Projects">
-            <FeaturedProjects />
+            {labSlim ? <FeaturedSlim /> : <FeaturedProjects />}
           </SectionErrorBoundary>
 
           <SectionErrorBoundary sectionName="Extensions">
@@ -182,7 +182,7 @@ export default async function HomePage({
                waitlist (owner, 2026-11-01). The full detail lives on /upcoming. */}
           <SectionErrorBoundary sectionName="Upcoming">
             <Reveal>
-              <UpcomingStrip />
+              {labSlim ? <UpcomingSlim /> : <UpcomingStrip />}
             </Reveal>
           </SectionErrorBoundary>
         </div>

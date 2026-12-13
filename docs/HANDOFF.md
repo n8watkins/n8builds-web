@@ -292,7 +292,7 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
 ## File map
 
 - `app/page.tsx`: homepage metadata, JSON-LD, and the three newest posts (fetched from Sanity on the server; the page is static and revalidates hourly).
-  `components/HomePage.tsx` is a server component: every section renders on the server, each wrapped in `SectionErrorBoundary`, and only the interactive parts are client components (islands): the navbar, the hero's grid and wire meter (`HeroGrid`, `HeroChainMeter`), the carousels (`NowCarousel`, `ExtensionsCarousel`), the Lab rows' gallery and Details dialog (`FeaturedProjectIslands`), the scroll reveals, the contact form, and `HomeEffects` (analytics and the ambient glows).
+  `components/HomePage.tsx` is a server component: every section renders on the server, each wrapped in `SectionErrorBoundary`, and only the interactive parts are client components (islands): the navbar, the hero's lights canvas and wire meter (`CardLights`, `HeroChainMeter`), the carousels (`NowCarousel`, `ExtensionsCarousel`), the Lab rows' gallery and Details dialog (`FeaturedProjectIslands`), the scroll reveals, the contact form, and `HomeEffects` (analytics and the ambient glows).
   Keep it that way: a section that turns into a client component ships all its code to every phone ("Speed first" in DECISIONS.md).
 - `app/layout.tsx`: site-wide metadata defaults, GA (gated on `NEXT_PUBLIC_GA_ID`), Cloudflare Web Analytics (gated on `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`), providers.
 - `app/api/contact/route.ts`, `app/api/card/route.ts` ("Send me yours"), `app/api/health/route.ts` (liveness ping), `app/api/live/route.ts` (live status), `app/api/newsletter/`, `app/api/waitlist/`.

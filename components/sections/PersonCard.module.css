@@ -1,0 +1,143 @@
+/*
+ * A person's card in People I follow lights up on hover and keyboard focus
+ * (owner, 2026-12-12: "there should be some animations on hover for the
+ * people"), in the card page's language (components/card/CardLayout.module.css):
+ * its edge lights cyan and a running light travels round it once, the avatar
+ * lifts inside a neon ring, and the name and links brighten.
+ * Only transforms, opacity, colours and shadows change, so nothing moves the
+ * layout. Touch screens keep the resting card, which already shows everything.
+ * Reduced motion keeps the lit edge and ring, without the travel or the lift.
+ */
+
+@property --person-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    translate 300ms ease;
+}
+
+/* The running light: one bright arc on the card's 1px edge (a conic gradient
+   masked to the border), hidden until the card is lit. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--person-angle),
+    transparent 0 62%,
+    rgb(34 211 238 / 0.9) 80%,
+    rgb(236 254 255) 87%,
+    rgb(59 130 246 / 0.9) 93%,
+    transparent 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+/* A soft cyan wash from behind the avatar, as on The Pull Request Post's card. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(28rem 14rem at 3rem 2.5rem, rgb(34 211 238 / 0.1), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.avatar {
+  transition:
+    translate 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.name {
+  transition: color 300ms ease;
+}
+
+/* Lit: a pointer over the card, or a keyboard focus on one of its links. */
+@media (hover: hover) {
+  .card:hover {
+    border-color: rgb(103 232 249 / 0.35);
+    box-shadow: 0 18px 44px -24px rgb(34 211 238 / 0.7);
+    translate: 0 -4px;
+  }
+  .card:hover::before {
+    opacity: 1;
+    animation: personRun 2.4s linear infinite;
+  }
+  .card:hover::after {
+    opacity: 1;
+  }
+  .card:hover .avatar {
+    translate: 0 -3px;
+    box-shadow:
+      0 0 0 2px rgb(103 232 249 / 0.7),
+      0 0 18px rgb(34 211 238 / 0.55);
+  }
+  .card:hover .name {
+    color: rgb(207 250 254);
+  }
+  .card:hover [data-person-link] {
+    border-color: rgb(103 232 249 / 0.22);
+  }
+}
+
+.card:has(a:focus-visible) {
+  border-color: rgb(103 232 249 / 0.35);
+  box-shadow: 0 18px 44px -24px rgb(34 211 238 / 0.7);
+}
+.card:has(a:focus-visible)::before {
+  opacity: 1;
+  animation: personRun 2.4s linear infinite;
+}
+.card:has(a:focus-visible)::after {
+  opacity: 1;
+}
+.card:has(a:focus-visible) .avatar {
+  box-shadow:
+    0 0 0 2px rgb(103 232 249 / 0.7),
+    0 0 18px rgb(34 211 238 / 0.55);
+}
+.card:has(a:focus-visible) .name {
+  color: rgb(207 250 254);
+}
+
+@keyframes personRun {
+  to {
+    --person-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .avatar {
+    transition: none;
+  }
+  .card:hover,
+  .card:hover .avatar {
+    translate: none;
+  }
+  /* The edge stays lit, as a still arc, instead of running. */
+  .card:hover::before,
+  .card:has(a:focus-visible)::before {
+    animation: none;
+  }
+}

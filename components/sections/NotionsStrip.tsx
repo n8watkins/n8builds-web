@@ -10,12 +10,14 @@ import type { Post } from '@/lib/sanity'
 // homepage (app/page.tsx), so they are in its HTML. The full list lives at /blog.
 // On phones (below 640px) all four are compact rows instead, a thumbnail beside
 // the title and excerpt (owner, 2026-11-08); the cards are hidden there.
+// Vertically tighter since 2026-12-12 (owner): less padding, a 2:1 cover on the
+// compact cards and on the featured one below 768px, and no "read" foot.
 const NotionsStrip = ({ posts }: { posts: Post[] }) => {
   if (posts.length === 0) return null
   const [featured, ...rest] = posts
 
   return (
-    <section id="notions" aria-label="N8's Notions" className="py-16">
+    <section id="notions" aria-label="N8's Notions" className="py-10 sm:py-12">
       <SectionMark
         icon={<LuNotebookPen aria-hidden="true" />}
         title={<>N8&apos;s Notions</>}
@@ -32,7 +34,7 @@ const NotionsStrip = ({ posts }: { posts: Post[] }) => {
         Notes, essays, and lessons from building in public.
       </SectionMark>
 
-      <ul className="flex flex-col gap-3 sm:hidden">
+      <ul className="flex flex-col gap-2.5 sm:hidden">
         {posts.map((p) => (
           <li key={p._id}>
             <PostRow post={p} />
@@ -44,9 +46,10 @@ const NotionsStrip = ({ posts }: { posts: Post[] }) => {
         <FeaturedPostCard post={featured} />
 
         {rest.length > 0 && (
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          // Three across from 768px; two from 640px, where a third would sit alone on its row.
+          <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 max-md:[&>:nth-child(n+3)]:hidden">
             {rest.map((p) => (
-              <PostCard key={p._id} post={p} />
+              <PostCard key={p._id} post={p} compact />
             ))}
           </div>
         )}
