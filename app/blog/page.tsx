@@ -7,6 +7,7 @@ import { FEED_PATH } from '@/lib/rss'
 import FadeIn from '@/components/ui/FadeIn'
 import PreviewBanner from '@/components/blog/PreviewBanner'
 import NewsletterSignup from '@/components/blog/NewsletterSignup'
+import NewsletterCta from '@/components/blog/NewsletterCta'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 
 export const revalidate = 21600
@@ -53,9 +54,24 @@ export default async function BlogIndexPage() {
             </a>
           </FadeIn>
 
-          <NotionsList posts={posts} />
+          {/* Below 1024px, a line under the header points to the sign-up at the end. */}
+          <NewsletterCta target="newsletter-index" className="mt-5 max-w-xl lg:hidden" />
 
-          <div className="max-w-3xl">
+          {/* From 1024px the sign-up sits in a sticky side column beside the notes
+              (owner, 2026-12-13: "I don't really see the newsletter on the side");
+              below that it ends the page. */}
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-12">
+            <div className="min-w-0">
+              <NotionsList posts={posts} />
+            </div>
+            <aside aria-label="Newsletter" className="hidden lg:block">
+              <div className="sticky top-28 mt-8">
+                <NewsletterSignup variant="rail" heading="Get new posts by email" turnstileSiteKey={turnstileSiteKey()} />
+              </div>
+            </aside>
+          </div>
+
+          <div className="max-w-3xl lg:hidden">
             <NewsletterSignup variant="index" turnstileSiteKey={turnstileSiteKey()} />
           </div>
         </div>

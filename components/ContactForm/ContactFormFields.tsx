@@ -109,6 +109,7 @@ export function ContactFormFields({
             error={errors.name?.message}
             onFocus={() => handleFieldFocus('name')}
             autoComplete="name"
+            aria-required="true"
             disabled={isSubmitting}
           />
         </FadeIn>
@@ -123,6 +124,7 @@ export function ContactFormFields({
             error={errors.email?.message}
             onFocus={() => handleFieldFocus('email')}
             autoComplete="email"
+            aria-required="true"
             disabled={isSubmitting}
           />
         </FadeIn>
@@ -132,7 +134,10 @@ export function ContactFormFields({
         <ContactInput
           {...register('topic')}
           id="topic"
-          label="Topic (optional)"
+          label="Topic"
+          // Required (owner, 2026-12-13). Checked by the schema, not the
+          // browser's own bubble, so it shows the same inline error as the rest.
+          aria-required="true"
           placeholder="A project, a question ..."
           maxLength={120}
           error={errors.topic?.message}
@@ -146,6 +151,7 @@ export function ContactFormFields({
         <ContactTextarea
           {...register('message')}
           id="message"
+          aria-required="true"
           label="Message"
           placeholder="What are you building, and where can I help?"
           rows={4}

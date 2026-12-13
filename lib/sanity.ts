@@ -68,13 +68,20 @@ export type Post = {
   words?: number | null
 }
 
+// Words in the body's text blocks, counted per block so it matches countWords
+// (lib/readingTime.ts) on the post page. Splitting the whole pt::text on spaces
+// undercounted: it joins blocks with blank lines, so the last word of each block
+// and the first of the next counted as one (a card said "11 min read" for a post
+// whose page said 12; 2026-12-13).
+const WORDS = `math::sum(body[_type == "block"]{ "n": count(string::split(pt::text(@), " ")[@ != ""]) }.n)`
+
 // Card fields. The cover image asset is dereferenced to a plain CDN URL in GROQ
 // so client components never need @sanity/client or @sanity/image-url.
 const POST_CARD = `
-  _id, _updatedAt, title, slug, publishedAt, topics, excerpt,
+  _id, _updatedAt, title, slug, publishedAt, topics, tags, excerpt,
   "coverUrl": coverImage.asset->url,
   "coverAlt": coverImage.alt,
-  "words": length(string::split(pt::text(body), " "))
+  "words": ${WORDS}
 `
 
 // The body with its inline images dereferenced to CDN URLs and their sizes.
@@ -117,7 +124,6 @@ export const getPostBySlug = cache((slug: string) =>
       ${POST_CARD},
       tldr,
       author,
-      tags,
       "gallery": gallery[]{ "url": asset->url, "alt": alt },
       "seoDescription": seo.metaDescription,
       "seoShareDescription": seo.shareDescription,

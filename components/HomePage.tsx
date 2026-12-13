@@ -81,6 +81,7 @@ export default async function HomePage({
   labSlim = false,
   extensionsSlim = false,
   setupPicker = false,
+  notionsCta = false,
   ambient = false,
 }: {
   /** The preview's ambient movement (owner, 2026-12-13): the page's glows drift slowly. */
@@ -92,6 +93,8 @@ export default async function HomePage({
   extensionsSlim?: boolean
   /** The preview's interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
   setupPicker?: boolean
+  /** The preview's newsletter sign-up at the end of the N8's Notions band (owner, 2026-12-13). */
+  notionsCta?: boolean
 }) {
   return (
     <>
@@ -204,7 +207,7 @@ export default async function HomePage({
         {/* N8's Notions: latest blog posts */}
         <Band tone="raised">
           <SectionErrorBoundary sectionName="N8's Notions">
-            <NotionsStrip posts={posts} />
+            <NotionsStrip posts={posts} cta={notionsCta} />
           </SectionErrorBoundary>
         </Band>
 

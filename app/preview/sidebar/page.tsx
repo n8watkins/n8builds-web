@@ -21,5 +21,6 @@ async function recentPosts(): Promise<Post[]> {
 }
 
 export default async function SidebarPreview() {
-  return <HomePage posts={await recentPosts()} labSlim extensionsSlim setupPicker ambient />
+  return <HomePage posts={await recentPosts()} labSlim extensionsSlim setupPicker ambient notionsCta />
+
 }

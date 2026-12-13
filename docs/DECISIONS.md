@@ -964,6 +964,21 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Ambient movement, a preview only:** `/preview/sidebar` passes `ambient` to the home page, and the page's soft colored glows (`components/HomeEffects.tsx`) drift slowly, each on its own 46 to 64 second loop, and breathe a little.
   They move by translate and opacity only, hold still while off screen and under reduced motion, and `/` keeps them still.
 
+## N8's Notions: search, the newsletter in view, and a required topic (owner, 2026-12-13)
+
+- **Owner:** "N8's Notions should have searching. I feel like there's a lot of issues with that. N8's Notions itself as a blog seems like it's not really working. I don't really see the newsletter on the side, I have to go to the bottom to see the newsletter. And I'm not really seeing any call to actions to join the newsletter."
+- **Search, live:** `/blog` has a search box above the topic chips that filters the notes by title, excerpt, topics and tags as you type, every word must match, with a no-results state and a "Show all notes" button.
+  It runs in the browser: the card data is already in the page and there are a handful of notes, so a server query would only add a round trip per keystroke.
+  The query and topic stay in the address (`?q=`, `?topic=`); without JavaScript the full list shows.
+  A post's topic chips link to `/blog?topic=<topic>`.
+- **The newsletter in view, live:** from 1024px `/blog` has a sticky side column with the sign-up; a post keeps its subscribe rail from 1280px.
+  Narrower than that, `/blog` and each post show one line under the header (on a post, under the cover and summary) that takes the reader to the sign-up at the end and puts the cursor in its email field.
+  Every one of them hides while the newsletter switch is off, and all use the same Kit list and form.
+- **The home page's N8's Notions band, a preview only:** `/preview/sidebar` passes `notionsCta`, which ends the band with a one-line sign-up (email and Subscribe, for Everything).
+- **Owner:** "The topic should not be optional in sending a message."
+  The contact form's Topic is required: an empty or blank one shows an inline error on the field and stops the send, and the API rejects a message without one.
+- **Reading time:** a card's "min read" now counts words per block, the same way the post page does (a card said 11 min for a post whose page said 12).
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

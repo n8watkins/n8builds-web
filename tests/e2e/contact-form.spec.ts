@@ -26,6 +26,7 @@ async function fillForm(page: Page) {
   const form = page.locator('#contact form')
   await form.getByLabel('Name').fill('Test Visitor')
   await form.getByLabel('Email').fill('visitor@example.com')
+  await form.getByLabel('Topic').fill('An end-to-end test')
   await form.getByLabel('Message').fill('Hello! This is an end-to-end test message.')
 }
 
@@ -236,7 +237,7 @@ test('Send shows a focus indicator when reached by keyboard', { tag: '@cross-bro
   expect(await send.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none')
 })
 
-test('the form is name, email, a typed optional topic and message, with nothing to click (2026-12-12)', { tag: '@cross-browser' }, async ({ page }) => {
+test('the form is name, email, a typed required topic and message, with nothing to click (2026-12-12)', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
   const form = page.locator('#contact form')
@@ -245,9 +246,11 @@ test('the form is name, email, a typed optional topic and message, with nothing 
   await expect(form.getByLabel('Name')).toBeVisible()
   await expect(form.getByLabel('Email')).toBeVisible()
   await expect(form.getByLabel('Message')).toBeVisible()
-  // Topic is a plain text field, optional and capped at 120 characters.
+  // Topic is a plain text field, required (2026-12-13) and capped at 120 characters.
   const topic = form.getByLabel('Topic')
   await expect(topic).toBeVisible()
+  await expect(form.locator('label[for="topic"]')).toHaveText('Topic')
+  await expect(topic).toHaveAttribute('aria-required', 'true')
   await expect(topic).toHaveAttribute('maxlength', '120')
   await expect(topic).toHaveAttribute('placeholder', /project/)
   // Tab goes Email, Topic, Message.
@@ -258,7 +261,31 @@ test('the form is name, email, a typed optional topic and message, with nothing 
   await expect(form.getByLabel('Message')).toBeFocused()
 })
 
-test('a typed topic is sent with the message, and an empty one is not required', async ({ page }) => {
+// Owner, 2026-12-13: "The topic should not be optional in sending a message."
+test('a message without a topic is blocked, with the error tied to the field', { tag: '@cross-browser' }, async ({ page }) => {
+  let calls = 0
+  await page.route('/api/contact', (route) => {
+    calls++
+    return route.fallback()
+  })
+  await openContactForm(page)
+  await fillForm(page)
+  const form = page.locator('#contact form')
+  const topic = form.getByLabel('Topic')
+  await topic.fill('   ')
+  await waitForTurnstileToken(page)
+  await page.getByRole('button', { name: /Send Message/ }).click()
+  await expect(topic).toHaveAttribute('aria-invalid', 'true')
+  await expect(topic).toHaveAccessibleDescription(/Please add a topic/)
+  await expect(topic).toBeFocused()
+  expect(calls).toBe(0)
+  // Filling it in clears the error and the message goes.
+  await topic.fill('A new website')
+  await page.getByRole('button', { name: /Send Message/ }).click()
+  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+})
+
+test('a typed topic is sent with the message', async ({ page }) => {
   await openContactForm(page)
   await fillForm(page)
   await page.locator('#contact form').getByLabel('Topic').fill('A new website')
