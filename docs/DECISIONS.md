@@ -797,6 +797,23 @@ Where these conflict with an older entry above, these win; the older entries are
 - The preview band names the games: a tile per playable n8games game with its poster, its line, who plays and on what, and where it is played (in the room, at the table, one phone), plus a sixth tile for the party room.
   Each tile is one link to where that game is played, and pointing at it switches on a lamp over it, after the room where you pick the next game by standing in its light.
 
+## Headroom under the phone LCP budget on the home page (2026-12-13)
+
+- CI's Lighthouse job caps the home page's mobile LCP at 4200 ms, and `main` measured 3914 to 4187 ms there, so pull requests failed on noise (4213 and 4224 ms).
+  The budget stays as it is.
+- The LCP element on phones is the hero portrait (`img.hero-portrait-photo`), and its own phases are tiny: in the unthrottled trace it loads at about 75 ms and paints with the first frame at about 150 ms.
+- Lighthouse's mobile number is Lantern's simulation, not that trace: it counts every request that finished before the portrait painted, and nearly everything had (the 140 KB HTML, the 48 KB of CSS, the 50 KB font and about 200 KB of scripts).
+  The scripts count because each one's evaluation task is under the 10 ms Lantern keeps, so it cannot prove they were not needed; only React DOM (a longer task, after the paint) drops out.
+  On slow 4G every gzipped KB in that set is about 5 ms, so the phone LCP is set by bytes, not by the portrait's priority, size or entrance (all already right).
+- Three cuts, none visible:
+  Inter is trimmed to the weights the site uses (400 to 900) and without the fraction features no page turns on, 48 KB to 34 KB (fontTools: `instancer` with `wght=400:900`, then `pyftsubset` keeping calt, ccmp, locl, kern, mark, mkmk, tnum, pnum and liga), and renders pixel for pixel the same at every weight;
+  the AI kit's 34 brand marks are files in `public/stack-icons/`, loaded lazily, instead of inline SVG in the HTML and again in the React payload (the HTML went from 140 KB to 111 KB gzipped);
+  and `HomePage` takes its hero from the page, so `/` no longer ships HeroV2's scripts and styles and the preview no longer ships the live hero's.
+- Measured locally the CI way (`npm run build` with CI's env, `next start`, `scripts/lighthouse.mjs`'s mobile settings), median of five runs against `main`: `/` went from 4066 ms to 3559 ms with the CPU slowdown calibrated as CI does it, and from 3775 ms to 3500 ms at a fixed 4x slowdown (the steadier comparison on a busy PC).
+  `/preview/sidebar` (HeroV2, whose LCP is its heading) went from 1957 ms to 1806 ms; desktop LCP is no worse on either page (`/` 832 to 712 ms, the preview 487 to 446 ms).
+- Keep it that way: anything fetched before the hero paints on `/` (a font, a stylesheet, a client component's script, inline SVG in the HTML) costs phone LCP at about 5 ms per gzipped KB.
+  Large static marks belong in files; a component that `/` does not render should not be imported by `HomePage`.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
