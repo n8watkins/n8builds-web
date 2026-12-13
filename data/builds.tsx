@@ -368,8 +368,9 @@ export const builds: Build[] = [
       height: 560,
       narrow: { width: 360, height: 640 },
       still: {
-        src: '/builds/scribe/app-home.webp',
-        alt: "Scribe's home screen: ready for dictation, today's stats, the last transcript and the main hotkeys",
+        // The demo's own Home, so nothing changes when it loads (scripts/scribe-demo-pictures.mjs ... still).
+        src: '/builds/scribe/demo-home.webp',
+        alt: "Scribe's window on its Home page: ready for dictation, today's stats and the last transcript",
       },
     },
     tryIt: { label: 'Download for Windows', href: '/download/scribe', download: 'scribe' },

@@ -7,11 +7,12 @@
  *
  *   node scripts/scribe-demo-pictures.mjs [base URL] [output folder] [still]
  *
- * With `still`, it writes only public/builds/scribe/demo-home.webp, the picture
- * the page shows until the demo has loaded.
+ * With `still`, it writes only demo-home.webp, the picture the page shows until
+ * the demo has loaded (public/builds/scribe/demo-home.webp: pass that folder).
  */
 import { mkdirSync } from 'node:fs'
 import { chromium } from '@playwright/test'
+import sharp from 'sharp'
 
 const base = process.argv[2] ?? 'http://localhost:3742'
 const out = process.argv[3] ?? 'scribe-demo-pictures'
@@ -40,10 +41,11 @@ async function goTo(app, label) {
 }
 
 if (stillOnly) {
-  // The demo's real size, at 2x, unscaled: 760 x 560 fits a 1440 window's column only scaled, so use the frame's own box.
-  const { page, app } = await open(1440, 900, 2)
+  // The demo unscaled (900px wide: one column, wider than its 760px), at 2x, as webp.
+  const { page, app } = await open(900, 1000, 2)
   await page.waitForTimeout(300)
-  await app.screenshot({ path: `${out}/demo-home.png` })
+  const png = await app.screenshot()
+  await sharp(png).webp({ quality: 86 }).toFile(`${out}/demo-home.webp`)
   await page.close()
 } else {
   for (const [vw, vh] of [

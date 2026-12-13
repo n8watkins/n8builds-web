@@ -103,15 +103,20 @@ describe('the Scribe demo', () => {
     expect(run({ type: 'theme', theme: 'custom' }, { type: 'custom', patch: { accent: '#ff0066' } }).custom.accent).toBe('#ff0066')
   })
 
-  it("plays each feature's scene from the starting state, the same every time", () => {
+  it("plays each feature's scene from the starting state, keeping only the visitor's colors", () => {
     const busy = run({ type: 'theme', theme: 'violet' }, { type: 'clearAll', notes: false }, { type: 'page', page: 'words' })
-    expect(reducer(busy, { type: 'scene', scene: 'history' })).toEqual({ ...initialState(), page: 'history' })
+    expect(reducer(busy, { type: 'scene', scene: 'history' })).toEqual({ ...initialState(), theme: 'violet', page: 'history' })
     expect(reducer(busy, { type: 'scene', scene: 'notes' }).historyTab).toBe('notes')
-    expect(reducer(busy, { type: 'scene', scene: 'themes' })).toMatchObject({ page: 'appearance', theme: 'emerald' })
     expect(reducer(busy, { type: 'scene', scene: 'dictate' }).dictation.phase).toBe('recording')
     const live = reducer(busy, { type: 'scene', scene: 'live' })
     expect(live.dictation.heard).toBe(3)
-    expect(reducer(busy, { type: 'scene', scene: 'home' })).toEqual(initialState())
+    expect(reducer(busy, { type: 'scene', scene: 'home' })).toEqual({ ...initialState(), theme: 'violet' })
+    // Seven themes previews Emerald; leaving it (or any other scene) puts the visitor's theme back,
+    // and a theme picked during the preview is the visitor's own.
+    const themes = reducer(busy, { type: 'scene', scene: 'themes' })
+    expect(themes).toMatchObject({ page: 'appearance', theme: 'emerald' })
+    expect(reducer(reducer(themes, { type: 'scene', scene: 'themes' }), { type: 'scene', scene: 'home' }).theme).toBe('violet')
+    expect(reducer(reducer(themes, { type: 'theme', theme: 'ocean' }), { type: 'scene', scene: 'home' }).theme).toBe('ocean')
     // Every scene a Scribe feature names is one the demo knows.
     const scribe = builds.find((b) => b.slug === 'scribe')!
     for (const h of scribe.highlights ?? []) {

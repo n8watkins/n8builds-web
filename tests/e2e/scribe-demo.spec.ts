@@ -194,6 +194,28 @@ test.describe("Scribe's live demo", () => {
     await expect(app.getByRole('tooltip')).toContainText('Demo: on a real PC this hides Scribe in the tray')
   })
 
+  // As Pulse's (owner, 2026-12-12): hovering a feature beside the demo "literally does it".
+  test('hovering a feature plays its scene in the demo, and Seven themes goes back when left', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const { app } = await openDemo(page)
+    const feature = (name: RegExp) => page.getByRole('region', { name: 'What Scribe does' }).getByRole('button', { name })
+    await feature(/^Searchable history/).hover()
+    await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
+    await feature(/^Notes and export/).hover()
+    await expect(app.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true')
+    await feature(/^11 Whisper models/).hover()
+    await expect(app.getByRole('heading', { level: 1, name: 'Models & language' })).toBeVisible()
+    await feature(/^Text as you talk/).hover()
+    await expect(app.locator('[data-pill="recording"]')).toContainText('type script')
+    await feature(/^Seven themes/).hover()
+    await expect(app).toHaveAttribute('data-theme-name', 'emerald')
+    await page.mouse.move(5, 5)
+    await expect(app).toHaveAttribute('data-theme-name', 'midnight')
+    await expect(app.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible()
+    // The visitor's focus stays where it was: a scene never takes it.
+    await expect(app.locator(':focus')).toHaveCount(0)
+  })
+
   test('Reset puts the sample data back', async ({ page }) => {
     const { frame, app } = await openDemo(page)
     await goTo(app, 'History')
