@@ -3,6 +3,8 @@ import { FiArrowUpRight } from 'react-icons/fi'
 import { LuNotebookPen } from 'react-icons/lu'
 import SectionMark from '@/components/ui/SectionMark'
 import PostCard, { FeaturedPostCard, PostRow } from '@/components/blog/PostCard'
+import NewsletterSignup from '@/components/blog/NewsletterSignup'
+import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import type { Post } from '@/lib/sanity'
 
 // Homepage "Latest from N8's Notions" strip: the newest post featured (round 3
@@ -12,7 +14,10 @@ import type { Post } from '@/lib/sanity'
 // the title and excerpt (owner, 2026-11-08); the cards are hidden there.
 // Vertically tighter since 2026-12-12 (owner): less padding, a 2:1 cover on the
 // compact cards and on the featured one below 768px, and no "read" foot.
-const NotionsStrip = ({ posts }: { posts: Post[] }) => {
+// `cta` (the home page preview's notionsCta, owner 2026-12-13: "I'm not really
+// seeing any call to actions to join the newsletter") ends the band with the
+// newsletter's one-line sign-up; like every sign-up it hides while the switch is off.
+const NotionsStrip = ({ posts, cta = false }: { posts: Post[]; cta?: boolean }) => {
   if (posts.length === 0) return null
   const [featured, ...rest] = posts
 
@@ -54,6 +59,8 @@ const NotionsStrip = ({ posts }: { posts: Post[] }) => {
           </div>
         )}
       </div>
+
+      {cta && <NewsletterSignup variant="strip" turnstileSiteKey={turnstileSiteKey()} />}
     </section>
   )
 }

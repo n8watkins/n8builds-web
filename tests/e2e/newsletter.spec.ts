@@ -57,7 +57,8 @@ test('a reader picks topics on /blog and is signed up in Kit, which sends the co
   await turnOn(context, baseURL)
   const email = uniqueEmail()
   await page.goto('/blog')
-  const section = page.locator('[data-newsletter="index"]')
+  // The side column's card from 1024px, the end of the page below that (2026-12-13).
+  const section = page.locator('[data-newsletter]:visible')
   await expect(section.getByRole('button', { name: 'Subscribe' })).toBeEnabled()
 
   // Everything is the default; picking a single topic clears it, and picking it again clears the rest.
@@ -95,7 +96,7 @@ test('the form checks the address and the topics before sending, and sits at the
   page.on('request', (r) => {
     if (r.url().endsWith('/api/newsletter')) sent = true
   })
-  const section = page.locator('[data-newsletter="index"]')
+  const section = page.locator('[data-newsletter]:visible')
   await expect(section.getByRole('button', { name: 'Subscribe' })).toBeEnabled()
   await section.getByRole('textbox', { name: 'Email' }).fill('not-an-email')
   await section.getByRole('button', { name: 'Subscribe' }).click()

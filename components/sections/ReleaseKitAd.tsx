@@ -90,7 +90,7 @@ export default async function ReleaseKitAd() {
             href={RELEASE_KIT}
             target="_blank"
             rel="noopener noreferrer"
-            className="group btn-shimmer flex flex-1 items-center justify-center gap-1.5 rounded-l-xl bg-linear-to-r from-cyan-500 to-emerald-400 px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap text-slate-950 transition-colors hover:from-cyan-400 hover:to-emerald-300 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="group flex flex-1 items-center justify-center gap-1.5 rounded-l-xl bg-linear-to-r from-cyan-500 to-emerald-400 px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap text-slate-950 transition-colors hover:from-cyan-400 hover:to-emerald-300 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
           >
             <FiGithub className="h-4 w-4 shrink-0" aria-hidden="true" />
             Get release-kit

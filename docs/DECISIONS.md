@@ -968,6 +968,31 @@ Where these conflict with an older entry above, these win; the older entries are
   The "How I build" line over the dev tools is one sentence, and the cards' lines and the dotfiles parts are a few words each.
   pass-env's credit line is unchanged (a standing decision above).
 
+## The hero grid fades out on every side, and ambient movement as a preview (owner, 2026-12-13)
+
+- **Owner:** "the hero section has like a clear end on the left, but a kind of a fade out on the right. I kind of want like a gradient fade out that's clear on all sides."
+  "the animation lines are going far left than what I want the gradient to be."
+- **The fade, live:** the hero's grid fills the whole hero at any width (it was a fixed 2080px grid that ended in a hard edge on wider screens) and fades out through one soft ellipse that reaches its sides, top and foot, with no hard edge anywhere.
+  The racing lights run only well inside that ellipse, where the grid is clearly visible, so no light shows past the faded grid; `components/sections/HeroField.ts` holds the one set of numbers both use.
+- **Owner:** "I'd like just there to be some general, more ambient movement in the page."
+- **Ambient movement, a preview only:** `/preview/sidebar` passes `ambient` to the home page, and the page's soft colored glows (`components/HomeEffects.tsx`) drift slowly, each on its own 46 to 64 second loop, and breathe a little.
+  They move by translate and opacity only, hold still while off screen and under reduced motion, and `/` keeps them still.
+
+## N8's Notions: search, the newsletter in view, and a required topic (owner, 2026-12-13)
+
+- **Owner:** "N8's Notions should have searching. I feel like there's a lot of issues with that. N8's Notions itself as a blog seems like it's not really working. I don't really see the newsletter on the side, I have to go to the bottom to see the newsletter. And I'm not really seeing any call to actions to join the newsletter."
+- **Search, live:** `/blog` has a search box above the topic chips that filters the notes by title, excerpt, topics and tags as you type, every word must match, with a no-results state and a "Show all notes" button.
+  It runs in the browser: the card data is already in the page and there are a handful of notes, so a server query would only add a round trip per keystroke.
+  The query and topic stay in the address (`?q=`, `?topic=`); without JavaScript the full list shows.
+  A post's topic chips link to `/blog?topic=<topic>`.
+- **The newsletter in view, live:** from 1024px `/blog` has a sticky side column with the sign-up; a post keeps its subscribe rail from 1280px.
+  Narrower than that, `/blog` and each post show one line under the header (on a post, under the cover and summary) that takes the reader to the sign-up at the end and puts the cursor in its email field.
+  Every one of them hides while the newsletter switch is off, and all use the same Kit list and form.
+- **The home page's N8's Notions band, a preview only:** `/preview/sidebar` passes `notionsCta`, which ends the band with a one-line sign-up (email and Subscribe, for Everything).
+- **Owner:** "The topic should not be optional in sending a message."
+  The contact form's Topic is required: an empty or blank one shows an inline error on the field and stops the send, and the API rejects a message without one.
+- **Reading time:** a card's "min read" now counts words per block, the same way the post page does (a card said 11 min for a post whose page said 12).
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
@@ -1192,3 +1217,17 @@ Where these conflict with an older entry above, these win; the older entries are
   Here the ring box is 196px (the photo is 190px inside its 3px border) from 360px wide to below `md`; it was 128px.
   Below 360px the box is 176px (photo 170px) so the hero does not crowd a 320px screen.
   From `md` up nothing changed (144px, 160px from `lg`), and `PORTRAIT_SIZES` in `components/sections/HeroV2.tsx` matches so the served image stays sharp.
+
+## Featured pills, button labels and shimmer (owner, 2026-12-13)
+
+- **Tag pills carry marks for OpenPing and Solara too.**
+  His words: "just like how we have the icons for the pills inside the Chrome stuff, I think we should have the same thing for OpenPing and Solara."
+  `lib/tagIcons.ts` holds the lookup; a tag with no official mark on the site stays text-only (Kokoro: neither its Hugging Face page nor its repo ships a logo file).
+- **The yt-dlp pill shows the YouTube mark in YouTube red, and the Local AI tag is gone from VoiceDock.**
+  His words: "yt-dlp should be a YouTube icon" and "remove Local AI".
+- **OpenPing's main action says "Host your own" and goes to its install guide; Solara's says "Find your sun window".**
+  His words: "Check it out for OpenPing should just be like 'Host your own', and Solara should be like 'Find your sun window'."
+  The old "Deploy your own" link is that same guide, so it is no longer listed twice, and OpenPing's landing page is now its "Visit the landing page" link on its build page.
+- **No shimmer anywhere.**
+  His words: "the shimmer effect is a little bit too common, it's a little bit much."
+  The sweep on the three Featured primary buttons and on the release-kit ad's button is removed, and no call to action earns one.
