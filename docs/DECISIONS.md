@@ -976,6 +976,16 @@ Where these conflict with an older entry above, these win; the older entries are
   On a phone the chips are one row that scrolls sideways, so the part is no taller than the chips it replaced at 360, 390 and 412 wide.
   `/` keeps the plain chips.
 
+## The hero grid fades out on every side, and ambient movement as a preview (owner, 2026-12-13)
+
+- **Owner:** "the hero section has like a clear end on the left, but a kind of a fade out on the right. I kind of want like a gradient fade out that's clear on all sides."
+  "the animation lines are going far left than what I want the gradient to be."
+- **The fade, live:** the hero's grid fills the whole hero at any width (it was a fixed 2080px grid that ended in a hard edge on wider screens) and fades out through one soft ellipse that reaches its sides, top and foot, with no hard edge anywhere.
+  The racing lights run only well inside that ellipse, where the grid is clearly visible, so no light shows past the faded grid; `components/sections/HeroField.ts` holds the one set of numbers both use.
+- **Owner:** "I'd like just there to be some general, more ambient movement in the page."
+- **Ambient movement, a preview only:** `/preview/sidebar` passes `ambient` to the home page, and the page's soft colored glows (`components/HomeEffects.tsx`) drift slowly, each on its own 46 to 64 second loop, and breathe a little.
+  They move by translate and opacity only, hold still while off screen and under reduced motion, and `/` keeps them still.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
@@ -1200,3 +1210,17 @@ Where these conflict with an older entry above, these win; the older entries are
   Here the ring box is 196px (the photo is 190px inside its 3px border) from 360px wide to below `md`; it was 128px.
   Below 360px the box is 176px (photo 170px) so the hero does not crowd a 320px screen.
   From `md` up nothing changed (144px, 160px from `lg`), and `PORTRAIT_SIZES` in `components/sections/HeroV2.tsx` matches so the served image stays sharp.
+
+## Featured pills, button labels and shimmer (owner, 2026-12-13)
+
+- **Tag pills carry marks for OpenPing and Solara too.**
+  His words: "just like how we have the icons for the pills inside the Chrome stuff, I think we should have the same thing for OpenPing and Solara."
+  `lib/tagIcons.ts` holds the lookup; a tag with no official mark on the site stays text-only (Kokoro: neither its Hugging Face page nor its repo ships a logo file).
+- **The yt-dlp pill shows the YouTube mark in YouTube red, and the Local AI tag is gone from VoiceDock.**
+  His words: "yt-dlp should be a YouTube icon" and "remove Local AI".
+- **OpenPing's main action says "Host your own" and goes to its install guide; Solara's says "Find your sun window".**
+  His words: "Check it out for OpenPing should just be like 'Host your own', and Solara should be like 'Find your sun window'."
+  The old "Deploy your own" link is that same guide, so it is no longer listed twice, and OpenPing's landing page is now its "Visit the landing page" link on its build page.
+- **No shimmer anywhere.**
+  His words: "the shimmer effect is a little bit too common, it's a little bit much."
+  The sweep on the three Featured primary buttons and on the release-kit ad's button is removed, and no call to action earns one.

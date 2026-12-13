@@ -1,0 +1,45 @@
+/* The home page's ambient glows, drifting (the `ambient` preview, owner
+   2026-12-13: "some general, more ambient movement in the page"). Each glow
+   wanders slowly on its own loop and breathes a little: translate and
+   opacity only, so the compositor moves them without layout or repaint. A
+   glow off screen holds still (HomeEffects marks it), and under reduced
+   motion none move. */
+.drift {
+  animation:
+    drift var(--drift-time, 48s) ease-in-out var(--drift-delay, 0s) infinite alternate,
+    breathe calc(var(--drift-time, 48s) * 0.55) ease-in-out var(--drift-delay, 0s) infinite alternate;
+}
+
+.drift[data-offscreen] {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  0% {
+    translate: 0 0;
+  }
+  33% {
+    translate: calc(var(--drift-x, 6rem) * 0.6) calc(var(--drift-y, 4rem) * -0.5);
+  }
+  66% {
+    translate: calc(var(--drift-x, 6rem) * -0.4) var(--drift-y, 4rem);
+  }
+  100% {
+    translate: var(--drift-x, 6rem) calc(var(--drift-y, 4rem) * 0.3);
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift {
+    animation: none;
+  }
+}

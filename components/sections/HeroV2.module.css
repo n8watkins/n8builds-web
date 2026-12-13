@@ -2,15 +2,47 @@
    networking card's grid and racing lights, laid across the whole hero, and
    the one neon edge, on the portfolio link. Under reduced motion nothing moves. */
 
-/* The grid melts into the navbar at the top, into the next section at the
-   foot, and into the page at the far sides. */
+/* The grid fades out evenly on every side (owner, 2026-12-13: "a gradient
+   fade out that's clear on all sides"): one ellipse, fully shown in its
+   middle, easing out (smoothstep stops) to nothing at its edge, which reaches
+   the hero's sides, top and foot. Its numbers are HERO_FIELD in
+   HeroField.ts, set on the element as --field-*; the lights' canvas inside
+   is masked by it too and only runs well inside it. */
 .grid {
   position: absolute;
   inset: 0;
-  mask-image:
-    linear-gradient(to bottom, transparent 0, #000 14%, #000 66%, transparent 100%),
-    linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
-  mask-composite: intersect;
+  /* Half the hero's width, but at least --field-rx-min: on a phone (a hero
+     under 500px) the min. Chrome rejects max() of a % and a px in a gradient's
+     size, hence the media query. */
+  --field-rx-used: var(--field-rx);
+  mask-image: radial-gradient(
+    ellipse var(--field-rx-used) var(--field-ry) at var(--field-cx) var(--field-cy),
+    #000 var(--field-solid),
+    rgb(0 0 0 / 0.84) calc(var(--field-solid) + (100% - var(--field-solid)) * 0.25),
+    rgb(0 0 0 / 0.5) calc(var(--field-solid) + (100% - var(--field-solid)) * 0.5),
+    rgb(0 0 0 / 0.16) calc(var(--field-solid) + (100% - var(--field-solid)) * 0.75),
+    transparent 100%
+  );
+}
+
+@media (max-width: 499.98px) {
+  .grid {
+    --field-rx-used: var(--field-rx-min);
+  }
+}
+
+/* The card's grid lines, endless at any width (an SVG of fixed width ended in
+   a hard edge on screens wider than it). A line runs through the middle of
+   the hero, where CardLights puts its columns: the tile starts at 50%. */
+.lines {
+  position: absolute;
+  inset: 0;
+  --line: rgb(148 163 184 / 0.085);
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: calc(50% + var(--cell) / 2) 0;
 }
 
 /* One wide, still pool of light behind the name: the card's cyan, low and soft. */

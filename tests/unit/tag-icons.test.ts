@@ -7,7 +7,7 @@ import { builds } from '@/data/builds'
 
 /** Every tag mapped to a stack mark must point at a file that exists (lib/tagIcons.ts). */
 describe('tag pill icons', () => {
-  it.each(Object.entries(TAG_ICONS).filter(([, v]) => v !== 'chrome'))('%s has its mark file', (_, icon) => {
+  it.each(Object.entries(TAG_ICONS).filter(([, v]) => 'stack' in v))('%s has its mark file', (_, icon) => {
     const name = (icon as { stack: string }).stack
     expect(existsSync(join(__dirname, '../../public', stackIconSrc(name)))).toBe(true)
   })

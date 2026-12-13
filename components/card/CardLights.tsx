@@ -76,14 +76,22 @@ function glowSprite(radius: number, dpr: number) {
 export default function CardLights({
   dim = 1,
   most = 7,
+  field,
 }: {
   /** Scales every light's brightness (1 = the card's). */
   dim?: number
   /** The most lights at once (7 = the card's). */
   most?: number
+  /**
+   * Keeps every light inside an ellipse, in fractions of the canvas: centered
+   * at (cx, cy) with radii rx (at least rxMin px) and ry, scaled by `lights` (the hero's faded
+   * grid, components/sections/HeroField.ts). Without it they use the whole canvas.
+   */
+  field?: { cx: number; cy: number; rx: number; rxMin: number; ry: number; lights: number }
 } = {}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduceMotion = usePrefersReducedMotion()
+  const { cx = 0.5, cy = 0.5, rx = 0, rxMin = 0, ry = 0, lights: reach = 0 } = field ?? {}
 
   useEffect(() => {
     const canvas = ref.current
@@ -104,13 +112,18 @@ export default function CardLights({
     const lights: Light[] = []
 
     const inBlock = (x: number, y: number) => blocks.some((b) => x > b.left - 3 && x < b.right + 3 && y > b.top - 3 && y < b.bottom + 3)
+    /** True inside the field's ellipse, or anywhere when there is no field. */
+    const inField = (x: number, y: number) =>
+      !rx || ((x - cx * width) / Math.max(rx * width, rxMin)) ** 2 + ((y - cy * height) / (ry * height)) ** 2 <= reach * reach
     const px = (col: number, row: number): [number, number] => [left + col * CELL, row * CELL + 0.5]
-    /** True if the grid line from this corner one cell along `dir` is on the canvas and under nothing. */
+    /** True if the grid line from this corner one cell along `dir` is on the canvas, in the field and under nothing. */
     const open = (col: number, row: number, [dx, dy]: Dir) => {
       const [x, y] = px(col, row)
       const midX = x + dx * CELL * 0.5
       const midY = y + dy * CELL * 0.5
       if (midX < 0 || midX > width || midY < 0 || midY > height) return false
+      // The ellipse is convex: a line with both ends in it lies wholly in it.
+      if (!inField(x, y) || !inField(x + dx * CELL, y + dy * CELL)) return false
       for (const f of [0.08, 0.5, 0.92]) if (inBlock(x + dx * CELL * f, y + dy * CELL * f)) return false
       return true
     }
@@ -140,11 +153,11 @@ export default function CardLights({
       const rows = Math.ceil(height / CELL)
       for (let col = 0; col <= COLS; col++) for (let row = 0; row <= rows; row++) for (const dir of [DIRS[0], DIRS[2]]) if (open(col, row, dir)) free++
       max = free < 6 ? 0 : Math.min(most, Math.max(2, Math.round(free / 24)))
-      // A light the layout just covered fades out where it is.
+      // A light the layout just covered, or that a resize left outside the field, fades out where it is.
       const now = performance.now()
       for (const light of lights) {
         const [x, y] = head(light)
-        if (!light.dying && inBlock(x, y)) light.dying = now
+        if (!light.dying && (inBlock(x, y) || !inField(x, y))) light.dying = now
       }
     }
 
@@ -301,7 +314,7 @@ export default function CardLights({
       window.removeEventListener('resize', measure)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [reduceMotion, dim, most])
+  }, [reduceMotion, dim, most, cx, cy, rx, rxMin, ry, reach])
 
   return <canvas ref={ref} data-card-lights="" className="absolute inset-0 size-full" />
 }

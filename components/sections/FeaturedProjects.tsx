@@ -150,7 +150,7 @@ export const PrimaryButton = ({ project, action, captionId }: { project: Feature
       href={action.href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       {...(captionId ? { 'aria-describedby': captionId } : {})}
-      className={`${buttonBase} ${tightButton} btn-shimmer border border-transparent ${accents[project.accent].primary}`}
+      className={`${buttonBase} ${tightButton} border border-transparent ${accents[project.accent].primary}`}
     >
       {action.download ? <FiDownload className="h-4 w-4 shrink-0" aria-hidden="true" /> : null}
       <ActionLabel label={action.label} />
