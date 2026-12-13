@@ -16,7 +16,6 @@ import FeaturedSlim from '@/components/sections/FeaturedSlim'
 import UpcomingSlim from '@/components/sections/UpcomingSlim'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
-import ShimmerWhenSeen from '@/components/ShimmerWhenSeen'
 import HomeStack from '@/components/sections/HomeStack'
 import HomePeople from '@/components/sections/HomePeople'
 import HomeSidebar from '@/components/sections/HomeSidebar'
@@ -134,7 +133,6 @@ export default async function HomePage({
         <div id="lab" className="relative z-10 scroll-mt-[-11px]">
           {/* No line into the Lab (round 5 of 2026-11-08): the build log's wash fades out
                above and the glow behind "The Lab" fades in, so one flows into the other. */}
-          <ShimmerWhenSeen />
           {/* The intro: a faint cyan glow behind the heading, drawn by its own layer that
                fades to nothing well inside its edges and reaches past the intro both
                ways, so there is no band and no seam above or below it (2026-11-08: a
