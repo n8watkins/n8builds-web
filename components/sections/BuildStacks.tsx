@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { hoverLift } from '@/components/ui/hoverLift'
 import Reveal from '@/components/ui/Reveal'
 import { buildStacks, hosts, layers, stackToolIcons, type BuildStack } from '@/data/buildStacks'
 
@@ -30,7 +31,9 @@ const Chips = ({ label, tools }: { label: string; tools: string[] }) => (
     {tools.map((tool) => (
       <li
         key={tool}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-sm font-semibold text-slate-100"
+        tabIndex={0}
+        data-lift-tile
+        className={`${hoverLift} rounded-lg inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-sm font-semibold text-slate-100`}
       >
         {stackToolIcons[tool] && (
           <span

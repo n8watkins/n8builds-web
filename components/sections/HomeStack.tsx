@@ -5,11 +5,13 @@ import { LuBackpack, LuServer, LuSparkles, LuSquareTerminal } from 'react-icons/
 import SectionMark from '@/components/ui/SectionMark'
 import AITechStack from '@/components/features/AITechStack'
 import { buildStacks, stackRoles, stackToolIcons, type BuildStack } from '@/data/buildStacks'
+import { ai_agents, ai_tools } from '@/data/stack'
 import { devSetup, devSetupVideo, harnesses, loadout, toolsIUse } from '@/data/loadout'
 import { SiYoutube } from 'react-icons/si'
 import HomeToolsIBuilt from '@/components/sections/HomeToolsIBuilt'
 import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/LoadoutPartHeading'
 import DevSetupShare from '@/components/sections/DevSetupShare'
+import { hoverLiftGroup, hoverLiftIcon } from '@/components/ui/hoverLift'
 import DevSetupPicker, { type SetupPick } from '@/components/sections/DevSetupPicker'
 
 
@@ -98,6 +100,19 @@ function gearPick(id: string, group: 'rig' | 'desk', name: string, label: string
 
 const harness = (name: string) => sentence(harnesses.find((h) => h.name === name)!.whatFor)
 
+/** Every piece of hardware in the setup: The rig and The desk (data/loadout.tsx). */
+const allHardware = loadout.map((g) => ({
+  label: g.title,
+  items: g.items.map((i) => ({ name: i.name })),
+}))
+
+/** Every agent and AI tool: the AI kit's agents, models and tools (data/stack.tsx), and the agent tooling in My dev setup. */
+const allAgents = [
+  { label: 'Agents and models', items: ai_agents.map((a) => ({ name: a.name })) },
+  { label: 'AI tools', items: ai_tools.map((a) => ({ name: a.name })) },
+  { label: 'Agent tooling', items: groupOf('no-mistakes').items.map((i) => ({ name: i.name, note: i.note })) },
+]
+
 const SETUP_PICKS: SetupPick[] = [
   // The PC's chip wears My dev setup's AMD mark, drawn for these chips.
   gearPick('pc', 'rig', 'AMD Ryzen 7 9700X', 'Ryzen 7 9700X', setupItems.find((i) => i.name === 'AMD Ryzen 7 9700X')?.icon),
@@ -112,9 +127,9 @@ const SETUP_PICKS: SetupPick[] = [
   }),
   setupPick('neovim', 'Neovim', 'Neovim'),
   setupPick('vscode', 'VS Code', 'VS Code'),
-  setupPick('claude-code', 'Claude Code', 'Claude Code', { what: harness('Claude Code'), link: { href: '/loadout#workflow', label: 'How I work with AI' } }),
+  { ...setupPick('claude-code', 'Claude Code', 'Claude Code', { what: harness('Claude Code'), link: { href: '/loadout#workflow', label: 'How I work with AI' } }), lists: allAgents },
   setupPick('codex', 'Codex', 'Codex', { what: harness('Codex'), link: { href: '/loadout#workflow', label: 'How I work with AI' } }),
-  gearPick('monitor', 'desk', 'Acer XV272U', 'Monitor'),
+  { ...gearPick('monitor', 'desk', 'Acer XV272U', 'Monitor'), lists: allHardware },
   gearPick('keyboard', 'desk', 'Leopold', 'Keyboard'),
   gearPick('mouse', 'desk', 'Razer Cobra', 'Mouse'),
   gearPick('mic', 'desk', 'Fifine', 'Mic'),
@@ -134,10 +149,11 @@ const ACCENT: Record<BuildStack['accent'], string> = {
 /** One piece of a stack: its mark, its name and what it does there. */
 function StackPiece({ name, role, icon }: { name: string; role?: string; icon?: ReactNode }) {
   return (
-    <li className="flex min-w-0 items-center gap-2 text-sm sm:gap-2.5" data-default-tool>
+    <li tabIndex={0} className={`flex min-w-0 items-center gap-2 text-sm sm:gap-2.5 ${hoverLiftGroup}`} data-default-tool>
       <span
         aria-hidden="true"
-        className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0a1428] sm:size-8 [&_img]:size-4 [&_svg]:size-4"
+        data-lift-tile
+        className={`${hoverLiftIcon} flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0a1428] sm:size-8 [&_img]:size-4 [&_svg]:size-4`}
       >
         {icon}
       </span>

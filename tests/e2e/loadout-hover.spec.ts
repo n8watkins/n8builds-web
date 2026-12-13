@@ -1,0 +1,134 @@
+import { test, expect, type Page } from '@playwright/test'
+import { ai_agents, ai_tools } from '../../data/stack'
+import { loadout } from '../../data/loadout'
+
+/**
+ * Hover and keyboard focus on the Loadout's tech stack items and the dev setup
+ * picker (owner, 2026-12-13: "there should be some hover effects for hovering
+ * over my tech stack"; "if I click on monitor, I want to see everything
+ * listed. If I click Claude Code, I'd want to see all of the agents that I
+ * use"). The effect lifts the tile and fades a glow in: transform and opacity
+ * only, so nothing around it moves. The setup lists are on /preview/sidebar.
+ */
+
+const glow = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => {
+    const s = getComputedStyle(el, '::after')
+    return { opacity: Number(s.opacity), translate: getComputedStyle(el).translate }
+  })
+
+async function layoutOf(page: Page, selector: string) {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel)!
+    const section = el.closest('section')!
+    const r = el.getBoundingClientRect()
+    return { sectionHeight: section.getBoundingClientRect().height, width: r.width, height: r.height, scrollWidth: document.documentElement.scrollWidth }
+  }, selector)
+}
+
+test.describe('hover and focus on the tech stack tiles', () => {
+  test('home: hovering a stack item lifts its tile and glows, with no layout shift', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'touch screens have no hover')
+    await page.goto('/')
+    const item = page.locator('#default-stack [data-default-tool]').first()
+    await item.scrollIntoViewIfNeeded()
+    const tile = item.locator('[data-lift-tile]')
+    const before = await layoutOf(page, '#default-stack [data-default-tool]')
+    await item.hover()
+    await expect.poll(async () => (await glow(page, '#default-stack [data-lift-tile]')).opacity).toBeGreaterThan(0.5)
+    await expect(tile).toHaveCSS('translate', /^0px -[\d.]+px$/)
+    const after = await layoutOf(page, '#default-stack [data-default-tool]')
+    expect(after).toEqual(before)
+  })
+
+  test('home: keyboard focus shows the same effect', async ({ page }) => {
+    await page.goto('/')
+    const item = page.locator('#default-stack [data-default-tool]').first()
+    await item.scrollIntoViewIfNeeded()
+    const before = await layoutOf(page, '#default-stack [data-default-tool]')
+    await item.focus()
+    await expect(item).toBeFocused()
+    await expect.poll(async () => (await glow(page, '#default-stack [data-lift-tile]')).opacity).toBeGreaterThan(0.5)
+    expect(await layoutOf(page, '#default-stack [data-default-tool]')).toEqual(before)
+  })
+
+  test('/loadout: hovering a stack chip lifts and glows, with no layout shift', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'touch screens have no hover')
+    await page.goto('/loadout')
+    const chip = page.locator('[data-lift-tile]').first()
+    await chip.scrollIntoViewIfNeeded()
+    const before = await layoutOf(page, '[data-lift-tile]')
+    await chip.hover()
+    await expect.poll(async () => (await glow(page, '[data-lift-tile]')).opacity).toBeGreaterThan(0.5)
+    expect(await layoutOf(page, '[data-lift-tile]')).toEqual(before)
+  })
+
+  test.describe('reduced motion', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } })
+    test('the tile does not move, and the content stays', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'touch screens have no hover')
+      await page.goto('/')
+      const item = page.locator('#default-stack [data-default-tool]').first()
+      await item.scrollIntoViewIfNeeded()
+      await item.hover()
+      await expect(item.locator('[data-lift-tile]')).toHaveCSS('translate', /^(none|0px)( 0px)?$/)
+      await expect(item).toContainText(/\w/)
+    })
+  })
+})
+
+test.describe('the dev setup picker lists everything behind a pick', () => {
+  const setup = (page: Page) => page.locator('#my-setup')
+  const tab = (page: Page, name: string) => setup(page).getByRole('tab', { name, exact: true })
+
+  async function open(page: Page) {
+    await page.goto('/preview/sidebar')
+    await setup(page).scrollIntoViewIfNeeded()
+    await expect(setup(page).getByRole('tab', { selected: true })).toHaveAttribute('tabindex', '0')
+  }
+
+  test('Monitor lists every piece of hardware in the setup', async ({ page }) => {
+    await open(page)
+    await tab(page, 'Monitor').click()
+    const lists = setup(page).locator('[data-setup-lists]')
+    await expect(lists).toBeVisible()
+    const expected = loadout.flatMap((g) => g.items.map((i) => i.name))
+    expect(expected.length).toBeGreaterThanOrEqual(9)
+    await expect(lists.locator('[data-setup-item]')).toHaveText(expected)
+  })
+
+  test('Claude Code lists every agent and AI tool', async ({ page }) => {
+    await open(page)
+    await tab(page, 'Claude Code').click()
+    const lists = setup(page).locator('[data-setup-lists]')
+    await expect(lists).toBeVisible()
+    const shown = await lists.locator('[data-setup-item]').allTextContents()
+    for (const name of [...ai_agents, ...ai_tools].map((i) => i.name)) {
+      expect(shown.some((t) => t.startsWith(name)), `${name} is listed`).toBe(true)
+    }
+    // The agent tooling from My dev setup too.
+    for (const name of ['no-mistakes', 'gh-axi', 'chrome-devtools-axi']) {
+      expect(shown.some((t) => t.startsWith(name)), `${name} is listed`).toBe(true)
+    }
+  })
+
+  test('a pick with no longer list shows none, and picking never moves the page sideways', async ({ page }) => {
+    await open(page)
+    await tab(page, 'Monitor').click()
+    await tab(page, 'tmux').click()
+    await expect(setup(page).locator('[data-setup-lists]')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth))
+  })
+
+  test('hovering and focusing a setup chip lifts it and glows, with no layout shift', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'touch screens have no hover')
+    await open(page)
+    const chip = tab(page, 'tmux')
+    const before = await chip.boundingBox()
+    await chip.hover()
+    await expect.poll(async () => Number(await chip.evaluate((el) => getComputedStyle(el, '::after').opacity))).toBeGreaterThan(0.5)
+    await expect(chip).toHaveCSS('translate', /^0px -[\d.]+px$/)
+    // The box in the layout (its offset, not its lifted paint) is unchanged.
+    expect(await chip.evaluate((el) => (el as HTMLElement).offsetHeight)).toBe(Math.round(before!.height))
+  })
+})

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { FiArrowUpRight } from 'react-icons/fi'
+import { hoverLift } from '@/components/ui/hoverLift'
 
 /** One piece of the setup a visitor can pick, built on the server from data/loadout.tsx (HomeStack.tsx). */
 export type SetupPick = {
@@ -19,6 +20,8 @@ export type SetupPick = {
   /** What it sits with, where the data has no line on what it is for. */
   with?: { label: string; items: string[] }
   link: { href: string; label: string }
+  /** The complete list behind the pick (every piece of hardware, every agent and AI tool), from the data files. */
+  lists?: { label: string; items: { name: string; note?: string }[] }[]
 }
 
 /**
@@ -83,7 +86,7 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
                 tabIndex={on ? 0 : -1}
                 onClick={() => pick(i)}
                 data-setup-pick={p.id}
-                className={`inline-flex min-h-8 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-semibold whitespace-nowrap transition-[border-color,background-color,color,box-shadow] duration-200 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                className={`inline-flex min-h-8 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-semibold whitespace-nowrap transition-[translate,border-color,background-color,color] duration-200 [-webkit-tap-highlight-color:transparent] ${hoverLift} ${
                   on
                     ? 'border-cyan-300/55 bg-cyan-400/[0.09] text-white shadow-[0_0_18px_-6px_rgba(34,211,238,0.55)]'
                     : 'border-white/10 bg-white/[0.03] text-slate-200 hover:border-white/25 hover:bg-white/[0.06] hover:text-white'
@@ -141,6 +144,37 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
           )
         })}
       </div>
+
+      {/* The complete list behind the pick (a monitor: every piece of hardware; Claude Code: every agent and AI tool).
+          Outside the panels' shared cell, so the cell stays as tall as it was; it opens under the panel for the
+          picked piece only. */}
+      {picks[active].lists && (
+        <section
+          aria-label={`Everything behind ${picks[active].label}`}
+          data-setup-lists={picks[active].id}
+          className="-mx-2 mt-2 rounded-xl border border-white/8 bg-[#081224]/70 px-3 py-2.5 sm:mx-0 sm:px-4 sm:py-3"
+        >
+          {picks[active].lists!.map((list) => (
+            <div key={list.label} className="mt-2.5" data-setup-list={list.label}>
+              <p className="mb-1 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-cyan-300 uppercase">
+                {list.label} <span className="text-[#9cadc5]">({list.items.length})</span>
+              </p>
+              <ul className="flex flex-wrap gap-1.5" aria-label={list.label}>
+                {list.items.map((item) => (
+                  <li
+                    key={item.name}
+                    data-setup-item
+                    className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[0.8125rem] font-semibold text-slate-100"
+                  >
+                    {item.name}
+                    {item.note && <span className="font-normal text-[#9cadc5]"> · {item.note}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   )
 }

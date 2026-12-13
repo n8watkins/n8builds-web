@@ -1178,3 +1178,16 @@ Where these conflict with an older entry above, these win; the older entries are
   Here the ring box is 196px (the photo is 190px inside its 3px border) from 360px wide to below `md`; it was 128px.
   Below 360px the box is 176px (photo 170px) so the hero does not crowd a 320px screen.
   From `md` up nothing changed (144px, 160px from `lg`), and `PORTRAIT_SIZES` in `components/sections/HeroV2.tsx` matches so the served image stays sharp.
+
+## Loadout hover and the dev setup lists (owner, 2026-12-13)
+
+- **The tech stack items lift and glow on hover and keyboard focus** (owner, 2026-12-13: "there should be some hover effects for hovering over my tech stack").
+  This is live on the home Loadout's stacks and on `/loadout`'s stack chips.
+  The effect is a 2px lift and a glow in the stack's accent color, using transform and opacity only, so nothing moves around it.
+  It is off under reduced motion and does nothing on touch-only screens.
+  The shared classes are in `components/ui/hoverLift.ts`.
+- **The dev setup picker stays, and each pick can list everything behind it** (owner, 2026-12-13: "if I click on monitor, I want to see everything listed. If I click Claude Code, I'd want to see all of the agents that I use").
+  Monitor lists every piece of hardware (The rig and The desk), and Claude Code lists every agent, model and AI tool in the AI kit plus the agent tooling in My dev setup.
+  The lists come from `data/loadout.tsx` and `data/stack.tsx`, never typed by hand.
+  The chips have the same hover effect, so they also work as a plain hover grid.
+  The picker is still preview only (`/preview/sidebar`).
