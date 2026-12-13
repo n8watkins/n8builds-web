@@ -493,7 +493,7 @@ test('the rows and the extensions share one Star | GitHub control, its star show
         .join(' ')
     return Promise.all([looks(star), looks(github)])
   }
-  // Scribe's row, on /loadout: the count comes from GitHub (the test fixture gives Scribe 1,234 stars and Piper none).
+  // Scribe's row, on /loadout: the count comes from GitHub (the test fixture gives Scribe 1,234 stars).
   const scribe = (await rowOf(page, 'Scribe')).getByRole('group', { name: 'Scribe on GitHub' })
   const rowClasses = await expectControl(scribe)
   await expect(scribe.getByRole('link').first()).toHaveText(/1\.2k/)
@@ -503,7 +503,8 @@ test('the rows and the extensions share one Star | GitHub control, its star show
   await piper.scrollIntoViewIfNeeded()
   // The same control in both places.
   expect(await expectControl(piper)).toEqual(rowClasses)
-  await expect(piper.getByRole('link').first()).not.toHaveText(/\d/)
+  // The fixture gives VoiceDock 48 stars (so the tab stars show a count too).
+  await expect(piper.getByRole('link').first()).toHaveText(/48/)
 })
 
 /**
