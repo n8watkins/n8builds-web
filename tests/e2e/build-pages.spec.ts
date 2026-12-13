@@ -216,8 +216,9 @@ test("Pulse's page is tight: marked features with real screenshots, a two-line w
   await expect(items).toHaveCount(8)
   await expect(items.first()).toContainText('Tray only')
   for (const item of await items.all()) await expect(item.locator('svg').first()).toBeAttached()
-  // Its CI's pictures (owner, 2026-12-10: "screenshots and images"): one beside the header, and one per feature that has one.
-  await expect(page.locator('[data-build-picture] img')).toHaveAttribute('src', /panel-compact-dark/)
+  // Its CI's pictures (owner, 2026-12-10: "screenshots and images"): one per feature that has one.
+  // Beside the header is the live demo (tests/e2e/pulse-demo.spec.ts).
+  await expect(page.locator('[data-build-picture] [data-build-demo="pulse"]')).toBeVisible()
   await features.getByRole('button', { name: /^WSL card/ }).hover()
   await expect(features.locator('img[alt^="Pulse\'s WSL card"]')).toBeVisible()
   const why = page.getByRole('region', { name: 'Why I built it' })

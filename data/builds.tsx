@@ -120,6 +120,14 @@ export interface Build {
    * product, in a new tab, on a page that needs no sign-up. Never embedded.
    */
   tryLive?: string
+  /**
+   * A live demo of the app on sample data, beside the page's header in place
+   * of a still (owner, 2026-12-10: "a demo version ... that obviously doesn't
+   * work but has dummy data"). `id` names it in
+   * components/builds/demos/registry.ts; `width` and `height` are its real
+   * size; `still` is a picture of it at that size, shown until it is ready.
+   */
+  demo?: { id: string; width: number; height: number; still: { src: string; alt: string } }
   /** People and projects the build stands on, credited with links on its page. */
   credits?: { name: string; href: string; note: string }[]
   /** Attribution badges its license asks for, shown as a "Built with" row (components/builds/BuiltWith.tsx). */
@@ -410,6 +418,16 @@ export const builds: Build[] = [
       },
     ],
     builtWith: ['slint'],
+    // The panel itself, clickable on sample data, beside the header (owner, 2026-12-10).
+    demo: {
+      id: 'pulse',
+      width: 380,
+      height: 620,
+      still: {
+        src: '/builds/pulse/panel-expanded-light.webp',
+        alt: "Pulse's expanded panel, light: processor and memory tiles with sparklines, the top apps with their icons, and graphics, drive and network tiles (sample data)",
+      },
+    },
     tryIt: { label: 'Download for Windows', href: '/download/pulse', download: 'pulse' },
     github: 'https://github.com/n8watkins/pulse',
     repo: 'n8watkins/pulse',
