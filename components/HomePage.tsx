@@ -14,6 +14,8 @@ import FeaturedProjects from '@/components/sections/FeaturedProjects'
 import UseAsTemplate from '@/components/sections/UseAsTemplate'
 import N8gamesAd from '@/components/sections/N8gamesAd'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
+import FeaturedSlim from '@/components/sections/FeaturedSlim'
+import UpcomingSlim from '@/components/sections/UpcomingSlim'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
 import LabSectionNav from '@/components/sections/LabSectionNav'
@@ -85,7 +87,7 @@ function Band({
  * contact form, and HomeEffects (analytics and the ambient glows). A phone
  * downloads and hydrates those, not every section's code.
  */
-export default async function HomePage({ posts, sidebar = false }: { posts: Post[]; /** The preview at /preview/sidebar: the whole-page sidebar in place of the Lab's and the Loadout's own rails, and the redesigned hero (HeroV2). */ sidebar?: boolean }) {
+export default async function HomePage({ posts, sidebar = false, labSlim = false }: { posts: Post[]; /** The preview at /preview/sidebar: the whole-page sidebar in place of the Lab's and the Loadout's own rails, and the redesigned hero (HeroV2). */ sidebar?: boolean; /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */ labSlim?: boolean }) {
   return (
     <>
       <Navbar />
@@ -167,7 +169,7 @@ export default async function HomePage({ posts, sidebar = false }: { posts: Post
           </div>
 
           <SectionErrorBoundary sectionName="Featured Projects">
-            <FeaturedProjects />
+            {labSlim ? <FeaturedSlim /> : <FeaturedProjects />}
           </SectionErrorBoundary>
 
           {/* Right after the featured builds: building your own? Use mine as a template. */}
@@ -185,7 +187,7 @@ export default async function HomePage({ posts, sidebar = false }: { posts: Post
                waitlist (owner, 2026-11-01). The full detail lives on /upcoming. */}
           <SectionErrorBoundary sectionName="Upcoming">
             <Reveal>
-              <UpcomingStrip />
+              {labSlim ? <UpcomingSlim /> : <UpcomingStrip />}
             </Reveal>
           </SectionErrorBoundary>
         </div>

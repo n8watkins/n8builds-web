@@ -173,7 +173,8 @@
         "tests/e2e/lab.spec.ts",
         "tests/e2e/lab-section-nav.spec.ts",
         "tests/e2e/template.spec.ts",
-        "tests/e2e/extensions.spec.ts"
+        "tests/e2e/extensions.spec.ts",
+        "tests/e2e/lab-slim.spec.ts"
       ],
       "sources": [
         "components/sections/FeaturedProjects.tsx",
@@ -184,6 +185,8 @@
         "components/sections/ExtensionsCarousel.tsx",
         "components/sections/UseAsTemplate.tsx",
         "components/sections/ScribeActions.tsx",
+        "components/sections/FeaturedSlim.tsx",
+        "components/sections/UpcomingSlim.tsx",
         "app/portfolio/**",
         "public/projects/**",
         "public/bridge/**"
