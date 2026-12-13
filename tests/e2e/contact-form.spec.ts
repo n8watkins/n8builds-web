@@ -236,7 +236,7 @@ test('Send shows a focus indicator when reached by keyboard', { tag: '@cross-bro
   expect(await send.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none')
 })
 
-test('the form is name, email and message, with no topic to choose (2026-12-12)', { tag: '@cross-browser' }, async ({ page }) => {
+test('the form is name, email, a typed optional topic and message, with nothing to click (2026-12-12)', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
   const form = page.locator('#contact form')
@@ -245,10 +245,32 @@ test('the form is name, email and message, with no topic to choose (2026-12-12)'
   await expect(form.getByLabel('Name')).toBeVisible()
   await expect(form.getByLabel('Email')).toBeVisible()
   await expect(form.getByLabel('Message')).toBeVisible()
-  // Tab goes straight from Email to Message.
+  // Topic is a plain text field, optional and capped at 120 characters.
+  const topic = form.getByLabel('Topic')
+  await expect(topic).toBeVisible()
+  await expect(topic).toHaveAttribute('maxlength', '120')
+  await expect(topic).toHaveAttribute('placeholder', /project/)
+  // Tab goes Email, Topic, Message.
   await form.getByLabel('Email').focus()
   await page.keyboard.press('Tab')
+  await expect(topic).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(form.getByLabel('Message')).toBeFocused()
+})
+
+test('a typed topic is sent with the message, and an empty one is not required', async ({ page }) => {
+  await openContactForm(page)
+  await fillForm(page)
+  await page.locator('#contact form').getByLabel('Topic').fill('A new website')
+  await waitForTurnstileToken(page)
+  let sent: Record<string, unknown> = {}
+  await page.route('/api/contact', (route) => {
+    sent = route.request().postDataJSON()
+    return route.fallback()
+  })
+  await page.getByRole('button', { name: /Send Message/ }).click()
+  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+  expect(sent.topic).toBe('A new website')
 })
 
 test('an older cached page that still sends a subject is not rejected', async ({ page }) => {
