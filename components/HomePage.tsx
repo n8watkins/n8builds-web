@@ -2,6 +2,7 @@ import React from 'react'
 import { FiCheck } from 'react-icons/fi'
 import BubblingFlask from '@/components/ui/BubblingFlask'
 import Hero from '@/components/sections/Hero'
+import HeroV2 from '@/components/sections/HeroV2'
 import Navbar from '@/components/layout/Navbar'
 import SectionErrorBoundary from '@/components/SectionErrorBoundary'
 import Reveal from '@/components/ui/Reveal'
@@ -84,7 +85,7 @@ function Band({
  * contact form, and HomeEffects (analytics and the ambient glows). A phone
  * downloads and hydrates those, not every section's code.
  */
-export default async function HomePage({ posts, sidebar = false }: { posts: Post[]; /** The whole-page sidebar in place of the Lab's and the Loadout's own rails (the preview at /preview/sidebar). */ sidebar?: boolean }) {
+export default async function HomePage({ posts, sidebar = false }: { posts: Post[]; /** The preview at /preview/sidebar: the whole-page sidebar in place of the Lab's and the Loadout's own rails, and the redesigned hero (HeroV2). */ sidebar?: boolean }) {
   return (
     <>
       <Navbar />
@@ -97,7 +98,8 @@ export default async function HomePage({ posts, sidebar = false }: { posts: Post
         {sidebar ? <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} /> : null}
 
         <SectionErrorBoundary sectionName="Hero Section">
-          <Hero />
+          {/* The preview tries a redesigned hero (2026-12-12); the live page keeps its own. */}
+          {sidebar ? <HeroV2 /> : <Hero />}
         </SectionErrorBoundary>
 
         {/* What I'm working on: flows straight out of the hero. */}
