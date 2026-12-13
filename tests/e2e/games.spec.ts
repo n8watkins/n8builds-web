@@ -57,10 +57,7 @@ test('n8games card leads to its build page and shows the real room, not the ad\'
   await expect(card.getByRole('link', { name: 'Learn more about n8games' })).toHaveAttribute('href', N8GAMES_PAGE)
 })
 
-for (const [path, id] of [
-  ['/games', 'n8games-feature'],
-  ['/', 'n8games-ad'],
-] as const) {
+for (const [path, id] of [['/games', 'n8games-feature']] as const) {
   test(`the n8games ad on ${path}: the render, Play to the games site and Learn more to the build page`, async ({ page }) => {
     await page.goto(path)
     const ad = page.locator(`section#${id}`)
@@ -98,8 +95,8 @@ test('the footer links /games', async ({ page }) => {
   await expect(link).toHaveAttribute('href', '/games')
 })
 
-test('the games band on the preview (GamesBandV2): the real room in its frame, one link to n8games, and a chip per playable game', async ({ page }) => {
-  await page.goto('/preview/sidebar')
+test('the games band on the home page (GamesBandV2): the real room in its frame, one link to n8games, and a chip per playable game', async ({ page }) => {
+  await page.goto('/')
   const band = page.locator('section#n8games-band')
   await band.scrollIntoViewIfNeeded()
   await expect(band.getByRole('heading', { level: 2 })).toHaveText("Come play what I've been building.")
@@ -136,8 +133,7 @@ test('the games band on the preview (GamesBandV2): the real room in its frame, o
     const img = chip.locator('img')
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
   }
-  // The live homepage keeps the current ad.
-  await page.goto('/')
-  await expect(page.locator('section#n8games-band')).toHaveCount(0)
-  await expect(page.locator('section#n8games-ad')).toHaveCount(1)
+  // The old ad is gone from the home page, and the sidebar's anchor lands on the band.
+  await expect(page.locator('section#n8games-ad')).toHaveCount(0)
+  await expect(page.locator('#games section#n8games-band')).toHaveCount(1)
 })

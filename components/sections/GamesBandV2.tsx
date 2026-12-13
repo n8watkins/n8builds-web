@@ -10,9 +10,9 @@ import GamesBandRoomClip from './GamesBandRoomClip'
 /**
  * The homepage's games band, redesigned: a party room ad (owner, 2026-12-13:
  * "i want a party room ad that takes us to n8games to see the games, i just
- * like the idea of having some video of the real room in our ad"). A preview:
- * only /preview/sidebar renders it (HomePage's `gamesV2`); `/` keeps N8gamesAd
- * until the owner picks.
+ * like the idea of having some video of the real room in our ad"). Live on `/`
+ * for everyone since 2026-12-13 ("yes move the party room ad to the real home
+ * page"); /games keeps its own feature card (N8gamesAd).
  *
  * The real room is the centerpiece: the n8games page's hero clip, set into the
  * band like a window you look through into the room. Beside it, what it is and
