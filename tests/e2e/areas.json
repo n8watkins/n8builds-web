@@ -73,7 +73,6 @@
     "components/ui/**",
     "components/MotionProvider.tsx",
     "components/SectionErrorBoundary.tsx",
-    "components/ShimmerWhenSeen.tsx",
     "tests/e2e/*.ts"
   ],
   "always": ["site"],
