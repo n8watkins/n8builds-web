@@ -1,85 +1,102 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { MdRadioButtonChecked } from 'react-icons/md'
 import {
   LuBackpack,
-  LuBookOpen,
-  LuChefHat,
-  LuFlaskConical,
   LuGamepad2,
-  LuHammer,
   LuLayoutTemplate,
   LuList,
   LuMail,
-  LuPuzzle,
-  LuScrollText,
+  LuNotebookPen,
   LuServer,
   LuSparkles,
   LuSquareTerminal,
-  LuStar,
   LuUsers,
   LuX,
-  LuZap,
 } from 'react-icons/lu'
+import BubblingFlask from '@/components/ui/BubblingFlask'
+import { HammerIcon, PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/components/ui/PartIcons'
 
 type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[] }
 
 /** How many of each thing the page shows, where the data says (the rest carry no count). */
 export type SidebarCounts = { upcoming: number; games: number; notions: number }
 
+// Icon sizes: a section's icon fills half its chip, a part's a little more of its smaller chip.
 const icon = 'size-4 shrink-0'
+const partIcon = 'size-3.5 shrink-0'
 
-/** The homepage's sections in page order; a section's parts show while it is the one on screen. */
+/**
+ * The homepage's sections in page order; a section's parts show while it is the
+ * one on screen. Each icon is the one its section's heading wears where it has
+ * one (the Lab's flask, the parts' animated icons from components/ui/PartIcons.tsx,
+ * the Notions' pen), so the sidebar and the page read as one.
+ */
 const sections = (counts: SidebarCounts): Part[] => [
-  { id: 'now', label: 'Working on', icon: <LuZap className={icon} aria-hidden /> },
-  { id: 'build-log', label: 'Build log', icon: <LuScrollText className={icon} aria-hidden /> },
+  { id: 'now', label: 'Working on', icon: <MdRadioButtonChecked className={icon} aria-hidden /> },
+  { id: 'build-log', label: 'Build log', icon: <ScrollIcon className={icon} /> },
   {
     id: 'lab',
     label: 'The Lab',
-    icon: <LuFlaskConical className={icon} aria-hidden />,
+    icon: <BubblingFlask className={icon} />,
     parts: [
-      { id: 'featured', label: 'Featured', icon: <LuStar className={icon} aria-hidden /> },
-      { id: 'template', label: 'Templates', icon: <LuLayoutTemplate className={icon} aria-hidden /> },
-      { id: 'extensions', label: 'Chrome extensions', icon: <LuPuzzle className={icon} aria-hidden /> },
-      { id: 'upcoming', label: "What's cookin'", icon: <LuChefHat className={icon} aria-hidden />, count: counts.upcoming },
+      { id: 'featured', label: 'Featured', icon: <StarIcon className={partIcon} /> },
+      { id: 'template', label: 'Templates', icon: <LuLayoutTemplate className={partIcon} aria-hidden /> },
+      { id: 'extensions', label: 'Chrome extensions', icon: <PuzzleIcon className={partIcon} /> },
+      { id: 'upcoming', label: "What's cookin'", icon: <PotIcon className={partIcon} />, count: counts.upcoming },
     ],
   },
   { id: 'games', label: 'n8games', icon: <LuGamepad2 className={icon} aria-hidden />, count: counts.games },
-  { id: 'notions', label: "N8's Notions", icon: <LuBookOpen className={icon} aria-hidden />, count: counts.notions || undefined },
+  { id: 'notions', label: "N8's Notions", icon: <LuNotebookPen className={icon} aria-hidden />, count: counts.notions || undefined },
   { id: 'people', label: 'People I follow', icon: <LuUsers className={icon} aria-hidden /> },
   {
     id: 'loadout-band',
     label: 'Loadout',
     icon: <LuBackpack className={icon} aria-hidden />,
     parts: [
-      { id: 'my-setup', label: 'Dev setup', icon: <LuSquareTerminal className={icon} aria-hidden /> },
-      { id: 'ai-kit', label: 'AI kit', icon: <LuSparkles className={icon} aria-hidden /> },
-      { id: 'default-stack', label: 'Tech stacks', icon: <LuServer className={icon} aria-hidden /> },
-      { id: 'tools-i-built', label: "What I've built", icon: <LuHammer className={icon} aria-hidden /> },
+      { id: 'my-setup', label: 'Dev setup', icon: <LuSquareTerminal className={partIcon} aria-hidden /> },
+      { id: 'ai-kit', label: 'AI kit', icon: <LuSparkles className={partIcon} aria-hidden /> },
+      { id: 'default-stack', label: 'Tech stacks', icon: <LuServer className={partIcon} aria-hidden /> },
+      { id: 'tools-i-built', label: "What I've built", icon: <HammerIcon className={partIcon} /> },
     ],
   },
   { id: 'contact', label: 'Contact', icon: <LuMail className={icon} aria-hidden /> },
 ]
+
+/** The easing every moving part of the sidebar shares, so they move as one. */
+const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
 
 /**
  * The homepage's sidebar (owner, 2026-12-12: "the John Rush approach ... I
  * have to scroll through so much to see what's happening", then "I want the
  * main page to still be the main page"): the page itself is unchanged, and
  * this lists its sections, each with an icon and a count where there is one,
- * so a visitor can jump to any of them. The section on screen is lit, and its
- * parts (the Lab's, the Loadout's) open under it. It appears once the hero has
- * scrolled away, so the hero stays as it is.
+ * so a visitor can jump to any of them.
+ *
+ * Second round, the same day ("a little bit too far to the side", "it kind
+ * of just abruptly gets larger", "the icons ... should be better"):
+ * - It shows from the first paint, in the hero too, and sits a constant
+ *   1.5rem left of the content column's text (--edge), not at the screen's edge.
+ * - Every icon sits in a chip on one wire, as on the Lab's old rail
+ *   (components/ui/RailRows.tsx): the wire fills down to where you are, a
+ *   light rides the end of the fill, the current chip is lit with a comet
+ *   circling it, and a highlight slides between rows instead of popping.
+ * - A section's parts open and close with a height and opacity transition
+ *   (grid rows 0fr to 1fr), and the rail is placed from a fixed top worked out
+ *   from its closed height (--rows), not centered on its live height: opening
+ *   the Lab moves only the rows under it, never the rows above.
  *
  * From 1536px it sits open in the left gutter. From 1280px the gutter is too
- * narrow for labels, so it is a column of icons that opens over the page on
- * hover or keyboard focus. Below that it is a "Sections" button, bottom left,
- * that opens the same list as a sheet.
+ * narrow for labels, so it is a column of icon chips (the open section's
+ * parts too) that opens over the page on hover or keyboard focus. Below that
+ * it is a "Sections" button, bottom left, that opens the same list as a sheet.
  */
 export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
   const list = sections(counts)
   const [present, setPresent] = useState<Set<string> | null>(null)
   const [current, setCurrent] = useState('')
-  const [shown, setShown] = useState(false)
+  const [pastHero, setPastHero] = useState(false)
   const [open, setOpen] = useState(false)
   const sheetButton = useRef<HTMLButtonElement>(null)
 
@@ -93,7 +110,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
       setPresent(found)
       // Past the hero: the first section has come into the top two thirds of the window.
       const first = els[0]?.getBoundingClientRect().top ?? 0
-      setShown(first < window.innerHeight * 0.66)
+      setPastHero(first < window.innerHeight * 0.66)
       // The last section or part whose top has passed 40% of the window is the current one.
       const line = window.innerHeight * 0.4
       let now = ''
@@ -128,9 +145,12 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
   }, [open])
 
   const has = (id: string) => !present || present.has(id)
-  const visible = list.filter((s) => has(s.id))
-  // The section the current id belongs to (itself, or the parent of the part).
-  const currentSection = visible.find((s) => s.id === current || s.parts?.some((p) => p.id === current))?.id ?? ''
+  const visible = list
+    .filter((s) => has(s.id))
+    .map((s) => (s.parts ? { ...s, parts: s.parts.filter((p) => has(p.id)) } : s))
+  const sectionIndex = visible.findIndex((s) => s.id === current || s.parts?.some((p) => p.id === current))
+  const currentSection = sectionIndex >= 0 ? visible[sectionIndex] : undefined
+  const partIndex = currentSection?.parts?.findIndex((p) => p.id === current) ?? -1
 
   const go = (id: string) => (event: React.MouseEvent) => {
     const el = document.getElementById(id)
@@ -142,75 +162,130 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
     setOpen(false)
   }
 
-  /** The rows, for the gutter (`compact`: labels hidden until the rail opens) and for the sheet. */
-  const rows = (compact: boolean) => (
-    <ul className="flex flex-col gap-0.5">
-      {visible.map((s) => {
-        const on = s.id === currentSection
-        const label = compact
-          ? 'max-w-0 overflow-hidden opacity-0 transition-[max-width,opacity] duration-200 group-hover/side:max-w-44 group-hover/side:opacity-100 group-focus-within/side:max-w-44 group-focus-within/side:opacity-100 2xl:max-w-44 2xl:opacity-100 motion-reduce:transition-none'
-          : ''
-        return (
-          <li key={s.id}>
-            <a
-              href={`#${s.id}`}
-              onClick={go(s.id)}
-              aria-current={on ? 'location' : undefined}
-              aria-label={s.label}
-              className={`flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
-                on
-                  ? 'bg-cyan-400/10 text-white ring-1 ring-cyan-300/35 ring-inset'
-                  : 'text-slate-300 hover:bg-white/6 hover:text-white'
-              }`}
-            >
-              <span className={on ? 'text-cyan-300' : 'text-cyan-300/70'}>{s.icon}</span>
-              <span className={`flex flex-1 items-center gap-2 ${label}`}>
-                {s.label}
-                {s.count ? (
-                  <span className="ml-auto rounded-md bg-white/8 px-1.5 py-px font-mono text-[0.68rem] font-medium text-slate-300">{s.count}</span>
-                ) : null}
-              </span>
-            </a>
-            {on && s.parts ? (
-              <ul className={`mt-0.5 mb-1 ml-[1.05rem] flex flex-col border-l border-white/10 pl-2 ${compact ? 'hidden group-hover/side:flex group-focus-within/side:flex 2xl:flex' : ''}`}>
-                {s.parts.filter((p) => has(p.id)).map((p) => (
-                  <li key={p.id}>
-                    <a
-                      href={`#${p.id}`}
-                      onClick={go(p.id)}
-                      aria-current={p.id === current ? 'location' : undefined}
-                      className={`flex min-h-8 items-center gap-2 rounded-md px-2 text-[0.82rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
-                        p.id === current ? 'text-cyan-300' : 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
-                      }`}
-                    >
-                      {p.icon}
-                      <span className="flex-1">{p.label}</span>
-                      {p.count ? <span className="font-mono text-[0.68rem] text-slate-400">{p.count}</span> : null}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </li>
-        )
-      })}
-    </ul>
-  )
+  // Where the wire's fill ends: the current chip's centre, measured from the first chip's
+  // centre. Every section above the current one is closed, so this is plain arithmetic.
+  const fill =
+    sectionIndex < 0
+      ? '0px'
+      : partIndex < 0
+        ? `calc(var(--row) * ${sectionIndex})`
+        : `calc(var(--row) * ${sectionIndex} + var(--row) / 2 + var(--part) * ${partIndex} + var(--part) / 2)`
 
-  const fade = shown ? 'opacity-100' : 'pointer-events-none opacity-0'
+  /** The rows, for the gutter (`compact`: labels hidden until the rail opens) and for the sheet. */
+  const rows = (compact: boolean) => {
+    // Labels: in the gutter, hidden below 1536px until the rail opens on hover or focus.
+    const label = compact
+      ? 'max-w-0 opacity-0 transition-[max-width,opacity,margin] duration-200 group-hover/side:ml-2.5 group-hover/side:max-w-44 group-hover/side:opacity-100 group-focus-within/side:ml-2.5 group-focus-within/side:max-w-44 group-focus-within/side:opacity-100 2xl:ml-2.5 2xl:max-w-44 2xl:opacity-100 motion-reduce:transition-none'
+      : 'ml-2.5'
+    return (
+      <ul
+        className="relative [--chip:2rem] [--part:2rem] [--row:2.5rem]"
+        style={{ '--fill': fill } as CSSProperties}
+      >
+        {/* The wire through every chip's centre, from the first to the last, and its fill down to where you are. */}
+        <span aria-hidden="true" className="absolute top-[calc(var(--row)/2)] bottom-[calc(var(--row)/2)] left-[calc(0.25rem+var(--chip)/2)] w-px -translate-x-1/2 bg-cyan-400/12">
+          <span className={`absolute inset-x-0 top-0 h-(--fill) bg-linear-to-b from-cyan-300/70 to-blue-500/70 transition-[height] ${ease}`} />
+          <span
+            className={`absolute top-(--fill) left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgba(34,211,238,0.6)] transition-[top,opacity] ${ease} ${
+              sectionIndex < 0 ? 'opacity-0' : 'opacity-100'
+            }`}
+          />
+        </span>
+
+        {/* The current section's highlight, sliding between rows. */}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-x-0 top-0 h-(--row) rounded-xl bg-cyan-400/[0.07] ring-1 ring-cyan-300/15 ring-inset transition-[translate,opacity] ${ease} ${
+            sectionIndex < 0 ? 'opacity-0' : 'opacity-100'
+          }`}
+          style={{ translate: `0 calc(var(--row) * ${Math.max(sectionIndex, 0)})` }}
+        />
+
+        {visible.map((s, i) => {
+          const on = i === sectionIndex
+          const parts = s.parts ?? []
+          return (
+            <li key={s.id} className="relative">
+              <a
+                href={`#${s.id}`}
+                onClick={go(s.id)}
+                aria-current={on ? 'location' : undefined}
+                aria-label={s.label}
+                className={`flex h-(--row) items-center rounded-xl px-1 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                  on ? 'text-white' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Chip size="size-(--chip)" on={on}>
+                  {s.icon}
+                </Chip>
+                <span className={`flex flex-1 items-center gap-2 overflow-hidden ${label}`}>
+                  {s.label}
+                  {s.count ? (
+                    <span className="ml-auto rounded-md bg-white/8 px-1.5 py-px font-mono text-[0.68rem] font-medium text-slate-300">{s.count}</span>
+                  ) : null}
+                </span>
+              </a>
+              {parts.length ? (
+                // Opens and closes smoothly: the grid's one row eases between 0fr and 1fr.
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] ${ease} ${on ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                  inert={!on}
+                >
+                  <ul className="relative min-h-0 overflow-hidden">
+                    {parts.map((p, j) => {
+                      const lit = on && j === partIndex
+                      return (
+                        <li key={p.id}>
+                          <a
+                            href={`#${p.id}`}
+                            onClick={go(p.id)}
+                            aria-current={lit ? 'location' : undefined}
+                            aria-label={p.label}
+                            className={`flex h-(--part) items-center rounded-lg px-1 text-[0.78rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                              lit ? 'text-cyan-200' : 'text-slate-400 hover:text-slate-100'
+                            }`}
+                          >
+                            {/* A part's chip is smaller, centred on the same wire. */}
+                            <span className="flex w-(--chip) shrink-0 justify-center">
+                              <Chip size="size-6" on={lit} small>
+                                {p.icon}
+                              </Chip>
+                            </span>
+                            <span className={`flex flex-1 items-center gap-2 overflow-hidden ${label}`}>
+                              {p.label}
+                              {p.count ? <span className="ml-auto font-mono text-[0.68rem] text-slate-400">{p.count}</span> : null}
+                            </span>
+                          </a>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </div>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
 
   return (
     <>
-      {/* The gutter: icons from 1280px (open on hover or focus), open from 1536px. */}
+      {/* The gutter: icon chips from 1280px (open on hover or focus), open from 1536px.
+          Placed from --edge, 1.5rem left of the content column's text (its
+          px-8 padding less the gap), and from a fixed top worked out from its
+          closed height, so opening a section never moves the rows above it. */}
       <nav
         aria-label="Page sections"
         data-testid="home-sidebar"
-        className={`group/side fixed top-1/2 left-3 z-40 hidden -translate-y-1/2 rounded-2xl border border-transparent p-1.5 transition-[opacity,background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-5 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none ${fade}`}
+        style={{ '--rows': visible.length } as CSSProperties}
+        className="group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none"
       >
         {rows(true)}
       </nav>
 
-      {/* Phones and tablets: a button, bottom left, that opens the list as a sheet. */}
+      {/* Phones and tablets: a button, bottom left, that opens the list as a sheet. It waits
+          until the hero has gone by, so it never sits over the hero's links. */}
       <button
         ref={sheetButton}
         type="button"
@@ -218,7 +293,9 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         data-testid="home-sidebar-button"
-        className={`fixed bottom-6 left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#0a1122] px-4 text-sm font-semibold text-slate-100 shadow-lg shadow-black/50 transition-opacity duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-cyan-300 xl:hidden motion-reduce:transition-none ${fade}`}
+        className={`fixed bottom-6 left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#0a1122] px-4 text-sm font-semibold text-slate-100 shadow-lg shadow-black/50 transition-opacity duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-cyan-300 xl:hidden motion-reduce:transition-none ${
+          pastHero ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
       >
         <LuList className="size-4 text-cyan-300" aria-hidden />
         Sections
@@ -244,5 +321,38 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
         </div>
       ) : null}
     </>
+  )
+}
+
+/**
+ * An icon's chip: dark and quiet, or lit (cyan, with a ring and a slow comet
+ * circling it, like the hero chain's chips) when its section or part is the
+ * current one. Opaque, so the wire passes behind it.
+ */
+function Chip({ size, on, small = false, children }: { size: string; on: boolean; small?: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={`relative flex ${size} shrink-0 items-center justify-center ${small ? 'rounded-md' : 'rounded-lg'} ring-1 transition-[background-color,color,box-shadow] duration-300 ring-inset motion-reduce:transition-none ${
+        on ? 'bg-[#0b1d2e] text-cyan-300 ring-cyan-300/40 shadow-[0_0_14px_-2px_rgba(34,211,238,0.45)]' : 'bg-[#080e1c] text-slate-400 ring-white/10'
+      }`}
+    >
+      {children}
+      {on && !small ? <Comet /> : null}
+    </span>
+  )
+}
+
+/** A light circling the current chip's outline: a conic gradient spinning under a ring-shaped mask. Still under reduced motion. */
+function Comet() {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-px overflow-hidden rounded-[0.5625rem] p-px [mask:linear-gradient(#fff_0_0)_content-box_exclude,linear-gradient(#fff_0_0)]"
+    >
+      <span
+        className="absolute -inset-1/2 animate-spin bg-[conic-gradient(from_0deg,transparent_0_55%,rgba(34,211,238,0.25)_78%,rgba(165,243,252,0.85)_96%,transparent_100%)] motion-reduce:animate-none"
+        style={{ animationDuration: '4s' }}
+      />
+    </span>
   )
 }

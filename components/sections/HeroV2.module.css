@@ -1,0 +1,85 @@
+/* The home page hero's preview (components/sections/HeroV2.tsx): the
+   networking card's grid and racing lights, laid across the whole hero, and
+   the one neon edge, on the portfolio link. Under reduced motion nothing moves. */
+
+/* The grid melts into the navbar at the top, into the next section at the
+   foot, and into the page at the far sides. */
+.grid {
+  position: absolute;
+  inset: 0;
+  mask-image:
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 66%, transparent 100%),
+    linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* One wide, still pool of light behind the name: the card's cyan, low and soft. */
+.glow {
+  position: absolute;
+  top: 4rem;
+  left: 50%;
+  width: min(68rem, 140%);
+  height: 30rem;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(34 211 238 / 0.075), rgb(37 99 235 / 0.035) 55%, transparent);
+}
+
+/* The portfolio link: the card's "Check out my site" tile, as a pill. A light
+   runs round its edge; the link is the frame and .hireFace its face. */
+.hire {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 9999px;
+  padding: 1.5px;
+  background: rgb(103 232 249 / 0.28);
+  box-shadow: 0 10px 30px -18px rgb(34 211 238 / 0.9);
+}
+
+.hire::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 140%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(from 0deg, transparent 0 66%, rgb(34 211 238 / 0.85) 82%, rgb(236 254 255) 88%, rgb(59 130 246 / 0.85) 94%, transparent 100%);
+  animation: turn 5s linear infinite;
+}
+
+.hireFace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background:
+    linear-gradient(135deg, rgb(34 211 238 / 0.16), rgb(14 165 233 / 0.06) 50%, rgb(37 99 235 / 0.18)),
+    #071124;
+  transition: background-color 150ms;
+}
+
+.hire:hover .hireFace {
+  background:
+    linear-gradient(135deg, rgb(34 211 238 / 0.24), rgb(14 165 233 / 0.1) 50%, rgb(37 99 235 / 0.26)),
+    #0a1730;
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* While the hero is scrolled away, its running light rests (HeroChainMeter marks it). */
+:global(#home[data-offscreen]) .hire::before {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hire::before {
+    display: none;
+  }
+}

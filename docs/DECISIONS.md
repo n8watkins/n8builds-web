@@ -755,6 +755,23 @@ Where these conflict with an older entry above, these win; the older entries are
   The visitor's auto-reply is one default version, with no topic pill, row, emoji or "about a new project" wording, and its subject is "Got your message, <first name>".
   The Tech for Pros quote request and the card's message path are unchanged.
 
+## A new hero and a closer sidebar, as a preview (owner, 2026-12-12)
+
+- **A preview only:** both live on the unlisted `/preview/sidebar` (the home page with `sidebar` on); `/` and `/card` look exactly as before.
+- **Owner, on the hero:** "I think I want to dramatically change how the hero looks. I want to keep the prompt build ship repeat."
+  On the whoami card: "I don't mind that copy. I just don't like to duplicate what we're doing on the portfolio page. So I almost feel like what I'd like to do is do what we did with the card ... have that line animation on our hero section."
+  And: "I'm okay with redoing the hero section. I just want to be able to keep the copy. We can retrofit it."
+- The preview hero (`components/sections/HeroV2.tsx`) keeps every line and link of the live one and sets them as one centered nameplate on the card's grid, whose lights race along the lines around the copy and never under it (`CardLights`, quieter here).
+  The portrait wears the card's turning ring, the whoami lines lose the terminal window the portfolio's hero also has, and the portfolio link carries the card's running light.
+- **Owner, on the sidebar:** "it's a little bit too far to the side. I want it to be closer."
+  "If we scroll down to the lab, it kind of just abruptly gets larger. I feel like that should be smoother."
+  "I feel like the icons on the left side should be ... I don't know if the icon necessarily should be bigger, but this should be better."
+  And: "I think the sidebar could be available in the hero section."
+- The preview sidebar shows from the first paint and sits 1.5rem left of the content column's text, not at the screen's edge.
+  A section's parts open and close smoothly, and the rail is placed from its closed height, so the rows above an opening section never move.
+  Every icon sits in a chip on one wire that fills down to where you are, with the section headings' own icons where they have one.
+- The live home page keeps its hero and its two side rails until the owner chooses.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

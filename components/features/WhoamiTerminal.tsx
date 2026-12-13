@@ -24,6 +24,9 @@ const typing = (() => {
   return { starts, holds, end: +(t - PAUSE).toFixed(3) }
 })()
 
+/** The same timing, for the hero preview's windowless whoami (components/sections/HeroV2.tsx). */
+export { typing as whoamiTyping }
+
 /**
  * The macOS-style `whoami` terminal block. Extracted from the Loadout page so
  * the homepage hero and /loadout share one implementation. It is above the

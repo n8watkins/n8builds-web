@@ -66,15 +66,28 @@ function glowSprite(radius: number, dpr: number) {
  * at irregular moments. It only travels on lines that are in the open: never
  * under a button, a tile, the form, the portrait or a QR code (anything
  * solid, or marked data-card-block). When it runs out of open line it shrinks
- * and fades where it is. Off under reduced motion; paused while the tab is hidden.
+ * and fades where it is. Off under reduced motion; paused while the tab is
+ * hidden and while the canvas is off screen.
+ *
+ * Also the backdrop of the home page hero's preview (components/sections/HeroV2.tsx):
+ * there the blocks are looked for inside the nearest `[data-lights-root]`
+ * instead of the whole `main`, and `dim` and `most` make the lights quieter.
  */
-export default function CardLights() {
+export default function CardLights({
+  dim = 1,
+  most = 7,
+}: {
+  /** Scales every light's brightness (1 = the card's). */
+  dim?: number
+  /** The most lights at once (7 = the card's). */
+  most?: number
+} = {}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduceMotion = usePrefersReducedMotion()
 
   useEffect(() => {
     const canvas = ref.current
-    const main = canvas?.closest('main')
+    const main = canvas?.closest<HTMLElement>('[data-lights-root]') ?? canvas?.closest('main')
     if (!canvas || !main || reduceMotion) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
@@ -126,7 +139,7 @@ export default function CardLights() {
       let free = 0
       const rows = Math.ceil(height / CELL)
       for (let col = 0; col <= COLS; col++) for (let row = 0; row <= rows; row++) for (const dir of [DIRS[0], DIRS[2]]) if (open(col, row, dir)) free++
-      max = free < 6 ? 0 : Math.min(7, Math.max(2, Math.round(free / 24)))
+      max = free < 6 ? 0 : Math.min(most, Math.max(2, Math.round(free / 24)))
       // A light the layout just covered fades out where it is.
       const now = performance.now()
       for (const light of lights) {
@@ -217,9 +230,9 @@ export default function CardLights() {
         const fall = 1 - d / trail
         const a = life * rise * rise * (3 - 2 * rise) * fall * fall
         if (a > 0.004) {
-          ctx.globalAlpha = a * 0.11
+          ctx.globalAlpha = a * 0.11 * dim
           ctx.drawImage(sprite, x - GLOW, y - GLOW, GLOW * 2, GLOW * 2)
-          ctx.globalAlpha = a * 0.85
+          ctx.globalAlpha = a * 0.85 * dim
           ctx.beginPath()
           ctx.moveTo(x, y)
           ctx.lineTo(nx, ny)
@@ -254,8 +267,9 @@ export default function CardLights() {
       ctx.globalAlpha = 1
     }
 
+    let onScreen = true
     const start = () => {
-      if (frame || document.hidden) return
+      if (frame || document.hidden || !onScreen) return
       last = 0
       frame = requestAnimationFrame(tick)
     }
@@ -264,6 +278,13 @@ export default function CardLights() {
       frame = 0
     }
     const onVisibility = () => (document.hidden ? stop() : start())
+    // Scrolled out of sight (the home page's hero), it stops drawing until it comes back.
+    const sight = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting
+      if (onScreen) start()
+      else stop()
+    })
+    sight.observe(canvas)
 
     measure()
     // The layout moves when the form opens or the screen turns: measure the blocks again.
@@ -275,11 +296,12 @@ export default function CardLights() {
     start()
     return () => {
       stop()
+      sight.disconnect()
       watcher.disconnect()
       window.removeEventListener('resize', measure)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [reduceMotion])
+  }, [reduceMotion, dim, most])
 
   return <canvas ref={ref} data-card-lights="" className="absolute inset-0 size-full" />
 }
