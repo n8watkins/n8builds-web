@@ -57,7 +57,7 @@ test.describe('on a wide desktop', () => {
     await expect(sidebar(page).locator('a[href="#my-setup"]')).toBeVisible()
   })
 
-  test("the Loadout's parts, in the page's new order, each lit in turn with the wire through its chip's centre", async ({ page }) => {
+  test("the Loadout's parts, in the page's new order, each lit in turn with the wire through its chip's center", async ({ page }) => {
     await openHome(page)
     // The owner's order (2026-12-13): the AI kit first, the dev setup as the round-off.
     const parts = ['ai-kit', 'default-stack', 'tools-i-built', 'my-setup']
@@ -83,8 +83,8 @@ test.describe('on a wide desktop', () => {
       })
       expect(Math.abs(at.wire - at.chip.x), `${id}: the wire runs through the chip`).toBeLessThanOrEqual(1)
       expect(Math.abs(at.light.x - at.chip.x), `${id}: the light sits on the wire`).toBeLessThanOrEqual(1)
-      expect(Math.abs(at.light.y - at.chip.y), `${id}: the light sits at the chip's centre`).toBeLessThanOrEqual(1)
-      expect(Math.abs(at.fill - at.chip.y), `${id}: the fill ends at the chip's centre`).toBeLessThanOrEqual(1)
+      expect(Math.abs(at.light.y - at.chip.y), `${id}: the light sits at the chip's center`).toBeLessThanOrEqual(1)
+      expect(Math.abs(at.fill - at.chip.y), `${id}: the fill ends at the chip's center`).toBeLessThanOrEqual(1)
     }
   })
 })
