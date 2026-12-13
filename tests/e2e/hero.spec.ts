@@ -580,3 +580,75 @@ for (const width of [1280, 375, 320]) {
   })
 }
 
+
+/**
+ * The grid fades out evenly on every side (owner, 2026-12-13: "a gradient fade
+ * out that's clear on all sides"): its lines fill the whole hero at any width
+ * (no edge where a fixed-width grid used to end), the fade is one ellipse
+ * (components/sections/HeroField.ts), and the racing lights only ever paint
+ * inside it, never out where the grid has faded away.
+ */
+test.describe('the hero grid fade', () => {
+  test.use({ hasTouch: false, contextOptions: { reducedMotion: 'no-preference' } })
+  // It watches the lights for a few seconds, reading the whole canvas each time.
+  test.slow()
+
+  for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080], [2560, 1300], [390, 844]]) {
+    test(`the grid fills the hero and its lights stay inside the fade at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      const field = page.locator('#home [data-hero-field]')
+      const hero = await page.locator('#home').boundingBox()
+      // The lines reach every edge of the hero, and the mask fades them out on all sides.
+      const { lines, mask } = await field.evaluate((el) => {
+        const lines = el.firstElementChild!.getBoundingClientRect()
+        const css = getComputedStyle(el)
+        return { lines: { x: lines.x, width: lines.width, height: lines.height }, mask: css.maskImage || css.getPropertyValue('-webkit-mask-image') }
+      })
+      expect(lines.x).toBeCloseTo(hero!.x, 0)
+      expect(lines.width).toBeCloseTo(hero!.width, 0)
+      expect(lines.height).toBeCloseTo(hero!.height, 0)
+      expect(mask).toMatch(/^radial-gradient\(/)
+
+      // Sample the lights' canvas for a few seconds: every painted pixel is inside the field's
+      // lights ellipse, give or take the glow round a light (9px).
+      const canvas = page.locator('#home canvas[data-card-lights]')
+      let painted = 0
+      let farthest = 0
+      let limit = 0
+      for (let i = 0; i < 16; i++) {
+        const sample = await canvas.evaluate((el: HTMLCanvasElement) => {
+          const box = el.getBoundingClientRect()
+          const css = getComputedStyle(el.parentElement!)
+          const f = (name: string) => parseFloat(css.getPropertyValue(name)) / 100
+          const [cx, cy, rx, ry, reach] = ['--field-cx', '--field-cy', '--field-rx', '--field-ry', '--field-lights'].map(f)
+          // The ellipse's radii in px, as the mask draws them: max(rx, rx-min) across, ry down.
+          const radiusX = Math.max(rx * box.width, parseFloat(css.getPropertyValue('--field-rx-min')))
+          const radiusY = ry * box.height
+          const scale = el.width / box.width
+          const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data
+          let painted = 0
+          let farthest = 0
+          // Every other pixel: a light's line is drawn across at least two.
+          for (let y = 0; y < el.height; y += 2) {
+            for (let x = 0; x < el.width; x += 2) {
+              if (data[(y * el.width + x) * 4 + 3] <= 4) continue
+              painted++
+              const px = x / scale
+              const py = y / scale
+              farthest = Math.max(farthest, Math.hypot((px - cx * box.width) / radiusX, (py - cy * box.height) / radiusY))
+            }
+          }
+          const glow = 10 / Math.min(radiusX, radiusY)
+          return { painted, farthest, limit: reach + glow }
+        })
+        painted += sample.painted
+        farthest = Math.max(farthest, sample.farthest)
+        limit = sample.limit
+        await page.waitForTimeout(250)
+      }
+      expect(painted, 'the lights ran while sampled').toBeGreaterThan(0)
+      expect(farthest, 'the farthest painted light pixel, in field radii').toBeLessThanOrEqual(limit)
+    })
+  }
+})

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { FiBookOpen, FiExternalLink } from 'react-icons/fi'
 import Reveal from '@/components/ui/Reveal'
 import RepoButtons from '@/components/ui/RepoButtons'
+import TagPill from '@/components/ui/TagPill'
 import LabSubheader from '@/components/sections/LabSubheader'
 import { StarIcon } from '@/components/ui/PartIcons'
 import { ClipSlot, ClipTurns, ProjectTour } from '@/components/sections/FeaturedProjectIslands'
@@ -72,8 +73,8 @@ const Header = ({
       {tags?.length ? (
         <ul aria-label="Built with" className="col-span-3 mt-2.5 flex flex-wrap gap-1.5 sm:col-span-2 sm:col-start-2" data-detail-tags>
           {tags.map((t) => (
-            <li key={t} className="rounded-md border border-white/10 bg-white/4 px-2 py-0.5 font-mono text-[0.7rem] text-slate-300">
-              {t}
+            <li key={t}>
+              <TagPill tag={t} />
             </li>
           ))}
         </ul>

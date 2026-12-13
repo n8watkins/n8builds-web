@@ -12,7 +12,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
  */
 
 const BUILDS = {
-  openping: { title: 'OpenPing', primary: /^Check it out/, href: 'https://openping.n8builds.dev' },
+  openping: { title: 'OpenPing', primary: /^Host your own/, href: 'https://openping.n8builds.dev/install' },
   solara: { title: 'Solara', primary: /^Find your sun window/, href: 'https://solara-uv.web.app/app/' },
 } as const
 
