@@ -46,14 +46,14 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.1",
     "@marsidev/react-turnstile": "^1.5.3",
-    "@opennextjs/cloudflare": "1.20.15",
+    "@opennextjs/cloudflare": "1.20.20",
     "@portabletext/react": "^8.0.1",
     "@portabletext/to-html": "^6.0.0",
     "@sanity/client": "^8.14.1",
     "@sanity/preview-url-secret": "^4.1.5",
     "@sanity/webhook": "^4.0.4",
-    "@sentry/nextjs": "^11.10.0",
-    "@sentry/replay": "11.10.0",
+    "@sentry/nextjs": "^11.26.0",
+    "@sentry/replay": "11.26.0",
     "clsx": "^2.1.1",
     "lottie-react": "^3.1.2",
     "motion": "^14.9.0",
@@ -82,7 +82,7 @@
     "eslint": "^10.14.0",
     "eslint-config-next": "^16.4.6",
     "husky": "^9.1.7",
-    "lighthouse": "^13.6.0",
+    "lighthouse": "^13.8.0",
     "lint-staged": "^17.6.0",
     "postcss": "^8",
     "release-kit": "github:n8watkins/release-kit#v2.12.0",
@@ -90,7 +90,7 @@
     "tailwindcss": "^4.3.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0",
-    "wrangler": "4.169.0"
+    "wrangler": "4.172.1"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
