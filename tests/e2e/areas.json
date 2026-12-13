@@ -175,6 +175,7 @@
       "specs": [
         "tests/e2e/lab.spec.ts",
         "tests/e2e/extensions.spec.ts",
+        "tests/e2e/extension-tag-icons.spec.ts",
         "tests/e2e/lab-slim.spec.ts",
         "tests/e2e/featured-detail.spec.ts"
       ],
@@ -184,6 +185,8 @@
         "components/sections/LabSubheader.tsx",
         "components/sections/ExtensionsShowcase.tsx",
         "components/sections/ExtensionsCarousel.tsx",
+        "components/ui/TagPill.tsx",
+        "lib/tagIcons.ts",
         "components/sections/ScribeActions.tsx",
         "components/sections/FeaturedSlim.tsx",
         "components/sections/FeaturedDetail.tsx",
