@@ -113,7 +113,7 @@ export function HomePage({ s, dispatch, ui }: PageProps) {
           </button>
         ))}
       </section>
-      <section className="stats" aria-label="Your stats" aria-description="Averages and totals from the history on this device">
+      <section className="stats" aria-label="Your stats">
         {numbers.map(([label, n, unit]) => (
           <div key={label} className="stat">
             <span>{label}</span>

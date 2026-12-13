@@ -358,6 +358,19 @@ export const builds: Build[] = [
       alt: 'A tour of the Scribe app, recorded as someone uses it: starting a dictation and watching the words appear live, then History, the Dictation, Words, Models and Hotkeys settings, and switching to the Emerald theme',
     },
     builtWith: ['slint'],
+    // The window itself, working on sample data, beside the header in place of the clip
+    // (owner, 2026-12-12: "a working web app version ... on the build page"). A phone gets
+    // its upright layout, with the sidebar as a drawer.
+    demo: {
+      id: 'scribe',
+      width: 760,
+      height: 560,
+      narrow: { width: 360, height: 640 },
+      still: {
+        src: '/builds/scribe/app-home.webp',
+        alt: "Scribe's home screen: ready for dictation, today's stats, the last transcript and the main hotkeys",
+      },
+    },
     tryIt: { label: 'Download for Windows', href: '/download/scribe', download: 'scribe' },
     // macOS and Linux ship as betas since 2026-11-09 (owner; the Mac app is not notarized): its build
     // page leads with the visitor's OS and lists the others quietly (components/builds/PlatformDownload.tsx).
