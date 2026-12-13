@@ -170,6 +170,8 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const heading = built.getByRole('heading', { level: 3, name: "Apps and tools I've built" })
     expect(await heading.evaluate((h) => getComputedStyle(h.closest('div')!.parentElement!).borderLeftWidth)).toBe('0px')
     await expect(built.locator('[data-built-group] h4 span')).toHaveCount(0)
+    // The hammer starts once its own heading is in view (the part is taller than the screen).
+    await heading.scrollIntoViewIfNeeded()
     const head = built.locator('.part-icon-hammer .hammer-head')
     await expect(built.locator('.part-icon-hammer')).toBeVisible()
     if (reducedMotion === 'reduce') {

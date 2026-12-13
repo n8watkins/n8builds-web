@@ -282,6 +282,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
       <nav
         aria-label="Page sections"
         data-testid="home-sidebar"
+        data-icons-by-current=""
         data-ready={present ? '' : undefined}
         style={{ '--rows': visible.length } as CSSProperties}
         className={`group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none`}
@@ -306,7 +307,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
         Sections
       </button>
       {open ? (
-        <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" aria-label="Page sections">
+        <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" aria-label="Page sections" data-icons-by-current="">
           <button type="button" aria-label="Close the sections list" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/60" />
           <div className="absolute inset-x-0 bottom-0 max-h-[80svh] overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#070c1a] px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <div className="mb-2 flex items-center justify-between">
