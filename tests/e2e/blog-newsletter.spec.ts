@@ -50,11 +50,11 @@ test.describe('desktop', () => {
     // Sticky: scrolled down to the last row of notes, it is still fully on screen
     // (past the list it scrolls away with the column, as sticky does).
     await page.evaluate(() => {
-      const cards = document.querySelectorAll('main a[href^="/blog/"]')
+      const cards = document.querySelectorAll('main a[href^="/blog/"]:has(h3)')
       const last = cards[cards.length - 1].getBoundingClientRect()
-      window.scrollTo(0, last.top + window.scrollY - 500)
+      window.scrollTo({ top: last.top + window.scrollY - 500, behavior: 'instant' })
     })
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(800)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(800)
     await expect
       .poll(async () => {
         const b = await box(page, '[data-newsletter="rail"]')
@@ -71,7 +71,8 @@ test.describe('desktop', () => {
     const cta = page.getByRole('complementary', { name: 'Table of contents' }).locator('[data-newsletter-cta]')
     await expect(cta).toBeVisible()
     await expect(page.locator('[data-newsletter-cta]:visible')).toHaveCount(1)
-    await page.evaluate(() => window.scrollTo(0, 1500))
+    await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
     await expect(cta).toBeInViewport()
     await cta.click()
     await expect(page.locator('#newsletter-post-email')).toBeFocused()
@@ -84,7 +85,8 @@ test.describe('desktop', () => {
     await page.goto(`/blog/${slug}`)
     await expect(page.locator('[data-newsletter="rail"]')).toBeVisible()
     await expect(page.locator('[data-newsletter-cta]:visible')).toHaveCount(0)
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2))
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: 'instant' }))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
     await expect
       .poll(async () => {
         const b = await box(page, '[data-newsletter="rail"]')
