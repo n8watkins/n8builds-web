@@ -63,7 +63,13 @@ const exts: Ext[] = [
   },
 ]
 
-const Detail = ({ ext }: { ext: Ext }) => {
+/**
+ * An extension's detail. `starsTop` (the preview's, owner 2026-12-13: "the star
+ * count be kinda level with the header with the github button but on the right
+ * side"): Star | GitHub sits on the right of the name's line instead of beside
+ * Read more.
+ */
+const Detail = ({ ext, starsTop = false }: { ext: Ext; starsTop?: boolean }) => {
   const build = getBuild(ext.slug)
   if (!build) return null
   return (
@@ -103,13 +109,28 @@ const Detail = ({ ext }: { ext: Ext }) => {
 
       {/* Text */}
       <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <Image src={ext.icon} alt="" width={36} height={36} unoptimized className="rounded-xl ring-1 ring-white/10" />
-          <div>
-            <h3 className="text-xl font-extrabold leading-tight text-slate-50">{build.name}</h3>
-            <p className="text-sm text-slate-400">{build.tagline}</p>
+        {starsTop ? (
+          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3" data-detail-header>
+            <Image src={ext.icon} alt="" width={36} height={36} unoptimized className="row-span-2 self-start rounded-xl ring-1 ring-white/10" />
+            <h3 className="text-xl font-extrabold leading-tight text-slate-50" data-title>
+              {build.name}
+            </h3>
+            {build.github ? (
+              <div className="col-start-3 row-start-1 justify-self-end" data-header-repo>
+                <RepoButtons href={build.github} name={build.name} halfClassName="px-2.5 py-1.5 text-[0.8125rem]" />
+              </div>
+            ) : null}
+            <p className="col-span-2 col-start-2 text-sm text-slate-400">{build.tagline}</p>
           </div>
-        </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <Image src={ext.icon} alt="" width={36} height={36} unoptimized className="rounded-xl ring-1 ring-white/10" />
+            <div>
+              <h3 className="text-xl font-extrabold leading-tight text-slate-50">{build.name}</h3>
+              <p className="text-sm text-slate-400">{build.tagline}</p>
+            </div>
+          </div>
+        )}
         <p className="text-[#9cadc5] leading-relaxed">{ext.blurb}</p>
         <div className="flex flex-wrap gap-1.5">
           {build.tags.map((t) => (
@@ -119,7 +140,7 @@ const Detail = ({ ext }: { ext: Ext }) => {
           ))}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          {build.github && <RepoButtons href={build.github} name={build.name} />}
+          {build.github && !starsTop && <RepoButtons href={build.github} name={build.name} />}
           <Link
             href={`/builds/${build.slug}`}
             className="flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:scale-[1.02] hover:bg-white/8"
@@ -135,12 +156,11 @@ const Detail = ({ ext }: { ext: Ext }) => {
 
 /**
  * One extension as a slim phone card (the preview's, owner 2026-12-13: the part
- * was long on a phone), laid out like the slim Featured cards (FeaturedSlim): a
- * still beside the name and tagline, the blurb under both, then Star | GitHub
- * and Read more. Folded away against the full card: the clip (its poster is the
+ * was long on a phone): its name and tagline with Star | GitHub level with the
+ * name on the right, then the blurb, then a still beside Read more. Folded away
+ * against the full card: the clip (its poster is the
  * still, and the clip plays on the extension's page, which the still opens),
- * the icon beside the name (the still stands for it, as in FeaturedSlim) and
- * the tags.
+ * the icon beside the name (the still stands for it) and the tags.
  */
 const SlimRow = ({ ext }: { ext: Ext }) => {
   const build = getBuild(ext.slug)
@@ -150,7 +170,7 @@ const SlimRow = ({ ext }: { ext: Ext }) => {
     <article
       aria-labelledby={`ext-slim-${ext.slug}`}
       data-ext-slim-row={ext.slug}
-      className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-[1.25rem] border border-white/8 bg-white/2 p-3 [grid-template-areas:'media_head'_'text_text'_'actions_actions']"
+      className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 rounded-[1.25rem] border border-white/8 bg-white/2 p-3 [grid-template-areas:'head_head'_'text_text'_'media_actions']"
     >
       <Link
         href={`/builds/${build.slug}`}
@@ -163,15 +183,20 @@ const SlimRow = ({ ext }: { ext: Ext }) => {
           <Image src={ext.icon} alt="" width={40} height={40} unoptimized className="m-auto mt-3 rounded-xl ring-1 ring-white/10" />
         )}
       </Link>
-      <div className="min-w-0 self-center [grid-area:head]">
-        <h3 id={`ext-slim-${ext.slug}`} className="text-lg leading-tight font-extrabold text-slate-50">
+      {/* The name's line, Star | GitHub level with it on the right (owner, 2026-12-13). */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-1 pt-0.5 [grid-area:head]" data-detail-header>
+        <h3 id={`ext-slim-${ext.slug}`} className="text-lg leading-tight font-extrabold text-slate-50" data-title>
           {build.name}
         </h3>
-        <p className="mt-0.5 text-[0.8rem] leading-snug text-slate-400">{build.tagline}</p>
+        {build.github ? (
+          <div className="col-start-2 row-start-1" data-header-repo>
+            <RepoButtons href={build.github} name={build.name} halfClassName="px-2.5 py-1.5 text-[0.8125rem]" />
+          </div>
+        ) : null}
+        <p className="col-span-2 mt-0.5 text-[0.8rem] leading-snug text-slate-400">{build.tagline}</p>
       </div>
       <p className="px-1 text-sm leading-relaxed text-[#9cadc5] [grid-area:text]">{ext.blurb}</p>
-      <div className="grid grid-cols-2 gap-2 [grid-area:actions]">
-        {build.github && <RepoButtons href={build.github} name={build.name} className="w-full" />}
+      <div className="grid self-center [grid-area:actions]">
         <Link
           href={`/builds/${build.slug}`}
           className="flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/4 px-3 py-2 text-sm font-semibold text-slate-300 transition-colors duration-200 hover:bg-white/8"
@@ -189,6 +214,8 @@ const SlimRow = ({ ext }: { ext: Ext }) => {
  * cards and the detail panel cycle in a client island (ExtensionsCarousel),
  * which gets each detail already rendered; on phones they simply stack, as the
  * full card or, with `slimPhone` (the preview's, 2026-12-13), as SlimRow.
+ * `slimPhone` also puts every Star | GitHub on the right of its name's line, the
+ * desktop tabs' and the detail panel's included (owner, 2026-12-13).
  */
 const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }) => (
   // A full-bleed part of the Lab in its own indigo wash (`.lab-part-wash` in app/globals.css).
@@ -222,8 +249,9 @@ const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }
         }),
       )}
       details={exts.map((ext) => (
-        <Detail key={ext.slug} ext={ext} />
+        <Detail key={ext.slug} ext={ext} starsTop={slimPhone} />
       ))}
+      starsTop={slimPhone}
     />
 
     {/* ===== Mobile: stacked, each with its detail (no hover/cycle), or slim ===== */}
