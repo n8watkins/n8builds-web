@@ -121,10 +121,10 @@ for (const width of [1280, 390]) {
 
 test('the Lab has no tools part any more, in its own links, the navbar menu or the footer', async ({ page }) => {
   await page.goto('/')
-  // The Lab's rail lists its parts (in the page at every width, shown on desktop once the Lab is on screen).
-  const parts = page.locator('nav[aria-label="Lab contents"] a')
+  // The page sidebar lists the Lab's parts under its row (in the page at every width).
+  const parts = page.getByTestId('home-sidebar').locator('a[href="#featured"], a[href="#extensions"], a[href="#upcoming"]')
   await expect(parts).toHaveCount(3)
-  expect(await parts.evaluateAll((links) => links.map((a) => a.getAttribute('href')))).toEqual(['#featured', '#extensions', '#upcoming'])
+  await expect(page.locator('#template')).toHaveCount(0)
   // Neither the old Tools grid nor My tools: nothing links to them.
   await expect(page.locator('a[href="/#tools"], a[href="#tools"], a[href="/#my-tools"], a[href="#my-tools"]')).toHaveCount(0)
   await expect(page.locator('#tools, #my-tools')).toHaveCount(0)
@@ -187,7 +187,6 @@ test('the Lab is headed by its flask, and says its builds are open source once, 
     const tops = await checks.getByRole('listitem').evaluateAll((items) => new Set(items.map((li) => Math.round(li.getBoundingClientRect().top))).size)
     expect(tops).toBe(1)
   }
-  await expect(page.locator('#template').getByText('MIT-licensed')).toHaveCount(0)
   for (const generic of ['No telemetry', 'No account to start', 'A vote takes five seconds', 'Free tools, no sign-up']) {
     await expect(page.locator('#lab').getByText(generic, { exact: true })).toHaveCount(0)
   }
@@ -493,7 +492,7 @@ test('the rows and the extensions share one Star | GitHub control, its star show
         .join(' ')
     return Promise.all([looks(star), looks(github)])
   }
-  // Scribe's row, on /loadout: the count comes from GitHub (the test fixture gives Scribe 1,234 stars and Piper none).
+  // Scribe's row, on /loadout: the count comes from GitHub (the test fixture gives Scribe 1,234 stars).
   const scribe = (await rowOf(page, 'Scribe')).getByRole('group', { name: 'Scribe on GitHub' })
   const rowClasses = await expectControl(scribe)
   await expect(scribe.getByRole('link').first()).toHaveText(/1\.2k/)
@@ -503,7 +502,8 @@ test('the rows and the extensions share one Star | GitHub control, its star show
   await piper.scrollIntoViewIfNeeded()
   // The same control in both places.
   expect(await expectControl(piper)).toEqual(rowClasses)
-  await expect(piper.getByRole('link').first()).not.toHaveText(/\d/)
+  // The fixture gives VoiceDock 48 stars (so the tab stars show a count too).
+  await expect(piper.getByRole('link').first()).toHaveText(/48/)
 })
 
 /**

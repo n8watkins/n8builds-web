@@ -256,7 +256,6 @@ test('every Portfolio link is counted and opens in a new tab; LinkedIn is one UR
   for (const [where, from] of [
     ['nav[aria-label="Primary"]', 'navbar'],
     ['#home', 'hero'],
-    ['#template', 'lab'],
     ['nav[aria-label="Sitemap"]', 'footer'],
   ] as const) {
     const link = page.locator(`${where} a[href="/portfolio?from=${from}"]`).first()

@@ -10,7 +10,7 @@ import { usesFixtures } from '@/lib/fixtures'
  * calls GitHub; it reads the fixtures below, where some repos have a value and
  * the rest have none, so both looks are covered.
  */
-export const FIXTURE_STARS: Record<string, number> = { 'n8watkins/scribe': 1234 }
+export const FIXTURE_STARS: Record<string, number> = { 'n8watkins/scribe': 1234, 'n8watkins/voicedock': 48 }
 export const FIXTURE_LICENSES: Record<string, string> = { 'n8watkins/open-ping': 'MIT', 'n8watkins/solara': 'MIT' }
 
 export type RepoFacts = { stars: number | null; license: string | null }
