@@ -1,7 +1,6 @@
 import React from 'react'
 import { FiCheck } from 'react-icons/fi'
 import BubblingFlask from '@/components/ui/BubblingFlask'
-import Hero from '@/components/sections/Hero'
 import HeroV2 from '@/components/sections/HeroV2'
 import Navbar from '@/components/layout/Navbar'
 import SectionErrorBoundary from '@/components/SectionErrorBoundary'
@@ -81,13 +80,10 @@ function Band({
  */
 export default async function HomePage({
   posts,
-  heroV2 = false,
   gamesV2 = false,
   labSlim = false,
 }: {
   posts: Post[]
-  /** The preview at /preview/sidebar: the redesigned hero (HeroV2) in place of the live one. The sidebar is on the page either way. */
-  heroV2?: boolean
   /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
   gamesV2?: boolean
   /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */
@@ -106,8 +102,8 @@ export default async function HomePage({
         <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 
         <SectionErrorBoundary sectionName="Hero Section">
-          {/* The preview tries a redesigned hero (2026-12-12); the live page keeps its own. */}
-          {heroV2 ? <HeroV2 /> : <Hero />}
+          {/* The redesigned hero, the home page's own since 2026-12-13. */}
+          <HeroV2 />
         </SectionErrorBoundary>
 
         {/* What I'm working on: flows straight out of the hero. */}

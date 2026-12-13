@@ -58,6 +58,7 @@
     "vercel.json",
     ".vercelignore",
     ".env.example",
+    ".env.pass",
     ".gitignore",
     ".prettierrc.json",
     ".release.json",

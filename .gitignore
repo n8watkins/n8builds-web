@@ -54,3 +54,7 @@ next-env.d.ts
 /.open-next/
 /.wrangler/
 .dev.vars*
+
+# The card PDF holds the owner's phone numbers (scripts/card-pdf.mjs); it is written outside the repo, and this is a second guard
+*.card.pdf
+n8-card.pdf
