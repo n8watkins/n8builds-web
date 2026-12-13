@@ -36,6 +36,12 @@ export class CardPasskeys {
     return results.map(toCredential).filter((c): c is WebAuthnCredential => c !== null)
   }
 
+  /** Every row, readable or not: what decides whether the code alone may still add the first passkey. */
+  async count(): Promise<number> {
+    const row = await this.db.prepare('SELECT COUNT(*) AS n FROM card_passkeys').first<{ n: number }>()
+    return row?.n ?? 0
+  }
+
   async get(id: string): Promise<WebAuthnCredential | null> {
     const row = await this.db.prepare('SELECT id, public_key, counter, transports FROM card_passkeys WHERE id = ?').bind(id).first<Row>()
     return row ? toCredential(row) : null

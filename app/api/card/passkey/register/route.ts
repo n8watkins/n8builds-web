@@ -1,6 +1,6 @@
 import { generateRegistrationOptions, verifyRegistrationResponse, type RegistrationResponseJSON } from '@simplewebauthn/server'
 import type { NextRequest } from 'next/server'
-import { RP_NAME, json, readChallenge, readJson, rememberChallenge, spendChallenge, startSession } from '@/lib/card-app-server'
+import { RP_NAME, hasSession, json, readChallenge, readJson, rememberChallenge, spendChallenge, startSession } from '@/lib/card-app-server'
 import { CardPasskeys, relyingParty } from '@/lib/card-passkeys'
 import { isEnrollCode } from '@/lib/card-token'
 import { waitlistDb } from '@/lib/db'
@@ -11,20 +11,27 @@ export const dynamic = 'force-dynamic'
 /**
  * POST /api/card/passkey/register: adds a passkey that unlocks the card app,
  * in two steps (`{ step: 'options' }`, then `{ step: 'verify', response }`).
- * Both need the one-time enrollment code (CARD_ENROLL_CODE), so only the owner
- * can add one; a passkey added starts a session at once.
+ * Both need the one-time enrollment code (CARD_ENROLL_CODE), and once any
+ * passkey exists also a valid card session: the code alone adds only the first
+ * one. A passkey added starts a session at once.
  */
 export async function POST(request: NextRequest) {
   const body = await readJson(request)
   if ('refused' in body) return body.refused
   const { step, code, response } = body.data
-  // One answer for a wrong code and for a site where enrollment is off, so neither is told apart.
-  if (!(await isEnrollCode(code))) return json({ error: 'That code is not right.' }, 403)
+  // One answer for a wrong code, a site where enrollment is off, and a code
+  // alone once a passkey exists, so none of them is told apart.
+  const refused = () => json({ error: 'That code is not right.' }, 403)
+  if (!(await isEnrollCode(code))) return refused()
 
   const db = await waitlistDb()
   if (!db) return json({ error: 'Unavailable.' }, 503)
   const passkeys = new CardPasskeys(db)
   const { rpID, origin } = relyingParty(request.url)
+
+  // The code alone adds only the first passkey; after that, another phone is
+  // added from an unlocked app (a valid session) with the code as well.
+  if ((await passkeys.count()) > 0 && !(await hasSession(request))) return refused()
 
   if (step === 'options') {
     const existing = await passkeys.list()

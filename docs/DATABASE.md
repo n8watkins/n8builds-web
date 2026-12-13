@@ -175,7 +175,8 @@ They stay until the admin's Newsletter page stops reading them; the daily cleanu
 
 `migrations/waitlist/0006_card_passkeys.sql`, `lib/card-passkeys.ts`: the passkeys that unlock the owner's card app (`/card/show`, docs/DECISIONS.md, "The card behind a token").
 One row per passkey: its credential id, COSE public key (base64url), signature counter, transports, when it was added and last used.
-Only the owner's: adding one needs the `CARD_ENROLL_CODE` secret.
+Only the owner's: adding one needs the `CARD_ENROLL_CODE` secret, and once the table has a row, a valid card session as well.
+Deleting every row lets the code alone enroll a phone again.
 No secret and nothing about anyone else; the cleanup leaves it alone.
 To lock out a lost phone, delete its row (`wrangler d1 execute n8builds-waitlist --remote --command "DELETE FROM card_passkeys WHERE id = '<id>'"`) and rotate `CARD_SESSION_KEY`, which ends every open session.
 

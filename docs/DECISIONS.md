@@ -705,7 +705,8 @@ Where these conflict with an older entry above, these win; the older entries are
 - **`/card/show` is his app, installable on Android and locked by a passkey.**
   His words: "is there a way to set it up as an app that I can log in with a passkey on Android."
   It has a web app manifest (standalone, the n8 icons) and a passkey lock (WebAuthn, `@simplewebauthn`); passkeys live in the waitlist database (`card_passkeys`).
-  A passkey can only be added with the one-time enrollment code (`CARD_ENROLL_CODE`); an unlock starts a 30-day session cookie (HttpOnly, Secure, SameSite=Strict, signed with `CARD_SESSION_KEY`).
+  A passkey can only be added with the one-time enrollment code (`CARD_ENROLL_CODE`), and the code alone adds only the first; once one exists, another needs the code and an unlocked session, and anything else gets the same refusal as a wrong code.
+  An unlock starts a 30-day session cookie (HttpOnly, Secure, SameSite=Strict, signed with `CARD_SESSION_KEY`).
   Unlocked, it shows a Business | Personal switch and a QR code to a fresh link of that kind, made again when the app opens, every five minutes while it is on screen and when it comes back on screen, plus "Copy share link" for texting.
   Links are made only on the server, for a valid session.
 - **The printed card keeps working, with no number.**

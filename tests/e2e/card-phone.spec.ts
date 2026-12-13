@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { test, expect, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test'
 import { E2E_BASE_URL, E2E_CARD_ENV, E2E_CARD_PHONES } from '../e2e-env'
 import { mintCardToken, mintSession, SESSION_COOKIE, type CardKind } from '../../lib/card-token'
 
@@ -130,8 +131,8 @@ test.describe('the card app (/card/show)', () => {
     for (const code of [undefined, '', 'wrong-code', `${env.CARD_ENROLL_CODE}x`]) {
       const response = await request.post('/api/card/passkey/register', { data: { step: 'options', code } })
       expect(response.status(), String(code)).toBe(403)
+      expect(await response.json()).toEqual({ error: 'That code is not right.' })
     }
-    expect((await request.post('/api/card/passkey/register', { data: { step: 'options', code: env.CARD_ENROLL_CODE } })).status()).toBe(200)
   })
 
   test('is installable: a standalone manifest with the n8 icons', async ({ page, request }) => {
@@ -141,28 +142,6 @@ test.describe('the card app (/card/show)', () => {
     expect(manifest).toMatchObject({ start_url: '/card/show', scope: '/card/show', display: 'standalone' })
     expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(['192x192', '512x512'])
     for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200)
-  })
-
-  test('enrolls a passkey with the code, then unlocks with it alone', async ({ page, browserName, context }) => {
-    test.skip(browserName !== 'chromium', 'The virtual authenticator is Chromium’s')
-    await virtualAuthenticator(page)
-    await page.goto('/card/show')
-
-    // The wrong code is refused before any passkey prompt.
-    await page.getByRole('button', { name: 'First time on this phone?' }).click()
-    await page.getByLabel('Setup code').fill('not-the-code')
-    await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
-    await expect(page.getByText('That code is not right.')).toBeVisible()
-
-    await page.getByLabel('Setup code').fill(env.CARD_ENROLL_CODE)
-    await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
-    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
-
-    // Locked again (the session cookie gone): the passkey alone opens it.
-    await context.clearCookies()
-    await page.reload()
-    await page.getByRole('button', { name: 'Unlock with passkey' }).click()
-    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
   })
 
   test('switches between Business and Personal, each with its own link', async ({ page, context }) => {
@@ -222,6 +201,60 @@ test.describe('the card app (/card/show)', () => {
     }).toPass({ timeout: 20_000 })
     expect(asked[0]).toBe('POST')
     await expect(frame).toHaveAttribute('data-card-kind', 'business')
+  })
+})
+
+// Adding passkeys changes the test server's database (the local D1 of
+// `npm run db:migrate:local`), so these run in order, on one project only, from
+// an empty passkey table.
+test.describe('enrolling a passkey (/card/show)', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test.beforeAll(async ({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium', 'Changes the shared database: one project is enough')
+    test.skip(!existsSync(join(process.cwd(), '.wrangler')), 'No local database to reset (a remote run)')
+    execFileSync('npx', ['wrangler', 'd1', 'execute', 'n8builds-waitlist', '--local', '--command', 'DELETE FROM card_passkeys'], { stdio: 'ignore' })
+  })
+
+  const options = (request: APIRequestContext, cookie?: string) =>
+    request.post('/api/card/passkey/register', { data: { step: 'options', code: env.CARD_ENROLL_CODE }, headers: cookie ? { cookie } : {} })
+
+  test('with no passkey yet, the code alone may start one', async ({ request }) => {
+    expect((await options(request)).status()).toBe(200)
+  })
+
+  test('enrolls a passkey with the code, then unlocks with it alone', async ({ page, context }) => {
+    await virtualAuthenticator(page)
+    await page.goto('/card/show')
+
+    // The wrong code is refused before any passkey prompt.
+    await page.getByRole('button', { name: 'First time on this phone?' }).click()
+    await page.getByLabel('Setup code').fill('not-the-code')
+    await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
+    await expect(page.getByText('That code is not right.')).toBeVisible()
+
+    await page.getByLabel('Setup code').fill(env.CARD_ENROLL_CODE)
+    await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
+    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
+
+    // Locked again (the session cookie gone): the passkey alone opens it.
+    await context.clearCookies()
+    await page.reload()
+    await page.getByRole('button', { name: 'Unlock with passkey' }).click()
+    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
+  })
+
+  test('once a passkey exists, the code alone is refused like a wrong one', async ({ request }) => {
+    const response = await options(request)
+    expect(response.status()).toBe(403)
+    expect(await response.json()).toEqual({ error: 'That code is not right.' })
+    // A forged session does not help.
+    expect((await options(request, `${SESSION_COOKIE}=AQ.AAAAAAAAAAAAAAAAAAAAAA`)).status()).toBe(403)
+  })
+
+  test('once a passkey exists, the code with a valid session adds another phone', async ({ request }) => {
+    const session = (await mintSession({ env }))!
+    expect((await options(request, `${SESSION_COOKIE}=${session.value}`)).status()).toBe(200)
   })
 })
 
