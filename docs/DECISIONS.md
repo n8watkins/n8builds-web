@@ -690,6 +690,19 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The PDF can never be committed.**
   The script refuses an `--out` inside the repository or any git checkout, and `.gitignore` lists `n8-card.pdf` and `*.card.pdf` as a second guard.
 - The config's `phone` stays unset, so `/card`, `/card/show` and the `.vcf` are unchanged.
+  _Superseded the same day: see "The card's phone numbers" below._
+
+## The card's phone numbers (owner, 2026-12-13)
+
+- **The card carries his number, and he picks which one per person.**
+  His words: "if I have people save my contact, either with the contact QR code, or if they go to my card and download my contact, I want to have my number there, either my personal or my Telnyx number. And I want to be able to pick which one depending on who I talk to."
+  The n8builds (Telnyx) number is public: `/card` gets Call and Text, and its Save contact and the default contact code on `/card/show` carry it.
+  It reaches the Worker at runtime as the `CARD_PHONE_BUSINESS` secret, never the repo or the build (`lib/card-phone.ts`), so `/card` and the contact file are made per request; the contact file stays cacheable for an hour.
+  Without the secret the card has no phone, exactly as before.
+  `/card/show` gets a Business | Personal switch under the contact code, with a "Save contact" link for the chosen number.
+  The personal number is only ever served to him: `/card/show` and `/card/show/personal.vcf` sit behind Cloudflare Access (his email only), and the Worker also checks the Access token itself (`lib/cloudflare-access.ts`) before it reads `CARD_PHONE_PERSONAL`.
+  Until `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are set, the Personal option does not exist and `/card/show/personal.vcf` is a 404.
+  The printed card's code and the PDF are unchanged.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
 

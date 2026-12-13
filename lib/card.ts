@@ -5,9 +5,10 @@ import { X_PROFILE } from '@/lib/x-profile'
  * The networking card (/card, /card/show and the .vcf), one config for all of
  * them (owner, 2026-12-02; docs/DECISIONS.md, "Networking card").
  *
- * Only professional details belong here. `phone` stays unset until the owner
- * has a professional number: Call and Text appear, and the vCard gets a TEL
- * line, only once it is set.
+ * Only professional details belong here. `phone` stays unset in the repo: the
+ * pages fill it in per request from the Worker's CARD_PHONE_BUSINESS secret
+ * (lib/card-phone.ts), and Call, Text and the vCard's TEL line appear only
+ * when it is set.
  */
 export interface CardSocial {
   /** The network's name: the icon key on the page and the URL's label in the contact file. */
@@ -102,9 +103,10 @@ function escapeText(value: string): string {
  * URL (itemN.URL plus X-ABLabel, which iOS shows as the label and Android
  * imports as a website). No photo, so the same text fits in a QR code.
  *
- * `phone` overrides the config's number for one contact file. The site never
- * passes it: only scripts/card-pdf.mjs does, with numbers from the secrets
- * store, so they stay out of the repo and the built site.
+ * `phone` overrides the config's number for one contact file. The site passes
+ * the numbers it reads at runtime from the Worker's secrets (lib/card-phone.ts)
+ * and scripts/card-pdf.mjs the ones from the secrets store, so they stay out
+ * of the repo and the built site.
  */
 export function buildVCard(card: CardConfig, { phone = card.phone }: { phone?: string } = {}): string {
   const lines = [

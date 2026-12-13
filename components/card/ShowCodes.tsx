@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowRight } from 'react-icons/fi'
+import { FiArrowRight, FiDownload } from 'react-icons/fi'
 import CardBackdrop, { PortraitRing } from '@/components/card/CardBackdrop'
 import type { QrSvg } from '@/lib/qr'
 import { cn } from '@/lib/utils'
@@ -28,11 +28,76 @@ function QrLogo({ at, size }: { at: number; size: number }) {
 // How long a tap on the switch takes to bring the other code in.
 const SWITCH_MS = 170
 
+/** One of the numbers a contact code can carry, with its own code and contact file. */
+export interface ShowCodeChoice {
+  id: string
+  label: string
+  qr: QrSvg
+  saveHref: string
+}
+
 export interface ShowCode {
   id: string
   tab: string
   title: string
   qr: QrSvg
+  /** Two or more versions of this code to pick from (the contact's Business | Personal); the first shows first. */
+  choices?: ShowCodeChoice[]
+}
+
+/** The code's own drawing: dark navy modules on white, rounded eyes, the n8 mark in its hole. */
+function QrCode({ qr, label }: { qr: QrSvg; label: string }) {
+  return (
+    <svg viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label={label} className="block h-auto w-full">
+      <rect width={qr.size} height={qr.size} fill="#fff" />
+      {/* Dark navy on white: the site's own dark, and all the contrast a camera needs. */}
+      <path d={qr.path} fill={INK} shapeRendering="crispEdges" />
+      {/* The three corner eyes, rounded: a ring one module thick round a 3x3 center. */}
+      {qr.eyes.map(([x, y]) => (
+        <g key={`${x},${y}`}>
+          <rect x={x + 0.5} y={y + 0.5} width={6} height={6} rx={1.7} fill="none" stroke={INK} strokeWidth={1} />
+          <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.9} fill={INK} />
+        </g>
+      ))}
+      {/* The n8 mark in the hole the code leaves for it (lib/qr.ts). */}
+      {qr.hole && <QrLogo at={qr.hole.at} size={qr.hole.size} />}
+    </svg>
+  )
+}
+
+/**
+ * The Business | Personal switch under the contact code, and the contact file
+ * of the chosen number (owner, 2026-12-13). Only rendered when the page was
+ * given a choice, which only happens behind his Access sign-in.
+ */
+function ChoiceSwitch({ choices, chosen, onChoose }: { choices: ShowCodeChoice[]; chosen: number; onChoose: (index: number) => void }) {
+  return (
+    <div className="mt-3 flex items-center gap-3">
+      <div role="group" aria-label="Which number the contact carries" className="grid grid-cols-2 rounded-full border border-white/10 bg-[#070c1a] p-1">
+        {choices.map((choice, i) => (
+          <button
+            key={choice.id}
+            type="button"
+            aria-pressed={chosen === i}
+            onClick={() => onChoose(i)}
+            className={cn(
+              'min-h-9 rounded-full px-3.5 text-[0.82rem] font-semibold [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
+              chosen === i ? 'bg-cyan-300 text-slate-950' : 'text-slate-300 hover:text-white'
+            )}
+          >
+            {choice.label}
+          </button>
+        ))}
+      </div>
+      <a
+        href={choices[chosen].saveHref}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[0.82rem] font-semibold text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cyan-300"
+      >
+        <FiDownload className="size-4" aria-hidden="true" />
+        Save contact
+      </a>
+    </div>
+  )
 }
 
 /**
@@ -44,6 +109,8 @@ export interface ShowCode {
  */
 export default function ShowCodes({ name, title, codes }: { name: string; title: string; codes: ShowCode[] }) {
   const [active, setActive] = useState(0)
+  // The picked number of a code with choices (only the contact code has them).
+  const [choice, setChoice] = useState(0)
   const track = useRef<HTMLDivElement>(null)
   const glide = useRef(0)
 
@@ -167,30 +234,25 @@ export default function ShowCodes({ name, title, codes }: { name: string; title:
             className="flex w-full shrink-0 snap-center flex-col items-center justify-center px-5 py-5"
           >
             {/* Dark on white with its quiet zone, so it scans; the brand is the frame, the eyes and the mark. */}
-            <div data-card-block="" className="w-[min(86vw,48svh,26rem)] [@media(max-height:620px)]:w-[min(86vw,42svh)] rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgba(103,232,249,0.25),0_0_36px_-4px_rgba(34,211,238,0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)]">
+            <div
+              data-card-block=""
+              className={cn(
+                'rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgba(103,232,249,0.25),0_0_36px_-4px_rgba(34,211,238,0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)]',
+                // A code with a switch under it leaves room for the switch's row.
+                code.choices
+                  ? 'w-[min(86vw,44svh,26rem)] [@media(max-height:620px)]:w-[min(86vw,36svh)]'
+                  : 'w-[min(86vw,48svh,26rem)] [@media(max-height:620px)]:w-[min(86vw,42svh)]'
+              )}
+            >
               <div className="overflow-hidden rounded-[calc(1.75rem-3px)] bg-white">
-                <svg
-                  viewBox={`0 0 ${code.qr.size} ${code.qr.size}`}
-                  role="img"
-                  aria-label={`QR code: ${code.title.toLowerCase()}`}
-                  className="block h-auto w-full"
-                >
-                  <rect width={code.qr.size} height={code.qr.size} fill="#fff" />
-                  {/* Dark navy on white: the site's own dark, and all the contrast a camera needs. */}
-                  <path d={code.qr.path} fill={INK} shapeRendering="crispEdges" />
-                  {/* The three corner eyes, rounded: a ring one module thick round a 3x3 center. */}
-                  {code.qr.eyes.map(([x, y]) => (
-                    <g key={`${x},${y}`}>
-                      <rect x={x + 0.5} y={y + 0.5} width={6} height={6} rx={1.7} fill="none" stroke={INK} strokeWidth={1} />
-                      <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.9} fill={INK} />
-                    </g>
-                  ))}
-                  {/* The n8 mark in the hole the code leaves for it (lib/qr.ts). */}
-                  {code.qr.hole && <QrLogo at={code.qr.hole.at} size={code.qr.hole.size} />}
-                </svg>
+                <QrCode
+                  qr={code.choices ? code.choices[choice].qr : code.qr}
+                  label={`QR code: ${code.title.toLowerCase()}${code.choices ? ` (${code.choices[choice].label.toLowerCase()} number)` : ''}`}
+                />
               </div>
             </div>
             <h2 className="mt-4 text-center text-xl font-extrabold tracking-tight text-slate-50">{code.title}</h2>
+            {code.choices && <ChoiceSwitch choices={code.choices} chosen={choice} onChoose={setChoice} />}
           </section>
         ))}
       </div>

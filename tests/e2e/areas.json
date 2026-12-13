@@ -320,8 +320,8 @@
       ]
     },
     "card": {
-      "specs": ["tests/e2e/api/card.spec.ts"],
-      "sources": ["app/card/**", "app/api/card/**", "components/card/**"]
+      "specs": ["tests/e2e/api/card.spec.ts", "tests/e2e/card-phone.spec.ts"],
+      "sources": ["app/card/**", "app/api/card/**", "app/api/test/access/**", "components/card/**"]
     },
     "seo": {
       "specs": ["tests/e2e/api/seo.spec.ts", "tests/e2e/api/image-optimizer.spec.ts"],

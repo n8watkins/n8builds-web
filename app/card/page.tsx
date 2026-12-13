@@ -8,7 +8,9 @@ import HeroPortraitSwap from '@/components/sections/HeroPortraitSwap'
 import CardShareButton from '@/components/card/CardShareButton'
 import layout from '@/components/card/CardLayout.module.css'
 import { PORTRAIT_BLUR } from '@/components/sections/HeroPortraitBlur'
+import { connection } from 'next/server'
 import { CARD, VCARD_PATH, cardSummary, fullName, primaryActions } from '@/lib/card'
+import { businessPhone } from '@/lib/card-phone'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import { pageMetadata } from '@/lib/seo'
 
@@ -42,9 +44,15 @@ const tileHandle = 'min-w-0 flex-1 truncate text-[0.78rem] text-slate-400 max-[4
  * connect: save his contact, reach him, send him yours. The whole card fits
  * one phone screen without scrolling (sizes in CardLayout.module.css). Unlisted for now
  * (app/card/layout.tsx); /card?src=card|phone|link says where a visit came from.
+ *
+ * Rendered per request: Call and Text carry the n8builds number from the
+ * Worker's CARD_PHONE_BUSINESS secret (lib/card-phone.ts), so it is never in
+ * the build. Without the secret the card has no phone, as before.
  */
-export default function CardPage() {
-  const name = fullName(CARD)
+export default async function CardPage() {
+  await connection()
+  const card = { ...CARD, phone: businessPhone() }
+  const name = fullName(card)
   return (
     <main
       id="main-content"
@@ -56,6 +64,8 @@ export default function CardPage() {
 
       <div
         data-card-block="sm"
+        // Call and Text add a row of buttons, which the one-screen fit has to count (CardLayout.module.css).
+        data-phone={card.phone ? '' : undefined}
         className={`${layout.fit} mx-auto w-full max-w-[26rem] px-5 pb-(--gap) sm:rounded-3xl sm:border sm:border-white/8 sm:bg-slate-950/90 sm:px-7 sm:pb-8 sm:shadow-[0_30px_80px_-30px_rgba(8,145,178,0.35)] sm:backdrop-blur-sm`}
       >
         <header className="flex h-(--header) items-center justify-between">
@@ -96,9 +106,9 @@ export default function CardPage() {
         </section>
 
         <CardActions
-          actions={primaryActions(CARD)}
-          email={CARD.email}
-          phone={CARD.phone}
+          actions={primaryActions(card)}
+          email={card.email}
+          phone={card.phone}
           vcardPath={VCARD_PATH}
           turnstileSiteKey={turnstileSiteKey()}
         />

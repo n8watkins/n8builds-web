@@ -1,4 +1,5 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
+import { E2E_CARD_PHONES } from '../../e2e-env'
 
 /**
  * The networking card's endpoints, against a production build in
@@ -33,7 +34,9 @@ test('the contact file is a vCard 3.0 attachment', async ({ request }) => {
   expect(body).toMatch(/^BEGIN:VCARD\r\nVERSION:3\.0\r\n/)
   expect(body).toContain('\r\nFN:Nathan Watkins\r\n')
   expect(body).toContain('\r\nEMAIL;TYPE=INTERNET,WORK:nate@n8builds.dev\r\n')
-  expect(body).not.toContain('TEL')
+  // The test server's fake n8builds number (CARD_PHONE_BUSINESS); never the personal one.
+  expect(body).toContain(`\r\nTEL;TYPE=CELL,VOICE:${E2E_CARD_PHONES.business}\r\n`)
+  expect(body).not.toContain(E2E_CARD_PHONES.personal)
 })
 
 test('the card pages are kept out of search', async ({ request }) => {
