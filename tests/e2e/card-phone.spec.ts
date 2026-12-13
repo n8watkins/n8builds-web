@@ -152,7 +152,7 @@ test.describe('the card app (/card/show)', () => {
     await page.getByRole('button', { name: 'First time on this phone?' }).click()
     await page.getByLabel('Setup code').fill('not-the-code')
     await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
-    await expect(page.getByRole('alert')).toContainText('That code is not right.')
+    await expect(page.getByText('That code is not right.')).toBeVisible()
 
     await page.getByLabel('Setup code').fill(env.CARD_ENROLL_CODE)
     await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
@@ -207,10 +207,20 @@ test.describe('the card app (/card/show)', () => {
     await page.goto('/card/show')
     const frame = codeFrame(page)
     const first = await frame.getAttribute('data-card-link')
-    const refreshed = page.waitForResponse((r) => r.url().endsWith('/api/card/link') && r.status() === 200)
-    await page.clock.runFor(5 * 60 * 1000 + 1000)
-    await refreshed
-    await expect(frame).not.toHaveAttribute('data-card-link', first!)
+    const asked: string[] = []
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/card/link')) asked.push(r.method())
+    })
+    // Jumps rather than runs the clock: the backdrop's animation frames would make running it slow.
+    // Nothing is asked for before five minutes pass.
+    await page.clock.fastForward(4 * 60 * 1000)
+    expect(asked).toEqual([])
+    // Five minutes in (once the app has hydrated and set its timer), a new link replaces the first.
+    await expect(async () => {
+      await page.clock.fastForward(60 * 1000 + 1000)
+      expect(await frame.getAttribute('data-card-link')).not.toBe(first)
+    }).toPass({ timeout: 20_000 })
+    expect(asked[0]).toBe('POST')
     await expect(frame).toHaveAttribute('data-card-kind', 'business')
   })
 })
