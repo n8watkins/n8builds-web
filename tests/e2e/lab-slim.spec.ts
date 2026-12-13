@@ -1,8 +1,16 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator } from '@playwright/test'
+
+/** `right` sits right of `title`, level with its line (their middles within 6px). */
+async function expectLevel(title: Locator, right: Locator) {
+  const t = (await title.boundingBox())!
+  const r = (await right.boundingBox())!
+  expect(Math.abs(r.y + r.height / 2 - (t.y + t.height / 2))).toBeLessThanOrEqual(6)
+  expect(r.x).toBeGreaterThan(t.x)
+}
 
 /**
  * The slimmer Lab on the preview at /preview/sidebar (owner, 2026-12-13): Featured
- * as half-height cards with the same three actions, and What's cookin' as three
+ * as clip cards that open a detail modal (featured-detail.spec.ts), and What's cookin' as three
  * rows with "Join the waitlist" and "See all" to /upcoming. The live homepage
  * keeps the full Lab (lab.spec.ts).
  */
@@ -26,16 +34,28 @@ test('keeps the Lab part ids the sidebar spies on', async ({ page }) => {
   await expect(page.locator('#upcoming[data-lab-slim]')).toHaveCount(1)
 })
 
-test('each featured card keeps its primary action, Full story and Star | GitHub', async ({ page }) => {
+test('each featured card keeps its primary action and Star | GitHub, and opens its details', async ({ page }) => {
   for (const [title, [label, href]] of Object.entries(PRIMARY)) {
     const card = page.locator('#featured').getByRole('article', { name: title })
     await expect(card).toBeVisible()
     await expect(card.getByRole('link', { name: label })).toHaveAttribute('href', href)
-    await expect(card.getByRole('link', { name: `Full story of ${title}` })).toHaveAttribute('href', new RegExp(`^/builds/`))
     await expect(card.getByRole('group', { name: `${title} on GitHub` })).toBeVisible()
-    // A still, not a clip.
-    await expect(card.locator('video')).toHaveCount(0)
-    await expect(card.locator('[data-featured-still] img')).toBeVisible()
+    await expect(card.getByRole('button', { name: `Details of ${title}` })).toHaveAttribute('aria-haspopup', 'dialog')
+    // Its clip (owner, 2026-12-13), on its poster under reduced motion; featured-detail.spec.ts has the rest.
+    await expect(card.locator('video')).toHaveCount(1)
+    await expect(card.locator('[data-tour-poster]')).toBeVisible()
+  }
+})
+
+test('the slim Featured is clearly shorter than the full one on /', async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/preview/sidebar')
+    const slim = (await page.locator('#featured').boundingBox())!.height
+    await page.goto('/')
+    const full = (await page.locator('#featured').boundingBox())!.height
+    // 603 against 783 at 1440, 854 against 1250 at 390 (2026-12-13).
+    expect(slim).toBeLessThan(full * 0.8)
   }
 })
 
@@ -76,6 +96,7 @@ test('on a phone, the Chrome extensions are three slim cards, each with Star | G
     await expect(card).toBeVisible()
     await expect(card.getByRole('group', { name: `${name} on GitHub` })).toBeVisible()
     await expect(card.getByRole('link', { name: `Star ${name} on GitHub (opens in a new tab)` })).toHaveAttribute('href', /^https:\/\/github\.com\/n8watkins\//)
+    await expectLevel(card.locator('[data-title]'), card.locator('[data-header-repo]'))
     await expect(card.getByRole('link', { name: `Read more about ${name}` })).toHaveAttribute('href', `/builds/${slug}`)
     await expect(card.getByRole('link', { name: `${name}: full story` })).toHaveAttribute('href', `/builds/${slug}`)
     await expect(card.locator('video')).toHaveCount(0)
@@ -103,7 +124,13 @@ test('the slim extensions are the preview phone layout only: desktop keeps its t
   for (const slug of Object.keys(EXTENSIONS)) {
     await expect(part.locator(`[data-tab-star="${slug}"]`)).toBeVisible()
     await expect(part.locator(`[data-tab-star="${slug}"]`)).toHaveAttribute('href', /^https:\/\/github\.com\/n8watkins\//)
+    // On the right of the tab's name line (owner, 2026-12-13), not in its foot.
+    await expectLevel(part.locator(`#ext-tab-${slug} [data-tab-name]`), part.locator(`[data-tab-star="${slug}"]`))
   }
+  // The detail panel's Star | GitHub too, on the right of its name's line, and not again by Read more.
+  const panel = part.locator('#ext-panel-voicedock')
+  await expectLevel(panel.locator('[data-title]'), panel.locator('[data-header-repo]'))
+  await expect(panel.getByRole('group', { name: 'VoiceDock on GitHub' })).toHaveCount(1)
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')

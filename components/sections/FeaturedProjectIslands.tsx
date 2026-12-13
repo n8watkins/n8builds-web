@@ -192,6 +192,15 @@ export function ClipTurns({ count, children }: { count: number; children: React.
   return <TurnsContext.Provider value={turns}>{children}</TurnsContext.Provider>
 }
 
+/**
+ * The enclosing ClipTurns group's turn and its pick, or null outside one. The
+ * slim Featured's detail view (FeaturedDetail.tsx) picks no slot while it is
+ * open, so the cards behind it rest, and gives the turn back when it closes.
+ */
+export function useClipTurns(): Pick<Turns, 'active' | 'pick'> | null {
+  return useContext(TurnsContext)
+}
+
 /** Whether any pointer on this device can hover (a mouse, a trackpad): not a phone or a tablet. */
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(any-hover: hover)').matches
 
@@ -257,6 +266,7 @@ export function ProjectTour({
   sizes = '(min-width: 1152px) 576px, (min-width: 768px) 50vw, 100vw',
   noun = 'tour',
   aspect = 'aspect-16/10',
+  cover,
 }: {
   title: string
   tour: ProjectTourVideo
@@ -270,6 +280,11 @@ export function ProjectTour({
   noun?: string
   /** The frame's shape, the video's own: 16:10 by default, a phone's for a phone take. */
   aspect?: string
+  /**
+   * A control laid over the whole frame in place of the play button, under the
+   * pause button (the slim Featured's "open the details"). None by default.
+   */
+  cover?: React.ReactNode
 }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [inView, setInView] = useState(false)
@@ -423,7 +438,8 @@ export function ProjectTour({
           )}
         </video>
         {/* Off its turn: a play button in the middle gives it the turn (a tap on a phone). */}
-        {hydrated && !reduced && !myTurn && (
+        {cover}
+        {!cover && hydrated && !reduced && !myTurn && (
           <button
             type="button"
             onFocus={() => (focusPause.current = true)}
