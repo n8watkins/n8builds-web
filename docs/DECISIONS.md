@@ -877,6 +877,7 @@ Where these conflict with an older entry above, these win; the older entries are
 - Featured (`components/sections/FeaturedSlim.tsx`) shows OpenPing and Solara as cards about half the height of the full ones.
   Each has a cropped still of the app beside its name and tagline, and keeps the main action, Full story and Star | GitHub.
   A still, not the clip: at that size the clips' screens are too small to read, and a still costs no video download.
+  _Superseded the same day: the cards show their clips again and open a detail view, see "Featured clip cards with a detail view, and stars on the title's line" below._
 - What's cookin' (`components/sections/UpcomingSlim.tsx`) shows the first three listed projects as one row each, every row a link to its landing page.
   "Join the waitlist" (the same modal form) and "See all" to `/upcoming` sit beside the heading.
 - Chrome extensions and the template part are unchanged.
@@ -893,8 +894,26 @@ Where these conflict with an older entry above, these win; the older entries are
   The clip, the icon and the tags fold away; the still opens the extension's page, where the clip plays.
   The part goes from 1600px to 866px tall at 390x844.
   `/` is unchanged at every width, and the preview's desktop tabs, their stars and the detail panel are unchanged.
+  _Changed the same day: on the preview every Star | GitHub sits on the right of its name's line, see "Featured clip cards with a detail view, and stars on the title's line" below._
 - **Portrait size, measured and not changed:** on 2026-12-13 the hero portrait's photo is 122px across (128px with its border) on n8builds.dev and 272px on portfolio.n8builds.dev, at both 390x844 and 360x740.
   Matching would more than double n8builds' portrait and push the name and chain down a phone's first screen, which is a design change, not a one-line fix, so it waits for the owner's pick of one size.
+
+## Featured clip cards with a detail view, and stars on the title's line (owner, 2026-12-13)
+
+- **Owner, on the slim Featured:** "im not a fan of the feature section being as small as it is with non video copy. i feel like we should be able to get a detailed modal view of the featured content or have something that matches the quality we get from the chrome extensions when we click on a specific instance also id like to have the star count be kinda level with the header with the github button but on the right side".
+- **A preview only:** it shows on `/preview/sidebar` (`labSlim` and `extensionsSlim`); `/` is unchanged, pixel for pixel, at 1440x900 and 390x844.
+- **The cards:** each featured build's card shows its clip across the top again, muted and looping, loaded and played only in view, on its poster under reduced motion.
+  The two clips take turns, as on the full Featured.
+  Under the clip are the icon, the name and tagline, Star | GitHub, the main action and Details.
+  The section is 603px tall at 1440 wide and 854px at 390, against 783px and 1250px for the full Featured on `/` (the still cards were 322px and 542px).
+- **The detail view is a modal, not an inline panel like the extensions' tabs.**
+  The two cards sit side by side on desktop and stack on a phone, so a panel under them would open far from the card tapped on a phone; a modal opens where the visitor is on both.
+  It is a native dialog: focus stays inside, Escape, its close button and a click on the backdrop close it, the page behind does not scroll, and focus goes back to the card.
+  It shows the clip large and looping, the build's sentence, up to five of its highlights with their icons, its tags, the main action, Full story and the build's other actions (OpenPing's "Try the free tools" and "Deploy your own").
+  Details or a click on the card's clip opens it; a link to `#featured-<slug>` (`#featured-openping`, `#featured-solara`) opens it too, and opening one puts that address in the address bar.
+- **Star | GitHub on the right of the title's line:** in the featured cards and their detail, in the slim extension cards on a phone, in the extensions' desktop tabs (the star count) and in their detail panel, where it no longer sits beside Read more.
+  On a phone the GitHub half shows only its mark in the featured cards and detail, so the name keeps its room.
+  The slim extension cards now read name and stars, then the blurb, then the still beside Read more: 926px tall at 390 wide, up from 866px.
 
 ## Operations
 
