@@ -315,13 +315,21 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/', { waitUntil: 'load' })
     const heading = page.locator('#home h1')
-    const before = (await heading.boundingBox())!
+    // Its place in the layout, not its painted box: the entrance (FadeIn) slides it a few
+    // pixels with a transform, which moves nothing around it.
+    const place = () =>
+      heading.evaluate((h) => {
+        let x = 0
+        let y = 0
+        for (let el: HTMLElement | null = h as HTMLElement; el; el = el.offsetParent as HTMLElement | null) {
+          x += el.offsetLeft
+          y += el.offsetTop
+        }
+        return { x, y, width: (h as HTMLElement).offsetWidth, height: (h as HTMLElement).offsetHeight }
+      })
+    const before = await place()
     await page.waitForTimeout(2000)
-    const after = (await heading.boundingBox())!
-    expect(after.x).toBeCloseTo(before.x, 0)
-    expect(after.y).toBeCloseTo(before.y, 0)
-    expect(after.width).toBeCloseTo(before.width, 0)
-    expect(after.height).toBeCloseTo(before.height, 0)
+    expect(await place()).toEqual(before)
   })
 }
 
