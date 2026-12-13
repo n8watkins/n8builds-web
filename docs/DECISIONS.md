@@ -771,7 +771,8 @@ Where these conflict with an older entry above, these win; the older entries are
   A section's parts open and close smoothly, and the rail is placed from its closed height, so the rows above an opening section never move.
   Every icon sits in a chip on one wire that fills down to where you are, with the section headings' own icons where they have one.
 - The live home page keeps its hero and its two side rails until the owner chooses.
-  _Superseded for the sidebar the same day, see "The sidebar is the home page's default" below; the new hero is still preview only._
+  _Superseded for the sidebar the same day, see "The sidebar is the home page's default" below; for the hero on 2026-12-13, see "The new hero is the home page's hero" below._
+- _Superseded 2026-12-13: the "preview only" note above no longer holds, the new hero is on `/`._
 
 ## The sidebar is the home page's default (owner, 2026-12-12)
 
@@ -779,11 +780,21 @@ Where these conflict with an older entry above, these win; the older entries are
   The parts of The Lab and of Loadout sit slightly indented from their section's row, in the open rail, the hover rail and the phone sheet.
 - The sidebar is on `/` and replaces the Lab's and the Loadout's own rails, which are deleted.
   It shows from the first paint over the live hero too: checked at 1280, 1440, 1536 and 1920px wide, it clears the hero's text and its terminal.
-  The new hero (`HeroV2`) stays on `/preview/sidebar` only (`heroV2` prop of `HomePage`) until the owner has judged it.
+  The new hero (`HeroV2`) stayed on `/preview/sidebar` only until the owner had judged it.
+  _Superseded 2026-12-13: the new hero is on `/`, see "The new hero is the home page's hero" below._
 - **Owner, earlier the same day:** "Don't have a site? Use mine as a template" moves to the footer, and the navbar's Lab menu gets icons.
   The template part left the Lab (and the sidebar and its colour wash); the site footer has one compact row with both sites' repos and the build page of this site.
   The two cards (what each template is for, what you get) are gone with the part.
   Each Lab menu item, on desktop and in the phone menu, wears the icon its heading and the sidebar use, and the Lab link wears the flask.
+
+## The new hero is the home page's hero (owner, 2026-12-13)
+
+- **Owner, after trying the preview:** "i like the new hero" and "yes make the new hero the real home page hero now".
+- `HeroV2` is the hero of `/` and the old hero is retired: `components/sections/Hero.tsx` (the split with the terminal window) and `HeroGrid.tsx` (the lit squares), the grid's fade in `app/globals.css`, and the terminal component in `WhoamiTerminal.tsx` are deleted.
+  The old notes above that the hero stays as it was, or is preview only, are superseded.
+  `HomePage` has no `heroV2` prop any more, and `/preview/sidebar` is kept for trying the games band and the slimmer Lab.
+- The copy, the prompt -> build -> ship -> repeat chain, the portfolio link and the portrait swap are unchanged.
+  `tests/e2e/hero.spec.ts` now tests the new layout: the lit-squares and terminal-window tests are gone.
 
 ## Operations
 
