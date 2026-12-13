@@ -10,7 +10,6 @@ import HomeEffects from '@/components/HomeEffects'
 import NowBuilding from '@/components/sections/NowBuilding'
 import BuildLogStrip from '@/components/sections/BuildLogStrip'
 import FeaturedProjects from '@/components/sections/FeaturedProjects'
-import N8gamesAd from '@/components/sections/N8gamesAd'
 import GamesBandV2 from '@/components/sections/GamesBandV2'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
 import FeaturedSlim from '@/components/sections/FeaturedSlim'
@@ -80,14 +79,14 @@ function Band({
  */
 export default async function HomePage({
   posts,
-  gamesV2 = false,
   labSlim = false,
+  extensionsSlim = false,
 }: {
   posts: Post[]
-  /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
-  gamesV2?: boolean
   /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */
   labSlim?: boolean
+  /** The preview's slimmer Chrome extensions on a phone (owner, 2026-12-13): compact cards; desktop unchanged. */
+  extensionsSlim?: boolean
 }) {
   return (
     <>
@@ -174,7 +173,7 @@ export default async function HomePage({
 
           <SectionErrorBoundary sectionName="Extensions">
             <Reveal>
-              <ExtensionsShowcase />
+              <ExtensionsShowcase slimPhone={extensionsSlim} />
             </Reveal>
           </SectionErrorBoundary>
 
@@ -193,7 +192,7 @@ export default async function HomePage({
         <Band id="games">
           <SectionErrorBoundary sectionName="n8games Ad">
             <div className="py-10">
-              {gamesV2 ? <GamesBandV2 /> : <N8gamesAd />}
+              <GamesBandV2 />
             </div>
           </SectionErrorBoundary>
         </Band>

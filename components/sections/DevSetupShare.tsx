@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FiDownload, FiFileText, FiGithub } from 'react-icons/fi'
 import { setupShares } from '@/data/loadout'
-import { scribeDownloads } from '@/lib/downloads'
+import { scribeDownload } from '@/lib/downloads'
 import ScribeDownloadButton from '@/components/sections/ScribeDownloadButton'
 
 /** A small outline action in a share row. */
@@ -13,15 +13,13 @@ const action =
  * "Take it with you" under My dev setup (owner, round 9 of 2026-11-09: "add
  * sharing"): my public dotfiles and Kun Chen's, each to browse on GitHub or
  * download as a .zip, and Scribe, the dictation app I use all day, with a
- * download for the visitor's OS right in its row (usePlatform and
- * lib/downloads, as on its build page) beside the link to its page. On the
- * homepage's Loadout and on /loadout, one row per thing, its actions on the
- * right from 640px and under it on a phone: lined up with its words, or
- * under 360px from the row's left edge, so "Download for macOS (Beta)" fits a
- * narrow Mac window.
+ * Windows download right in its row (lib/downloads, as on its build page)
+ * beside the link to its page. On the homepage's Loadout and on /loadout,
+ * one row per thing, its actions on the right from 640px and under it on a
+ * phone: lined up with its words, or under 360px from the row's left edge.
  */
 export default async function DevSetupShare({ className = '' }: { className?: string }) {
-  const downloads = await scribeDownloads()
+  const download = await scribeDownload()
   return (
     <div className={className} data-setup-share>
       <h4 className="font-mono text-[0.72rem] font-bold tracking-[0.16em] text-cyan-400 uppercase">Take it with you</h4>
@@ -65,7 +63,7 @@ export default async function DevSetupShare({ className = '' }: { className?: st
             </span>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0">
-            <ScribeDownloadButton downloads={downloads} />
+            <ScribeDownloadButton download={download} />
             <Link href="/builds/scribe" className={action}>
               <FiFileText aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               Its page

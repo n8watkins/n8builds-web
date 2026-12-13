@@ -25,9 +25,10 @@ describe('the loadout dev-tool lists', () => {
     for (const tool of toolsIBuilt) {
       expect(tool.github).toMatch(/^https:\/\/github\.com\/n8watkins\/[\w.-]+$/)
     }
-    expect(toolsIBuilt.map((t) => t.id)).toEqual(['pass-env', 'release-kit', 'devguard', 'demo-kit', 'dotfiles', 'pr-post'])
+    expect(toolsIBuilt.map((t) => t.id)).toEqual(['pass-env', 'dotfiles', 'release-kit', 'devguard', 'demo-kit', 'pr-post'])
     // The dev tools I rely on daily (2026-12-02: after the desktop apps), then the other things I built.
-    expect(toolsIBuilt.filter((t) => t.group === 'dev').map((t) => t.id)).toEqual(['pass-env', 'release-kit', 'devguard', 'demo-kit', 'dotfiles'])
+    // pass-env and dotfiles lead (2026-12-13): the two cards with an extra part share the first row.
+    expect(toolsIBuilt.filter((t) => t.group === 'dev').map((t) => t.id)).toEqual(['pass-env', 'dotfiles', 'release-kit', 'devguard', 'demo-kit'])
     // My dotfiles hold three smaller tools, each linked into the public repo.
     const dotfiles = toolsIBuilt.find((t) => t.id === 'dotfiles')!
     expect(dotfiles.parts?.map((p) => p.name)).toEqual(['Command guard', 'agent-lock', 'trash'])

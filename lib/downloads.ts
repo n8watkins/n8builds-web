@@ -16,11 +16,6 @@ export interface Download {
 export const DOWNLOADS: Record<string, Download> = {
   // The NSIS installer: the smaller of Scribe's two Windows installers, and the one its site offers.
   scribe: { repo: 'n8watkins/scribe', asset: /_x64-setup\.exe$/ },
-  // macOS and Linux, in beta since 2026-11-09, matched by their file type so a
-  // renamed file still matches: one universal .dmg, an AppImage, and a .deb.
-  'scribe-mac': { repo: 'n8watkins/scribe', asset: /\.dmg$/i },
-  'scribe-linux': { repo: 'n8watkins/scribe', asset: /\.AppImage$/i },
-  'scribe-deb': { repo: 'n8watkins/scribe', asset: /\.deb$/i },
   // Pulse's per-user installer (Pulse-<version>-setup.exe), Windows only.
   pulse: { repo: 'n8watkins/pulse', asset: /-setup\.exe$/ },
   // Traybay's Windows installer (Traybay_<version>_x64-setup.exe since the 0.9.0 rename release;
@@ -37,7 +32,7 @@ export interface PlatformDownload {
   href: string
   /** What it runs on, then the release and size when GitHub can say: "Windows 10 and 11, 64-bit · v0.8.0 · 12 MB". */
   facts: string
-  /** A build still in beta (Scribe's Mac and Linux builds). */
+  /** A build still in beta. */
   beta: boolean
   /** A sentence after the facts: the first-run step a Mac needs. */
   note?: string
@@ -59,17 +54,9 @@ interface OsDownload {
  * release for is left out: its page says so, and never links a file there.
  */
 const DESKTOP: Record<string, Partial<Record<DesktopOs, OsDownload>>> = {
-  // Scribe (owner, 2026-11-09: Windows, and macOS and Linux in beta). Windows 10 and 11, 64-bit only (its README).
-  // Linux is x86_64 only (AppImage and .deb, no Arm build); a browser can't reliably tell Arm Linux apart, so the facts say so in words (2026-11-30).
+  // Scribe is Windows only (owner, 2026-12-13). Windows 10 and 11, 64-bit only (its README).
   scribe: {
     windows: { app: 'scribe', runsOn: 'Windows 10 and 11, 64-bit', beta: false },
-    mac: {
-      app: 'scribe-mac',
-      runsOn: 'macOS, Apple silicon and Intel',
-      beta: true,
-      note: 'Not notarized by Apple: open it once, then allow it in System Settings > Privacy & Security > Open Anyway.',
-    },
-    linux: { app: 'scribe-linux', runsOn: 'Linux, x64 (Intel or AMD, not Arm)', beta: true, alt: { app: 'scribe-deb', label: '.deb' } },
   },
   // Pulse is a native Windows tray app, Windows only (its README; its manifest says Windows 10 and 11).
   // An x64 build only, so the facts say x64, not "64-bit": Windows on Arm runs it through emulation.
@@ -111,9 +98,9 @@ export async function desktopDownloads(slug: string): Promise<Record<DesktopOs, 
 /** The apps with a per-OS download block on their build page. */
 export const isDesktopApp = (slug: string | undefined): slug is string => !!slug && slug in DESKTOP
 
-/** Scribe's download for each OS, with the newest release's version and size where GitHub can say. */
-export async function scribeDownloads(): Promise<Record<DesktopOs, PlatformDownload>> {
-  return (await desktopDownloads('scribe')) as Record<DesktopOs, PlatformDownload>
+/** Scribe's Windows download, with the newest release's version and size where GitHub can say. */
+export async function scribeDownload(): Promise<PlatformDownload> {
+  return (await desktopDownloads('scribe')).windows!
 }
 
 interface Release {
@@ -135,22 +122,6 @@ const SCRIBE_FIXTURE: Release = {
       name: 'Scribe_0.8.0_x64_en-US.msi',
       browser_download_url: 'https://github.com/n8watkins/scribe/releases/download/v0.8.0/Scribe_0.8.0_x64_en-US.msi',
       size: 30674944,
-    },
-    // The Mac and Linux betas (2026-11-09), under the stable names their release step gives them.
-    {
-      name: 'Scribe-macos-universal.dmg',
-      browser_download_url: 'https://github.com/n8watkins/scribe/releases/download/v0.8.0/Scribe-macos-universal.dmg',
-      size: 21495808,
-    },
-    {
-      name: 'Scribe-linux-x86_64.AppImage',
-      browser_download_url: 'https://github.com/n8watkins/scribe/releases/download/v0.8.0/Scribe-linux-x86_64.AppImage',
-      size: 88080384,
-    },
-    {
-      name: 'Scribe-linux-amd64.deb',
-      browser_download_url: 'https://github.com/n8watkins/scribe/releases/download/v0.8.0/Scribe-linux-amd64.deb',
-      size: 9437184,
     },
   ],
 }

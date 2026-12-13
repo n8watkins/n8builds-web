@@ -313,7 +313,7 @@ export const builds: Build[] = [
     name: 'Scribe',
     // T-Hub is no longer used (owner, round 8 of 2026-11-09): nothing on the site names it.
     logHide: ['T-Hub'],
-    tagline: 'Speech-to-text for Windows, Mac and Linux',
+    tagline: 'Speech-to-text for Windows',
     category: 'Desktop app',
     mine: true,
     tags: ['Tauri', 'Rust', 'Whisper'],
@@ -332,7 +332,7 @@ export const builds: Build[] = [
     solution:
       'Hold a hotkey, talk, let go: whisper.cpp transcribes on your PC and the words land at your cursor. No audio leaves the machine.',
     stack: [
-      { name: 'Tauri 2 · Rust', layer: 'Backend', detail: 'The desktop app (Windows, with macOS and Linux in beta): tray menu, global hotkeys, audio capture, and text typed at your cursor with your clipboard put back', tech: ['tauri', 'rust'] },
+      { name: 'Tauri 2 · Rust', layer: 'Backend', detail: 'The desktop app: tray menu, global hotkeys, audio capture, and text typed at your cursor with your clipboard put back', tech: ['tauri', 'rust'] },
       { name: 'whisper.cpp', layer: 'Backend', detail: 'Speech to text on your PC: a warm server keeps the model loaded, on your graphics card (Vulkan) or the CPU', tech: ['whispercpp'] },
       { name: 'SQLite', layer: 'Backend', detail: 'History, notes and stats, kept for as long as you choose', tech: ['sqlite'] },
       { name: 'React · TypeScript · Vite', layer: 'Frontend', detail: 'The dashboard (history, notes, stats, models, hotkeys, themes), shown in WebView2', tech: ['react', 'typescript', 'vite', 'webview2'] },
@@ -341,7 +341,7 @@ export const builds: Build[] = [
     process: [
       'The warm-transcriber design is the speed trick: whisper-server holds the model in memory so transcription starts instantly, with whisper-cli as the fallback path.',
       'Live transcription runs phrase-by-phrase in the background while you talk, so text is ready the moment you release the hotkey.',
-      'Windows came first; macOS and Linux followed as betas once people asked, built and smoke-tested in CI on every release.',
+      'The Windows installer is built and smoke-tested in CI on every release.',
       'Privacy is mechanical, not a promise: speech is transcribed on your PC and audio never leaves it. Recordings stay on the PC for playback until their transcript is cleared (or right away, with saving clips turned off), and the only network calls are update checks, the model you choose to download, and the optional GitHub backup and AI tools.',
     ],
     // The app's own screens (captured from its UI by scripts/scribe-tour/), not its landing page (round 4 of 2026-11-02).
@@ -376,16 +376,14 @@ export const builds: Build[] = [
       },
     },
     tryIt: { label: 'Download for Windows', href: '/download/scribe', download: 'scribe' },
-    // macOS and Linux ship as betas since 2026-11-09 (owner; the Mac app is not notarized): its build
-    // page leads with the visitor's OS and lists the others quietly (components/builds/PlatformDownload.tsx).
     github: 'https://github.com/n8watkins/scribe',
     availableOn: {
-      // Checked 2026-12-10 against v0.20.0 and the README: every system still installs the Tauri
-      // app; the native (Slint) Windows app is coming. Say "native" for Windows once a stable
-      // release ships it. The Mac beta is not notarized: its download facts say so.
+      // Windows only, no macOS or Linux version and no request link (owner, 2026-12-13: "change the
+      // scribe page to say windows only now"). Windows still installs the Tauri app; the native
+      // (Slint) Windows app is coming. Say "native" once a stable release ships it.
       windows: { short: 'Tauri build, native coming', works: true },
-      mac: { short: 'Tauri build (beta)', works: true },
-      linux: { short: 'Tauri build (beta)', works: true },
+      mac: { short: 'Not available', works: false, here: 'Scribe is Windows only.' },
+      linux: { short: 'Not available', works: false, here: 'Scribe is Windows only.' },
     },
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.

@@ -856,6 +856,10 @@ Where these conflict with an older entry above, these win; the older entries are
   Beside it are the headline, one line on what the room is, one action ("See the games", to the games site) and "How it's made" as the quiet second link.
   The six poster tiles are gone; each playable game is a small poster under the action that links to it, and pointing at one stands it in a pool of light.
   It is still a preview only, and `/` keeps the current n8games ad.
+- **2026-12-13, owner, on the real home page:** "yes move the party room ad to the real home page".
+  The party room ad (`GamesBandV2`) is now the games band on `/` for everyone, and `HomePage` has no `gamesV2` prop any more.
+  The home page no longer renders `N8gamesAd`; the component stays only because the top of `/games` still uses it.
+  The band keeps the section anchor `#games`, which the sidebar links to.
 
 ## The new hero is the home page's hero (owner, 2026-12-13)
 
@@ -876,6 +880,21 @@ Where these conflict with an older entry above, these win; the older entries are
 - What's cookin' (`components/sections/UpcomingSlim.tsx`) shows the first three listed projects as one row each, every row a link to its landing page.
   "Join the waitlist" (the same modal form) and "See all" to `/upcoming` sit beside the heading.
 - Chrome extensions and the template part are unchanged.
+
+## Even dev tool cards, slim extensions on a phone, and the portrait size (owner, 2026-12-13)
+
+- **Owner:** asked about three layout items ("address is this not started?"): the dev tool cards' uneven heights, the long Chrome extensions part on a phone, and one portrait size on phones across the portfolio and n8builds.
+- **Dev tool cards, live on `/` and `/loadout`:** pass-env's credit made its card taller than release-kit, devguard and demo-kit, which left an empty band inside the shorter cards.
+  The fix is the layout, not the copy: pass-env and dotfiles, the two cards with an extra part, now share the first row, and the three plain cards fill the second.
+  pass-env's credit sits in an inset tile like dotfiles' parts, and both take up any height the row adds, so the two cards end level with no gap above their buttons.
+  `tests/e2e/loadout-tools-i-built.spec.ts` checks that no card holds an empty band, on both pages at 1440, 1024 and 390 wide.
+- **Slim Chrome extensions on a phone, a preview only:** `/preview/sidebar` passes `extensionsSlim`, and below 768px each extension is a compact card like the slim Featured ones.
+  Each card has a still beside the name and tagline, the blurb, Star | GitHub and Read more.
+  The clip, the icon and the tags fold away; the still opens the extension's page, where the clip plays.
+  The part goes from 1600px to 866px tall at 390x844.
+  `/` is unchanged at every width, and the preview's desktop tabs, their stars and the detail panel are unchanged.
+- **Portrait size, measured and not changed:** on 2026-12-13 the hero portrait's photo is 122px across (128px with its border) on n8builds.dev and 272px on portfolio.n8builds.dev, at both 390x844 and 360x740.
+  Matching would more than double n8builds' portrait and push the name and chain down a phone's first screen, which is a design change, not a one-line fix, so it waits for the owner's pick of one size.
 
 ## Headroom under the phone LCP budget on the home page (2026-12-13)
 
@@ -1108,3 +1127,9 @@ Where these conflict with an older entry above, these win; the older entries are
   Scribe's page shows it too, although its native Windows interface is not shipped yet: the page already says so ("Native app coming (built with Slint)"), and the app people install is still the Tauri one.
   The image is Slint's own `MadeWithSlint-logo-dark.svg` (the variant for dark backgrounds: a white pill with dark text; this site is dark-only), copied byte for byte to `public/third-party/` from https://github.com/slint-ui/slint/tree/master/logo and shown unoptimized (Slint's logo README: "All logos are licensed under CC-BY-ND-4.0", so no changes; the license text itself links the whitebg PNG, the same artwork on a fixed pill).
   It links to https://slint.dev. This is the place that records third-party image assets: add any new one here with its source and license.
+
+- **Scribe is Windows only** (owner, 2026-12-13: "change the scribe page to say windows only now").
+  Scribe's build page, cards and homepage rows say "Windows only" the way Pulse's and Traybay's do (`availableOn` in `data/builds.tsx`): the tagline reads "Speech-to-text for Windows", the page shows one "Windows only" chip, and a Mac or Linux visitor is told "You're on macOS. Scribe is Windows only." with only the Windows download linked.
+  There are no Mac or Linux downloads: `/download/scribe-mac`, `/download/scribe-linux` and `/download/scribe-deb` are gone (they answer 404), and the Mac and Linux wording in the entries above is superseded.
+  The homepage and Lab rows lead with "Download for Windows" on Windows and with "Full story" anywhere else, with the line "Scribe is a desktop app for Windows."; the Windows download stays offered to every visitor.
+  Windows still installs the Tauri app, and "native coming" is not claimed until a stable release ships it.
