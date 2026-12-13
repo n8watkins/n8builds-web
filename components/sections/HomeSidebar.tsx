@@ -172,7 +172,18 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
       ? '0px'
       : partIndex < 0
         ? `calc(var(--row) * ${sectionIndex})`
-        : `calc(var(--row) * ${sectionIndex} + var(--row) / 2 + var(--part) * ${partIndex} + var(--part) / 2)`
+        : // Inside a part: the main wire fills to where it turns in, and the parts' own wire takes over.
+          `calc(var(--row) * ${sectionIndex} + var(--row) / 2)`
+  // The parts are indented (owner, 2026-12-12), so the wire steps in with them (owner,
+  // 2026-12-13: "the sidebar line isn't really indented correctly"): the main wire has a
+  // gap where the current section's parts are, and a wire of their own runs through their
+  // chips, joined to it by a short step above and below.
+  const openParts = sectionIndex >= 0 ? (visible[sectionIndex].parts?.length ?? 0) : 0
+  const gapFrom = `calc(var(--row) * ${sectionIndex} + var(--row) / 2)`
+  const gap = openParts
+    ? `linear-gradient(to bottom, #000 ${gapFrom}, transparent ${gapFrom}, transparent calc(${gapFrom} + var(--part) * ${openParts}), #000 calc(${gapFrom} + var(--part) * ${openParts}))`
+    : undefined
+  const partFill = partIndex < 0 ? '0px' : `calc(var(--part) * ${partIndex} + var(--part) / 2)`
 
   /** The rows, for the gutter (`compact`: labels hidden until the rail opens) and for the sheet. */
   const rows = (compact: boolean) => {
@@ -182,15 +193,18 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
       : 'ml-2.5'
     return (
       <ul
-        className="relative [--chip:2rem] [--part:2rem] [--row:2.5rem]"
-        style={{ '--fill': fill } as CSSProperties}
+        className="relative [--chip:2rem] [--indent:0.5rem] [--part:2rem] [--row:2.5rem]"
+        style={{ '--fill': fill, '--part-fill': partFill } as CSSProperties}
       >
-        {/* The wire through every chip's centre, from the first to the last, and its fill down to where you are. */}
-        <span aria-hidden="true" className="absolute top-[calc(var(--row)/2)] bottom-[calc(var(--row)/2)] left-[calc(0.25rem+var(--chip)/2)] w-px -translate-x-1/2 bg-cyan-400/12">
-          <span className={`absolute inset-x-0 top-0 h-(--fill) bg-linear-to-b from-cyan-300/70 to-blue-500/70 transition-[height] ${ease}`} />
+        {/* The wire through every section chip's centre, from the first to the last, and its fill down to where you are. */}
+        <span aria-hidden="true" className="absolute top-[calc(var(--row)/2)] bottom-[calc(var(--row)/2)] left-[calc(0.25rem+var(--chip)/2)] w-px -translate-x-1/2">
+          {/* The line itself, with a gap where the open section's parts step in (the light sits outside the mask). */}
+          <span className="absolute inset-0 bg-cyan-400/12" style={gap ? { maskImage: gap, WebkitMaskImage: gap } : undefined}>
+            <span className={`absolute inset-x-0 top-0 h-(--fill) bg-linear-to-b from-cyan-300/70 to-blue-500/70 transition-[height] ${ease}`} />
+          </span>
           <span
             className={`absolute top-(--fill) left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgba(34,211,238,0.6)] transition-[top,opacity] ${ease} ${
-              sectionIndex < 0 ? 'opacity-0' : 'opacity-100'
+              sectionIndex < 0 || partIndex >= 0 ? 'opacity-0' : 'opacity-100'
             }`}
           />
         </span>
@@ -235,6 +249,20 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                   inert={!on}
                 >
                   <ul className="relative min-h-0 overflow-hidden">
+                    {/* The parts' own wire, stepped in with them: a step in from the main wire, down through
+                        their chips, and a step back out. It fills to the current part. */}
+                    <span aria-hidden="true" className="absolute inset-y-0 left-[calc(0.25rem+var(--chip)/2)] w-(--indent)">
+                      <span className={`absolute top-0 left-0 h-px w-full transition-colors ${ease} ${on && partIndex >= 0 ? 'bg-cyan-300/70' : 'bg-cyan-400/12'}`} />
+                      <span className="absolute bottom-0 left-0 h-px w-full bg-cyan-400/12" />
+                      <span className="absolute inset-y-0 right-0 w-px translate-x-1/2 bg-cyan-400/12">
+                        <span className={`absolute inset-x-0 top-0 h-(--part-fill) bg-linear-to-b from-cyan-300/70 to-blue-500/70 transition-[height] ${ease}`} />
+                        <span
+                          className={`absolute top-(--part-fill) left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgba(34,211,238,0.6)] transition-[top,opacity] ${ease} ${
+                            on && partIndex >= 0 ? 'opacity-100' : 'opacity-0'
+                          }`}
+                        />
+                      </span>
+                    </span>
                     {parts.map((p, j) => {
                       const lit = on && j === partIndex
                       return (
@@ -244,8 +272,8 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                             onClick={go(p.id)}
                             aria-current={lit ? 'location' : undefined}
                             aria-label={p.label}
-                            // Indented from the section's own row (owner, 2026-12-12); the wire runs behind each chip's left edge.
-                            className={`ml-2 flex h-(--part) items-center rounded-lg px-1 text-[0.78rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                            // Indented from the section's own row (owner, 2026-12-12), on the parts' own wire.
+                            className={`relative ml-(--indent) flex h-(--part) items-center rounded-lg px-1 text-[0.78rem] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
                               lit ? 'text-cyan-200' : 'text-slate-400 hover:text-slate-100'
                             }`}
                           >
