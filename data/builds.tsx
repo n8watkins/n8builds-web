@@ -135,9 +135,10 @@ export interface Build {
    * work but has dummy data"). `id` names it in
    * components/builds/demos/registry.ts; `width` and `height` are its real
    * size; `still` is a picture of it at that size, shown until it is ready;
-   * `narrow` is an upright size for phones, for a demo of a whole window.
+   * `watch`, for a demo of a whole window, makes it full width on a phone with
+   * a button under it that plays one of its scenes, to watch rather than tap.
    */
-  demo?: { id: string; width: number; height: number; still: { src: string; alt: string }; narrow?: { width: number; height: number } }
+  demo?: { id: string; width: number; height: number; still: { src: string; alt: string }; watch?: { label: string; scene: string } }
   /** People and projects the build stands on, credited with links on its page. */
   credits?: { name: string; href: string; note: string }[]
   /** Attribution badges its license asks for, shown as a "Built with" row (components/builds/BuiltWith.tsx). */
@@ -360,13 +361,14 @@ export const builds: Build[] = [
     },
     builtWith: ['slint'],
     // The window itself, working on sample data, beside the header in place of the clip
-    // (owner, 2026-12-12: "a working web app version ... on the build page"). A phone gets
-    // its upright layout, with the sidebar as a drawer.
+    // (owner, 2026-12-12: "a working web app version ... on the build page").
     demo: {
       id: 'scribe',
       width: 760,
       height: 560,
-      narrow: { width: 360, height: 640 },
+      // A phone shows the same window, scaled down, to watch (owner, 2026-12-12: people should "see
+      // Scribe in action before they download it on Windows"); the features under it play scenes too.
+      watch: { label: 'Play a dictation', scene: 'dictate' },
       still: {
         // The demo's own Home, so nothing changes when it loads (scripts/scribe-demo-pictures.mjs ... still).
         src: '/builds/scribe/demo-home.webp',

@@ -737,7 +737,10 @@ Where these conflict with an older entry above, these win; the older entries are
 - Start plays a scripted dictation through the floating pill (level bars, the words as heard, Transcribing, Transcribed with Copy), and the text, with the replacements applied, lands in History and on Home.
   There is no microphone or audio, nothing is read from the visitor or saved, and nothing goes to the network; Copy writes to the visitor's clipboard.
 - Controls that would act on a PC (window buttons, downloads, files, playback, hotkey capture, window size) are there and say "Demo: on a real PC this ..." when used.
-- A whole window does not read scaled down to a phone, so a demo can name an upright size for phones (`narrow` on `demo`, under 640px): Scribe's is 360 x 640, with the sidebar as a drawer.
+- **Owner, 2026-12-12, on phones:** "the purpose of the demo here is for people who visit the page to be able to see Scribe in action before they download it on Windows".
+  Scribe is never reshaped into a phone app: under 640px it is the same desktop window, scaled to the screen's full width, to watch.
+  It is driven from outside the window by full-size tap targets: a "Play a dictation" button under it (`watch` on `demo`) and the feature list.
+  Tablets and desktops use it directly, and have no such button.
 - Scribe's six features play scenes in it (Seven themes previews Emerald and goes back when the pointer leaves).
 
 ## Homepage cleanups (owner, 2026-12-12)

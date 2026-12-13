@@ -35,8 +35,6 @@ async function open(vw, vh, scale = 2) {
 }
 
 async function goTo(app, label) {
-  const menu = app.getByRole('button', { name: 'Pages' })
-  if (await menu.isVisible()) await menu.click()
   await app.getByRole('navigation', { name: 'Scribe pages' }).getByRole('button', { name: label, exact: true }).click()
 }
 
@@ -81,9 +79,12 @@ if (stillOnly) {
         await goTo(app, label)
         await shot(name)
       }
-      if (vw < 560) {
-        await app.getByRole('button', { name: 'Pages' }).click()
-        await shot('drawer')
+      if (vw < 640) {
+        // A phone plays it from the button under it, and the whole page shows how it reads there.
+        await goTo(app, 'Home')
+        await frame.getByRole('button', { name: 'Play a dictation' }).click()
+        await page.waitForTimeout(2600)
+        await page.screenshot({ path: `${out}/${vw}-${theme.toLowerCase()}-page-dictating.png` })
       }
       await page.close()
     }

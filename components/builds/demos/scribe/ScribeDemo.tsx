@@ -13,11 +13,12 @@
  * Ported from the app's pages (native/ui/*.slint, which copy
  * app/src/App.tsx and app/src/views) with the in-memory reducer in state.ts in
  * place of the app's backend. Mounted by AppDemoFrame, which scales it,
- * pauses it and resets it; under 560px wide it lays itself out for a phone.
+ * pauses it and resets it. It is always the desktop window: a phone shows it
+ * scaled down, to watch, driven by the page's controls outside it.
  */
 import Image from 'next/image'
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { LuEraser, LuMenu, LuMic, LuMinus, LuSearch, LuSquare, LuTriangleAlert, LuX } from 'react-icons/lu'
+import { LuEraser, LuMic, LuMinus, LuSearch, LuSquare, LuTriangleAlert, LuX } from 'react-icons/lu'
 import { NAV, PAGES, pageInfo, type PageId } from './data'
 import { ElsewherePage, PAGE_VIEWS } from './pages'
 import { Pill } from './Pill'
@@ -60,8 +61,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
   const mainRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
-  const menuRef = useRef<HTMLButtonElement>(null)
-  const [drawer, setDrawer] = useState(false)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [ask, setAsk] = useState<Ask | null>(null)
   const askFrom = useRef<HTMLElement | null>(null)
@@ -84,22 +83,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
     dispatch({ type: 'scene', scene: scene.id as SceneId })
     mainRef.current?.scrollTo({ top: 0 })
   }, [scene])
-
-  // Under 560px the sidebar is a drawer.
-  const [narrow, setNarrow] = useState(false)
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
-    const fit = () => {
-      const n = root.offsetWidth < 560
-      setNarrow(n)
-      if (!n) setDrawer(false)
-    }
-    fit()
-    const ro = new ResizeObserver(fit)
-    ro.observe(root)
-    return () => ro.disconnect()
-  }, [])
 
   // The focus ring is for the keyboard: data-kbd from the last key (not a bare modifier) to the next press.
   useEffect(() => {
@@ -146,7 +129,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
 
   const go = useCallback((page: PageId) => {
     dispatch({ type: 'page', page })
-    setDrawer(false)
     mainRef.current?.scrollTo({ top: 0 })
     requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }))
   }, [])
@@ -226,12 +208,7 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
   const onKeyDown = (e: React.KeyboardEvent) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault()
-      if (drawer || !narrow) {
-        searchRef.current?.focus()
-      } else {
-        setDrawer(true)
-        requestAnimationFrame(() => searchRef.current?.focus())
-      }
+      searchRef.current?.focus()
       return
     }
     if (e.key !== 'Escape') return
@@ -248,12 +225,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
     if (searching && query) {
       e.preventDefault()
       setQuery('')
-      return
-    }
-    if (drawer) {
-      e.preventDefault()
-      setDrawer(false)
-      menuRef.current?.focus()
     }
   }
 
@@ -269,7 +240,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
       style={vars}
       role="group"
       aria-label="Scribe window"
-      data-drawer={drawer ? '' : undefined}
       data-page={s.page}
       data-theme-name={s.theme}
       onKeyDown={onKeyDown}
@@ -305,17 +275,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
     >
       {/* the title bar */}
       <div className="tb">
-        <button
-          ref={menuRef}
-          type="button"
-          className="tb-menu"
-          aria-label="Pages"
-          aria-expanded={drawer}
-          aria-controls="sd-side"
-          onClick={() => setDrawer(!drawer)}
-        >
-          <LuMenu size={17} aria-hidden />
-        </button>
         <div className="tb-brand">
           <Image src="/builds/scribe/app-icon.png" alt="" width={18} height={18} />
           <span className="tb-name">Scribe</span>
@@ -404,10 +363,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
                     onClick={() => {
                       dispatch({ type: 'page', page: p.id })
                       mainRef.current?.scrollTo({ top: 0 })
-                      if (drawer) {
-                        setDrawer(false)
-                        requestAnimationFrame(() => headingRef.current?.focus({ preventScroll: true }))
-                      }
                     }}
                   >
                     <p.icon size={15} aria-hidden />
@@ -418,7 +373,6 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
             ))}
           </div>
         </nav>
-        <div className="scrim" aria-hidden onClick={() => setDrawer(false)} />
 
         {/* the page */}
         <div ref={mainRef} className="main scroll">

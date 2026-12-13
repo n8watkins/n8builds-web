@@ -130,7 +130,8 @@ describe('the Scribe demo', () => {
     expect(scribe.demo?.id).toBe('scribe')
     expect(DEMOS.scribe).toBeTypeOf('function')
     expect(existsSync(`public${scribe.demo!.still.src}`)).toBe(true)
-    expect(scribe.demo!.narrow).toEqual({ width: 360, height: 640 })
+    // A phone watches it: the button under it plays a scene the demo knows.
+    expect(SCENES).toContain(scribe.demo!.watch!.scene)
   })
 
   it('keeps its sample text invented and plain: no em dash anywhere', () => {

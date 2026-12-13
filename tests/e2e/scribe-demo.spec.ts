@@ -25,10 +25,8 @@ async function openDemo(page: Page) {
   return { frame, app }
 }
 
-/** Opens a page from the sidebar, through the drawer on a phone. */
+/** Opens a page from the sidebar. */
 async function goTo(app: Locator, label: string) {
-  const menu = app.getByRole('button', { name: 'Pages' })
-  if (await menu.isVisible()) await menu.click()
   await app.getByRole('navigation', { name: 'Scribe pages' }).getByRole('button', { name: label, exact: true }).click()
   await expect(app.getByRole('heading', { level: 1, name: label })).toBeVisible()
 }
@@ -229,29 +227,36 @@ test.describe("Scribe's live demo", () => {
     await expect(again.getByRole('region', { name: 'Transcript archive' }).getByRole('listitem').first()).toBeVisible()
   })
 
+  // Owner, 2026-12-12: phone visitors "see Scribe in action before they download it on Windows":
+  // the same desktop window scaled down, to watch, driven by full-size controls outside it.
   for (const width of [360, 390]) {
-    test(`lays itself out for a phone at ${width}px: upright, readable, the sidebar a drawer`, async ({ page }) => {
+    test(`a phone at ${width}px watches the desktop window, played from outside it`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       const errors = trackErrors(page)
       const { frame, app } = await openDemo(page)
-      const box = (await frame.boundingBox())!
+      // The whole window, sidebar and all, the full width of the screen.
+      await expect(app.getByRole('navigation', { name: 'Scribe pages' })).toBeVisible()
       const a = (await app.boundingBox())!
-      expect(a.x).toBeGreaterThanOrEqual(box.x - 1)
-      expect(a.x + a.width).toBeLessThanOrEqual(box.x + box.width + 1)
-      // Upright, taller than wide, and the type at nine pixels or more.
-      expect(a.height).toBeGreaterThan(a.width)
-      const size = await app.getByText('Ready for dictation').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-      const scale = a.width / (await app.evaluate((el) => (el as HTMLElement).offsetWidth))
-      expect(size * scale).toBeGreaterThan(9)
+      expect(Math.round(a.x)).toBe(0)
+      expect(Math.round(a.width)).toBe(width)
+      expect(Math.round(a.height)).toBe(Math.round((width * 560) / 760))
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
-      const nav = app.getByRole('navigation', { name: 'Scribe pages' })
-      await expect(nav).toBeHidden()
-      await app.getByRole('button', { name: 'Pages' }).click()
-      await expect(nav).toBeVisible()
-      await page.keyboard.press('Escape')
-      await expect(app.getByRole('button', { name: 'Pages' })).toHaveAttribute('aria-expanded', 'false')
-      await goTo(app, 'Words')
+      // A full-size button outside it plays a dictation.
+      const play = frame.getByRole('button', { name: 'Play a dictation' })
+      expect((await play.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      await play.click()
+      await expect(app.locator('[data-pill="recording"]')).toBeVisible()
+      await expect(app.locator('[data-pill="done"]')).toBeVisible({ timeout: 12_000 })
+      // A tap on a feature plays its scene.
+      await page.getByRole('region', { name: 'What Scribe does' }).getByRole('button', { name: /^Searchable history/ }).click()
+      await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
       expect(errors).toEqual([])
     })
   }
+
+  test('tablets and desktops have no Play a dictation button: the window is the control', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 })
+    const { frame } = await openDemo(page)
+    await expect(frame.getByRole('button', { name: 'Play a dictation' })).toBeHidden()
+  })
 })

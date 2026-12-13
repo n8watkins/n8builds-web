@@ -44,7 +44,7 @@ export function Pill({
   onCopy: () => void
 }) {
   if (d.phase === 'idle') return null
-  const style = { '--pill-bar': colors.bar, '--pill-bg': `color-mix(in srgb, ${colors.bg} 84%, transparent)` } as CSSProperties
+  const style = { '--pill-bar': colors.bar, '--pill-bg': colors.bg } as CSSProperties
   const words = liveWords(d)
   return (
     <div className="pill-dock">

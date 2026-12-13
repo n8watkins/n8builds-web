@@ -187,7 +187,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                   width={build.demo.width}
                   height={build.demo.height}
                   still={build.demo.still}
-                  narrow={build.demo.narrow}
+                  watch={build.demo.watch}
                 />
               </FadeIn>
             ) : build.clip ? (
