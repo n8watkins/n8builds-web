@@ -1094,3 +1094,8 @@ Where these conflict with an older entry above, these win; the older entries are
   Scribe's page shows it too, although its native Windows interface is not shipped yet: the page already says so ("Native app coming (built with Slint)"), and the app people install is still the Tauri one.
   The image is Slint's own `MadeWithSlint-logo-dark.svg` (the variant for dark backgrounds: a white pill with dark text; this site is dark-only), copied byte for byte to `public/third-party/` from https://github.com/slint-ui/slint/tree/master/logo and shown unoptimized (Slint's logo README: "All logos are licensed under CC-BY-ND-4.0", so no changes; the license text itself links the whitebg PNG, the same artwork on a fixed pill).
   It links to https://slint.dev. This is the place that records third-party image assets: add any new one here with its source and license.
+
+- **Hero portrait is 190px across on phones, on both sites** (owner, 2026-12-13: "190px"): n8builds.dev and portfolio.n8builds.dev now show the same portrait size on a phone.
+  Here the ring box is 196px (the photo is 190px inside its 3px border) from 360px wide to below `md`; it was 128px.
+  Below 360px the box is 176px (photo 170px) so the hero does not crowd a 320px screen.
+  From `md` up nothing changed (144px, 160px from `lg`), and `PORTRAIT_SIZES` in `components/sections/HeroV2.tsx` matches so the served image stays sharp.
