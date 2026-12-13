@@ -228,10 +228,12 @@ export default function AppDemoFrame({
             </div>
           </div>
         )}
-        {watch && ready && !open && (
+        {/* Kept while open (hidden), so Close can give it the focus back. */}
+        {watch && ready && (
           <button
             ref={openRef}
             type="button"
+            hidden={!!open}
             onClick={() => setOpen({ vw: innerWidth, vh: innerHeight - BAR, turn: false })}
             className="absolute inset-0 z-10 flex items-end justify-end p-2 sm:hidden"
           >

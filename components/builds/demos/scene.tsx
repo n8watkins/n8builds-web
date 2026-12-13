@@ -17,33 +17,29 @@ export interface SceneRequest {
   n: number
   /** The frame should bring the demo into view (a tap, where the demo may be off screen). */
   reveal: boolean
-  /** The visitor chose it (a click, tap or Enter), not only pointed at it: it stays until another is chosen or the demo is reset. */
-  chosen: boolean
 }
 
 interface SceneApi {
   scene: SceneRequest | null
-  /** The scene showing, for the list's selected state. */
+  /** The scene the visitor last chose, for the list's selected state. */
   selected: string | null
-  /** The scene showing was chosen, so pointing at another feature does not replace it. */
-  chosen: boolean
-  play: (id: string, options?: { reveal?: boolean; chosen?: boolean }) => void
+  play: (id: string, options?: { reveal?: boolean }) => void
   /** Back to how the demo started (its Reset, or the pointer leaving a scene that is only a preview). */
   clear: () => void
 }
 
-const none: SceneApi = { scene: null, selected: null, chosen: false, play: () => {}, clear: () => {} }
+const none: SceneApi = { scene: null, selected: null, play: () => {}, clear: () => {} }
 const Scenes = createContext<SceneApi>(none)
 
 export function DemoSceneProvider({ children }: { children: ReactNode }) {
   const [scene, setScene] = useState<SceneRequest | null>(null)
   const count = useRef(0)
-  const play = useCallback((id: string, options?: { reveal?: boolean; chosen?: boolean }) => {
+  const play = useCallback((id: string, options?: { reveal?: boolean }) => {
     count.current += 1
-    setScene({ id, n: count.current, reveal: options?.reveal ?? false, chosen: options?.chosen ?? false })
+    setScene({ id, n: count.current, reveal: options?.reveal ?? false })
   }, [])
   const clear = useCallback(() => setScene(null), [])
-  const value = useMemo(() => ({ scene, selected: scene?.id ?? null, chosen: scene?.chosen ?? false, play, clear }), [scene, play, clear])
+  const value = useMemo(() => ({ scene, selected: scene?.id ?? null, play, clear }), [scene, play, clear])
   return <Scenes.Provider value={value}>{children}</Scenes.Provider>
 }
 

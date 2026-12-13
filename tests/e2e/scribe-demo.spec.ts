@@ -32,6 +32,9 @@ async function goTo(app: Locator, label: string) {
 }
 
 test.describe("Scribe's live demo", () => {
+  // A phone watches the window rather than using it (its own tests below set a phone size), so the
+  // tests that use the window run at desktop and tablet sizes.
+  test.skip(({ isMobile }) => isMobile, 'a phone watches the window; the phone tests set their own size')
   test("mounts in the still picture's box without moving the page, and asks the network for nothing", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -249,9 +252,11 @@ test.describe("Scribe's live demo", () => {
       // The whole window, sidebar and all, the full width of the screen.
       await expect(app.getByRole('navigation', { name: 'Scribe pages' })).toBeVisible()
       const a = (await app.boundingBox())!
+      // The page's width, less a desktop browser's scrollbar.
+      const inner = await page.evaluate(() => document.documentElement.clientWidth)
       expect(Math.round(a.x)).toBe(0)
-      expect(Math.round(a.width)).toBe(width)
-      expect(Math.round(a.height)).toBe(Math.round((width * 620) / 800))
+      expect(Math.round(a.width)).toBe(inner)
+      expect(Math.round(a.height)).toBe(Math.round((inner * 620) / 800))
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       // A full-size button outside it plays a dictation.
       const play = frame.getByRole('button', { name: 'Play a dictation' })
@@ -262,7 +267,37 @@ test.describe("Scribe's live demo", () => {
       // A tap on a feature plays its scene.
       await page.getByRole('region', { name: 'What Scribe does' }).getByRole('button', { name: /^Searchable history/ }).click()
       await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
+      // A tap on the window opens it larger, turned sideways on an upright phone; Close puts it back.
+      await frame.getByRole('button', { name: 'Tap to open larger' }).click()
+      const larger = page.getByRole('dialog', { name: 'The Scribe demo, larger' })
+      await expect(larger).toBeVisible()
+      const big = (await app.boundingBox())!
+      expect(big.height).toBeGreaterThan(a.width)
+      await larger.getByRole('button', { name: /^Close/ }).click()
+      await expect(larger).toBeHidden()
+      await expect(frame.getByRole('button', { name: 'Tap to open larger' })).toBeFocused()
       expect(errors).toEqual([])
+    })
+  }
+
+  // Owner, 2026-12-12: "never scroll sideways".
+  for (const width of [360, 390, 768]) {
+    test(`nothing on the page scrolls sideways at ${width}px, with the demo playing or opened larger`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const { frame, app } = await openDemo(page)
+      const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(await sideways()).toBe(0)
+      if (width < 640) {
+        await frame.getByRole('button', { name: 'Play a dictation' }).click()
+        await expect(app.locator('[data-pill="recording"]')).toBeVisible()
+        expect(await sideways()).toBe(0)
+        await frame.getByRole('button', { name: 'Tap to open larger' }).click()
+        expect(await sideways()).toBe(0)
+      } else {
+        await app.getByRole('button', { name: 'Start' }).click()
+        await expect(app.locator('[data-pill="recording"]')).toBeVisible()
+        expect(await sideways()).toBe(0)
+      }
     })
   }
 

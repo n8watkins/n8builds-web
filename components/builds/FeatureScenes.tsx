@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { FiCheck, FiPlay } from 'react-icons/fi'
 import { useDemoScene } from '@/components/builds/demos/scene'
 import { HIGHLIGHT_ICONS, type HighlightIcon } from '@/lib/highlight-icons'
@@ -10,7 +11,7 @@ export interface SceneFeature {
   detail?: string
   /** The scene the live demo plays for this feature; none: the feature is plain text. */
   scene?: string
-  /** A scene to go back to when the pointer leaves it, for one that only previews (unless it was chosen). */
+  /** A scene to go back to when the pointer leaves it, for one that only previews (unless it was tapped or chosen by key). */
   leave?: string
 }
 
@@ -32,17 +33,19 @@ function Label({ feature }: { feature: SceneFeature }) {
 /**
  * What a build with a live demo does, as a list that drives the demo (owner,
  * 2026-12-12: "if I hover over [a feature] ... it literally does it on the side
- * panel"). Hovering with a mouse or focusing with the keyboard previews a
- * feature's scene in the demo (components/builds/demos/scene.tsx); a click, tap
- * or Enter chooses it, and a chosen scene stays, with nothing put back when the
- * pointer leaves and no preview over it, until another is chosen or the demo is
- * reset (owner, 2026-12-12: a chosen feature should stick);
+ * panel"). Hovering with a mouse, focusing with the keyboard or tapping a
+ * feature asks the demo to play that feature's scene (components/builds/demos/scene.tsx);
+ * one clicked or tapped stays until another is or the demo is reset, with no
+ * hover or focus over it (owner, 2026-12-12: a chosen feature sticks);
  * a feature with no scene is plain text. It sits beside the demo from 1024px
  * and under it on a phone, where a tap also brings the demo into view. It
  * does not know which build or demo it serves.
  */
 export default function FeatureScenes({ name, features }: { name: string; features: SceneFeature[] }) {
-  const { selected, chosen, play } = useDemoScene()
+  const { selected, play } = useDemoScene()
+  // The feature clicked last, while its scene shows (Reset clears the scene).
+  const [kept, setKept] = useState<string | null>(null)
+  const chosen = kept !== null && kept === selected
   return (
     <section id="features" aria-labelledby="highlights-heading" className="scroll-mt-24 text-left">
       <h2 id="highlights-heading" className="text-xl font-bold tracking-tight md:text-2xl">
@@ -78,7 +81,10 @@ export default function FeatureScenes({ name, features }: { name: string; featur
                 onFocus={(e) => {
                   if (!chosen && e.currentTarget.matches(':focus-visible')) play(scene)
                 }}
-                onClick={() => play(scene, { reveal: true, chosen: true })}
+                onClick={() => {
+                  setKept(scene)
+                  play(scene, { reveal: true })
+                }}
                 className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border px-3 py-2 text-left [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-cyan-300 motion-safe:transition-[border-color,background-color] motion-safe:duration-150 motion-safe:active:transition-none ${
                   on ? 'border-cyan-400/35 bg-cyan-400/[0.08]' : 'border-transparent hover:border-white/10 hover:bg-white/4'
                 }`}
