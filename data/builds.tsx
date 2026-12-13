@@ -80,6 +80,15 @@ export interface Highlight {
   title: string
   detail?: string
   shot?: string
+  /**
+   * On a build with a live demo: the scene the demo plays when this feature is
+   * hovered, focused or tapped (the demo's own id, components/builds/demos/).
+   * Without one the feature is plain text, with no action. A build with a demo
+   * shows no screenshots for its features.
+   */
+  scene?: string
+  /** The scene to go back to when the pointer leaves this one's feature, for a scene that only previews (a tap or click keeps it). */
+  leave?: string
 }
 
 export interface Build {
@@ -372,13 +381,13 @@ export const builds: Build[] = [
     tags: ['Slint', 'Rust', 'Windows'],
     highlights: [
       { icon: 'tray', title: 'Tray only', detail: 'No taskbar button, no Alt+Tab entry' },
-      { icon: 'grid', title: 'Live tiles', detail: 'Processor, memory, graphics, drives, network, battery and top apps', shot: '/builds/pulse/panel-expanded-light.webp' },
-      { icon: 'chart', title: 'History per tile', detail: '3 minutes, 1 hour or 24 hours', shot: '/builds/pulse/memory-24h-dark.webp' },
-      { icon: 'terminal', title: 'WSL card', detail: 'Limits, agent sessions and dev servers', shot: '/builds/pulse/wsl-dark.webp' },
-      { icon: 'alert', title: 'Alerts on the title row', detail: 'Memory or a drive nearly full, or drive errors', shot: '/builds/pulse/alerts-dark.webp' },
-      { icon: 'star', title: 'Stars', detail: 'Starred drives and graphics cards take turns on their tile', shot: '/builds/pulse/drives-stars-dark.webp' },
-      { icon: 'refresh', title: 'Updates itself', detail: 'Each update checked against a signature' },
-      { icon: 'command', title: 'Click or Alt+Shift+P', detail: 'Expanded or compact, light or dark', shot: '/builds/pulse/panel-compact-light.webp' },
+      { icon: 'grid', title: 'Live tiles', detail: 'Processor, memory, graphics, drives, network, battery and top apps', scene: 'panel' },
+      { icon: 'chart', title: 'History per tile', detail: '3 minutes, 1 hour or 24 hours', scene: 'history' },
+      { icon: 'terminal', title: 'WSL card', detail: 'Limits, agent sessions and dev servers', scene: 'wsl' },
+      { icon: 'alert', title: 'Alerts on the title row', detail: 'Memory or a drive nearly full, or drive errors', scene: 'alerts' },
+      { icon: 'star', title: 'Pin the drives you want', detail: 'Starred drives and graphics cards take turns on their tile', scene: 'pins' },
+      { icon: 'refresh', title: 'Updates itself', detail: 'Each update checked against a signature', scene: 'update' },
+      { icon: 'command', title: 'Click or Alt+Shift+P', detail: 'Expanded or compact, light or dark', scene: 'compact', leave: 'panel' },
     ],
     color: 'from-emerald-500/20 to-teal-600/20',
     // In the owner's words (2026-12-10): "my constant use of agents were drawing my ram and i wanted to save 100 mb spikes".

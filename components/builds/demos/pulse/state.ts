@@ -97,6 +97,7 @@ export type Action =
   | { type: 'turn' }
   | { type: 'tick' }
   | { type: 'escape' }
+  | { type: 'scene'; scene: SceneId }
 
 /** The cards Pulse shows: every card Settings has not hidden (one always stays). */
 export const shownGpus = (s: DemoState) => GPUS.filter((g) => s.gpuShown.includes(g.id))
@@ -229,6 +230,8 @@ export function reducer(s: DemoState, a: Action): DemoState {
       }
     case 'tick':
       return { ...s, tick: s.tick + 1 }
+    case 'scene':
+      return sceneState(s, a.scene)
     case 'escape':
       // Esc closes the innermost thing: the alert list, then Settings, then the open card.
       if (s.alerts.open) return { ...s, alerts: { ...s.alerts, open: false } }
@@ -240,3 +243,39 @@ export function reducer(s: DemoState, a: Action): DemoState {
 
 /** Whether Esc would close something (so the page's own Esc is left alone otherwise). */
 export const escapable = (s: DemoState) => s.alerts.open || s.settings || s.open !== null
+
+/**
+ * The named states the build page's feature list puts the demo in (hover, focus
+ * or tap on a feature): each is the panel as it looks when that feature is at
+ * work. `panel` is the starting state.
+ */
+export type SceneId = 'panel' | 'history' | 'wsl' | 'alerts' | 'pins' | 'update' | 'compact'
+
+export const SCENES: readonly SceneId[] = ['panel', 'history', 'wsl', 'alerts', 'pins', 'update', 'compact']
+
+/**
+ * The state for a scene, built from the starting state, not from wherever the
+ * visitor had taken the demo: a scene always looks the same. Only the demo's
+ * clock and the theme the visitor picked carry over, so the figures do not jump
+ * and a dark panel stays dark.
+ */
+export function sceneState(from: DemoState, scene: SceneId): DemoState {
+  const base: DemoState = { ...initialState(), tick: from.tick, set: { ...initialSettings(), appearance: from.set.appearance } }
+  switch (scene) {
+    case 'panel':
+      return base
+    case 'history':
+      return { ...base, open: 'mem', range: '24h' }
+    case 'wsl':
+      return { ...base, open: 'wsl' }
+    case 'alerts':
+      return { ...base, alerts: { open: true, index: 0 } }
+    case 'pins':
+      // Three starred drives take turns on the Drives tile; the card lists them all.
+      return { ...base, open: 'drive', driveStars: DRIVES.map((d) => d.id) }
+    case 'update':
+      return { ...base, settings: true }
+    case 'compact':
+      return { ...base, compact: true }
+  }
+}

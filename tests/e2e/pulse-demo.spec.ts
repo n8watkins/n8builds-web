@@ -288,4 +288,81 @@ test.describe("Pulse's live demo", () => {
     await expect(panel.getByRole('group', { name: 'Memory details' })).toBeVisible()
     expect(errors).toEqual([])
   })
+
+  // Owner, 2026-12-12: hovering a feature "literally does it on the side panel".
+  test.describe('the feature list drives the demo', () => {
+    const feature = (page: Page, name: RegExp) => page.getByRole('region', { name: 'What Pulse does' }).getByRole('button', { name })
+
+    test('hovering a feature plays its scene, and Tray only is plain text', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      const errors = trackErrors(page)
+      const { panel } = await openDemo(page)
+      await page.mouse.move(5, 5)
+      const tray = page.getByRole('region', { name: 'What Pulse does' }).getByRole('listitem').filter({ hasText: 'Tray only' })
+      await expect(tray.getByRole('button')).toHaveCount(0)
+
+      await feature(page, /^History per tile/).hover()
+      await expect(panel.getByRole('group', { name: 'Memory details' })).toBeVisible()
+      await expect(panel.getByRole('button', { name: '24 hours' })).toHaveAttribute('aria-pressed', 'true')
+      await feature(page, /^Alerts on the title row/).hover()
+      await expect(panel.getByRole('region', { name: 'Current problems' })).toBeVisible()
+      await feature(page, /^Pin the drives you want/).hover()
+      await expect(panel.getByRole('group', { name: 'Drives details' })).toBeVisible()
+      await feature(page, /^Updates itself/).hover()
+      await expect(panel.getByRole('dialog', { name: 'Settings', exact: true })).toContainText('Pulse 0.8.0 is available')
+      await feature(page, /^WSL card/).hover()
+      await expect(panel.getByRole('group', { name: 'WSL (Linux) details' })).toBeVisible()
+      await feature(page, /^Live tiles/).hover()
+      await expect(panel.getByRole('group', { name: /details$/ })).toHaveCount(0)
+      expect(Math.round((await panel.boundingBox())!.height)).toBe(620)
+
+      // Compact is a preview: it goes back when the pointer leaves, unless it was clicked.
+      const compact = feature(page, /^Click or Alt\+Shift\+P/)
+      await compact.hover()
+      await expect.poll(async () => Math.round((await panel.boundingBox())!.height)).toBeLessThan(400)
+      await page.mouse.move(5, 5)
+      await expect.poll(async () => Math.round((await panel.boundingBox())!.height)).toBe(620)
+      await compact.click()
+      await page.mouse.move(5, 5)
+      await page.waitForTimeout(300)
+      expect(Math.round((await panel.boundingBox())!.height)).toBeLessThan(400)
+      expect(errors).toEqual([])
+    })
+
+    test('keyboard focus plays the scene too, with the feature shown as selected', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      const { panel } = await openDemo(page)
+      await feature(page, /^History per tile/).focus()
+      await page.keyboard.press('Tab')
+      await expect(feature(page, /^WSL card/)).toBeFocused()
+      await expect(panel.getByRole('group', { name: 'WSL (Linux) details' })).toBeVisible()
+      await expect(feature(page, /^WSL card/)).toHaveAttribute('aria-pressed', 'true')
+      await expect(feature(page, /^History per tile/)).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    test('the demo stays in view beside the list from 1024px', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await openDemo(page)
+      await feature(page, /^Click or Alt\+Shift\+P/).scrollIntoViewIfNeeded()
+      const frame = (await page.locator('[data-build-demo="pulse"] section.pulse, [data-build-demo="pulse"] [role="region"]').first().boundingBox())!
+      expect(frame.y).toBeGreaterThanOrEqual(0)
+      expect(frame.y + 300).toBeLessThan(800)
+    })
+
+    test('on a phone, a tap plays the scene and brings the demo into view', async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+      const page = await context.newPage()
+      await page.goto('/builds/pulse')
+      const panel = page.locator('[data-build-demo="pulse"]').getByRole('region', { name: 'Pulse panel' })
+      await expect(panel).toBeVisible()
+      const wsl = feature(page, /^WSL card/)
+      await wsl.scrollIntoViewIfNeeded()
+      await wsl.tap()
+      await expect(wsl).toHaveAttribute('aria-pressed', 'true')
+      await expect(panel.getByRole('group', { name: 'WSL (Linux) details' })).toBeVisible()
+      await expect.poll(async () => (await panel.boundingBox())!.y).toBeGreaterThanOrEqual(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      await context.close()
+    })
+  })
 })

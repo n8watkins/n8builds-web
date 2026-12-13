@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ComponentType } f
 import { FiRotateCcw } from 'react-icons/fi'
 import { DEMOS } from './registry'
 import type { DemoProps } from './types'
+import { useDemoScene } from './scene'
 
 /**
  * The frame a build's live demo runs in, on its build page (owner, 2026-12-10:
@@ -46,6 +47,8 @@ export default function AppDemoFrame({
   const [visible, setVisible] = useState(true)
   const [round, setRound] = useState(0)
   const [said, setSaid] = useState('')
+  const { scene, clear } = useDemoScene()
+  const frameRef = useRef<HTMLDivElement>(null)
 
   // Scale to the box: the box keeps the demo's proportions, so only its width matters.
   useEffect(() => {
@@ -93,14 +96,22 @@ export default function AppDemoFrame({
     return () => document.removeEventListener('visibilitychange', on)
   }, [])
 
+  // A tap on a feature may be far from the demo (a phone): bring it into view, gently.
+  useEffect(() => {
+    if (!scene?.reveal) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    frameRef.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+  }, [scene])
+
   const onReady = useCallback(() => setReady(true), [])
   const reset = () => {
     setRound((r) => r + 1)
+    clear()
     setSaid(`The ${name} demo is back to how it started.`)
   }
 
   return (
-    <div className={`mx-auto w-full ${className}`} data-build-demo={id}>
+    <div ref={frameRef} className={`mx-auto w-full scroll-mt-24 scroll-mb-6 ${className}`} data-build-demo={id}>
       <a
         href={`#${uid}-end`}
         className="sr-only rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-cyan-200 focus:not-sr-only focus:absolute focus:z-20 focus:outline-2 focus:outline-cyan-300"
@@ -146,7 +157,7 @@ export default function AppDemoFrame({
           >
             {/* A smaller view of the app (Pulse's compact panel) sits at the top, under the label. */}
             <div className="flex h-full items-start justify-center">
-              <Demo key={round} active={inView && visible} onReady={onReady} />
+              <Demo key={round} active={inView && visible} onReady={onReady} scene={scene} />
             </div>
           </div>
         )}

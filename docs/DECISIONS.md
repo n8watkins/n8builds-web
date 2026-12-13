@@ -717,6 +717,18 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Owner, 2026-12-10:** "we aren't using tauri with traybay anymore right? so update the tech stack for traybay." Traybay is a native Slint app since 0.7.0 (its README and CHANGELOG): its tags, stack, build line and process notes say so, and it credits Slint like Pulse.
 - **Owner, 2026-12-10:** "i'd like some screenshots and images of traybay on the build page", and the same for Pulse. Only real pictures: Traybay's from its CI's native end-to-end job (stand-in test apps), Pulse's from its CI's 0.8.0 pictures (sample data), never from the owner's PC or with real readings. They are lossless WebP in `public/builds/<slug>/`.
 
+## A build's features drive its live demo (owner, 2026-12-12)
+
+- **Owner, 2026-12-12, on the Pulse page:** "right now we're associating images of screenshots when we have a live demo working ... if I hover over [a feature] ... it literally does it on the side panel." And: "stars is stupid. It should just be like prioritize drives you want or something."
+- On a build with a live demo, hovering (mouse), focusing (keyboard) or tapping a feature plays that feature's scene in the demo; a build names the scene per feature (`scene` in `data/builds.tsx`), and the template never branches on the slug.
+- The demo takes a typed scene request (`components/builds/demos/scene.tsx`, a prop on the demo), and Pulse puts its reducer in a named state (`sceneState` in `components/builds/demos/pulse/state.ts`); nothing clicks the demo's controls.
+- A scene always starts from the demo's starting state, keeping only its clock and the theme the visitor picked.
+- Those features no longer carry screenshots (builds without a demo keep theirs); the picture files stay for the still and the lightbox.
+- The feature list moves up beside the demo: under the header from 1024px with the demo sticky beside it, and under the demo on a phone, where a tap also scrolls the demo into view.
+- A feature with no scene (Pulse's "Tray only", which has no panel state) is plain text and does not look clickable.
+- Pulse's "Stars" feature is now "Pin the drives you want": starred drives and graphics cards take turns on their tile.
+- Compact only previews: it goes back to the expanded panel when the pointer leaves, unless the feature was clicked.
+
 ## Homepage cleanups (owner, 2026-12-12)
 
 - **No "Hiring?" ad below the games ad.**
