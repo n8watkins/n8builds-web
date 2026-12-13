@@ -202,6 +202,7 @@
         "tests/e2e/loadout-setup-motion.spec.ts",
         "tests/e2e/loadout-tools-i-built.spec.ts",
         "tests/e2e/loadout-order.spec.ts",
+        "tests/e2e/loadout-hover.spec.ts",
         "tests/e2e/loadout-setup-picker.spec.ts",
         "tests/e2e/scribe-tour.spec.ts",
         "tests/e2e/desktop-apps-even.spec.ts"

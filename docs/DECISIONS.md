@@ -1231,3 +1231,16 @@ Where these conflict with an older entry above, these win; the older entries are
 - **No shimmer anywhere.**
   His words: "the shimmer effect is a little bit too common, it's a little bit much."
   The sweep on the three Featured primary buttons and on the release-kit ad's button is removed, and no call to action earns one.
+
+## Loadout hover and the dev setup lists (owner, 2026-12-13)
+
+- **The tech stack items lift and glow on hover and keyboard focus** (owner, 2026-12-13: "there should be some hover effects for hovering over my tech stack").
+  This is live on the home Loadout's stacks and on `/loadout`'s stack chips.
+  The effect is a 2px lift and a glow in the stack's accent color, using transform and opacity only, so nothing moves around it.
+  It is off under reduced motion and does nothing on touch-only screens.
+  The shared classes are in `components/ui/hoverLift.ts`.
+- **The dev setup picker stays, and each pick can list everything behind it** (owner, 2026-12-13: "if I click on monitor, I want to see everything listed. If I click Claude Code, I'd want to see all of the agents that I use").
+  Monitor lists every piece of hardware (The rig and The desk), and Claude Code lists every agent, model and AI tool in the AI kit plus the agent tooling in My dev setup.
+  The lists come from `data/loadout.tsx` and `data/stack.tsx`, never typed by hand.
+  The chips have the same hover effect, so they also work as a plain hover grid.
+  The picker is still preview only (`/preview/sidebar`).
