@@ -30,8 +30,9 @@
 }
 .pd *, .pd *::before, .pd *::after { box-sizing: border-box; min-width: 0; }
 .pd button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; margin: 0; text-align: inherit; }
-.pd :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 8px; }
-.pd :focus:not(:focus-visible) { outline: none; }
+/* The ring is for the keyboard only: PulseDemo sets data-kbd on the root from a key press to the next pointer press. */
+.pd :focus, .pd :focus-visible { outline: none; }
+.pd[data-kbd] :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-radius: 8px; }
 
 /* the panel */
 .pd .pulse { position: relative; width: 380px; background: var(--bg); border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32); display: flex; flex-direction: column; font-size: 14px; line-height: 1.45; }
@@ -190,6 +191,9 @@
 .pd .jn { position: relative; height: 8px; }
 .pd .jn > i { position: absolute; top: 0; height: 100%; background: var(--sel); }
 .pd .cj { height: 6px; }
+.pd .tj { height: 8px; }
+/* An open Processor or Memory tile squares its bottom corners where its card joins it (not while the card is scrolled away). */
+.pd .hero.jt, .pd .mini.jt { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .pd .db { background: var(--sel); border-radius: 14px; padding: 10px; }
 .pd .dc .db { padding: 8px 10px; }
 .pd .cmp .db { border-radius: 10px; }

@@ -4,6 +4,7 @@ import JsonLd from '@/components/JsonLd'
 import BuildIndex from '@/components/log/BuildIndex'
 import LogFeed from '@/components/log/LogFeed'
 import BuildLogOverview from '@/components/log/BuildLogOverview'
+import ReleaseKitAd from '@/components/sections/ReleaseKitAd'
 import { LogDayFocusProvider } from '@/components/log/LogDayFocus'
 import { getLogMonths } from '@/lib/log-months'
 import FadeIn from '@/components/ui/FadeIn'
@@ -171,6 +172,15 @@ export default async function BuildLogPage() {
               <BuildLogOverview months={toCardMonths(months)} />
             </FadeIn>
           )}
+
+          {/* The release-kit ad, moved here from the homepage's build log (owner, 2026-12-12). */}
+          <FadeIn
+            as="div"
+            delay={0.34}
+            className="mt-4 overflow-hidden rounded-2xl border border-white/8 bg-[#0a1526]/70"
+          >
+            <ReleaseKitAd />
+          </FadeIn>
 
           <DesktopBuilds />
 

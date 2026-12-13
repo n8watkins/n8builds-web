@@ -14,8 +14,7 @@ import Reveal from '@/components/ui/Reveal'
  * side by side (owner, round 11 of 2026-11-09: tight, no divider). Each card:
  * the name and live site, who it is for in a line, a short "what you get"
  * list with an icon for each thing, then the full story (this site's build
- * page, the only one with one) and the repo. Hiring is the PortfolioAd
- * section's job, not this one's.
+ * page, the only one with one) and the repo.
  */
 
 interface Template {

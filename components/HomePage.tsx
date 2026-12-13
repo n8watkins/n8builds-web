@@ -11,7 +11,6 @@ import NowBuilding from '@/components/sections/NowBuilding'
 import BuildLogStrip from '@/components/sections/BuildLogStrip'
 import FeaturedProjects from '@/components/sections/FeaturedProjects'
 import UseAsTemplate from '@/components/sections/UseAsTemplate'
-import PortfolioAd from '@/components/sections/PortfolioAd'
 import N8gamesAd from '@/components/sections/N8gamesAd'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
 import NotionsStrip from '@/components/sections/NotionsStrip'
@@ -185,17 +184,14 @@ export default async function HomePage({ posts }: { posts: Post[] }) {
           </SectionErrorBoundary>
         </div>
 
-        {/* ===== THE ADS: n8games (owner, 2026-11-16: come play the games I've been
-             making; switched off or swapped in data/n8games/index.ts), then the portfolio
-             ad: hiring after seeing the builds? One click. ===== */}
+        {/* ===== THE AD: n8games (owner, 2026-11-16: come play the games I've been
+             making; switched off or swapped in data/n8games/index.ts). The portfolio
+             "Hiring?" ad below it was removed on 2026-12-12. ===== */}
         <Band>
           <SectionErrorBoundary sectionName="n8games Ad">
-            <div className="pt-10">
+            <div className="py-10">
               <N8gamesAd />
             </div>
-          </SectionErrorBoundary>
-          <SectionErrorBoundary sectionName="Portfolio Ad">
-            <PortfolioAd />
           </SectionErrorBoundary>
         </Band>
 

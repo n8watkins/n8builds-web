@@ -729,6 +729,28 @@ Where these conflict with an older entry above, these win; the older entries are
 - Pulse's "Stars" feature is now "Pin the drives you want": starred drives and graphics cards take turns on their tile.
 - Compact only previews: it goes back to the expanded panel when the pointer leaves, unless the feature was clicked.
 
+## Homepage cleanups (owner, 2026-12-12)
+
+- **No "Hiring?" ad below the games ad.**
+  The owner: "I want to remove the hiring section below the game ... come play what I've been building."
+  `components/sections/PortfolioAd.tsx` and its clip (`public/ads/dev-portfolio-clip.*`) are gone; the games ad sits alone in its band.
+  This ends the portfolio ad described in "The homepage advertises the developer portfolio" above; the hero's own "Hiring? Check out my portfolio" link stays.
+- **The release-kit ad left the homepage's build log.**
+  The owner: "I don't like this on the right side. It just doesn't fit. Maybe that's better when you go to the actual build log."
+  The log's month card and updates now use the full width.
+  The ad (`components/sections/ReleaseKitAd.tsx`) now sits on /builds, right under the overview card, as a full-width strip.
+- **Tech for Pros uses its live icon.**
+  The owner: "techforpros.com is using the wrong icon, there's a different icon for techforpros.com now."
+  The site shows the live site's own `https://techforpros.com/icon.svg` (a blue rounded tile with "TP"), copied to `public/brands/techforpros.svg`, with no light tile behind it (`components/ui/TechForProsMark.tsx`).
+  The old worker-and-gear PNG and its generator script are gone, and the auto-reply email's Tech for Pros tile is the same icon (`scripts/gen-email-icons.mjs`).
+  This replaces the icon described under Tech for Pros in "Brand and content".
+- **The contact form is name, email and message.**
+  The owner: "get rid of this clicking and let people type what they want to type ... so we can just have one default email to reply to people with."
+  There is no topic chooser; the API ignores a `subject` an older cached page still sends.
+  The owner notification and the visitor's auto-reply are one default version, with no topic pill, row, emoji or "about a new project" wording.
+  The owner's subject is "New message from <name>", and the auto-reply's is "Got your message, <first name>".
+  The Tech for Pros quote request and the card's message path are unchanged.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

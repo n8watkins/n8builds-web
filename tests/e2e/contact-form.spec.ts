@@ -26,7 +26,6 @@ async function fillForm(page: Page) {
   const form = page.locator('#contact form')
   await form.getByLabel('Name').fill('Test Visitor')
   await form.getByLabel('Email').fill('visitor@example.com')
-  await form.getByRole('group', { name: 'Topic' }).getByText('Consulting', { exact: true }).click()
   await form.getByLabel('Message').fill('Hello! This is an end-to-end test message.')
 }
 
@@ -237,34 +236,31 @@ test('Send shows a focus indicator when reached by keyboard', { tag: '@cross-bro
   expect(await send.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none')
 })
 
-test('the topic is three cards: Tab reaches them, arrow keys choose, a click chooses', { tag: '@cross-browser' }, async ({ page }) => {
+test('the form is name, email and message, with no topic to choose (2026-12-12)', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
   const form = page.locator('#contact form')
-  const topics = form.getByRole('group', { name: 'Topic' })
-  const radio = (name: RegExp) => topics.getByRole('radio', { name })
-  await expect(topics.getByRole('radio')).toHaveCount(3)
-
-  // From Email, Tab lands on the first card (none chosen yet), with a visible ring.
+  await expect(form.getByRole('group', { name: 'Topic' })).toHaveCount(0)
+  await expect(form.getByRole('radio')).toHaveCount(0)
+  await expect(form.getByLabel('Name')).toBeVisible()
+  await expect(form.getByLabel('Email')).toBeVisible()
+  await expect(form.getByLabel('Message')).toBeVisible()
+  // Tab goes straight from Email to Message.
   await form.getByLabel('Email').focus()
   await page.keyboard.press('Tab')
-  await expect(radio(/^New project/)).toBeFocused()
-  const ring = (name: RegExp) =>
-    radio(name).evaluate((input) => getComputedStyle(input.closest('label')!).boxShadow)
-  expect(await ring(/^New project/)).not.toBe('none')
-
-  // Arrow keys move and choose, as in any radio group.
-  await page.keyboard.press('ArrowRight')
-  await expect(radio(/^Consulting/)).toBeChecked()
-  await expect(radio(/^Consulting/)).toBeFocused()
-  // Tab leaves the group for the message.
-  await page.keyboard.press('Tab')
   await expect(form.getByLabel('Message')).toBeFocused()
+})
 
-  // A click on a card chooses it, and only it.
-  await form.getByText('Say hi', { exact: true }).click()
-  await expect(radio(/^Networking/)).toBeChecked()
-  await expect(topics.getByRole('radio', { checked: true })).toHaveCount(1)
+test('an older cached page that still sends a subject is not rejected', async ({ page }) => {
+  await openContactForm(page)
+  await fillForm(page)
+  await waitForTurnstileToken(page)
+  await page.route('/api/contact', (route) => {
+    const body = { ...route.request().postDataJSON(), subject: 'consulting' }
+    return route.fallback({ postData: JSON.stringify(body) })
+  })
+  await page.getByRole('button', { name: /Send Message/ }).click()
+  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
 })
 
 test('client-side validation blocks an empty submission', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
@@ -277,11 +273,8 @@ test('client-side validation blocks an empty submission', { tag: ['@cross-browse
   await openContactForm(page)
   // Clicking before hydration would hit a button with no handler yet (flaky under load).
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
-  // No topic is pre-selected; leaving it blank is an error, not a silent default.
-  await expect(page.locator('#contact form').getByRole('radio', { checked: true })).toHaveCount(0)
   await page.getByRole('button', { name: /Send Message/ }).click()
   await expect(page.getByText('Name must be at least 2 characters')).toBeVisible()
-  await expect(page.getByText('Please choose a topic')).toBeVisible()
   expect(calls).toBe(0)
 })
 
@@ -303,13 +296,6 @@ test('validation errors are tied to their fields for screen readers', async ({ p
   const name = form.getByLabel('Name')
   await expect(name).toHaveAttribute('aria-invalid', 'true')
   await expect(name).toHaveAccessibleDescription('Name must be at least 2 characters')
-  // Every topic radio carries the group's error.
-  const topics = form.getByRole('group', { name: 'Topic' }).getByRole('radio')
-  await expect(topics).toHaveCount(3)
-  for (const radio of await topics.all()) {
-    await expect(radio).toHaveAttribute('aria-invalid', 'true')
-    await expect(radio).toHaveAccessibleDescription('Please choose a topic')
-  }
   // The first invalid field is focused, and its label clears the fixed navbar.
   await expect(name).toBeFocused()
   const navBottom = await page.locator('nav[aria-label="Primary"]').evaluate((el) => el.getBoundingClientRect().bottom)

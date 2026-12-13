@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 
 /**
  * Pulse's live demo on /builds/pulse (owner, 2026-12-10: "a demo version ...
@@ -198,6 +198,78 @@ test.describe("Pulse's live demo", () => {
     await expect(skip).toBeVisible()
     await page.keyboard.press('Enter')
     await expect(page.getByText('End of the Pulse demo')).toBeFocused()
+  })
+
+  for (const view of ['expanded', 'compact'] as const) {
+    test(`an open Processor or Memory tile is joined to its card (${view})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const { panel } = await openDemo(page)
+      if (view === 'compact') await panel.getByRole('button', { name: 'Switch to the compact view' }).click()
+      const radii = (el: Locator) =>
+        el.evaluate((n) => {
+          const c = getComputedStyle(n)
+          return { tl: parseFloat(c.borderTopLeftRadius), tr: parseFloat(c.borderTopRightRadius), bl: parseFloat(c.borderBottomLeftRadius), br: parseFloat(c.borderBottomRightRadius) }
+        })
+      for (const [name, label, side] of [
+        ['Processor', /^Processor \d/, 'left'],
+        ['Memory', /^Memory \d/, 'right'],
+      ] as const) {
+        const tile = panel.getByRole('button', { name: label })
+        // With the list under the tiles scrolled, the card still opens at the top, under its tile.
+        await panel.locator('.sc').evaluate((n) => (n.scrollTop = 120))
+        await tile.click()
+        const card = panel.getByRole('group', { name: `${name} details` })
+        await expect(card).toBeVisible()
+        await expect.poll(() => panel.locator('.sc').evaluate((n) => n.scrollTop)).toBe(0)
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+        const t = (await tile.boundingBox())!
+        const c = (await card.boundingBox())!
+        const joiner = (await card.locator('.jn > i').boundingBox())!
+        const body = (await card.locator('.db').boundingBox())!
+        // No gap: the card starts where the tile ends, the joiner is the tile's width at the tile's columns.
+        expect(Math.abs(c.y - (t.y + t.height))).toBeLessThan(0.5)
+        expect(Math.abs(joiner.y - (t.y + t.height))).toBeLessThan(0.5)
+        expect(Math.abs(joiner.x - t.x)).toBeLessThan(0.5)
+        expect(Math.abs(joiner.width - t.width)).toBeLessThan(0.5)
+        expect(Math.abs(body.y - (joiner.y + joiner.height))).toBeLessThan(0.5)
+        // The tile squares its bottom corners; the card squares the top corner under the tile and rounds the other.
+        const tr = await radii(tile)
+        expect([tr.bl, tr.br]).toEqual([0, 0])
+        expect(tr.tl).toBeGreaterThan(0)
+        const br = await radii(card.locator('.db'))
+        expect(side === 'left' ? [br.tl, br.tr > 0] : [br.tr, br.tl > 0]).toEqual([0, true])
+        await tile.click()
+        await expect(tile).toHaveAttribute('aria-expanded', 'false')
+      }
+    })
+  }
+
+  test('no focus ring after a mouse click, even when focus is moved by script; Tab still shows it', async ({ page }) => {
+    const { panel } = await openDemo(page)
+    const outline = (el: Locator) => el.evaluate((n) => getComputedStyle(n).outlineStyle)
+    const cpu = panel.getByRole('button', { name: /^Processor \d/ })
+    await cpu.click()
+    await expect(cpu).toBeFocused()
+    expect(await outline(cpu)).toBe('none')
+    // A script that gives focus back with nothing focused (the browsers then treat it as keyboard focus) after a click.
+    const mem = panel.getByRole('button', { name: /^Memory \d/ })
+    await mem.click()
+    await page.evaluate(() => {
+      ;(document.activeElement as HTMLElement).blur()
+      document.querySelector<HTMLElement>('[data-build-demo="pulse"] [data-k="mem"]')!.focus()
+    })
+    await expect(mem).toBeFocused()
+    expect(await outline(mem)).toBe('none')
+    for (const name of ['Settings', 'Switch to the compact view']) {
+      await panel.getByRole('button', { name, exact: true }).click()
+      expect(await outline(page.locator(':focus'))).toBe('none')
+      if (name === 'Settings') await page.keyboard.press('Escape')
+    }
+    // The keyboard still gets its ring.
+    await page.keyboard.press('Tab')
+    await expect(page.locator(':focus')).toBeVisible()
+    expect(await outline(page.locator(':focus'))).toBe('solid')
   })
 
   test('scales down to fit a phone, under the header', async ({ page }) => {

@@ -172,8 +172,7 @@ test('the quote field sends just the email, tagged as a Tech for Pros quote, and
 
 test('a link to the quote preset from elsewhere fills the form on arrival, then tidies the address', async ({ page }) => {
   await page.goto('/?inquiry=techforpros-quote#contact')
-  await expect(page.locator('#contact-form input[value="project_opportunity"]')).toBeChecked({ timeout: 20_000 })
-  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(/Tech for Pros/)
+  await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(/Tech for Pros/, { timeout: 20_000 })
   await expect(page).toHaveURL(/\/#contact$/)
 })
 
@@ -183,7 +182,6 @@ test("a preset never overwrites a message the visitor already wrote", async ({ p
   await page.getByRole('textbox', { name: 'Message' }).fill('My own words about the job.')
   // As a preset link on the page does (components/ui/ContactPresetLink.tsx).
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('contact:preset', { detail: 'techforpros-quote' })))
-  await expect(page.locator('#contact-form input[value="project_opportunity"]')).toBeChecked()
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('My own words about the job.')
 })
 

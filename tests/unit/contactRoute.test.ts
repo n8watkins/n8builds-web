@@ -42,7 +42,6 @@ const { POST } = await import('@/app/api/contact/route')
 const validForm = {
   name: 'John Doe',
   email: 'john.doe@example.com',
-  subject: 'project_opportunity',
   message: 'This is a test message that is longer than 10 characters.',
   turnstile: 'token',
   honeypot: '',
@@ -83,6 +82,11 @@ describe('POST /api/contact', () => {
       autoReply: true,
       country: 'XX',
     })
+  })
+
+  it('accepts and ignores a subject sent by an older cached page', async () => {
+    expect((await post({ ...validForm, subject: 'consulting' })).status).toBe(200)
+    expect(sendContactEmails.mock.calls[0][0]).not.toHaveProperty('subject')
   })
 
   it("passes the sender's country from Cloudflare's geolocation, never the IP", async () => {

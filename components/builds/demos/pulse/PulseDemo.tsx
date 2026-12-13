@@ -59,6 +59,7 @@ export default function PulseDemo({ active, onReady, scene }: DemoProps) {
   const closeRef = useRef<HTMLButtonElement>(null)
   const alertRef = useRef<HTMLButtonElement>(null)
   const focusAfter = useRef<string | null>(null)
+  const prevOpen = useRef<CardKey | null>(null)
   const [fading, setFading] = useState(false)
 
   useEffect(() => onReady?.(), [onReady])
@@ -77,6 +78,28 @@ export default function PulseDemo({ active, onReady, scene }: DemoProps) {
     if (scene.id === 'update')
       requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('.sbody')?.scrollTo({ top: 99999, behavior: reduced ? 'auto' : 'smooth' }))
   }, [scene, reduced])
+  // The focus ring is for the keyboard: the root says so with data-kbd from the last key (not a
+  // bare modifier) until the next pointer or touch press. A browser's own :focus-visible is not
+  // enough: a script that focuses a control with nothing focused, as the code below does after a
+  // click, makes some browsers draw the ring on a control that was clicked.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const key = (e: KeyboardEvent) => {
+      if (!['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) root.dataset.kbd = ''
+    }
+    const pointer = () => delete root.dataset.kbd
+    document.addEventListener('keydown', key, true)
+    document.addEventListener('pointerdown', pointer, true)
+    document.addEventListener('mousedown', pointer, true)
+    document.addEventListener('touchstart', pointer, true)
+    return () => {
+      document.removeEventListener('keydown', key, true)
+      document.removeEventListener('pointerdown', pointer, true)
+      document.removeEventListener('mousedown', pointer, true)
+      document.removeEventListener('touchstart', pointer, true)
+    }
+  }, [])
 
   // The figures drift gently, every 2 s, while the demo is on screen and motion is welcome.
   const moving = active && !reduced
@@ -140,8 +163,15 @@ export default function PulseDemo({ active, onReady, scene }: DemoProps) {
     const sc = scRef.current
     if (!sc) return
     const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth'
+    const opened = prevOpen.current !== s.open
+    prevOpen.current = s.open
     if (!s.open) return
     if (s.open === 'gpu' || s.open === 'drive' || s.open === 'net') {
+      sc.scrollTo({ top: 0, behavior })
+      return
+    }
+    // A Processor or Memory card opens at the top, directly under its tile, which it is joined to.
+    if (opened && (s.open === 'cpu' || s.open === 'mem')) {
       sc.scrollTo({ top: 0, behavior })
       return
     }
@@ -255,7 +285,7 @@ export default function PulseDemo({ active, onReady, scene }: DemoProps) {
     },
     onFocus: (e: React.FocusEvent) => {
       const el = (e.target as Element).closest<HTMLElement>(TIPS)
-      if (el && el.matches(':focus-visible')) showTip(el)
+      if (el && el.matches(':focus-visible') && rootRef.current?.dataset.kbd !== undefined) showTip(el)
     },
     onBlur: () => hideTip(),
     onClick: (e: React.MouseEvent) => {
@@ -328,6 +358,9 @@ function Panel({
   const tiles = bottomTiles(s)
   const cardW = c ? 342 : 338
   const open = (k: CardKey) => s.open === k
+  // The area under the tiles is scrolled: an open top card is then away from its tile, which rounds its corners.
+  const [scrolled, setScrolled] = useState(false)
+  const joined = (k: CardKey) => open(k) && !scrolled
   const tap = (k: CardKey) => ({
     'data-k': k,
     'aria-expanded': open(k),
@@ -339,9 +372,19 @@ function Panel({
     let joinTop = null
     let joinBottom = null
     let radius: React.CSSProperties = {}
-    // Pulse 0.8.0 keeps the Processor and Memory tiles pinned above the scrolling
-    // area, so their card opens as the area's first item, apart from its tile.
-    if (where === 'top') joinTop = <div className="jn" aria-hidden="true" />
+    // Pulse keeps the Processor and Memory tiles pinned above the scrolling area, so their
+    // card opens as the area's first item, right under its tile: a joiner of the tile's width
+    // in the open color runs down from the tile, and the card's corner there is square.
+    if (where === 'top') {
+      const left = k === 'mem'
+      const w = c ? 177 : 175
+      joinTop = (
+        <div className="jn tj" aria-hidden="true">
+          <i style={{ left: left ? w + 8 : 0, width: w }} />
+        </div>
+      )
+      radius = k === 'cpu' ? { borderTopLeftRadius: 0 } : { borderTopRightRadius: 0 }
+    }
     if (where === 'bottom') {
       const n = tiles.length
       const i = tiles.indexOf(k as TileKey)
@@ -444,14 +487,14 @@ function Panel({
     <div className="duo">
       {c ? (
         <>
-          <button type="button" className={`mini tap ol ${open('cpu') ? 'on' : ''}`} {...tap('cpu')}>
+          <button type="button" className={`mini tap ol ${open('cpu') ? 'on' : ''} ${joined('cpu') ? 'jt' : ''}`} {...tap('cpu')}>
             <span className="sq" style={{ background: 'var(--cpu)' }} />
             <span className="lab">Processor</span>
             <Chevron />
             <span className="big">{live.cpu}%</span>
             <Spark className="sp" values={spark.cpu} max={100} color="var(--cpu)" width={79} height={24} />
           </button>
-          <button type="button" className={`mini tap ol ${open('mem') ? 'on' : ''}`} {...tap('mem')}>
+          <button type="button" className={`mini tap ol ${open('mem') ? 'on' : ''} ${joined('mem') ? 'jt' : ''}`} {...tap('mem')}>
             <span className="sq" style={{ background: 'var(--mem)' }} />
             <span className="lab">Memory</span>
             <Chevron />
@@ -461,7 +504,7 @@ function Panel({
         </>
       ) : (
         <>
-          <button type="button" className={`hero tap ol ${open('cpu') ? 'on' : ''}`} {...tap('cpu')}>
+          <button type="button" className={`hero tap ol ${open('cpu') ? 'on' : ''} ${joined('cpu') ? 'jt' : ''}`} {...tap('cpu')}>
             <span className="sq" style={{ background: 'var(--cpu)' }} />
             <span className="lab">Processor</span>
             <Chevron />
@@ -469,7 +512,7 @@ function Panel({
             <Spark className="sp" values={spark.cpu} max={100} color="var(--cpu)" width={155} height={26} />
             <span className="sub">8 cores · up 3d 4h</span>
           </button>
-          <button type="button" className={`hero tap ol ${open('mem') ? 'on' : ''}`} {...tap('mem')}>
+          <button type="button" className={`hero tap ol ${open('mem') ? 'on' : ''} ${joined('mem') ? 'jt' : ''}`} {...tap('mem')}>
             <span className="sq" style={{ background: 'var(--mem)' }} />
             <span className="lab">Memory</span>
             <Chevron />
@@ -677,7 +720,7 @@ function Panel({
         {header}
         {duo}
         <div className="scw">
-          <div className="sc" ref={scRef}>
+          <div className="sc" ref={scRef} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0.5)}>
             {drawer('cpu', 'top')}
             {drawer('mem', 'top')}
             <div className="ah">
