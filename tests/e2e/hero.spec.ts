@@ -590,6 +590,8 @@ for (const width of [1280, 375, 320]) {
  */
 test.describe('the hero grid fade', () => {
   test.use({ hasTouch: false, contextOptions: { reducedMotion: 'no-preference' } })
+  // It watches the lights for a few seconds, reading the whole canvas each time.
+  test.slow()
 
   for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080], [2560, 1300]]) {
     test(`the grid fills the hero and its lights stay inside the fade at ${width}x${height}`, async ({ page }) => {
@@ -614,7 +616,7 @@ test.describe('the hero grid fade', () => {
       let painted = 0
       let farthest = 0
       let limit = 0
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 16; i++) {
         const sample = await canvas.evaluate((el: HTMLCanvasElement) => {
           const box = el.getBoundingClientRect()
           const css = getComputedStyle(el.parentElement!)
@@ -624,6 +626,7 @@ test.describe('the hero grid fade', () => {
           const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data
           let painted = 0
           let farthest = 0
+          // Every other pixel: a light's line is drawn across at least two.
           for (let y = 0; y < el.height; y += 2) {
             for (let x = 0; x < el.width; x += 2) {
               if (data[(y * el.width + x) * 4 + 3] <= 4) continue

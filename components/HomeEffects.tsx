@@ -41,19 +41,20 @@ export default function HomeEffects({
  * reach, so they never move in step. Negative delays start them mid-loop.
  */
 const DRIFTS = [
-  { time: '46s', delay: '-9s', x: '9rem', y: '6rem' },
-  { time: '58s', delay: '-31s', x: '-11rem', y: '7rem' },
-  { time: '52s', delay: '-18s', x: '12rem', y: '-6rem' },
-  { time: '64s', delay: '-40s', x: '-10rem', y: '-8rem' },
-  { time: '50s', delay: '-4s', x: '10rem', y: '6rem' },
+  { time: '46s', delay: '-9s', x: '16rem', y: '9rem' },
+  { time: '58s', delay: '-31s', x: '-18rem', y: '10rem' },
+  { time: '52s', delay: '-18s', x: '18rem', y: '-9rem' },
+  { time: '64s', delay: '-40s', x: '-16rem', y: '-11rem' },
+  { time: '50s', delay: '-4s', x: '16rem', y: '9rem' },
 ]
 
+/** Where each glow sits, and its color: still on `/`, a little brighter when it drifts, so the movement reads. */
 const GLOWS = [
-  'left-[-10%] top-[6%] h-160 w-160 from-cyan-500/10',
-  'right-[-12%] top-[26%] h-152 w-152 from-blue-600/11',
-  'left-[12%] top-[46%] h-136 w-136 from-teal-500/9',
-  'right-[-8%] top-[66%] h-136 w-136 from-indigo-600/9',
-  'left-[8%] top-[86%] h-136 w-136 from-emerald-500/[0.07]',
+  { at: 'left-[-10%] top-[6%] h-160 w-160', still: 'from-cyan-500/10', drifting: 'from-cyan-500/15' },
+  { at: 'right-[-12%] top-[26%] h-152 w-152', still: 'from-blue-600/11', drifting: 'from-blue-600/16' },
+  { at: 'left-[12%] top-[46%] h-136 w-136', still: 'from-teal-500/9', drifting: 'from-teal-500/14' },
+  { at: 'right-[-8%] top-[66%] h-136 w-136', still: 'from-indigo-600/9', drifting: 'from-indigo-600/14' },
+  { at: 'left-[8%] top-[86%] h-136 w-136', still: 'from-emerald-500/[0.07]', drifting: 'from-emerald-500/11' },
 ]
 
 function Glows({ ambient }: { ambient: boolean }) {
@@ -82,8 +83,8 @@ function Glows({ ambient }: { ambient: boolean }) {
     >
       {GLOWS.map((glow, i) => (
         <div
-          key={glow}
-          className={`absolute ${glow} scale-[1.6] bg-radial to-transparent to-70%${ambient ? ` ${styles.drift}` : ''}`}
+          key={glow.at}
+          className={`absolute ${glow.at} scale-[1.6] bg-radial ${ambient ? `${glow.drifting} ${styles.drift}` : glow.still} to-transparent to-70%`}
           style={
             ambient
               ? {
