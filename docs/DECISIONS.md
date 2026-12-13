@@ -673,6 +673,24 @@ Where these conflict with an older entry above, these win; the older entries are
       The newsletter tile reads "Read my newsletter" (shortened from his "check out my newsletter" so it fits half a phone's width on one line) and goes to `/blog`, where the signup is; it is not in the contact file.
     - Opening "Send me yours" scrolls the row with that button to the top of the screen, so the form's heading and first fields show above the phone's keyboard.
 
+## The card PDF (owner, 2026-12-13)
+
+- **The owner wants to give out phone numbers by QR code without putting them on the web.**
+  His words: "the share card page being a pdf that has the qr code" and "switching between 2 contact qrcodes, one that has my personal and one that has my n8builds number".
+- **The PDF is made locally by `scripts/card-pdf.mjs`**, never by the site.
+  Run `pass-env run -- node scripts/card-pdf.mjs --out <path>` (the default path is `/mnt/c/Users/natha/Downloads/n8-card.pdf`), then keep the file on his phone.
+- **It has one phone-shaped page per code, so a swipe switches codes.**
+  Page 1 is the code to `/card?src=pdf`, "Open my card".
+  Page 2 is a contact code (vCard) with the n8builds number, "n8builds contact".
+  Page 3 is a contact code with the personal number, "Personal contact".
+  The codes are drawn like the ones on `/card/show` (same `qrSvg` and `buildVCard`, with the n8 mark in the middle).
+- **The numbers live only in the secrets store.**
+  They come from `CARD_PHONE_BUSINESS` and `CARD_PHONE_PERSONAL` (E.164), listed by name in `.env.pass`.
+  A page whose number is not set is left out, and the script says so; it never prints a number.
+- **The PDF can never be committed.**
+  The script refuses an `--out` inside the repository or any git checkout, and `.gitignore` lists `n8-card.pdf` and `*.card.pdf` as a second guard.
+- The config's `phone` stays unset, so `/card`, `/card/show` and the `.vcf` are unchanged.
+
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
 
 - **Form notifications (contact, quote, card, announcements) are sent to `contact@n8builds.dev`**, which Cloudflare Email Routing forwards to the owner's inbox.
