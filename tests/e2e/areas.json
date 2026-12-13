@@ -144,6 +144,7 @@
         "components/sections/BuildLogStrip.tsx",
         "components/sections/BuildLogMonths.tsx",
         "components/sections/BuildLogPages.tsx",
+        "components/sections/ReleaseKitAd.tsx",
         "components/build-log/**",
         "lib/monthFacts.ts",
         "lib/log-card-months.ts",
@@ -181,11 +182,9 @@
         "components/sections/ExtensionsShowcase.tsx",
         "components/sections/ExtensionsCarousel.tsx",
         "components/sections/UseAsTemplate.tsx",
-        "components/sections/PortfolioAd.tsx",
         "components/sections/ScribeActions.tsx",
         "app/portfolio/**",
         "public/projects/**",
-        "public/ads/**",
         "public/bridge/**"
       ]
     },
