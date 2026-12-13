@@ -28,6 +28,7 @@ import SkoolMark from '@/components/ui/SkoolMark'
 import { ProjectTour } from '@/components/sections/FeaturedProjectIslands'
 import Reveal from '@/components/ui/Reveal'
 import SetupTilesMotion from '@/components/sections/SetupTilesMotion'
+import personStyles from '@/components/sections/PersonCard.module.css'
 
 /**
  * The dev-tool parts of /loadout (2026-11-01): my dev setup, the tool
@@ -108,7 +109,7 @@ const linkButton =
 
 /** A person's link: a smaller linkButton, so four fit two columns of a card (PersonCard). */
 const personLink =
-  'inline-flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/4 px-2 py-1.5 text-xs leading-tight font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 min-[360px]:px-2.5 [&_svg]:h-3.5 [&_svg]:w-3.5'
+  'inline-flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/4 px-2 py-1.5 text-xs leading-tight font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 min-[360px]:px-2.5 @max-[17rem]:justify-center [&_svg]:h-3.5 [&_svg]:w-3.5'
 
 const iconChip =
   'flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#081427] text-cyan-300 transition-transform duration-200 group-hover:scale-105'
@@ -612,12 +613,13 @@ export const PersonCard = ({ person }: { person: Person }) => (
   <article
     id={person.id}
     aria-labelledby={`${person.id}-name`}
-    className="flex h-full scroll-mt-24 flex-col gap-4 rounded-3xl border border-white/8 bg-linear-to-b from-white/[0.045] to-white/[0.01] p-5 target:border-cyan-300/40 sm:p-6 lg:p-5 xl:p-6"
+    // Lights up on hover and keyboard focus (PersonCard.module.css).
+    className={`${personStyles.card} flex h-full scroll-mt-24 flex-col gap-4 rounded-3xl border border-white/8 bg-linear-to-b from-white/[0.045] to-white/[0.01] p-4 target:border-cyan-300/40 min-[400px]:p-5 sm:p-6 lg:p-5 xl:p-6`}
   >
     <div className="flex items-center gap-4">
       {/* The photo sits over the initials: if it fails to load, its alt text
            is hidden (transparent, no size) and the initials show through. */}
-      <span className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-cyan-400/25 to-blue-600/25 font-mono text-lg font-bold text-cyan-100 ring-1 ring-cyan-300/30">
+      <span className={`${personStyles.avatar} relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-cyan-400/25 to-blue-600/25 font-mono text-lg font-bold text-cyan-100 ring-1 ring-cyan-300/30`}>
         <span aria-hidden="true">{person.initials}</span>
         {person.avatar && (
           <Image
@@ -631,7 +633,7 @@ export const PersonCard = ({ person }: { person: Person }) => (
         )}
       </span>
       <div className="min-w-0">
-        <h3 id={`${person.id}-name`} className="text-xl font-extrabold tracking-tight text-slate-50">
+        <h3 id={`${person.id}-name`} className={`${personStyles.name} text-xl font-extrabold tracking-tight text-slate-50`}>
           {person.name}
         </h3>
         <p className="mt-0.5 text-sm leading-snug text-slate-300">{person.role}</p>
@@ -680,15 +682,16 @@ export const PersonCard = ({ person }: { person: Person }) => (
               rel="noopener noreferrer"
               title={handle ?? undefined}
               className={personLink}
+              data-person-link
             >
               <span aria-hidden="true" className="shrink-0">
                 {icon}
               </span>
               {handle ? (
-                // Where the card is too narrow for two handles side by side (under 17.5rem: a
-                // 320px phone, three cards across at 1024px), the icon alone; the handle is
-                // still read out, and shows on hover.
-                <span className="min-w-0 whitespace-nowrap @max-[17.5rem]:sr-only" data-person-handle>
+                // Where the card is too narrow for two handles side by side (under 17rem: a
+                // 320px phone), the icon alone, centred in its button; the handle is still
+                // read out, and shows on hover. A 360px phone (17.4rem) shows the handles.
+                <span className="min-w-0 whitespace-nowrap @max-[17rem]:sr-only" data-person-handle>
                   {/* The icon says which platform; a screen reader hears it said. */}
                   <span className="sr-only">{label} </span>
                   {handle}

@@ -259,6 +259,32 @@ test.describe('Loadout tools and people', () => {
     })
   }
 
+  // Owner, 2026-12-12: "there should be some animations on hover for the people".
+  test('a person card lights up on hover and on keyboard focus, without moving the cards around it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    const card = page.locator('#nate-herk')
+    const avatar = card.locator('span', { has: page.getByRole('img', { name: 'Nate Herk' }) })
+    await card.scrollIntoViewIfNeeded()
+    await page.mouse.move(0, 0)
+    const rest = await card.evaluate((el) => getComputedStyle(el).borderTopColor)
+    const neighbour = (await page.locator('#nick-saraev').boundingBox())!
+    const height = (await card.boundingBox())!.height
+    // Hover: the edge lights cyan and the avatar wears a glowing ring.
+    await card.hover()
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(rest)
+    await expect.poll(() => avatar.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('rgba(34, 211, 238')
+    // Nothing reflows: the card keeps its height and the card beside it stays put.
+    expect((await card.boundingBox())!.height).toBe(height)
+    expect(await page.locator('#nick-saraev').boundingBox()).toEqual(neighbour)
+    // Keyboard: focusing one of its links lights the card the same way.
+    await page.mouse.move(0, 0)
+    await page.locator('#phaedrus a').last().focus()
+    await page.keyboard.press('Tab')
+    await expect(card.getByRole('link').first()).toBeFocused()
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(rest)
+  })
+
   test('shows each person\'s self-hosted avatar, with the initials behind it as a fallback', { tag: '@cross-browser' }, async ({ page }) => {
     await page.goto('/')
     const people = page.getByRole('region', { name: 'People I follow' })

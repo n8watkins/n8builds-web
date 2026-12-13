@@ -205,6 +205,7 @@
         "components/sections/LoadoutSectionNav.tsx",
         "components/sections/HomeLoadoutNav.tsx",
         "components/sections/HomePeople.tsx",
+        "components/sections/PersonCard.module.css",
         "components/sections/HomeStack.tsx",
         "components/sections/HomeToolsIBuilt.tsx",
         "components/sections/SetupTilesMotion.tsx",
