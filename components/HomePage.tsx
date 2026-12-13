@@ -84,9 +84,9 @@ export default async function HomePage({
   setupPicker = false,
 }: {
   posts: Post[]
-  /** The preview's slimmer Lab (owner, 2026-12-13): half-height Featured cards and three What's cookin' rows. */
+  /** The preview's slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal, and three What's cookin' rows. */
   labSlim?: boolean
-  /** The preview's slimmer Chrome extensions on a phone (owner, 2026-12-13): compact cards; desktop unchanged. */
+  /** The preview's slimmer Chrome extensions on a phone (owner, 2026-12-13): compact cards; stars on the name's line at every width. */
   extensionsSlim?: boolean
   /** The preview's interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
   setupPicker?: boolean

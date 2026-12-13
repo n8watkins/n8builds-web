@@ -73,7 +73,20 @@ function ProgressBar({ fast, ms }: { fast: boolean; ms: number }) {
  * pauses while the pointer or focus is anywhere in the showcase, so the
  * detail never changes under someone reading it or tabbing through it.
  */
-export default function ExtensionsCarousel({ cards, details }: { cards: ExtensionCard[]; details: React.ReactNode[] }) {
+export default function ExtensionsCarousel({
+  cards,
+  details,
+  starsTop = false,
+}: {
+  cards: ExtensionCard[]
+  details: React.ReactNode[]
+  /**
+   * The preview's (owner, 2026-12-13: the star count "level with the header ...
+   * on the right side"): each tab's star control on the right of its name's line,
+   * not in the corner beside the timer.
+   */
+  starsTop?: boolean
+}) {
   // The active tab, and the one before it (its detail slides out to the left).
   const [{ active, previous }, setShown] = useState({ active: 0, previous: -1 })
   const show = (next: (current: number) => number) =>
@@ -156,12 +169,17 @@ export default function ExtensionsCarousel({ cards, details }: { cards: Extensio
                 <div className="flex items-center gap-3">
                   <Image src={ext.icon} alt="" width={32} height={32} unoptimized className="shrink-0 rounded-lg ring-1 ring-white/10" />
                   <div className="min-w-0">
-                    <p className={`text-lg font-bold leading-snug transition-colors duration-300 ${isActive ? 'text-white' : 'text-slate-200'}`}>{ext.name}</p>
+                    <p
+                      className={`text-lg font-bold leading-snug transition-colors duration-300 ${isActive ? 'text-white' : 'text-slate-200'} ${starsTop && ext.github ? 'pr-[4.75rem]' : ''}`}
+                      data-tab-name
+                    >
+                      {ext.name}
+                    </p>
                     <p className={`text-sm leading-snug transition-colors duration-300 ${isActive ? 'text-slate-300' : 'text-slate-400'}`}>{ext.tagline}</p>
                   </div>
                 </div>
                 {/* the cycle's timer, on the active tab; it stops short of the star control in the corner */}
-                <div className={`mt-auto pt-4 ${ext.github ? 'pr-[4.75rem]' : ''}`}>
+                <div className={`mt-auto pt-4 ${ext.github && !starsTop ? 'pr-[4.75rem]' : ''}`}>
                   <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/8">
                     {isActive && <ProgressBar key={`${progressKey}-${paused}-${holdMs}`} fast={paused} ms={holdMs} />}
                   </div>
@@ -175,7 +193,10 @@ export default function ExtensionsCarousel({ cards, details }: { cards: Extensio
             come after the tabs and before the panel. */}
         <div className="pointer-events-none absolute inset-0 grid grid-cols-3 gap-4">
           {cards.map((ext, i) => (
-            <div key={ext.slug} className="flex items-end justify-end px-[1.0625rem] pb-[0.4375rem]">
+            <div
+              key={ext.slug}
+              className={starsTop ? 'flex items-start justify-end px-5 pt-[1.125rem]' : 'flex items-end justify-end px-[1.0625rem] pb-[0.4375rem]'}
+            >
               <TabStar card={ext} onShow={() => select(i)} />
             </div>
           ))}

@@ -18,11 +18,18 @@ export default async function RepoButtons({
   name,
   className = '',
   halfClassName = '',
+  labelClassName,
 }: {
   href: string
   name: string
   className?: string
   halfClassName?: string
+  /**
+   * Classes for the GitHub half's visible word: `max-sm:sr-only` leaves its mark
+   * alone on a phone (its name still says "GitHub"), for a header row with little
+   * room beside a title (the preview's slim cards).
+   */
+  labelClassName?: string
 }) {
   const repo = repoFromUrl(href)
   const stars = repo ? await repoStars(repo) : null
@@ -51,7 +58,7 @@ export default async function RepoButtons({
         className={`${half} -ml-px flex-1 rounded-r-xl border border-white/12 bg-white/4 text-slate-300 hover:bg-white/8 hover:text-slate-100`}
       >
         <FiGithub className="h-3.5 w-3.5 shrink-0" />
-        <span>
+        <span className={labelClassName}>
           <span className="sr-only">{name} on </span>GitHub<span className="sr-only"> (opens in a new tab)</span>
         </span>
       </a>
