@@ -213,7 +213,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
 
             {/* The features go with the demo they drive: under the header beside it from 1024px, under it on a phone. */}
             {onDemo && (
-              <FadeIn delay={0.2} className="mt-10 lg:col-start-1 lg:row-start-2 lg:mt-8">
+              <FadeIn delay={0.2} className="mt-10 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:pb-44">
                 <FeatureScenes name={build.name} features={build.highlights ?? []} />
               </FadeIn>
             )}

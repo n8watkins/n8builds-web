@@ -208,7 +208,7 @@ test('every build page ends with More builds: three others, the featured ones fi
 })
 
 // Owner, 2026-12-10: "more icons and tighter descriptions", a short why, and process notes that fold.
-test("Pulse's page is tight: marked features with real screenshots, a two-line why, and the later notes folded", async ({ page }) => {
+test("Pulse's page is tight: marked features that drive the live demo, a two-line why, and the later notes folded", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/builds/pulse')
   const features = page.getByRole('region', { name: 'What Pulse does' })
@@ -216,11 +216,12 @@ test("Pulse's page is tight: marked features with real screenshots, a two-line w
   await expect(items).toHaveCount(8)
   await expect(items.first()).toContainText('Tray only')
   for (const item of await items.all()) await expect(item.locator('svg').first()).toBeAttached()
-  // Its CI's pictures (owner, 2026-12-10: "screenshots and images"): one per feature that has one.
-  // Beside the header is the live demo (tests/e2e/pulse-demo.spec.ts).
+  // Beside the header is the live demo, and the features drive it (tests/e2e/pulse-demo.spec.ts): no screenshots in the list.
   await expect(page.locator('[data-build-picture] [data-build-demo="pulse"]')).toBeVisible()
+  await expect(features.locator('img')).toHaveCount(0)
   await features.getByRole('button', { name: /^WSL card/ }).hover()
-  await expect(features.locator('img[alt^="Pulse\'s WSL card"]')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'WSL (Linux) details' })).toBeVisible()
+  await expect(features.getByRole('button', { name: /^WSL card/ })).toHaveAttribute('aria-pressed', 'true')
   const why = page.getByRole('region', { name: 'Why I built it' })
   await expect(why.getByRole('heading', { level: 2 })).toHaveText(['Why', 'The build'])
   await expect(why).toContainText('I run coding agents all day')

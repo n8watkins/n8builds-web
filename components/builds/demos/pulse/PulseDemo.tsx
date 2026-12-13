@@ -116,8 +116,8 @@ export default function PulseDemo({ active, onReady, scene }: DemoProps) {
   const wasSettings = useRef(false)
   useEffect(() => {
     if (s.settings) {
-      if (!quiet.current) closeRef.current?.focus()
-    } else if (wasSettings.current && rootRef.current?.contains(document.activeElement ?? null) === false) gearRef.current?.focus()
+      if (!quiet.current) closeRef.current?.focus({ preventScroll: true })
+    } else if (!quiet.current && wasSettings.current && rootRef.current?.contains(document.activeElement ?? null) === false) gearRef.current?.focus({ preventScroll: true })
     wasSettings.current = s.settings
   }, [s.settings])
   // Quiet only for the commit a scene made: whatever the visitor does next behaves as usual.
