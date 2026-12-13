@@ -81,7 +81,7 @@ describe('the personal number', () => {
     it('is a 404 without a valid Access token, and never cached', async () => {
       vi.stubEnv('CARD_PHONE_PERSONAL', PERSONAL)
       for (const [key, value] of Object.entries(ACCESS)) vi.stubEnv(key, value)
-      for (const headers of [{}, { 'cf-access-jwt-assertion': 'forged' }]) {
+      for (const headers of [{}, { 'cf-access-jwt-assertion': 'forged' }] as Record<string, string>[]) {
         const response = await get(headers)
         expect(response.status).toBe(404)
         expect(response.headers.get('cache-control')).toBe('private, no-store')
