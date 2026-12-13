@@ -84,14 +84,14 @@ export default function CardLights({
   most?: number
   /**
    * Keeps every light inside an ellipse, in fractions of the canvas: centered
-   * at (cx, cy) with radii rx and ry, scaled by `lights` (the hero's faded
+   * at (cx, cy) with radii rx (at least rxMin px) and ry, scaled by `lights` (the hero's faded
    * grid, components/sections/HeroField.ts). Without it they use the whole canvas.
    */
-  field?: { cx: number; cy: number; rx: number; ry: number; lights: number }
+  field?: { cx: number; cy: number; rx: number; rxMin: number; ry: number; lights: number }
 } = {}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const reduceMotion = usePrefersReducedMotion()
-  const { cx = 0.5, cy = 0.5, rx = 0, ry = 0, lights: reach = 0 } = field ?? {}
+  const { cx = 0.5, cy = 0.5, rx = 0, rxMin = 0, ry = 0, lights: reach = 0 } = field ?? {}
 
   useEffect(() => {
     const canvas = ref.current
@@ -114,7 +114,7 @@ export default function CardLights({
     const inBlock = (x: number, y: number) => blocks.some((b) => x > b.left - 3 && x < b.right + 3 && y > b.top - 3 && y < b.bottom + 3)
     /** True inside the field's ellipse, or anywhere when there is no field. */
     const inField = (x: number, y: number) =>
-      !rx || ((x / width - cx) / rx) ** 2 + ((y / height - cy) / ry) ** 2 <= reach * reach
+      !rx || ((x - cx * width) / Math.max(rx * width, rxMin)) ** 2 + ((y - cy * height) / (ry * height)) ** 2 <= reach * reach
     const px = (col: number, row: number): [number, number] => [left + col * CELL, row * CELL + 0.5]
     /** True if the grid line from this corner one cell along `dir` is on the canvas, in the field and under nothing. */
     const open = (col: number, row: number, [dx, dy]: Dir) => {
@@ -314,7 +314,7 @@ export default function CardLights({
       window.removeEventListener('resize', measure)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [reduceMotion, dim, most, cx, cy, rx, ry, reach])
+  }, [reduceMotion, dim, most, cx, cy, rx, rxMin, ry, reach])
 
   return <canvas ref={ref} data-card-lights="" className="absolute inset-0 size-full" />
 }

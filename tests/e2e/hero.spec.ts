@@ -593,7 +593,7 @@ test.describe('the hero grid fade', () => {
   // It watches the lights for a few seconds, reading the whole canvas each time.
   test.slow()
 
-  for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080], [2560, 1300]]) {
+  for (const [width, height] of [[1440, 900], [1280, 800], [1920, 1080], [2560, 1300], [390, 844]]) {
     test(`the grid fills the hero and its lights stay inside the fade at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/')
@@ -622,6 +622,9 @@ test.describe('the hero grid fade', () => {
           const css = getComputedStyle(el.parentElement!)
           const f = (name: string) => parseFloat(css.getPropertyValue(name)) / 100
           const [cx, cy, rx, ry, reach] = ['--field-cx', '--field-cy', '--field-rx', '--field-ry', '--field-lights'].map(f)
+          // The ellipse's radii in px, as the mask draws them: max(rx, rx-min) across, ry down.
+          const radiusX = Math.max(rx * box.width, parseFloat(css.getPropertyValue('--field-rx-min')))
+          const radiusY = ry * box.height
           const scale = el.width / box.width
           const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data
           let painted = 0
@@ -633,10 +636,10 @@ test.describe('the hero grid fade', () => {
               painted++
               const px = x / scale
               const py = y / scale
-              farthest = Math.max(farthest, Math.hypot((px / box.width - cx) / rx, (py / box.height - cy) / ry))
+              farthest = Math.max(farthest, Math.hypot((px - cx * box.width) / radiusX, (py - cy * box.height) / radiusY))
             }
           }
-          const glow = 10 / Math.min(rx * box.width, ry * box.height)
+          const glow = 10 / Math.min(radiusX, radiusY)
           return { painted, farthest, limit: reach + glow }
         })
         painted += sample.painted

@@ -11,14 +11,24 @@
 .grid {
   position: absolute;
   inset: 0;
+  /* Half the hero's width, but at least --field-rx-min: on a phone (a hero
+     under 500px) the min. Chrome rejects max() of a % and a px in a gradient's
+     size, hence the media query. */
+  --field-rx-used: var(--field-rx);
   mask-image: radial-gradient(
-    ellipse var(--field-rx) var(--field-ry) at var(--field-cx) var(--field-cy),
+    ellipse var(--field-rx-used) var(--field-ry) at var(--field-cx) var(--field-cy),
     #000 var(--field-solid),
     rgb(0 0 0 / 0.84) calc(var(--field-solid) + (100% - var(--field-solid)) * 0.25),
     rgb(0 0 0 / 0.5) calc(var(--field-solid) + (100% - var(--field-solid)) * 0.5),
     rgb(0 0 0 / 0.16) calc(var(--field-solid) + (100% - var(--field-solid)) * 0.75),
     transparent 100%
   );
+}
+
+@media (max-width: 499.98px) {
+  .grid {
+    --field-rx-used: var(--field-rx-min);
+  }
 }
 
 /* The card's grid lines, endless at any width (an SVG of fixed width ended in
