@@ -197,10 +197,13 @@
         "tests/e2e/loadout-section-nav.spec.ts",
         "tests/e2e/loadout-setup-motion.spec.ts",
         "tests/e2e/loadout-tools-i-built.spec.ts",
+        "tests/e2e/loadout-order.spec.ts",
+        "tests/e2e/loadout-setup-picker.spec.ts",
         "tests/e2e/scribe-tour.spec.ts"
       ],
       "sources": [
         "app/loadout/**",
+        "components/sections/DevSetupPicker.tsx",
         "components/sections/Loadout.tsx",
         "components/sections/LoadoutDevTools.tsx",
         "components/sections/LoadoutSectionNav.tsx",

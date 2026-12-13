@@ -32,7 +32,8 @@ const bringIn = (locator: Locator) =>
 test('on a desktop the tiles rise in from the first screen and end fully shown, chips too', { tag: '@cross-browser' }, async ({ page }) => {
   // Tall enough that the first screen holds the machine's full-width tile and the row under it.
   await page.setViewportSize({ width: 1440, height: 1200 })
-  await page.goto('/loadout')
+  // Landing on the dev setup: it rounds the page off since 2026-12-13, below the first screen.
+  await page.goto('/loadout#dev-setup')
   const first = tiles(page).first()
   await expect(first).toHaveCSS('animation-name', 'setup-rise')
   await expect(first.locator('.setup-chip').first()).toHaveCSS('animation-name', 'setup-chip-in')
@@ -48,7 +49,7 @@ test('on a desktop the tiles rise in from the first screen and end fully shown, 
 
 test('on a phone a tile below the window waits for the scroll, then plays, without moving the layout', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/loadout')
+  await page.goto('/loadout#dev-setup')
   const last = tiles(page).last()
   // Hydrated: the tiles wholly below the window are held for their entrance.
   await expect(last).toHaveAttribute('data-wait', '', FADE)
