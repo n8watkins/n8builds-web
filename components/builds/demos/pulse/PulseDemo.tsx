@@ -19,7 +19,7 @@ import { AppIcon, CardBody, Chevron, fmtMb, inert } from './Cards'
 import { Spark } from './Chart'
 import { Icon, Logo, NetIcon, Tux } from './icons'
 import { SettingsLayer } from './Settings'
-import { bottomTiles, escapable, initialState, reducer, shownGpus, tileDrive, tileGpu, type Action, type CardKey, type DemoState, type TileKey } from './state'
+import { SCENES, bottomTiles, escapable, initialState, reducer, shownGpus, tileDrive, tileGpu, type Action, type CardKey, type DemoState, type SceneId, type TileKey } from './state'
 import type { DemoProps } from '../types'
 import './pulse-demo.css'
 
@@ -48,7 +48,7 @@ function useMedia(query: string) {
   )
 }
 
-export default function PulseDemo({ active, onReady }: DemoProps) {
+export default function PulseDemo({ active, onReady, scene }: DemoProps) {
   const [s, dispatch] = useReducer(reducer, undefined, initialState)
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const systemDark = useMedia('(prefers-color-scheme: dark)')
@@ -62,6 +62,21 @@ export default function PulseDemo({ active, onReady }: DemoProps) {
   const [fading, setFading] = useState(false)
 
   useEffect(() => onReady?.(), [onReady])
+
+  // A scene the page's feature list asks for. It puts the demo in that state without taking the
+  // focus (the visitor is pointing at the list, not at the panel), and a scene seen already is not replayed.
+  const sceneSeen = useRef(0)
+  const quiet = useRef(false)
+  useEffect(() => {
+    if (!scene || scene.n === sceneSeen.current) return
+    sceneSeen.current = scene.n
+    if (!SCENES.includes(scene.id as SceneId)) return
+    quiet.current = true
+    dispatch({ type: 'scene', scene: scene.id as SceneId })
+    // The update's row is near the end of Settings: scroll Settings (not the page) to it.
+    if (scene.id === 'update')
+      requestAnimationFrame(() => rootRef.current?.querySelector<HTMLElement>('.sbody')?.scrollTo({ top: 99999, behavior: reduced ? 'auto' : 'smooth' }))
+  }, [scene, reduced])
 
   // The figures drift gently, every 2 s, while the demo is on screen and motion is welcome.
   const moving = active && !reduced
@@ -100,10 +115,15 @@ export default function PulseDemo({ active, onReady }: DemoProps) {
   // Settings takes the focus when it opens and gives it back to the gear when it closes.
   const wasSettings = useRef(false)
   useEffect(() => {
-    if (s.settings) closeRef.current?.focus()
-    else if (wasSettings.current && rootRef.current?.contains(document.activeElement ?? null) === false) gearRef.current?.focus()
+    if (s.settings) {
+      if (!quiet.current) closeRef.current?.focus()
+    } else if (wasSettings.current && rootRef.current?.contains(document.activeElement ?? null) === false) gearRef.current?.focus()
     wasSettings.current = s.settings
   }, [s.settings])
+  // Quiet only for the commit a scene made: whatever the visitor does next behaves as usual.
+  useEffect(() => {
+    quiet.current = false
+  }, [s])
 
   // After a change that swaps the element under the focus (a panel switch), focus its new copy.
   useEffect(() => {

@@ -27,6 +27,8 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import ProductStage from '@/components/builds/ProductStage'
 import AppDemoFrame from '@/components/builds/demos/AppDemoFrame'
+import { DemoSceneProvider } from '@/components/builds/demos/scene'
+import FeatureScenes from '@/components/builds/FeatureScenes'
 import BuildSidebar, { BuildFactsPanel, type BuildFacts, type PagePart } from '@/components/builds/BuildSidebar'
 import { repoFacts, repoFromUrl } from '@/lib/github-stars'
 import { LOG_TIME_ZONE, type LogEntry } from '@/lib/build-log'
@@ -85,9 +87,11 @@ export default async function BuildPage({ params }: BuildPageProps) {
   // How it's built: the layers this build has, in order.
   const layers = (['Frontend', 'Backend', 'Cloud'] as const).filter((layer) => build.stack.some((item) => item.layer === layer))
   // Its features, each with the index of its screenshot, if it has one.
-  const features: Feature[] = (build.highlights ?? []).map(({ shot, ...h }) =>
-    shot ? { ...h, shot: build.images.findIndex((i) => i.src === shot) } : h,
+  // A build with a live demo shows no screenshots here: its features drive the demo (FeatureScenes).
+  const features: Feature[] = (build.highlights ?? []).map(({ shot, scene: _scene, leave: _leave, ...h }) =>
+    shot && !build.demo ? { ...h, shot: build.images.findIndex((i) => i.src === shot) } : h,
   )
+  const onDemo = !!build.demo && features.length > 0
   const icon = BUILD_ICONS[build.slug]
   const caption = build.tryIt?.download ? await downloadCaption(build.tryIt.download) : undefined
   const facts = await buildFacts(build, activity)
@@ -131,8 +135,9 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 2026-12-10: "on the left side not at the top"); otherwise, and
                 on narrower screens, the header is centred above it. Above the
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
+            <DemoSceneProvider>
             <div
-              className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10 ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
+              className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
             {/* Beside a tall live demo the text starts level with the demo's label, not centered on it.
@@ -171,7 +176,11 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 and Try it live (ProductStage), or for a build without them its
                 first screenshot, large. */}
             {build.demo ? (
-              <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">
+              <FadeIn
+                delay={0.12}
+                className={`mt-8 md:mt-10 lg:mt-0 ${onDemo ? 'lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:row-span-2' : ''}`}
+                data-build-picture=""
+              >
                 <AppDemoFrame
                   id={build.demo.id}
                   name={build.name}
@@ -201,7 +210,15 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 </LightboxThumb>
               </FadeIn>
             ) : null}
+
+            {/* The features go with the demo they drive: under the header beside it from 1024px, under it on a phone. */}
+            {onDemo && (
+              <FadeIn delay={0.2} className="mt-10 lg:col-start-1 lg:row-start-2 lg:mt-8">
+                <FeatureScenes name={build.name} features={build.highlights ?? []} />
+              </FadeIn>
+            )}
             </div>
+            </DemoSceneProvider>
 
             <BuildFactsPanel facts={facts} />
 
@@ -210,7 +227,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
               <BuildSidebar facts={facts} parts={pageParts(build, features.length > 0, layers.length > 0, activity.length > 0)} />
               <div className="min-w-0">
                 {/* What it does: a mark and a few words per feature, each beside its own screenshot when it has one */}
-                {features.length > 0 && (
+                {features.length > 0 && !onDemo && (
                   <Reveal>
                     <section id="features" aria-labelledby="highlights-heading" className="mt-10 scroll-mt-24 lg:mt-0">
                       <h2 id="highlights-heading" className={sectionHeading}>
