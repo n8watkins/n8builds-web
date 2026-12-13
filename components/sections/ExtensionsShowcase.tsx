@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import RepoButtons from '@/components/ui/RepoButtons'
 import { getBuild } from '@/data/builds'
+import { formatStars, repoFromUrl, repoStars } from '@/lib/github-stars'
 import LabSubheader from '@/components/sections/LabSubheader'
 import { PuzzleIcon } from '@/components/ui/PartIcons'
 import ExtensionsCarousel from '@/components/sections/ExtensionsCarousel'
@@ -137,7 +138,7 @@ const Detail = ({ ext }: { ext: Ext }) => {
  * cards and the detail panel cycle in a client island (ExtensionsCarousel),
  * which gets each detail already rendered; on phones they simply stack.
  */
-const ExtensionsShowcase = () => (
+const ExtensionsShowcase = async () => (
   // A full-bleed part of the Lab in its own indigo wash (`.lab-part-wash` in app/globals.css).
   <section id="extensions" aria-label="Chrome Extensions" className="lab-accent-extensions lab-part-wash py-12">
     <div className="mx-auto max-w-site px-5 sm:px-8">
@@ -145,10 +146,24 @@ const ExtensionsShowcase = () => (
 
     {/* ===== Desktop: 3 side-by-side + auto-cycle detail ===== */}
     <ExtensionsCarousel
-      cards={exts.map((ext) => {
-        const build = getBuild(ext.slug)
-        return { slug: ext.slug, icon: ext.icon, name: build?.name, tagline: build?.tagline }
-      })}
+      cards={await Promise.all(
+        exts.map(async (ext) => {
+          const build = getBuild(ext.slug)
+          // Each tab carries its repo's star count (owner, 2026-12-12: "GitHub stars in the Chrome
+          // extensions tab view"): the same cached read as the detail's RepoButtons, formatted here
+          // so the client island gets a string and no GitHub code.
+          const repo = build?.github ? repoFromUrl(build.github) : null
+          const stars = repo ? await repoStars(repo) : null
+          return {
+            slug: ext.slug,
+            icon: ext.icon,
+            name: build?.name,
+            tagline: build?.tagline,
+            github: build?.github,
+            stars: stars !== null && stars > 0 ? formatStars(stars) : null,
+          }
+        }),
+      )}
       details={exts.map((ext) => (
         <Detail key={ext.slug} ext={ext} />
       ))}
