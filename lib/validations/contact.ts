@@ -30,15 +30,16 @@ export const contactFormSchema = z.object({
 
   email: emailSchema,
 
-  // What the visitor wants to talk about, in their own words. Optional, one
-  // line: trimmed, capped, and no control characters (it goes into the
-  // owner's email subject, so a newline must not get through).
+  // What the visitor wants to talk about, in their own words. Required
+  // (owner, 2026-12-13: "The topic should not be optional"), one line:
+  // trimmed, capped, and no control characters (it goes into the owner's
+  // email subject, so a newline must not get through).
   topic: z
-    .string()
+    .string({ error: 'Please add a topic' })
     .trim()
+    .min(1, 'Please add a topic, a few words on what your message is about')
     .max(120, 'Topic must be less than 120 characters')
-    .regex(/^[^\u0000-\u001f\u007f]*$/, 'Topic must be a single line')
-    .optional(),
+    .regex(/^[^\u0000-\u001f\u007f]*$/, 'Topic must be a single line'),
 
   message: z
     .string()
