@@ -97,6 +97,8 @@ export default async function BuildPage({ params }: BuildPageProps) {
   const facts = await buildFacts(build, activity)
   // A demo, clip or picture to put beside the header from 1024px.
   const split = !!build.demo || !!build.clip || build.images.length > 0
+  // A demo of a whole window (Scribe's) gets more of the row, so it shows nearer its real size.
+  const wideDemo = (build.demo?.width ?? 0) > 700
 
   // This site's own page is its own layout: a case study for developers
   // deciding whether to fork it (linked from the homepage's "Use as a template").
@@ -137,7 +139,7 @@ export default async function BuildPage({ params }: BuildPageProps) {
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
             <DemoSceneProvider>
             <div
-              className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
+              className={`mt-6 md:mt-8 ${split ? `lg:grid ${wideDemo ? 'lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]' : 'lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'} lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
             {/* Beside a tall live demo the text starts level with the demo's label, not centered on it.

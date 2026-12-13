@@ -111,17 +111,17 @@ describe('the Scribe demo', () => {
     const live = reducer(busy, { type: 'scene', scene: 'live' })
     expect(live.dictation.heard).toBe(3)
     expect(reducer(busy, { type: 'scene', scene: 'home' })).toEqual({ ...initialState(), theme: 'violet' })
-    // Seven themes previews Emerald; leaving it (or any other scene) puts the visitor's theme back,
-    // and a theme picked during the preview is the visitor's own.
+    // Seven themes opens Appearance and leaves the look alone; a theme the visitor picks there stays everywhere.
     const themes = reducer(busy, { type: 'scene', scene: 'themes' })
-    expect(themes).toMatchObject({ page: 'appearance', theme: 'emerald' })
-    expect(reducer(reducer(themes, { type: 'scene', scene: 'themes' }), { type: 'scene', scene: 'home' }).theme).toBe('violet')
+    expect(themes).toMatchObject({ page: 'appearance', theme: 'violet' })
     expect(reducer(reducer(themes, { type: 'theme', theme: 'ocean' }), { type: 'scene', scene: 'home' }).theme).toBe('ocean')
+    expect(reducer(reducer(themes, { type: 'theme', theme: 'ocean' }), { type: 'scene', scene: 'themes' }).theme).toBe('ocean')
     // Every scene a Scribe feature names is one the demo knows.
     const scribe = builds.find((b) => b.slug === 'scribe')!
     for (const h of scribe.highlights ?? []) {
       expect(SCENES, h.title).toContain(h.scene)
-      if (h.leave) expect(SCENES).toContain(h.leave)
+      // A chosen feature stays: no Scribe scene goes back when the pointer leaves.
+      expect(h.leave, h.title).toBeUndefined()
     }
   })
 

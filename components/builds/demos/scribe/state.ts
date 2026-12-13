@@ -60,8 +60,6 @@ export interface DemoState {
   fillerOn: boolean
   fillers: string
   theme: ThemeName
-  /** The visitor's own theme while the Seven themes scene shows Emerald. */
-  themeBefore: ThemeName | null
   custom: CustomColors
   pill: PillColors
   model: string
@@ -98,7 +96,6 @@ export const initialState = (): DemoState => ({
   fillerOn: true,
   fillers: SAMPLE_FILLERS,
   theme: 'midnight',
-  themeBefore: null,
   custom: { ...DEFAULT_CUSTOM },
   pill: { ...DEFAULT_PILL },
   model: 'small.en-q5_1',
@@ -289,8 +286,8 @@ export function reducer(s: DemoState, a: Action): DemoState {
     case 'fillers':
       return { ...s, fillers: a.text }
     case 'theme':
-      // A theme the visitor picks is theirs, also after a scene's preview.
-      return { ...s, theme: a.theme, themeBefore: null }
+      // A theme the visitor picks is theirs: every scene keeps it.
+      return { ...s, theme: a.theme }
     case 'custom':
       return { ...s, custom: { ...s.custom, ...a.patch } }
     case 'pill':
@@ -314,13 +311,12 @@ export function reducer(s: DemoState, a: Action): DemoState {
 /**
  * The state for a scene, built from the starting state, not from wherever the
  * visitor had taken the demo, so a scene always looks the same; it keeps only
- * the colors the visitor picked (as Pulse's scenes keep its theme). Seven
- * themes shows Emerald and remembers the visitor's own theme, which any other
- * scene puts back.
+ * the colors the visitor picked (as Pulse's scenes keep its theme). No scene
+ * changes the look: Seven themes opens Appearance on the themes, in the
+ * visitor's own theme.
  */
 export function sceneState(from: DemoState, scene: SceneId): DemoState {
-  const own = from.themeBefore ?? from.theme
-  const s: DemoState = { ...initialState(), theme: own, custom: from.custom, pill: from.pill }
+  const s: DemoState = { ...initialState(), theme: from.theme, custom: from.custom, pill: from.pill }
   switch (scene) {
     case 'home':
       return s
@@ -337,6 +333,6 @@ export function sceneState(from: DemoState, scene: SceneId): DemoState {
     case 'notes':
       return { ...s, page: 'history', historyTab: 'notes' }
     case 'themes':
-      return { ...s, page: 'appearance', theme: 'emerald', themeBefore: own }
+      return { ...s, page: 'appearance' }
   }
 }

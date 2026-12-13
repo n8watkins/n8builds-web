@@ -193,7 +193,8 @@ test.describe("Scribe's live demo", () => {
   })
 
   // As Pulse's (owner, 2026-12-12): hovering a feature beside the demo "literally does it".
-  test('hovering a feature plays its scene in the demo, and Seven themes goes back when left', async ({ page }) => {
+  // Owner, 2026-12-12: a chosen feature sticks; nothing reverts when the pointer leaves.
+  test('hovering a feature previews its scene; a chosen one stays until another is chosen or Reset', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     const { app } = await openDemo(page)
     const feature = (name: RegExp) => page.getByRole('region', { name: 'What Scribe does' }).getByRole('button', { name })
@@ -205,13 +206,24 @@ test.describe("Scribe's live demo", () => {
     await expect(app.getByRole('heading', { level: 1, name: 'Models & language' })).toBeVisible()
     await feature(/^Text as you talk/).hover()
     await expect(app.locator('[data-pill="recording"]')).toContainText('type script')
-    await feature(/^Seven themes/).hover()
-    await expect(app).toHaveAttribute('data-theme-name', 'emerald')
-    await page.mouse.move(5, 5)
+    // Seven themes opens Appearance on the themes and leaves the look alone.
+    await feature(/^Seven themes/).click()
+    await expect(app.getByRole('heading', { level: 1, name: 'Appearance' })).toBeVisible()
     await expect(app).toHaveAttribute('data-theme-name', 'midnight')
-    await expect(app.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible()
+    await expect(feature(/^Seven themes/)).toHaveAttribute('aria-pressed', 'true')
+    // Chosen, it stays: leaving it or pointing at another feature changes nothing.
+    await page.mouse.move(5, 5)
+    await feature(/^Searchable history/).hover()
+    await page.waitForTimeout(200)
+    await expect(app.getByRole('heading', { level: 1, name: 'Appearance' })).toBeVisible()
+    await expect(feature(/^Seven themes/)).toHaveAttribute('aria-pressed', 'true')
     // The visitor's focus stays where it was: a scene never takes it.
     await expect(app.locator(':focus')).toHaveCount(0)
+    // Reset lets pointing preview again.
+    await page.getByRole('button', { name: /^Reset/ }).click()
+    await page.mouse.move(5, 5)
+    await feature(/^Notes and export/).hover()
+    await expect(app.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true')
   })
 
   test('Reset puts the sample data back', async ({ page }) => {
@@ -239,7 +251,7 @@ test.describe("Scribe's live demo", () => {
       const a = (await app.boundingBox())!
       expect(Math.round(a.x)).toBe(0)
       expect(Math.round(a.width)).toBe(width)
-      expect(Math.round(a.height)).toBe(Math.round((width * 560) / 760))
+      expect(Math.round(a.height)).toBe(Math.round((width * 620) / 800))
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
       // A full-size button outside it plays a dictation.
       const play = frame.getByRole('button', { name: 'Play a dictation' })

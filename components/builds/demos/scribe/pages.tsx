@@ -402,7 +402,7 @@ export function WordsPage({ s, dispatch, ui }: PageProps) {
     <div className="cols">
       <div className="stack">
         <Card title="Custom words" icon={LuNotebookPen}>
-          <p className="lede">Names and jargon Whisper should expect. Write them as a sentence, most important first.</p>
+          <p className="lede">Names and jargon Whisper should expect, most important first.</p>
           <div className="words-area">
             <label className="sr" htmlFor="sd-custom-words">
               Custom words
@@ -424,7 +424,7 @@ export function WordsPage({ s, dispatch, ui }: PageProps) {
             <div className="rowbox setting">
               <span>
                 Remove filler words
-                <small>Remove &quot;um&quot; and &quot;uh&quot; when you pause around them.</small>
+                <small>Drops &quot;um&quot; and &quot;uh&quot; said in a pause.</small>
               </span>
               <Toggle on={s.fillerOn} label="Remove filler words" onChange={(on) => dispatch({ type: 'filler', on })} />
             </div>
@@ -442,14 +442,14 @@ export function WordsPage({ s, dispatch, ui }: PageProps) {
               <LuChevronDown size={13} aria-hidden style={{ transform: advanced ? 'none' : 'rotate(-90deg)' }} />
               Advanced
             </button>
-            {advanced && <p className="lede" style={{ margin: 0 }}>A filler is removed only where you paused around it, so a word you meant stays in the text.</p>}
+            {advanced && <p className="lede" style={{ margin: 0 }}>Only fillers said in a pause go, so a word you meant stays.</p>}
           </div>
         </Card>
       </div>
       <Card title="Replacements" icon={LuRepeat2}>
         <div className="reps">
           <p className="lede" style={{ margin: 0 }}>
-            Say the left, get the right. No limit, and they work with every model.
+            Say the left, get the right, with every model.
           </p>
           <p className="reps-summary" aria-live="polite">
             <strong>{s.replacements.length}</strong> {s.replacements.length === 1 ? 'replacement' : 'replacements'} in replacements.txt
@@ -553,7 +553,7 @@ export function AppearancePage({ s, dispatch }: PageProps) {
   return (
     <>
       <Card title="Color theme" icon={LuPalette}>
-        <p className="lede">For this window. The floating pill has its own colors below.</p>
+        <p className="lede">For this window; the pill has its own below.</p>
         <div className="themes" role="radiogroup" aria-label="Color theme">
           {THEME_CARDS.map((t, i) => {
             const on = s.theme === t.key
@@ -606,9 +606,9 @@ export function AppearancePage({ s, dispatch }: PageProps) {
       <div className="two">
         <Card title="Pill colors" icon={LuPalette}>
           <div className="colors">
-            <ColorField label="Pill color" help="Waveform and dot color while you dictate." value={s.pill.bar} onChange={(v) => dispatch({ type: 'pill', patch: { bar: v } })} />
-            <ColorField label="Note pill color" help="Waveform and dot color while you take a note." value={s.pill.note} onChange={(v) => dispatch({ type: 'pill', patch: { note: v } })} />
-            <ColorField label="Pill background" help="Background color of the pill." value={s.pill.bg} onChange={(v) => dispatch({ type: 'pill', patch: { bg: v } })} />
+            <ColorField label="Pill color" help="While you dictate." value={s.pill.bar} onChange={(v) => dispatch({ type: 'pill', patch: { bar: v } })} />
+            <ColorField label="Note pill color" help="While you take a note." value={s.pill.note} onChange={(v) => dispatch({ type: 'pill', patch: { note: v } })} />
+            <ColorField label="Pill background" help="Behind the waveform." value={s.pill.bg} onChange={(v) => dispatch({ type: 'pill', patch: { bg: v } })} />
           </div>
         </Card>
         <Card title="Window size" icon={LuMaximize2}>
@@ -686,12 +686,12 @@ export function ModelsPage({ s, dispatch, ui }: PageProps) {
         <div className="rowbox setting">
           <span>
             Keep the speech model loaded
-            <small>The first dictation after a pause starts sooner, for some memory while you are not dictating.</small>
+            <small>Faster first dictation, for some memory while idle.</small>
           </span>
           <Toggle on={s.keepLoaded} label="Keep the speech model loaded" onChange={(on) => dispatch({ type: 'keepLoaded', on })} />
         </div>
       </section>
-      <section className="card panel" aria-label="Browse models">
+      <section className="card panel" aria-label="Browse models" data-scene-spot="">
         <button type="button" className="browse-head" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="heading" style={{ margin: 0 }}>
             <h2>
@@ -706,7 +706,7 @@ export function ModelsPage({ s, dispatch, ui }: PageProps) {
         {open && (
           <div className="stack" style={{ marginTop: 6 }}>
             <p className="lede" style={{ margin: 0 }}>
-              Downloads go to Scribe&apos;s models folder on this computer and work offline after that.
+              Downloaded once, then they work offline.
             </p>
             <label className="filter" style={{ display: 'grid', gap: 2 }}>
               <span>Show</span>
@@ -776,7 +776,7 @@ export function ModelsPage({ s, dispatch, ui }: PageProps) {
             <div className="rowbox setting">
               <span>
                 Language
-                <small>The language you speak. Auto-detect and any language other than English need a multilingual model.</small>
+                <small>{s.language === 'en' ? 'What you speak.' : 'Needs a multilingual model.'}</small>
               </span>
               <select className="field" aria-label="Language" value={s.language} onChange={(e) => dispatch({ type: 'language', id: e.target.value })} style={{ width: 120 }}>
                 {LANGUAGES.map((l) => (
@@ -789,7 +789,7 @@ export function ModelsPage({ s, dispatch, ui }: PageProps) {
             <div className="rowbox setting">
               <span>
                 Translate to English
-                <small>Speak any language and get the text in English. Needs a multilingual model.</small>
+                <small>Any language in, English out.</small>
               </span>
               <Toggle on={s.translate} label="Translate to English" onChange={(on) => dispatch({ type: 'translate', on })} />
             </div>
@@ -804,7 +804,7 @@ export function ModelsPage({ s, dispatch, ui }: PageProps) {
           <div className="rowbox setting">
             <span>
               Use GPU acceleration
-              <small>Transcribe on your graphics card, a big speedup for the larger models. Scribe falls back to the CPU on its own.</small>
+              <small>Faster on your graphics card.</small>
             </span>
             <Toggle on={s.gpu} label="Use GPU acceleration" onChange={(on) => dispatch({ type: 'gpu', on })} />
           </div>

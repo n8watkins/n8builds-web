@@ -76,13 +76,26 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
   // in that state without taking the focus (the visitor is pointing at the list, not the window),
   // and a scene seen already is not replayed.
   const sceneSeen = useRef(0)
+  const landing = useRef(false)
   useEffect(() => {
     if (!scene || scene.n === sceneSeen.current) return
     sceneSeen.current = scene.n
     if (!SCENES.includes(scene.id as SceneId)) return
     dispatch({ type: 'scene', scene: scene.id as SceneId })
-    mainRef.current?.scrollTo({ top: 0 })
+    landing.current = true
   }, [scene])
+
+  // After a scene has drawn its page: the top, or for a page taller than the window the part the scene is about (data-scene-spot).
+  useLayoutEffect(() => {
+    const main = mainRef.current
+    if (!landing.current || !main) return
+    landing.current = false
+    main.scrollTo({ top: 0 })
+    const spot = main.querySelector<HTMLElement>('[data-scene-spot]')
+    if (!spot || main.scrollHeight <= main.clientHeight) return
+    const k = main.getBoundingClientRect().height / main.offsetHeight || 1
+    main.scrollTo({ top: (spot.getBoundingClientRect().top - main.getBoundingClientRect().top) / k - 10 })
+  }, [s])
 
   // The focus ring is for the keyboard: data-kbd from the last key (not a bare modifier) to the next press.
   useEffect(() => {

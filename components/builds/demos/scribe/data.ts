@@ -313,12 +313,12 @@ export const LANGUAGES = [
 /* ---------- hotkeys ---------- */
 
 export const HOTKEYS = [
-  { label: 'Hold to talk', keys: 'Ctrl + Win', what: 'Hold the keys and talk; let go and the words land at your cursor.' },
+  { label: 'Hold to talk', keys: 'Ctrl + Win', what: 'Talk while held; the words land at your cursor.' },
   { label: 'Toggle dictation', keys: '~ (tilde)', what: 'Press once to start, again to stop.' },
-  { label: 'Paste last transcript', keys: 'Ctrl + Alt + V', what: 'Types the last transcript again where your cursor is.' },
+  { label: 'Paste last transcript', keys: 'Ctrl + Alt + V', what: 'Types the last transcript again.' },
   { label: 'Open Scribe', keys: 'Ctrl + Alt + F', what: 'Brings this window up from the tray.' },
   { label: 'Discard recording', keys: 'Ctrl + Alt + X', what: 'Throws the running dictation away.' },
-  { label: 'Transform selection', keys: 'Ctrl + Alt + R', what: 'Rewrites the selected text with Local AI, when it is set up.' },
+  { label: 'Transform selection', keys: 'Ctrl + Alt + R', what: 'Rewrites the selection with Local AI.' },
 ]
 
 /* ---------- scripted dictations ---------- */

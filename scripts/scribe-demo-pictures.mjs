@@ -39,7 +39,7 @@ async function goTo(app, label) {
 }
 
 if (stillOnly) {
-  // The demo unscaled (900px wide: one column, wider than its 760px), at 2x, as webp.
+  // The demo unscaled (900px wide: one column, wider than its 800px), at 2x, as webp.
   const { page, app } = await open(900, 1000, 2)
   await page.waitForTimeout(300)
   const png = await app.screenshot()

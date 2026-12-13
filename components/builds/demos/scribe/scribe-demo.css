@@ -61,8 +61,8 @@
 /* ---------- body: sidebar and page ---------- */
 .sd .body { position: relative; flex: 1 1 auto; display: flex; min-height: 0; }
 .sd .side {
-  flex: 0 0 190px;
-  width: 190px;
+  flex: 0 0 172px;
+  width: 172px;
   display: flex;
   flex-direction: column;
   gap: 10px;

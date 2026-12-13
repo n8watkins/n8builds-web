@@ -324,7 +324,7 @@ export const builds: Build[] = [
       { icon: 'cpu', title: '11 Whisper models', detail: 'On your graphics card or the CPU', scene: 'models' },
       { icon: 'search', title: 'Searchable history', detail: 'Play back and combine dictations', scene: 'history' },
       { icon: 'file', title: 'Notes and export', detail: 'GitHub backup, Markdown, CSV or JSON', scene: 'notes' },
-      { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', scene: 'themes', leave: 'home' },
+      { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', scene: 'themes' },
     ],
     color: 'from-slate-500/20 to-blue-600/20',
     problem:
@@ -364,8 +364,8 @@ export const builds: Build[] = [
     // (owner, 2026-12-12: "a working web app version ... on the build page").
     demo: {
       id: 'scribe',
-      width: 760,
-      height: 560,
+      width: 800,
+      height: 620,
       // A phone shows the same window, scaled down, to watch (owner, 2026-12-12: people should "see
       // Scribe in action before they download it on Windows"); the features under it play scenes too.
       watch: { label: 'Play a dictation', scene: 'dictate' },
