@@ -35,11 +35,13 @@ test("/loadout has Apps and tools I've built: Scribe as a Lab row, Pulse and Tra
   const order = await page.locator('main h2').allTextContents()
   expect(order).not.toContain('My daily drivers')
   expect(order).not.toContain('Tools I built')
+  // The owner's order (2026-12-13): the AI kit, the stacks, what I've built, then the dev setup as the round-off.
   expect(order.slice(order.indexOf('How I work with AI'), order.indexOf('Tools I use') + 1)).toEqual([
     'How I work with AI',
     'Inside the apps I build',
     'Stacks I build with',
     "Apps and tools I've built",
+    'My dev setup',
     'Tools I use',
   ])
   // People I follow moved to the homepage.

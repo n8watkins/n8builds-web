@@ -62,7 +62,7 @@ test.describe('above the fold, without JavaScript', () => {
   // components/ui/FadeIn.tsx: a CSS fade from the server HTML, never held back
   // until hydration (which, without JavaScript, never comes).
   for (const [path, text] of [
-    ['/loadout', 'My dev setup, the AI I work with'],
+    ['/loadout', 'The AI I work with, the stacks I build with'],
     ['/live', 'Not live right now'],
     ['/privacy', 'Information I collect'],
   ]) {

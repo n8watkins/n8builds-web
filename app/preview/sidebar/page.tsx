@@ -3,7 +3,7 @@ import HomePage from '@/components/HomePage'
 import { getRecentPosts, type Post } from '@/lib/sanity'
 
 // The homepage for the owner to try new bands on before they replace the live ones: the games band
-// and the slimmer Lab, with its slim Chrome extensions on a phone (2026-12-13). The redesigned hero and the sidebar are already the default on / (2026-12-13).
+// and the slimmer Lab, with its slim Chrome extensions on a phone, and the Loadout's dev setup as a picker (2026-12-13). The redesigned hero and the sidebar are already the default on / (2026-12-13).
 // Unlisted: no link leads here and search engines are told to skip it.
 export const metadata: Metadata = {
   title: 'Sidebar preview | n8builds',
@@ -21,5 +21,5 @@ async function recentPosts(): Promise<Post[]> {
 }
 
 export default async function SidebarPreview() {
-  return <HomePage posts={await recentPosts()} labSlim extensionsSlim />
+  return <HomePage posts={await recentPosts()} labSlim extensionsSlim setupPicker />
 }

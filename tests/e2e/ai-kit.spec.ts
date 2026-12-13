@@ -53,9 +53,9 @@ test.describe('AI kit content', () => {
     await expect(page.locator('[data-marquee-row]')).toHaveCount(0)
   })
 
-  test('the AI kit says it is the kit and stack in daily use', async ({ page }) => {
+  test('the Loadout says it is the kit and stack, in its order (2026-12-13)', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('#loadout')).toContainText('The AI kit and stack I build with, and the tools I built for myself, all in daily use.')
+    await expect(page.locator('#loadout')).toContainText('The AI kit and stack I build with, the tools I built for myself, and the setup it all runs on.')
   })
 
   test('My tech stacks: the code first, then what runs it under Vercel or Cloudflare, each piece with what it does', async ({ page }) => {
