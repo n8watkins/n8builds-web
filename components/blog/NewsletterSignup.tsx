@@ -22,15 +22,21 @@ type State = { kind: 'idle' | 'sending' } | { kind: 'done'; email: string } | { 
  * app/api/newsletter); the answer is the same whether the address is new or
  * already on the list. Nothing renders while the owner's switch is off
  * (hooks/useNewsletterOn.ts).
- * `variant`: "index" under the /blog header, "post" at the end of a post,
- * "rail" a compact card in the post layout preview's side rail.
+ * `variant`: "index" at the end of /blog below 1024px, "post" at the end of a
+ * post, "rail" a compact card in the side column of /blog and of a post,
+ * "strip" one line (no topic choice: Everything) for the home page's
+ * N8's Notions band. The section's id is `newsletter-<variant>`, the target of
+ * NewsletterCta's links.
  */
 export default function NewsletterSignup({
   turnstileSiteKey,
   variant,
+  heading,
 }: {
   turnstileSiteKey: string
-  variant: 'index' | 'post' | 'rail'
+  variant: 'index' | 'post' | 'rail' | 'strip'
+  /** Overrides the variant's heading. */
+  heading?: string
 }) {
   const hydrated = useHydrated()
   const on = useNewsletterOn()
@@ -42,6 +48,16 @@ export default function NewsletterSignup({
   const doneHeading = useRef<HTMLHeadingElement>(null)
   const id = `newsletter-${variant}`
   const rail = variant === 'rail'
+  const strip = variant === 'strip'
+  const title =
+    heading ??
+    (rail
+      ? 'Get the next one by email'
+      : variant === 'post'
+        ? 'Liked this? Get the next one by email'
+        : strip
+          ? "Get N8's Notions by email"
+          : 'Get new posts by email')
 
   const busy = state.kind === 'sending'
   const ready = hydrated && !busy
@@ -57,12 +73,13 @@ export default function NewsletterSignup({
 
   return (
     <section
+      id={id}
       aria-labelledby={`${id}-title`}
       data-newsletter={variant}
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-cyan-400/15 bg-linear-to-br from-slate-900/80 to-[#0b1324]/80',
-        rail ? 'p-4' : 'p-6 sm:p-8',
-        variant === 'index' ? 'mt-10' : variant === 'post' ? 'mt-14' : undefined
+        'relative scroll-mt-28 overflow-hidden rounded-2xl border border-cyan-400/15 bg-linear-to-br from-slate-900/80 to-[#0b1324]/80',
+        rail ? 'p-4' : strip ? 'p-5 sm:p-6' : 'p-6 sm:p-8',
+        variant === 'index' ? 'mt-10' : variant === 'post' ? 'mt-14' : strip ? 'mt-6' : undefined
       )}
     >
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-radial from-cyan-500/10 to-transparent to-70%" />
@@ -80,18 +97,22 @@ export default function NewsletterSignup({
           </p>
         </div>
       ) : (
-        <div className="relative">
-          <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.22em] text-cyan-400">Newsletter</p>
-          <h2 id={`${id}-title`} className={cn('mt-2 font-bold tracking-tight text-slate-50', rail ? 'text-base' : 'text-xl sm:text-2xl')}>
-            {rail ? 'Get the next one by email' : variant === 'post' ? 'Liked this? Get the next one by email' : 'Get new posts by email'}
-          </h2>
-          <p className={cn('mt-2 leading-relaxed text-[#9cadc5]', rail ? 'text-sm' : 'max-w-xl text-sm sm:text-base')}>
-            Pick what you want to hear about. One click to unsubscribe from any email.
-          </p>
+        <div className={cn('relative', strip && 'lg:flex lg:items-start lg:gap-8')}>
+          <div className={strip ? 'lg:flex-1' : undefined}>
+            <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.22em] text-cyan-400">Newsletter</p>
+            <h2 id={`${id}-title`} className={cn('mt-2 font-bold tracking-tight text-slate-50', rail ? 'text-base' : strip ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl')}>
+              {title}
+            </h2>
+            <p className={cn('mt-2 leading-relaxed text-[#9cadc5]', rail || strip ? 'text-sm' : 'max-w-xl text-sm sm:text-base')}>
+              {strip
+                ? 'Every new note in your inbox. One click to unsubscribe from any email.'
+                : 'Pick what you want to hear about. One click to unsubscribe from any email.'}
+            </p>
+          </div>
           <form
             {...turnstile.intentProps}
             noValidate
-            className={rail ? 'mt-4' : 'mt-5'}
+            className={rail ? 'mt-4' : strip ? 'mt-4 lg:mt-1 lg:w-[28rem] lg:shrink-0' : 'mt-5'}
             onSubmit={async (e) => {
               e.preventDefault()
               if (!ready) return
@@ -142,7 +163,8 @@ export default function NewsletterSignup({
                 aria-hidden="true"
               />
             </div>
-            <fieldset className="mb-4">
+            {/* The strip keeps the default, Everything, to stay one line. */}
+            <fieldset className={strip ? 'hidden' : 'mb-4'}>
               <legend className="sr-only">Topics</legend>
               <div className="flex flex-wrap gap-2">
                 {TOPICS.map((topic) => {

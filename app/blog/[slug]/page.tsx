@@ -23,6 +23,7 @@ import Reveal from '@/components/ui/Reveal'
 import FadeIn from '@/components/ui/FadeIn'
 import ShareBar from '@/components/blog/ShareBar'
 import NewsletterSignup from '@/components/blog/NewsletterSignup'
+import NewsletterCta from '@/components/blog/NewsletterCta'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import PreviewBanner from '@/components/blog/PreviewBanner'
 import TldrBox from '@/components/blog/TldrBox'
@@ -122,11 +123,17 @@ export default async function PostPage({ params }: PostPageProps) {
             post doesn't shift sideways. */}
         <div className="relative mx-auto max-w-3xl px-5 pb-20 pt-28 sm:px-8 md:pt-32 lg:max-w-none lg:grid lg:grid-cols-[12rem_minmax(0,44rem)] lg:justify-center lg:gap-x-8 lg:px-6 xl:grid-cols-[12rem_minmax(0,46rem)_16rem] 2xl:grid-cols-[12rem_minmax(0,46rem)_16rem] 2xl:gap-x-12 3xl:grid-cols-[14rem_minmax(0,50rem)_18rem] 3xl:gap-x-16 4xl:grid-cols-[16rem_minmax(0,50rem)_20rem] 4xl:gap-x-20">
           <aside aria-label="Table of contents" className="hidden lg:block">
-            {hasToc && (
-              <div className="sticky top-32">
-                <TocNav items={toc} variant="rail" />
-              </div>
-            )}
+            <div className="sticky top-32">
+              {hasToc && <TocNav items={toc} variant="rail" />}
+              {/* 1024 to 1279px have no subscribe rail: a line under the contents
+                  points to the sign-up at the end of the post (owner, 2026-12-13). */}
+              <NewsletterCta
+                target="newsletter-post"
+                text="Get the next note by email"
+                stacked
+                className={hasToc ? 'mt-6 xl:hidden' : 'xl:hidden'}
+              />
+            </div>
           </aside>
 
           <article id={ARTICLE_ID} className="min-w-0">
@@ -152,13 +159,16 @@ export default async function PostPage({ params }: PostPageProps) {
               <header className="mt-5">
                 {post.topics && post.topics.length > 0 && (
                   <div className="flex flex-wrap gap-2">
+                    {/* Each topic opens the notes index filtered to it (?topic=, NotionsList). */}
                     {post.topics.map((t) => (
-                      <span
+                      <Link
                         key={t}
-                        className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-xs font-semibold text-cyan-300"
+                        href={`/blog?topic=${encodeURIComponent(t)}`}
+                        aria-label={`More notes on ${t}`}
+                        className="rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-xs font-semibold text-cyan-300 transition-colors hover:border-cyan-300/50 hover:bg-cyan-400/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
                       >
                         {t}
-                      </span>
+                      </Link>
                     ))}
                   </div>
                 )}
@@ -224,6 +234,9 @@ export default async function PostPage({ params }: PostPageProps) {
               {tldr && <TldrBox text={tldr} />}
               {/* Phones: closed by default. From 1024px the rail shows it instead. */}
               {hasToc && <TocNav items={toc} variant="inline" />}
+              {/* Below 1024px there is no side column: one line here points to the
+                  sign-up at the end of the post (owner, 2026-12-13). */}
+              <NewsletterCta target="newsletter-post" text="Get the next note by email" className="mt-6 lg:hidden" />
             </FadeIn>
 
             {/* The text (and its headings, to keep them above it) steps up a size as the
