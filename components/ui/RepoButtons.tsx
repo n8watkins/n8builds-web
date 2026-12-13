@@ -19,6 +19,7 @@ export default async function RepoButtons({
   className = '',
   halfClassName = '',
   labelClassName,
+  emptyStarLabel,
 }: {
   href: string
   name: string
@@ -30,6 +31,8 @@ export default async function RepoButtons({
    * room beside a title (the preview's slim cards).
    */
   labelClassName?: string
+  /** A word for the Star half while the repo has no stars to count ("Star"), instead of the star alone. */
+  emptyStarLabel?: string
 }) {
   const repo = repoFromUrl(href)
   const stars = repo ? await repoStars(repo) : null
@@ -49,6 +52,8 @@ export default async function RepoButtons({
           <span aria-hidden="true" className="tabular-nums">
             {formatStars(stars)}
           </span>
+        ) : emptyStarLabel ? (
+          <span aria-hidden="true">{emptyStarLabel}</span>
         ) : null}
       </a>
       <a

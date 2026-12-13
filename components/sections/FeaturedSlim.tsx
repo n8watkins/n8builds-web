@@ -6,34 +6,48 @@ import RepoButtons from '@/components/ui/RepoButtons'
 import LabSubheader from '@/components/sections/LabSubheader'
 import { StarIcon } from '@/components/ui/PartIcons'
 import { ClipSlot, ClipTurns, ProjectTour } from '@/components/sections/FeaturedProjectIslands'
-import { ClipCover, DetailButton, FeaturedDetails } from '@/components/sections/FeaturedDetail'
+import { ClipCover, DetailButton, DetailScenes, FeaturedDetails, type DetailParts, type Scene } from '@/components/sections/FeaturedDetail'
 import { getBuild } from '@/data/builds'
-import { HIGHLIGHT_ICONS } from '@/lib/highlight-icons'
 import { PrimaryButton, buttonBase, featured, outline, tightButton, type FeaturedProject } from '@/components/sections/FeaturedProjects'
 
 /**
  * Star | GitHub in a header row, level with the title on its right (owner,
  * 2026-12-13: "the star count be kinda level with the header with the github
  * button but on the right side"). On a phone the GitHub half is its mark alone,
- * so the title keeps its room.
+ * so the title keeps its room. In the detail, the Star half says "Star" while
+ * the repo has no stars to count.
  */
-const HeaderRepo = ({ project }: { project: FeaturedProject }) =>
+const HeaderRepo = ({ project, starLabel }: { project: FeaturedProject; starLabel?: string }) =>
   project.github ? (
     <RepoButtons
       href={project.github}
       name={project.title}
       halfClassName="px-2.5 py-1.5 text-[0.8125rem]"
       labelClassName="max-sm:sr-only"
+      emptyStarLabel={starLabel}
       className="shrink-0"
     />
   ) : null
 
 /**
  * A featured build's header: its icon, its name and Star | GitHub on one line,
- * the tagline under the name. `level` is the name's heading level and `titleId` its id.
+ * the tagline under the name, and in the detail its tags under that. `level` is
+ * the name's heading level and `titleId` its id.
  */
-const Header = ({ project, level, titleId, large = false }: { project: FeaturedProject; level: 'h2' | 'h3'; titleId: string; large?: boolean }) => {
+const Header = ({
+  project,
+  level,
+  titleId,
+  tags,
+}: {
+  project: FeaturedProject
+  level: 'h2' | 'h3'
+  titleId: string
+  /** The detail's: its build's tags, close to its name. */
+  tags?: string[]
+}) => {
   const Title = level
+  const detail = !!tags
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 sm:gap-x-3.5" data-detail-header>
       <Image
@@ -42,19 +56,28 @@ const Header = ({ project, level, titleId, large = false }: { project: FeaturedP
         width={48}
         height={48}
         unoptimized={project.icon.endsWith('.svg')}
-        className={`row-span-2 shrink-0 self-start rounded-xl ring-1 ring-white/10 ${large ? 'h-11 w-11 sm:h-12 sm:w-12' : 'h-10 w-10'}`}
+        className={`row-span-2 shrink-0 self-start rounded-xl ring-1 ring-white/10 ${detail ? 'h-10 w-10 sm:h-12 sm:w-12' : 'h-10 w-10'}`}
       />
       <Title
         id={titleId}
-        className={`min-w-0 leading-tight font-bold tracking-tight text-slate-50 ${large ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-[1.5rem]'}`}
+        className={`min-w-0 leading-tight font-bold tracking-tight break-words text-slate-50 ${detail ? 'text-[1.375rem] sm:text-3xl' : 'text-xl sm:text-[1.5rem]'}`}
         data-title
       >
         {project.title}
       </Title>
       <div className="col-start-3 row-start-1 justify-self-end" data-header-repo>
-        <HeaderRepo project={project} />
+        <HeaderRepo project={project} starLabel={detail ? 'Star' : undefined} />
       </div>
       <p className="col-span-2 col-start-2 mt-0.5 text-sm leading-snug font-semibold text-balance text-[rgb(var(--lab-from))]">{project.subtitle}</p>
+      {tags?.length ? (
+        <ul aria-label="Built with" className="col-span-3 mt-2.5 flex flex-wrap gap-1.5 sm:col-span-2 sm:col-start-2" data-detail-tags>
+          {tags.map((t) => (
+            <li key={t} className="rounded-md border border-white/10 bg-white/4 px-2 py-0.5 font-mono text-[0.7rem] text-slate-300">
+              {t}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
@@ -107,97 +130,84 @@ const Card = ({ project, slot }: { project: FeaturedProject; slot: number }) => 
   )
 }
 
-/**
- * A featured build's detail, in the section's modal (FeaturedDetail.tsx), the
- * counterpart of an extension's tab panel (ExtensionsShowcase): its header with
- * Star | GitHub level with the name, its clip large and looping beside its
- * sentence, what it does (its build's highlights, each with its icon), its tags,
- * and every way in: the primary action, Full story and its build's other actions.
- */
-const DetailBody = ({ project }: { project: FeaturedProject }) => {
-  const build = getBuild(project.buildSlug)
-  if (!build) return null
-  const action = build.tryIt
-  const clip = project.tour ?? build.clip
-  const more = build.moreActions ?? []
+/** A quiet way in: no fill until pointed at, so the primary action leads. */
+const quiet =
+  'inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold text-slate-300 transition-colors duration-200 hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+
+/** Full story and the build's other actions, as quiet links. */
+const QuietLinks = ({ project, className }: { project: FeaturedProject; className: string }) => {
+  const more = getBuild(project.buildSlug)?.moreActions ?? []
   return (
-    <div data-featured-detail={project.buildSlug} className={`lab-accent-${project.accent} relative isolate overflow-hidden p-4 sm:p-6 lg:p-8`}>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/4 -z-10 h-72 w-2/3 rounded-full bg-[radial-gradient(closest-side,rgb(var(--lab-from)/0.16),transparent)] blur-2xl"
-      />
-      {/* Room on the right for the dialog's close button. */}
-      <div className="pr-12 sm:pr-14">
-        <Header project={project} level="h2" titleId={`featured-detail-${project.buildSlug}-title`} large />
-      </div>
-      <div className="mt-5 grid gap-6 sm:mt-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
-        <div className="min-w-0 lg:self-center">
-          {clip ? (
-            <ProjectTour
-              title={project.title}
-              tour={clip}
-              noun="clip"
-              className="w-full"
-              frameClassName="rounded-[1.1rem] border border-white/8"
-              sizes="(min-width: 1024px) 600px, 100vw"
-            />
-          ) : null}
-          <div className="mt-3 flex flex-wrap gap-1.5" data-detail-tags>
-            {build.tags.map((t) => (
-              <span key={t} className="rounded-md border border-white/8 bg-white/3 px-2 py-0.5 font-mono text-[0.68rem] text-slate-400">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-col gap-5">
-          <p className="text-[0.95rem] leading-relaxed text-pretty text-[#9cadc5]">{project.description}</p>
-          {build.highlights?.length ? (
-            <ul aria-label={`What ${project.title} does`} className="flex flex-col gap-3" data-detail-highlights>
-              {build.highlights.slice(0, 5).map((h) => {
-                const Icon = HIGHLIGHT_ICONS[h.icon]
-                return (
-                  <li key={h.title} className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[rgb(var(--lab-from)/0.1)] text-[rgb(var(--lab-from))] ring-1 ring-[rgb(var(--lab-from)/0.25)]"
-                    >
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[0.92rem] leading-snug font-semibold text-slate-100">{h.title}</span>
-                      {h.detail ? <span className="mt-0.5 block text-[0.84rem] leading-snug text-slate-400">{h.detail}</span> : null}
-                    </span>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : null}
-          <div className="mt-auto flex flex-col gap-2 pt-1">
-            {action ? (
-              <div className="grid">
-                <PrimaryButton project={project} action={action} />
-              </div>
-            ) : null}
-            {/* Two to a line; an odd last one takes the whole line. */}
-            <div className="grid grid-cols-2 gap-2 [&>:last-child:nth-child(odd)]:col-span-2">
-              <Link href={`/builds/${project.buildSlug}`} className={`${buttonBase} border ${outline}`}>
-                <FiBookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Full story<span className="sr-only"> of {project.title}</span>
-              </Link>
-              {more.map((m) => (
-                <a key={m.href} href={m.href} target="_blank" rel="noopener noreferrer" className={`${buttonBase} border ${outline}`}>
-                  {m.label}
-                  <FiExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className={className} data-detail-quiet>
+      <Link href={`/builds/${project.buildSlug}`} className={quiet}>
+        <FiBookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        Full story<span className="sr-only"> of {project.title}</span>
+      </Link>
+      {more.map((m) => (
+        <a key={m.href} href={m.href} target="_blank" rel="noopener noreferrer" className={quiet}>
+          {m.label}
+          <FiExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ))}
     </div>
   )
+}
+
+/**
+ * A featured build's detail, in the section's modal (FeaturedDetail.tsx), in
+ * three parts the modal places: the header (name, tagline, tags, Star | GitHub
+ * level with the name), the body (the clip as the stage, driven by the build's
+ * features, each with its screenshot, beside the build's sentence) and the
+ * pinned footer (the one primary action, in the product's colour, with Full
+ * story and the build's other actions as quiet links; on a phone those move into
+ * the body, so the bar holds only close and the primary).
+ */
+const detailParts = (project: FeaturedProject): DetailParts | null => {
+  const build = getBuild(project.buildSlug)
+  const clip = project.tour ?? build?.clip
+  if (!build || !clip) return null
+  const action = build.tryIt
+  const alt = (src: string) => build.images?.find((i) => i.src === src)?.alt ?? ''
+  const scenes: Scene[] = (build.highlights ?? []).slice(0, 5).map((h) => ({
+    icon: h.icon,
+    title: h.title,
+    detail: h.detail,
+    shot: h.shot ? { src: h.shot, alt: alt(h.shot) || h.title } : undefined,
+  }))
+  const accent = `lab-accent-${project.accent}`
+  return {
+    header: (
+      <div data-featured-detail={project.buildSlug} className={`${accent} relative isolate`}>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 left-0 -z-10 h-40 w-2/3 rounded-full bg-[radial-gradient(closest-side,rgb(var(--lab-from)/0.16),transparent)] blur-2xl"
+        />
+        <Header project={project} level="h2" titleId={`featured-detail-${project.buildSlug}-title`} tags={build.tags} />
+      </div>
+    ),
+    body: (
+      <div className={`${accent} px-4 pt-4 pb-6 sm:px-6 sm:pt-5 lg:px-8 lg:pt-6`}>
+        <DetailScenes
+          title={project.title}
+          clip={clip}
+          scenes={scenes}
+          intro={<p className="text-[0.95rem] leading-relaxed text-pretty text-slate-300">{project.description}</p>}
+          after={<QuietLinks project={project} className="-mx-3 flex flex-wrap gap-1 border-t border-white/8 pt-3 sm:hidden" />}
+        />
+      </div>
+    ),
+    footer: (
+      <div className={`${accent} flex items-center gap-2`}>
+        <QuietLinks project={project} className="mr-auto hidden flex-wrap gap-1 sm:-ml-3 sm:flex" />
+        {action ? (
+          <div className="grid flex-1 sm:flex-none sm:[&>a]:min-w-56" data-detail-primary>
+            <PrimaryButton project={project} action={action} />
+          </div>
+        ) : null}
+      </div>
+    ),
+  }
 }
 
 /**
@@ -210,6 +220,8 @@ const DetailBody = ({ project }: { project: FeaturedProject }) => {
  */
 export default function FeaturedSlim() {
   const projects = featured.filter((p) => p.group === 'featured')
+  const withDetails = projects.map((p) => ({ project: p, parts: detailParts(p) }))
+  const detailed = withDetails.filter((d): d is { project: FeaturedProject; parts: DetailParts } => d.parts !== null)
   return (
     <section id="featured" aria-label="Featured" className="lab-accent-featured py-8" data-lab-slim>
       <div className="mx-auto max-w-site px-5 sm:px-8">
@@ -218,10 +230,8 @@ export default function FeaturedSlim() {
         </Reveal>
         <ClipTurns count={projects.length}>
           <FeaturedDetails
-            items={projects.map((p, i) => ({ slug: p.buildSlug, title: p.title, slot: i }))}
-            details={projects.map((p) => (
-              <DetailBody key={p.buildSlug} project={p} />
-            ))}
+            items={detailed.map(({ project }) => ({ slug: project.buildSlug, title: project.title, slot: projects.indexOf(project) }))}
+            details={detailed.map(({ parts }) => parts)}
           >
             <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
               {projects.map((p, i) => (
