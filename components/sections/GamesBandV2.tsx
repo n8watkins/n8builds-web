@@ -35,12 +35,16 @@ const PLAYABLE = N8GAMES_GAMES.filter((g) => g.play.live)
  * public/games/n8games/props/; the pictures are the n8games page's own (media/).
  */
 const PROPS = '/games/n8games/page'
-const CHARACTER: Record<string, string> = {
-  'cork-and-bell': '/games/n8games/props/fl-cork.svg',
-  'tin-derby': media(`${PROPS}/fl-key.webp`),
-  'hot-potato': '/games/n8games/props/fl-potato.svg',
-  'who-am-i': media(`${PROPS}/fl-card.webp`),
-  'paper-masks': media(`${PROPS}/fl-mask-fox.webp`),
+/** Where a character sits on its tile: over the top right corner. */
+const ON_CORNER = '-top-2.5 -right-1.5 sm:-top-3 sm:-right-2'
+const CHARACTER: Record<string, { src: string; at: string }> = {
+  // Cork & Bell's tile has its name painted across the top, and the buttons sit just above the tile:
+  // the cork leans on the tile's right edge, below the name.
+  'cork-and-bell': { src: '/games/n8games/props/fl-cork.svg', at: 'top-4 -right-2 sm:top-[18px] sm:-right-2.5' },
+  'tin-derby': { src: media(`${PROPS}/fl-key.webp`), at: ON_CORNER },
+  'hot-potato': { src: '/games/n8games/props/fl-potato.svg', at: ON_CORNER },
+  'who-am-i': { src: media(`${PROPS}/fl-card.webp`), at: ON_CORNER },
+  'paper-masks': { src: media(`${PROPS}/fl-mask-fox.webp`), at: ON_CORNER },
 }
 
 /** One prop of the decoration: a picture that bobs a little while the band is in view (GamesBandDecor.module.css). */
@@ -77,7 +81,7 @@ function GameChip({ game, decor, index }: { game: (typeof PLAYABLE)[number]; dec
   const character = decor ? CHARACTER[game.slug] : undefined
   return (
     <li className="relative min-w-0">
-      {character && <Prop src={character} byHeight className="-top-2.5 -right-1.5 h-6 sm:-top-3 sm:-right-2 sm:h-7" r={index % 2 ? 8 : -8} delay={-index * 1.3} />}
+      {character && <Prop src={character.src} byHeight className={`${character.at} h-6 sm:h-7`} r={index % 2 ? 8 : -8} delay={-index * 1.3} />}
       <a
         href={game.play.href}
         target="_blank"
