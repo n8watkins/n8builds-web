@@ -856,6 +856,10 @@ Where these conflict with an older entry above, these win; the older entries are
   Beside it are the headline, one line on what the room is, one action ("See the games", to the games site) and "How it's made" as the quiet second link.
   The six poster tiles are gone; each playable game is a small poster under the action that links to it, and pointing at one stands it in a pool of light.
   It is still a preview only, and `/` keeps the current n8games ad.
+- **2026-12-13, owner, on the real home page:** "yes move the party room ad to the real home page".
+  The party room ad (`GamesBandV2`) is now the games band on `/` for everyone, and `HomePage` has no `gamesV2` prop any more.
+  The home page no longer renders `N8gamesAd`; the component stays only because the top of `/games` still uses it.
+  The band keeps the section anchor `#games`, which the sidebar links to.
 
 ## The new hero is the home page's hero (owner, 2026-12-13)
 
