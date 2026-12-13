@@ -60,6 +60,24 @@
   }
 }
 
+/* The smallest phones (320 x 568) need a tighter set still for the extra row. */
+@media (max-height: 37.5em) {
+  .fit[data-phone] {
+    --header: 2.5rem;
+    --portrait: 4rem;
+    --name: 1.5rem;
+    --name-gap: 0.45rem;
+    --save: 3.1rem;
+    --quiet: 2.5rem;
+    --tile-pad: 0.35rem;
+    --tile-logo: 2.25rem;
+    --link-pad: 0.3rem;
+    /* Measured at 320 x 568 with the gaps at 0. */
+    --fixed: 33.9rem;
+    --gap: clamp(0.25rem, (100svh - var(--fixed)) / 4, 1.5rem);
+  }
+}
+
 /* The site tile: a light runs round its border, the n8 mark sits in a neon
    frame, and the arrow nudges, so the eye lands on it (owner, 2026-12-08:
    "something moving around"). The link is the frame; .siteInner is the face. */
