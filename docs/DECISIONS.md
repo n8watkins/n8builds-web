@@ -796,6 +796,11 @@ Where these conflict with an older entry above, these win; the older entries are
 - **A preview only:** the redesigned band (`components/sections/GamesBandV2.tsx`) shows on the unlisted `/preview/sidebar` (the home page with `gamesV2` on); `/` keeps the current n8games ad until the owner chooses.
 - The preview band names the games: a tile per playable n8games game with its poster, its line, who plays and on what, and where it is played (in the room, at the table, one phone), plus a sixth tile for the party room.
   Each tile is one link to where that game is played, and pointing at it switches on a lamp over it, after the room where you pick the next game by standing in its light.
+- **2026-12-13, owner, on that preview:** "i want a party room ad that takes us to n8games to see the games, i just like the idea of having some video of the real room in our ad".
+  The preview band is now a party room ad: the looping clip of the real room from the n8games page's hero is its centerpiece, set into the band like a window.
+  Beside it are the headline, one line on what the room is, one action ("See the games", to the games site) and "How it's made" as the quiet second link.
+  The six poster tiles are gone; each playable game is a small poster under the action that links to it, and pointing at one stands it in a pool of light.
+  It is still a preview only, and `/` keeps the current n8games ad.
 
 ## Operations
 
