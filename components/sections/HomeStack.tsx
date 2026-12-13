@@ -185,7 +185,7 @@ function TechStack({ stack }: { stack: BuildStack }) {
   )
 }
 
-export default function HomeStack({ setupPicker = false }: { setupPicker?: boolean }) {
+export default function HomeStack({ setupPicker = false, appsEven = false }: { setupPicker?: boolean; appsEven?: boolean }) {
   return (
     <section id="loadout" aria-label="My stack" className="py-16">
       <SectionMark
@@ -233,7 +233,7 @@ export default function HomeStack({ setupPicker = false }: { setupPicker?: boole
           ))}
         </div>
       </div>
-      <HomeToolsIBuilt />
+      <HomeToolsIBuilt appsEven={appsEven} />
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}
