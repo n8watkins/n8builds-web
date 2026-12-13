@@ -15,7 +15,6 @@ import type { ContactFormData } from '@/lib/validations/contact'
 const hostile: ContactFormData = {
   name: "O'Brien",
   email: 'a"onmouseover="alert(1)@example.com',
-  subject: 'consulting',
   message: '<script>alert(1)</script><img src=x onerror=alert(2)> & "quotes"',
   turnstile: 'token',
   honeypot: '',
@@ -83,17 +82,29 @@ describe('contact name validation', () => {
 })
 
 describe('email subjects and plain text', () => {
-  const maya: ContactFormData = { ...hostile, name: 'Maya Lin', email: 'maya@example.com', subject: 'project_opportunity', message: 'Hello\nthere' }
+  const maya: ContactFormData = { ...hostile, name: 'Maya Lin', email: 'maya@example.com', message: 'Hello\nthere' }
 
-  it("leads the owner's subject with the topic and the sender", () => {
-    expect(contactEmailSubject(maya)).toBe('🚀 New project: Maya Lin')
-    expect(contactEmailSubject({ ...maya, subject: 'consulting' })).toBe('🎯 Consulting: Maya Lin')
-    expect(contactEmailSubject({ ...maya, subject: 'networking' })).toBe('🤝 Networking: Maya Lin')
+  it('gives the owner one subject format: a new message from the sender', () => {
+    expect(contactEmailSubject(maya)).toBe('New message from Maya Lin')
+  })
+
+  it("shows no topic anywhere, and ignores an old client's subject", () => {
+    const old = { ...maya, subject: 'project_opportunity' } as ContactFormData
+    for (const out of [createContactEmailHtml(old), createContactEmailText(old), createAutoReplyHtml(old), createAutoReplyText(old), contactEmailSubject(old)]) {
+      expect(out).not.toMatch(/topic|new project|consulting|networking|reaching out about/i)
+    }
+    const at = { receivedAt: new Date('2026-10-28T23:12:00Z') }
+    expect(createContactEmailHtml(old, at)).toBe(createContactEmailHtml(maya, at))
+  })
+
+  it('has one auto-reply: thanks, no topic, one tip', () => {
+    expect(createAutoReplyText(maya)).toContain('Thanks for reaching out. I read every message myself')
+    expect(createAutoReplyText(maya)).toContain('Got a brief, a link or a Loom?')
   })
 
   it("greets by first name in the auto-reply's subject, only when it's a plain word", () => {
-    expect(autoReplySubject(maya)).toBe('👋 Got your message, Maya')
-    expect(autoReplySubject({ ...maya, name: 'www.evil.com Offer' })).toBe('👋 Got your message')
+    expect(autoReplySubject(maya)).toBe('Got your message, Maya')
+    expect(autoReplySubject({ ...maya, name: 'www.evil.com Offer' })).toBe('Got your message')
   })
 
   it('gives both emails a plain-text version with the essentials', () => {
@@ -111,8 +122,8 @@ describe('email subjects and plain text', () => {
     const html = createContactEmailHtml(maya, { receivedAt: new Date('2026-10-28T23:12:00Z') })
     expect(html).toContain('Oct 28, 2026, 4:12 PM PDT')
     expect(html).toContain('An auto-reply went to maya@example.com.')
-    // Addressed, titled with the topic, and greeted: "Hi Maya," and a blank line.
-    expect(html).toContain('mailto:maya@example.com?subject=Re%3A%20New%20project%20opportunity&amp;body=Hi%20Maya%2C%0A%0A')
+    // Addressed, titled and greeted: "Hi Maya," and a blank line.
+    expect(html).toContain('mailto:maya@example.com?subject=Re%3A%20Your%20message&amp;body=Hi%20Maya%2C%0A%0A')
   })
 
   it('never uses an em dash in either email', () => {
@@ -129,7 +140,7 @@ describe('email subjects and plain text', () => {
 })
 
 describe("the sender's country, in the owner notification only", () => {
-  const data: ContactFormData = { ...hostile, name: 'Maya Lin', email: 'maya@example.com', subject: 'consulting', message: 'Hi' }
+  const data: ContactFormData = { ...hostile, name: 'Maya Lin', email: 'maya@example.com', message: 'Hi' }
 
   it('shows a flag and the English name for a valid code, in HTML and text', () => {
     expect(countryFor('GB')).toEqual({ flag: '🇬🇧', name: 'United Kingdom' })
@@ -151,15 +162,15 @@ describe("the sender's country, in the owner notification only", () => {
 })
 
 describe("the auto-reply's cards", () => {
-  for (const subject of ['project_opportunity', 'consulting', 'networking'] as const) {
-    it(`link through n8builds.dev's counted links, with icons (${subject})`, () => {
-      const html = createAutoReplyHtml({ ...hostile, name: 'Maya', subject })
+  {
+    it("link through n8builds.dev's counted links, with icons", () => {
+      const html = createAutoReplyHtml({ ...hostile, name: 'Maya' })
       expect(html).toContain('href="https://n8builds.dev/portfolio?from=email"')
       expect(html).toContain('href="https://n8builds.dev/?utm_source=contact-email&utm_medium=email"')
       // Tech for Pros took Appturnity's place (2026-11-01), counted too.
       expect(html).toContain('href="https://n8builds.dev/techforpros?from=email"')
       for (const icon of ['lab', 'portfolio', 'techforpros', 'logo', 'github']) expect(html).toContain(`cid:icon-${icon}`)
-      const text = createAutoReplyText({ ...hostile, name: 'Maya', subject })
+      const text = createAutoReplyText({ ...hostile, name: 'Maya' })
       expect(text).toContain('https://n8builds.dev/portfolio?from=email')
       expect(text).toContain('https://n8builds.dev/techforpros?from=email')
       // Appturnity is a past role.

@@ -10,8 +10,8 @@ export const TECH_FOR_PROS = {
   /** How the site writes its address, as a link's text. */
   domain: 'techforpros.com',
   url: 'https://techforpros.com',
-  /** Its icon (a worker holding a gear), made by scripts/gen-techforpros-icon.mjs. */
-  icon: '/brands/techforpros.png',
+  /** Its icon: the live site's own (https://techforpros.com/icon.svg), a blue tile with "TP". */
+  icon: '/brands/techforpros.svg',
 } as const
 
 /**

@@ -41,7 +41,7 @@ test('the Work with me section is gone, and the contact card offers Tech for Pro
   await page.goto('/')
   await expect(page.locator('#work-with-me')).toHaveCount(0)
   await expect(page.getByText('Two ways to put me to work')).toHaveCount(0)
-  // The card's intro, next to the contact form (whose Topic menu is separate).
+  // The card's intro, next to the contact form.
   const intro = page.locator('#contact p', { hasText: 'Need technical help with your business?' })
   await intro.scrollIntoViewIfNeeded()
   await expect(intro).not.toContainText(/consulting|service business/i)

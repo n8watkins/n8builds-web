@@ -72,7 +72,7 @@ const changes = (n: number) => `${n} ${n === 1 ? 'change' : 'changes'}`
 /**
  * The homepage build log: the build log card (the same card as the
  * portfolio's, components/build-log/; owner, 2026-11-25), the month's updates
- * a page of three at a time beside it (BuildLogPages), and the release-kit ad.
+ * a page of three at a time beside it (BuildLogPages).
  *
  * The card's month arrows pick the month for both: back through the months
  * with something shipped, as far as the /builds feed's 12-month window, and
@@ -107,13 +107,10 @@ const changes = (n: number) => `${n} ${n === 1 ? 'change' : 'changes'}`
 export default function BuildLogMonths({
   months,
   firstRows,
-  aside,
 }: {
   months: LogMonth[]
   /** The first month's rows, newest first: in the page's HTML, so they are there before any script. */
   firstRows: LogRowData[]
-  /** A third column on the right from 1024px (the release-kit note); under the rest below that. */
-  aside?: React.ReactNode
 }) {
   const { index, setIndex } = useContext(MonthContext)
   const month = months[index]
@@ -232,12 +229,9 @@ export default function BuildLogMonths({
 
   return (
     // No tap highlight on its controls (round 7 of 2026-11-09: a white box flashed on a tap);
-    // each keeps a ring for the keyboard. The release-kit column is as wide as the month's,
-    // so the card is symmetric (round 7).
+    // each keeps a ring for the keyboard.
     <div
-      className={`grid grid-cols-1 overflow-hidden rounded-2xl border border-white/8 bg-[#0a1526]/70 [-webkit-tap-highlight-color:transparent] md:grid-cols-[17rem_minmax(0,1fr)] ${
-        aside ? 'lg:grid-cols-[17rem_minmax(0,1fr)_17rem]' : ''
-      }`}
+      className="grid grid-cols-1 overflow-hidden rounded-2xl border border-white/8 bg-[#0a1526]/70 [-webkit-tap-highlight-color:transparent] md:grid-cols-[17rem_minmax(0,1fr)]"
       data-log-months={months.length}
       onPointerEnter={() => (pointerIn.current = true)}
       onPointerLeave={() => (pointerIn.current = false)}
@@ -358,11 +352,6 @@ export default function BuildLogMonths({
             : ''}
         </p>
       </div>
-      {aside && (
-        <div className="border-t border-white/8 md:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l">
-          {aside}
-        </div>
-      )}
     </div>
   )
 }

@@ -31,7 +31,7 @@ const RATE_LIMITED_MESSAGE =
   'Too many messages from your connection in the last minute. Please wait a minute and try again, or email me directly at contact@n8builds.dev.'
 
 /** The visitor-facing fields, in form order (their ids match their names). */
-const VISIBLE_FIELDS = ['name', 'email', 'subject', 'message'] as const
+const VISIBLE_FIELDS = ['name', 'email', 'message'] as const
 
 const VERIFICATION_FAILED_MESSAGE =
   "We couldn't verify your browser (an ad or privacy blocker can cause this). Please refresh and try again, or email me directly at contact@n8builds.dev."
@@ -81,7 +81,6 @@ export function useContactFormSubmit(turnstile: Pick<TurnstileOnIntent, 'getToke
     defaultValues: {
       name: '',
       email: '',
-      subject: undefined,
       message: '',
       turnstile: '',
       honeypot: '',
