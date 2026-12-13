@@ -607,7 +607,7 @@ async function BuildActions({ build, caption, left = false }: { build: Build; ca
         {windowsOnly ? <AvailableOn availableOn={build.availableOn!} /> : null}
       </div>
       {quiet.length > 0 && (
-        // The quiet links share one line (Scribe's Mac and Linux betas), wrapping on phones.
+        // The quiet links share one line, wrapping on phones.
         <div className={`mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 ${justify}`}>
           {quiet.map((action) => (
             <a
@@ -634,8 +634,8 @@ async function BuildActions({ build, caption, left = false }: { build: Build; ca
 /**
  * Which systems the app runs on (owner, 2026-11-29; made compact 2026-12-10:
  * "just say windows only"). An app that runs only on Windows gets one chip,
- * "Windows only", beside Star | GitHub; one with real support elsewhere
- * (Scribe) gets one line with each system's mark and a few words, wrapping on
+ * "Windows only", beside Star | GitHub (Scribe, Pulse, Traybay); one with
+ * real support elsewhere would get one line with each system's mark and a few words, wrapping on
  * a phone. "Planned" is not available, and says so.
  */
 function AvailableOn({ availableOn, left = false }: { availableOn: NonNullable<Build['availableOn']>; left?: boolean }) {

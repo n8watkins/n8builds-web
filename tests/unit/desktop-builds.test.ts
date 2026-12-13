@@ -54,13 +54,16 @@ describe('the desktop builds', () => {
     expect('request' in a).toBe(false)
   })
 
-  it('keeps per-system rows for Scribe, which runs on all three, and never calls the Windows app native before it ships', () => {
+  it('says Scribe is Windows only, with no request link, and never calls the Windows app native before it ships', () => {
     const a = getBuild('scribe')!.availableOn!
-    expect(isWindowsOnly(a)).toBe(false)
+    // Owner, 2026-12-13: Scribe is Windows only now.
+    expect(isWindowsOnly(a)).toBe(true)
+    expect(a.mac).toMatchObject({ works: false, here: 'Scribe is Windows only.' })
+    expect(a.linux).toMatchObject({ works: false, here: 'Scribe is Windows only.' })
+    expect('request' in a).toBe(false)
     // v0.20.0 (2026-12-10) still installs the Tauri app on Windows; the native one is coming.
     expect(a.windows.short).toBe('Tauri build, native coming')
-    expect(a.mac.short).toBe('Tauri build (beta)')
-    expect(a.linux.short).toBe('Tauri build (beta)')
+    expect(getBuild('scribe')!.tagline).toBe('Speech-to-text for Windows')
   })
 
   it('keep their copy free of em dashes, and call the app Traybay', () => {

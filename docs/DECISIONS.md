@@ -1094,3 +1094,9 @@ Where these conflict with an older entry above, these win; the older entries are
   Scribe's page shows it too, although its native Windows interface is not shipped yet: the page already says so ("Native app coming (built with Slint)"), and the app people install is still the Tauri one.
   The image is Slint's own `MadeWithSlint-logo-dark.svg` (the variant for dark backgrounds: a white pill with dark text; this site is dark-only), copied byte for byte to `public/third-party/` from https://github.com/slint-ui/slint/tree/master/logo and shown unoptimized (Slint's logo README: "All logos are licensed under CC-BY-ND-4.0", so no changes; the license text itself links the whitebg PNG, the same artwork on a fixed pill).
   It links to https://slint.dev. This is the place that records third-party image assets: add any new one here with its source and license.
+
+- **Scribe is Windows only** (owner, 2026-12-13: "change the scribe page to say windows only now").
+  Scribe's build page, cards and homepage rows say "Windows only" the way Pulse's and Traybay's do (`availableOn` in `data/builds.tsx`): the tagline reads "Speech-to-text for Windows", the page shows one "Windows only" chip, and a Mac or Linux visitor is told "You're on macOS. Scribe is Windows only." with only the Windows download linked.
+  There are no Mac or Linux downloads: `/download/scribe-mac`, `/download/scribe-linux` and `/download/scribe-deb` are gone (they answer 404), and the Mac and Linux wording in the entries above is superseded.
+  The homepage and Lab rows lead with "Download for Windows" on Windows and with "Full story" anywhere else, with the line "Scribe is a desktop app for Windows."; the Windows download stays offered to every visitor.
+  Windows still installs the Tauri app, and "native coming" is not claimed until a stable release ships it.

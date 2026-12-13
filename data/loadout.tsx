@@ -805,7 +805,7 @@ export const devSetup: DevSetupTile[] = [
         items: [
           // My own tools' marks come from OWN_TOOL_ICONS, the same as their cards in Tools I built and use.
           // The site presents Scribe through its build page, not its site's repo.
-          { name: 'Scribe', note: 'local dictation for Windows, Mac and Linux', href: '/builds/scribe', icon: appIcon('/builds/scribe/app-icon.png') },
+          { name: 'Scribe', note: 'local dictation for Windows', href: '/builds/scribe', icon: appIcon('/builds/scribe/app-icon.png') },
           { name: 'devguard', href: '#devguard', icon: ownToolIcon('devguard') },
           { name: 'pass-env', href: '#pass-env', icon: ownToolIcon('pass-env') },
           { name: 'release-kit', href: '#release-kit', icon: ownToolIcon('release-kit') },
