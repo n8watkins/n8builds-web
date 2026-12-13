@@ -52,6 +52,26 @@ if (stillOnly) {
     [390, 844],
     [360, 780],
   ]) {
+    if (vw < 640) {
+      // A phone watches the window: played from the button and the features under it, and opened larger.
+      const { page, frame, app } = await open(vw, vh)
+      const whole = async (name) => {
+        await page.waitForTimeout(300)
+        await page.screenshot({ path: `${out}/${vw}-${name}.png` })
+      }
+      await whole('page')
+      await frame.getByRole('button', { name: 'Play a dictation' }).click()
+      await page.waitForTimeout(2600)
+      await whole('page-dictating')
+      await page.getByRole('region', { name: 'What Scribe does' }).getByRole('button', { name: /^11 Whisper models/ }).click()
+      await page.waitForTimeout(900)
+      await whole('page-models')
+      await frame.getByRole('button', { name: 'Open larger' }).click()
+      await whole('larger')
+      await app.waitFor()
+      await page.close()
+      continue
+    }
     for (const theme of ['Midnight', 'Pewter']) {
       const { page, frame, app } = await open(vw, vh)
       const shot = async (name) => {
@@ -78,13 +98,6 @@ if (stillOnly) {
       ]) {
         await goTo(app, label)
         await shot(name)
-      }
-      if (vw < 640) {
-        // A phone plays it from the button under it, and the whole page shows how it reads there.
-        await goTo(app, 'Home')
-        await frame.getByRole('button', { name: 'Play a dictation' }).click()
-        await page.waitForTimeout(2600)
-        await page.screenshot({ path: `${out}/${vw}-${theme.toLowerCase()}-page-dictating.png` })
       }
       await page.close()
     }

@@ -247,13 +247,15 @@ test.describe("Scribe's live demo", () => {
   for (const width of [360, 390]) {
     test(`a phone at ${width}px watches the desktop window, played from outside it`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
+      // No smooth scrolling, so the window is where it ends up when the test taps it.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       const errors = trackErrors(page)
       const { frame, app } = await openDemo(page)
       // The whole window, sidebar and all, the full width of the screen.
       await expect(app.getByRole('navigation', { name: 'Scribe pages' })).toBeVisible()
       const a = (await app.boundingBox())!
-      // The page's width, less a desktop browser's scrollbar.
-      const inner = await page.evaluate(() => document.documentElement.clientWidth)
+      // The page's width, less the scrollbar gutter a desktop browser keeps (scrollbar-gutter: stable).
+      const inner = await page.evaluate(() => Math.round(document.body.getBoundingClientRect().width))
       expect(Math.round(a.x)).toBe(0)
       expect(Math.round(a.width)).toBe(inner)
       expect(Math.round(a.height)).toBe(Math.round((inner * 620) / 800))
@@ -267,15 +269,20 @@ test.describe("Scribe's live demo", () => {
       // A tap on a feature plays its scene.
       await page.getByRole('region', { name: 'What Scribe does' }).getByRole('button', { name: /^Searchable history/ }).click()
       await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
-      // A tap on the window opens it larger, turned sideways on an upright phone; Close puts it back.
-      await frame.getByRole('button', { name: 'Tap to open larger' }).click()
+      // A tap on the window, or the button under it, opens it larger, turned sideways on an upright phone;
+      // Close puts it back and gives the focus back to that button.
+      const now = (await app.boundingBox())!
+      await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2)
+      await expect(page.getByRole('dialog', { name: 'The Scribe demo, larger' })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await frame.getByRole('button', { name: 'Open larger' }).click()
       const larger = page.getByRole('dialog', { name: 'The Scribe demo, larger' })
       await expect(larger).toBeVisible()
       const big = (await app.boundingBox())!
       expect(big.height).toBeGreaterThan(a.width)
-      await larger.getByRole('button', { name: /^Close/ }).click()
+      await larger.getByRole('button', { name: 'Close the larger view' }).click()
       await expect(larger).toBeHidden()
-      await expect(frame.getByRole('button', { name: 'Tap to open larger' })).toBeFocused()
+      await expect(frame.getByRole('button', { name: 'Open larger' })).toBeFocused()
       expect(errors).toEqual([])
     })
   }
@@ -285,13 +292,14 @@ test.describe("Scribe's live demo", () => {
     test(`nothing on the page scrolls sideways at ${width}px, with the demo playing or opened larger`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       const { frame, app } = await openDemo(page)
-      const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      // How far the page scrolls sideways: its content past the width it shows (the gutter aside).
+      const sideways = () => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.body.getBoundingClientRect().width))
       expect(await sideways()).toBe(0)
       if (width < 640) {
         await frame.getByRole('button', { name: 'Play a dictation' }).click()
         await expect(app.locator('[data-pill="recording"]')).toBeVisible()
         expect(await sideways()).toBe(0)
-        await frame.getByRole('button', { name: 'Tap to open larger' }).click()
+        await frame.getByRole('button', { name: 'Open larger' }).click()
         expect(await sideways()).toBe(0)
       } else {
         await app.getByRole('button', { name: 'Start' }).click()

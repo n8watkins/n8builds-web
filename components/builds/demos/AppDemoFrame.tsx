@@ -148,6 +148,7 @@ export default function AppDemoFrame({
   }, [scene])
 
   const onReady = useCallback(() => setReady(true), [])
+  const openLarger = () => setOpen({ vw: innerWidth, vh: innerHeight - BAR, turn: false })
   const reset = () => {
     setRound((r) => r + 1)
     clear()
@@ -228,25 +229,14 @@ export default function AppDemoFrame({
             </div>
           </div>
         )}
-        {/* Kept while open (hidden), so Close can give it the focus back. */}
-        {watch && ready && (
-          <button
-            ref={openRef}
-            type="button"
-            hidden={!!open}
-            onClick={() => setOpen({ vw: innerWidth, vh: innerHeight - BAR, turn: false })}
-            className="absolute inset-0 z-10 flex items-end justify-end p-2 sm:hidden"
-          >
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-slate-950/85 px-2.5 py-1.5 text-[0.8rem] font-semibold text-white">
-              <FiMaximize2 aria-hidden className="h-3.5 w-3.5" />
-              Tap to open larger
-            </span>
-          </button>
+        {/* On a phone a tap anywhere on the window opens it larger (the button under it does the same, for the keyboard). */}
+        {watch && ready && !open && (
+          <button type="button" tabIndex={-1} aria-hidden onClick={openLarger} className="absolute inset-0 z-10 cursor-zoom-in sm:hidden" />
         )}
       </div>
       </div>
       {watch && (
-        <div className="mt-3 flex justify-center sm:hidden">
+        <div className="mt-3 flex flex-wrap justify-center gap-2 sm:hidden">
           <button
             type="button"
             onClick={() => play(watch.scene)}
@@ -255,6 +245,16 @@ export default function AppDemoFrame({
           >
             <FiPlay aria-hidden className="h-4 w-4" />
             {watch.label}
+          </button>
+          <button
+            ref={openRef}
+            type="button"
+            onClick={openLarger}
+            disabled={!ready}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-[0.95rem] font-semibold text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-60"
+          >
+            <FiMaximize2 aria-hidden className="h-4 w-4" />
+            Open larger
           </button>
         </div>
       )}
