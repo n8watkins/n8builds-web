@@ -806,6 +806,18 @@ Where these conflict with an older entry above, these win; the older entries are
   The two cards (what each template is for, what you get) are gone with the part.
   Each Lab menu item, on desktop and in the phone menu, wears the icon its heading and the sidebar use, and the Lab link wears the flask.
 
+## Stars on the extension tabs, and a new games band as a preview (owner, 2026-12-12)
+
+- **Owner, on the Chrome extensions:** "GitHub stars in the Chrome extensions tab view", with the starring in "the little dock, that little preview section".
+- Each extension tab on the home page now carries a small star control with the repo's star count (just "Star" while GitHub gives none), beside the timer bar.
+  It reads the same cached star count as the detail panel's Star button and opens the repo on GitHub, like every Star button here.
+  It is a link of its own laid over the tab, not inside it, so the tab stays a plain button; pointing at it or focusing it shows its extension.
+  This is live on `/`.
+- **Owner, on the games band:** "come and play what I've been building", the games should not be just inside "What's cooking", and the games ad should be "dramatically improved".
+- **A preview only:** the redesigned band (`components/sections/GamesBandV2.tsx`) shows on the unlisted `/preview/sidebar` (the home page with `gamesV2` on); `/` keeps the current n8games ad until the owner chooses.
+- The preview band names the games: a tile per playable n8games game with its poster, its line, who plays and on what, and where it is played (in the room, at the table, one phone), plus a sixth tile for the party room.
+  Each tile is one link to where that game is played, and pointing at it switches on a lamp over it, after the room where you pick the next game by standing in its light.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.

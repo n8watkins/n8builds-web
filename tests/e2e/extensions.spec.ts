@@ -91,14 +91,46 @@ test.describe('desktop', () => {
       await expect(tabs.nth(2)).toBeFocused()
       await page.keyboard.press('Home')
       await expect(tabs.nth(0)).toBeFocused()
-      // Tab leaves the tablist for the active panel's links.
-      await page.keyboard.press('Tab')
+      // Tab leaves the tablist for the tabs' star links, then the active panel's links.
+      for (const [i, name] of NAMES.entries()) {
+        await page.keyboard.press('Tab')
+        await expect(page.getByRole('link', { name: `Star ${name} on GitHub (opens in a new tab)` }).first()).toBeFocused()
+        // Focusing a tab's star shows that extension.
+        await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true')
+      }
+      await tabs.nth(0).focus()
+      for (let i = 0; i < NAMES.length + 1; i++) await page.keyboard.press('Tab')
       await expect(page.locator('#extensions [role="tabpanel"]:not([aria-hidden="true"]) a').first()).toBeFocused()
       // Each tab names its panel.
       const panel = page.locator(`#${await tabs.nth(0).getAttribute('aria-controls')}`)
       await expect(panel).toHaveAttribute('role', 'tabpanel')
       await expect(panel).toHaveAttribute('aria-labelledby', (await tabs.nth(0).getAttribute('id'))!)
     })
+  })
+
+  test('each tab shows a star control with its repo star count, beside the tab, not inside it', { tag: '@smoke' }, async ({ page }) => {
+    const { section, tabs } = await openShowcase(page)
+    for (const [i, name] of NAMES.entries()) {
+      // No link inside a tab: a link in a button is invalid, and the tab would lose its click target.
+      await expect(tabs.nth(i).locator('a')).toHaveCount(0)
+      const star = section.locator('[data-tab-star]').nth(i)
+      await expect(star).toBeVisible()
+      await expect(star).toHaveAccessibleName(`Star ${name} on GitHub (opens in a new tab)`)
+      await expect(star).toHaveAttribute('href', /^https:\/\/github\.com\/n8watkins\//)
+      await expect(star).toHaveAttribute('target', '_blank')
+      // It sits in its own tab's box.
+      const [tab, box] = await Promise.all([tabs.nth(i).boundingBox(), star.boundingBox()])
+      expect(box!.x).toBeGreaterThan(tab!.x)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(tab!.x + tab!.width)
+      expect(box!.y + box!.height).toBeLessThanOrEqual(tab!.y + tab!.height)
+    }
+    // The E2E fixture gives VoiceDock 48 stars and the others none (lib/github-stars.ts): a count, or "Star".
+    await expect(section.locator('[data-tab-star="voicedock"] [data-stars]')).toHaveText('48')
+    await expect(section.locator('[data-tab-star="tubevault"] [data-stars]')).toHaveCount(0)
+    await expect(section.locator('[data-tab-star="tubevault"]')).toContainText(/Star$/)
+    // Pointing at a tab's star shows that extension.
+    await section.locator('[data-tab-star="tldw"]').hover()
+    await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true')
   })
 
   test.describe('with motion', () => {
@@ -157,12 +189,13 @@ test.describe('desktop', () => {
       const { tabs } = await openShowcase(page)
       await page.mouse.move(0, 0)
       await tabs.nth(0).focus()
-      await page.keyboard.press('Tab')
-      // The panel's first control: VoiceDock's clip has its pause button first (2026-11-09).
+      // Past the three tabs' star links (2026-12-12), the last of which shows TL;DW, to its
+      // panel's first control: its clip's pause button (2026-11-09).
+      for (let i = 0; i < NAMES.length + 1; i++) await page.keyboard.press('Tab')
       const link = page.locator('#extensions [role="tabpanel"]:not([aria-hidden="true"]) :is(a, button)').first()
       await expect(link).toBeFocused()
       await page.waitForTimeout(CYCLE_MS + 1000)
-      await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true')
+      await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true')
       await expect(link).toBeFocused()
     })
   })

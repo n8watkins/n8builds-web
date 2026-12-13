@@ -12,6 +12,7 @@ import NowBuilding from '@/components/sections/NowBuilding'
 import BuildLogStrip from '@/components/sections/BuildLogStrip'
 import FeaturedProjects from '@/components/sections/FeaturedProjects'
 import N8gamesAd from '@/components/sections/N8gamesAd'
+import GamesBandV2 from '@/components/sections/GamesBandV2'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
@@ -79,10 +80,13 @@ function Band({
 export default async function HomePage({
   posts,
   heroV2 = false,
+  gamesV2 = false,
 }: {
   posts: Post[]
   /** The preview at /preview/sidebar: the redesigned hero (HeroV2) in place of the live one. The sidebar is on the page either way. */
   heroV2?: boolean
+  /** The preview's redesigned games band (GamesBandV2, 2026-12-12) in place of N8gamesAd. */
+  gamesV2?: boolean
 }) {
   return (
     <>
@@ -188,7 +192,7 @@ export default async function HomePage({
         <Band id="games">
           <SectionErrorBoundary sectionName="n8games Ad">
             <div className="py-10">
-              <N8gamesAd />
+              {gamesV2 ? <GamesBandV2 /> : <N8gamesAd />}
             </div>
           </SectionErrorBoundary>
         </Band>
