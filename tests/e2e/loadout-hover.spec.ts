@@ -26,30 +26,26 @@ async function layoutOf(page: Page, selector: string) {
   }, selector)
 }
 
-test.describe('hover and focus on the tech stack tiles', () => {
-  test('home: hovering a stack item lifts its tile and glows, with no layout shift', async ({ page, isMobile }) => {
+test.describe('hover on the tech stack items', () => {
+  test('home: hovering a stack item lifts the whole item, glows and takes the accent, with no layout shift', async ({ page, isMobile }) => {
     test.skip(isMobile, 'touch screens have no hover')
     await page.goto('/')
     const item = page.locator('#default-stack [data-default-tool]').first()
     await item.scrollIntoViewIfNeeded()
-    const tile = item.locator('[data-lift-tile]')
     const before = await layoutOf(page, '#default-stack [data-default-tool]')
+    const tileBorder = await item.locator('span').first().evaluate((el) => getComputedStyle(el).borderTopColor)
     await item.hover()
-    await expect.poll(async () => (await glow(page, '#default-stack [data-lift-tile]')).opacity).toBeGreaterThan(0.5)
-    await expect(tile).toHaveCSS('translate', /^0px -[\d.]+px$/)
-    const after = await layoutOf(page, '#default-stack [data-default-tool]')
-    expect(after).toEqual(before)
+    await expect.poll(async () => (await glow(page, '#default-stack [data-default-tool]')).opacity).toBe(1)
+    await expect(item).toHaveCSS('translate', /^0px -3px$/)
+    await expect.poll(() => item.locator('span').first().evaluate((el) => getComputedStyle(el).borderTopColor)).not.toBe(tileBorder)
+    expect(await layoutOf(page, '#default-stack [data-default-tool]')).toEqual(before)
   })
 
-  test('home: keyboard focus shows the same effect', async ({ page }) => {
+  test('static items are not tab stops, so keyboard users get no empty stops', async ({ page }) => {
     await page.goto('/')
-    const item = page.locator('#default-stack [data-default-tool]').first()
-    await item.scrollIntoViewIfNeeded()
-    const before = await layoutOf(page, '#default-stack [data-default-tool]')
-    await item.focus()
-    await expect(item).toBeFocused()
-    await expect.poll(async () => (await glow(page, '#default-stack [data-lift-tile]')).opacity).toBeGreaterThan(0.5)
-    expect(await layoutOf(page, '#default-stack [data-default-tool]')).toEqual(before)
+    await expect(page.locator('#default-stack [data-default-tool]').first()).not.toHaveAttribute('tabindex', /.*/)
+    await page.goto('/loadout')
+    await expect(page.locator('[data-lift-tile]').first()).not.toHaveAttribute('tabindex', /.*/)
   })
 
   test('/loadout: hovering a stack chip lifts and glows, with no layout shift', async ({ page, isMobile }) => {
@@ -59,19 +55,20 @@ test.describe('hover and focus on the tech stack tiles', () => {
     await chip.scrollIntoViewIfNeeded()
     const before = await layoutOf(page, '[data-lift-tile]')
     await chip.hover()
-    await expect.poll(async () => (await glow(page, '[data-lift-tile]')).opacity).toBeGreaterThan(0.5)
+    await expect.poll(async () => (await glow(page, '[data-lift-tile]')).opacity).toBe(1)
+    await expect(chip).toHaveCSS('translate', /^0px -3px$/)
     expect(await layoutOf(page, '[data-lift-tile]')).toEqual(before)
   })
 
   test.describe('reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } })
-    test('the tile does not move, and the content stays', async ({ page, isMobile }) => {
+    test('the item does not move, and its content stays', async ({ page, isMobile }) => {
       test.skip(isMobile, 'touch screens have no hover')
       await page.goto('/')
       const item = page.locator('#default-stack [data-default-tool]').first()
       await item.scrollIntoViewIfNeeded()
       await item.hover()
-      await expect(item.locator('[data-lift-tile]')).toHaveCSS('translate', /^(none|0px)( 0px)?$/)
+      await expect(item).toHaveCSS('translate', /^(none|0px)( 0px)?$/)
       await expect(item).toContainText(/\w/)
     })
   })

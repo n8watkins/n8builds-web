@@ -11,7 +11,7 @@ import { SiYoutube } from 'react-icons/si'
 import HomeToolsIBuilt from '@/components/sections/HomeToolsIBuilt'
 import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/LoadoutPartHeading'
 import DevSetupShare from '@/components/sections/DevSetupShare'
-import { hoverLiftGroup, hoverLiftIcon } from '@/components/ui/hoverLift'
+import { hoverLift, hoverLiftName, hoverLiftTile } from '@/components/ui/hoverLift'
 import DevSetupPicker, { type SetupPick } from '@/components/sections/DevSetupPicker'
 
 
@@ -149,16 +149,15 @@ const ACCENT: Record<BuildStack['accent'], string> = {
 /** One piece of a stack: its mark, its name and what it does there. */
 function StackPiece({ name, role, icon }: { name: string; role?: string; icon?: ReactNode }) {
   return (
-    <li tabIndex={0} className={`flex min-w-0 items-center gap-2 text-sm sm:gap-2.5 ${hoverLiftGroup}`} data-default-tool>
+    <li className={`group/lift -mx-1.5 -my-1 flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-sm sm:gap-2.5 ${hoverLift}`} data-default-tool>
       <span
         aria-hidden="true"
-        data-lift-tile
-        className={`${hoverLiftIcon} flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0a1428] sm:size-8 [&_img]:size-4 [&_svg]:size-4`}
+        className={`${hoverLiftTile} flex size-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0a1428] sm:size-8 [&_img]:size-4 [&_svg]:size-4`}
       >
         {icon}
       </span>
       <span className="min-w-0 leading-tight">
-        <span className="block font-semibold text-slate-100">{name}</span>
+        <span className={`block font-semibold text-slate-100 ${hoverLiftName}`}>{name}</span>
         {role && <span className="block text-[0.8rem] text-[#9cadc5]">{role}</span>}
       </span>
     </li>
