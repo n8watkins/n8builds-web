@@ -56,7 +56,9 @@ export async function checkOnce(expectedBuildId) {
   } catch (error) {
     return `/ failed: ${error}`
   }
-  const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s\\)<>]+/g) ?? [])]
+  // A path ends at "&" too: in a style attribute the quote round a url() is written &quot;,
+  // and a path read with that on its end is a file that never exists.
+  const assets = [...new Set(html.match(/\/_next\/static\/[^"'\s\\)<>&]+/g) ?? [])]
   if (assets.length === 0) return '/ references no /_next/static files'
   const missing = []
   await Promise.all(
