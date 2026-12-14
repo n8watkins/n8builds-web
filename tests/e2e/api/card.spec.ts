@@ -1,4 +1,6 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
+import { E2E_CARD_ENV, E2E_CARD_PHONES } from '../../e2e-env'
+import { mintCardToken } from '../../../lib/card-token'
 
 /**
  * The networking card's endpoints, against a production build in
@@ -25,7 +27,9 @@ const post = (request: APIRequestContext, data: unknown, ip = uniqueIp()) =>
   request.post('/api/card', { headers: { 'x-real-ip': ip }, data })
 
 test('the contact file is a vCard 3.0 attachment', async ({ request }) => {
-  const response = await request.get('/card/nathan-watkins.vcf')
+  // A business-kind card token (lib/card-token.ts), signed with the test server's fake key.
+  const k = (await mintCardToken('business', { env: E2E_CARD_ENV }))!.token
+  const response = await request.get(`/card/nathan-watkins.vcf?k=${k}`)
   expect(response.status()).toBe(200)
   expect(response.headers()['content-type']).toBe('text/vcard; charset=utf-8')
   expect(response.headers()['content-disposition']).toBe('attachment; filename="nathan-watkins.vcf"')
@@ -33,11 +37,13 @@ test('the contact file is a vCard 3.0 attachment', async ({ request }) => {
   expect(body).toMatch(/^BEGIN:VCARD\r\nVERSION:3\.0\r\n/)
   expect(body).toContain('\r\nFN:Nathan Watkins\r\n')
   expect(body).toContain('\r\nEMAIL;TYPE=INTERNET,WORK:nate@n8builds.dev\r\n')
-  expect(body).not.toContain('TEL')
+  // The test server's fake n8builds number (CARD_PHONE_BUSINESS); never the personal one.
+  expect(body).toContain(`\r\nTEL;TYPE=CELL,VOICE:${E2E_CARD_PHONES.business}\r\n`)
+  expect(body).not.toContain(E2E_CARD_PHONES.personal)
 })
 
 test('the card pages are kept out of search', async ({ request }) => {
-  for (const path of ['/card', '/card/show']) {
+  for (const path of ['/card?src=card', '/card/show']) {
     const html = await (await request.get(path)).text()
     expect(html, path).toContain('<meta name="robots" content="noindex, nofollow"/>')
   }

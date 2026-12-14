@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import { E2E_BASE_URL, E2E_PORT, E2E_REMOTE_URL } from './tests/e2e-env'
+import { E2E_BASE_URL, E2E_CARD_ENV, E2E_PORT, E2E_REMOTE_URL } from './tests/e2e-env'
 
 /**
  * Playwright runs against a production build (`next build && next start`) in
@@ -106,6 +106,10 @@ export default defineConfig({
           TWITCH_CLIENT_SECRET: '',
           YOUTUBE_API_KEY: '',
           LIVE_YOUTUBE_VIDEO_ID: '',
+          // The card's numbers and keys (lib/card-phone.ts, lib/card-token.ts), all fake: numbers from the
+          // 555-01xx range kept for fiction. tests/e2e/card-phone.spec.ts checks no number reaches a page
+          // without a token of its kind, or the build.
+          ...E2E_CARD_ENV,
           // Test mode is (deliberately) ignored on a deployed site, which sets APP_ENV.
           APP_ENV: '',
         },

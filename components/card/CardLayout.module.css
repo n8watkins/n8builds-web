@@ -38,6 +38,46 @@
   }
 }
 
+/* With a phone number, Call and Text add one row of quiet buttons and its
+   0.625rem gap (gap-2.5), so the compact set starts on a taller screen. */
+.fit[data-phone] {
+  --fixed: calc(39.2rem + var(--quiet) + 0.625rem);
+}
+
+@media (max-height: 45.5em) {
+  .fit[data-phone] {
+    --header: 2.75rem;
+    --portrait: 5rem;
+    --name: 1.7rem;
+    --name-gap: 0.6rem;
+    --save: 3.4rem;
+    --quiet: 2.75rem;
+    --tile-pad: 0.5rem;
+    --tile-logo: 2.5rem;
+    --link-pad: 0.45rem;
+    --fixed: calc(34.3rem + var(--quiet) + 0.625rem);
+    --gap: clamp(0.3rem, (100svh - var(--fixed)) / 4, 1.5rem);
+  }
+}
+
+/* The smallest phones (320 x 568) need a tighter set still for the extra row. */
+@media (max-height: 37.5em) {
+  .fit[data-phone] {
+    --header: 2.5rem;
+    --portrait: 4rem;
+    --name: 1.5rem;
+    --name-gap: 0.45rem;
+    --save: 3.1rem;
+    --quiet: 2.5rem;
+    --tile-pad: 0.35rem;
+    --tile-logo: 2.25rem;
+    --link-pad: 0.3rem;
+    /* Measured at 320 x 568 with the gaps at 0. */
+    --fixed: 33.9rem;
+    --gap: clamp(0.25rem, (100svh - var(--fixed)) / 4, 1.5rem);
+  }
+}
+
 /* The site tile: a light runs round its border, the n8 mark sits in a neon
    frame, and the arrow nudges, so the eye lands on it (owner, 2026-12-08:
    "something moving around"). The link is the frame; .siteInner is the face. */

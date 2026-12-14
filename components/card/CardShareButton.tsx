@@ -1,19 +1,20 @@
 'use client'
 import { useState } from 'react'
 import { FiCheck, FiShare } from 'react-icons/fi'
-import { CARD, cardSummary, cardUrl, fullName } from '@/lib/card'
+import { CARD, cardSummary, fullName } from '@/lib/card'
 import { copyText } from '@/lib/copy-text'
 
 /**
  * Share the card: the phone's share sheet where there is one (Web Share API),
- * otherwise the link is copied. The shared link is tagged ?src=link, whatever
- * the source of this visit.
+ * otherwise the link is copied. It shares the link of this visit, token
+ * included, so the card opens for the person it is passed to until it expires.
  */
 export default function CardShareButton() {
   const [copied, setCopied] = useState(false)
 
   const share = async () => {
-    const url = cardUrl('link')
+    // The link this visit came in on: the card only opens with its token (or the printed card's own link).
+    const url = window.location.href
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: fullName(CARD), text: `${fullName(CARD)}: ${cardSummary(CARD)}`, url })

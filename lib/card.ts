@@ -5,9 +5,10 @@ import { X_PROFILE } from '@/lib/x-profile'
  * The networking card (/card, /card/show and the .vcf), one config for all of
  * them (owner, 2026-12-02; docs/DECISIONS.md, "Networking card").
  *
- * Only professional details belong here. `phone` stays unset until the owner
- * has a professional number: Call and Text appear, and the vCard gets a TEL
- * line, only once it is set.
+ * Only professional details belong here. `phone` stays unset in the repo:
+ * /card fills it in per request, from the Worker's secrets, with the number of
+ * the visit's card token (lib/card-token.ts, lib/card-phone.ts), and Call,
+ * Text and the vCard's TEL line appear only when it is set.
  */
 export interface CardSocial {
   /** The network's name: the icon key on the page and the URL's label in the contact file. */
@@ -35,6 +36,35 @@ export interface CardConfig {
   socials: CardSocial[]
   /** The newsletter tile beside the profiles on /card. Not a profile, so it stays out of the contact file. */
   newsletter: { action: string; name: string; path: string }
+  /** Everything brand-specific about the card and its app, so a second brand is a second config (see CardBrand). */
+  brand: CardBrand
+}
+
+/**
+ * A brand's look and wiring for the card (/card) and the card app
+ * (/card/show): its name, mark, colors, the app's manifest and the Worker
+ * secrets that hold its numbers. The owner wants a Tech for Pros version of
+ * the same app later (2026-12-13): that is a second CardConfig with its own
+ * brand, not a fork of the components. (The pages' accent classes are still
+ * the site's cyan; a second brand would move them here too.)
+ */
+export interface CardBrand {
+  /** The brand's name beside its mark in the headers ("n8builds.dev"). */
+  siteLabel: string
+  /** The brand mark (public/), with its pixel size for next/image: in the headers, the lock and the middle of each QR code. */
+  mark: { src: string; width: number; height: number }
+  /** The installed app (app/card/show/manifest.webmanifest). */
+  app: {
+    name: string
+    shortName: string
+    description: string
+    /** The status bar and the splash screen, also the QR codes' ink. */
+    themeColor: string
+    backgroundColor: string
+    icons: { src: string; sizes: string }[]
+  }
+  /** The Worker secrets that hold this brand's numbers, per card kind (lib/card-phone.ts). */
+  phoneSecrets: { business: string; personal: string }
 }
 
 /**
@@ -63,6 +93,23 @@ export const CARD: CardConfig = {
   ],
   // The fourth tile, so the links make a two by two grid (owner, 2026-12-08). The signup is at the top of the blog.
   newsletter: { action: 'Read my newsletter', name: "N8's Notions", path: '/blog' },
+  brand: {
+    siteLabel: 'n8builds.dev',
+    mark: { src: '/brand/n8-mark.png', width: 1086, height: 826 },
+    app: {
+      name: "Nathan's card",
+      shortName: 'My card',
+      description: 'Show my card: a QR code to a fresh link, business or personal.',
+      // The site's dark blue (--color-darkBlue).
+      themeColor: '#050812',
+      backgroundColor: '#050812',
+      icons: [
+        { src: '/tab/n8-icon-192.png', sizes: '192x192' },
+        { src: '/tab/n8-icon.png', sizes: '512x512' },
+      ],
+    },
+    phoneSecrets: { business: 'CARD_PHONE_BUSINESS', personal: 'CARD_PHONE_PERSONAL' },
+  },
 }
 
 export const fullName = (card: CardConfig) => `${card.firstName} ${card.lastName}`
@@ -78,7 +125,11 @@ export function cardSource(value: string | null | undefined): CardSource | null 
   return (CARD_SOURCES as readonly string[]).includes(value ?? '') ? (value as CardSource) : null
 }
 
-/** The card's address with its source tag, as the QR codes and Share use it. */
+/**
+ * The card's address with its source tag. Only `?src=card` (the printed card)
+ * and `?src=pdf` (the PDF) still open it, as the printed kind
+ * (lib/card-token.ts cardAccess); every other visit needs a card token.
+ */
 export const cardUrl = (source: CardSource, site = CARD.site) => `${site}/card?src=${source}`
 
 /** The served contact file (app/card/nathan-watkins.vcf/route.ts). */
@@ -102,9 +153,10 @@ function escapeText(value: string): string {
  * URL (itemN.URL plus X-ABLabel, which iOS shows as the label and Android
  * imports as a website). No photo, so the same text fits in a QR code.
  *
- * `phone` overrides the config's number for one contact file. The site never
- * passes it: only scripts/card-pdf.mjs does, with numbers from the secrets
- * store, so they stay out of the repo and the built site.
+ * `phone` overrides the config's number for one contact file. The site passes
+ * the numbers it reads at runtime from the Worker's secrets (lib/card-phone.ts)
+ * and scripts/card-pdf.mjs the ones from the secrets store, so they stay out
+ * of the repo and the built site.
  */
 export function buildVCard(card: CardConfig, { phone = card.phone }: { phone?: string } = {}): string {
   const lines = [

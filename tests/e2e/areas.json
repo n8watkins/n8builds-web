@@ -325,7 +325,7 @@
       ]
     },
     "card": {
-      "specs": ["tests/e2e/api/card.spec.ts"],
+      "specs": ["tests/e2e/api/card.spec.ts", "tests/e2e/card-phone.spec.ts"],
       "sources": ["app/card/**", "app/api/card/**", "components/card/**"]
     },
     "seo": {
