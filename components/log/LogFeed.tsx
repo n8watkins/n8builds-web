@@ -50,7 +50,12 @@ function UrlFilter({ onChange }: { onChange: (build: string | null, kind: string
   const build = params.get('build')
   const kind = params.get('kind')
   // Before paint, so neither hydration nor a client navigation shows a frame of the wrong feed.
-  useLayoutEffect(() => onChange(build, kind), [build, kind, onChange])
+  // The hook only says when to look: while this boundary hydrates, Next can still hold the URL it
+  // loaded with, so a filter picked in the meantime would be reset. The address bar is the truth.
+  useLayoutEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    onChange(q.get('build'), q.get('kind'))
+  }, [build, kind, onChange])
   return null
 }
 
