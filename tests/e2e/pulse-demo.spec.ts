@@ -110,11 +110,13 @@ test.describe("Pulse's live demo", () => {
     await expect(list).toHaveCount(0)
     await expect(panel.getByRole('group', { name: 'Drives details' })).toBeVisible()
 
+    // Heights on screen: on a phone the frame scales the panel down to fit (AppDemoFrame).
+    const expanded = (await panel.boundingBox())!.height
     await panel.getByRole('button', { name: 'Switch to the compact view' }).click()
     const compact = (await panel.boundingBox())!
     expect(Math.round(compact.height)).toBeLessThan(400)
     await panel.getByRole('button', { name: 'Switch to the expanded view' }).click()
-    expect(Math.round((await panel.boundingBox())!.height)).toBe(620)
+    expect(Math.round((await panel.boundingBox())!.height)).toBe(Math.round(expanded))
   })
 
   test('Settings changes the demo only: theme, cards, Task Manager link and tiles', async ({ page }) => {

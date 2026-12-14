@@ -9,4 +9,6 @@ import type { DemoProps } from './types'
 export const DEMOS: Record<string, () => Promise<{ default: ComponentType<DemoProps> }>> = {
   pulse: () => import('./pulse/PulseDemo'),
   scribe: () => import('./scribe/ScribeDemo'),
+  // The app's real window built for the browser (wasm/WasmDemo.tsx), loaded from its release's pack.
+  traybay: () => import('./traybay/TraybayDemo'),
 }

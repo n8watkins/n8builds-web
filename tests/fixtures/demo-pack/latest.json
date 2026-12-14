@@ -1,0 +1,31 @@
+{
+  "version": "0.0.0-test",
+  "path": "traybay/0.0.0-test/",
+  "demo": {
+    "name": "Traybay web demo (test stand-in)",
+    "version": "0.0.0-test",
+    "entry": "pkg/traybay_web_demo.js",
+    "canvas": { "id": "canvas", "width": 380, "maxHeight": 400 },
+    "exports": ["default (init)", "set_scene", "reset", "set_look"],
+    "scenes": [
+      { "id": "hub", "title": "The hub" },
+      { "id": "panel", "title": "An app's panel" },
+      { "id": "details", "title": "Status details" },
+      { "id": "history", "title": "Resource history" },
+      { "id": "settings", "title": "Settings" },
+      { "id": "about", "title": "About" },
+      { "id": "compact", "title": "Compact" },
+      { "id": "warning", "title": "A memory warning" },
+      { "id": "update", "title": "An update" },
+      { "id": "trouble", "title": "An app that failed" }
+    ],
+    "looks": ["system", "light", "dark", "contrast"],
+    "data": ["ready", "failed", "scene", "view", "look", "tip"],
+    "events": ["traybay-demo-ready", "traybay-demo-error"],
+    "poster": { "light": "poster-light.png", "dark": "poster-dark.png" },
+    "files": [
+      { "path": "pkg/traybay_web_demo.js", "bytes": 98921, "brotli": 12179 },
+      { "path": "pkg/traybay_web_demo_bg.wasm", "bytes": 5958480, "brotli": 1597260 }
+    ]
+  }
+}

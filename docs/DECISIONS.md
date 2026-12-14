@@ -1286,3 +1286,14 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Owner, on the games site:** the character "is disappearing when we hover over" a game under "Games to play solo", and "Same thing with Who Am I"; the party games "should also have their corresponding icons in the open source section on the bottom."
   Both are on the games site (partygames.n8builds.dev), so they are fixed in n8watkins/n8-games, not here (n8watkins/n8-games#156).
   The cause: a pointed-at card is lifted and tilted, and when the props were placed again meanwhile, its words were measured where they hovered, over the prop, so the prop was hidden until the next placing.
+
+## A desktop app's demo is its real window, built for the browser (owner, 2026-12-12)
+
+- **Owner, 2026-12-12:** "if I make a change to Pulse, how can we keep the web app demo updated? ... this is like a standard. If I'm going to have the same thing with Traybay and Scribe, then it should be able to update accordingly."
+  A desktop app's build page demo is the app's own Slint window compiled to WebAssembly at each release and published to `demos.n8builds.dev/<app>/`, not a hand-written React copy.
+- The site loads it with one generic loader (`components/builds/demos/wasm/`), driven by the app's `latest.json`; a new release updates the demo with no site change.
+  The release's poster shows first.
+  On a large screen with a mouse the window loads by itself once on screen and the browser is idle; on a phone, a tablet or with Data Saver it waits for a tap on it or on a feature (about 1.6 MB to download and 6 MB to compile).
+  If it fails, the poster stays with a note.
+- Traybay is first, on `/preview/builds/traybay` only (the build's `previewDemo`), until the Slint license question is settled; the live Traybay page is unchanged.
+  The Pulse and Scribe React demos stay until their packs exist.

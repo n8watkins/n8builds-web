@@ -1,0 +1,47 @@
+/*
+ * The canvas a web demo pack draws in. Slint hands winit the window's layout
+ * limits, and the app's window states none (its size is set from Rust), so
+ * winit writes a 1px maximum into the canvas's inline style; in a page that
+ * collapses the canvas. These win over the inline style (the pack's own test
+ * page does the same, Traybay native-web-demo/www/index.html).
+ */
+.canvas {
+  display: block;
+  outline: none;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.canvas:focus-visible {
+  outline: 2px solid rgb(103 232 249);
+  outline-offset: 2px;
+}
+
+/* The poster gives way to the running window. */
+.fade {
+  transition: opacity 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade {
+    transition: none;
+  }
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
