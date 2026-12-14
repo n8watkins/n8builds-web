@@ -285,7 +285,8 @@ export interface BuiltTool {
  * draft for his approval.
  */
 export const buildPhilosophy =
-  'I let coding agents do most of the typing, so I build the rails they run on. They use my keys by name and never see the values, a guard blocks the commands that would destroy data, and what they delete sits in a trash folder for three days before it is gone. The apps I leave running all day are native, because a tray app should cost less than the browser tab you are reading this in. And when the tool I want is missing or comes with a subscription, I build a small one I own and put it on GitHub.'
+  // One line since 2026-12-13 (owner: "The dev tools description is too long").
+  'I let coding agents do most of the typing, so I build the rails they run on: keys they never see, guards on what they delete, and small tools I own.'
 
 export const toolsIBuilt: BuiltTool[] = [
   {
@@ -312,7 +313,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'dotfiles',
     name: 'dotfiles',
     group: 'dev',
-    pitch: "My agents' rules, playbooks and guards.",
+    pitch: 'Rules and guards for my agents.',
     detail:
       'The same rules and playbooks for Claude Code and Codex, with hooks that stop destructive commands before they run.',
     github: 'https://github.com/n8watkins/dotfiles',
@@ -320,17 +321,17 @@ export const toolsIBuilt: BuiltTool[] = [
       {
         name: 'Command guard',
         href: 'https://github.com/n8watkins/dotfiles#destructive-command-guard',
-        text: 'Blocks commands that destroy data.',
+        text: 'Blocks destructive commands.',
       },
       {
         name: 'agent-lock',
         href: 'https://github.com/n8watkins/dotfiles#config-lock',
-        text: 'Flags agent config I did not approve.',
+        text: 'Flags unapproved agent config.',
       },
       {
         name: 'trash',
         href: 'https://github.com/n8watkins/dotfiles/blob/main/bin/trash',
-        text: 'Deletes to a trash kept three days.',
+        text: 'Deletes to a three-day trash.',
       },
     ],
     tags: ['Claude Code', 'Codex', 'Bash'],
@@ -340,7 +341,8 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'release-kit',
     name: 'release-kit',
     group: 'dev',
-    pitch: 'Releases and notes from your commits.',
+    // The three plain cards' lines stay one line each at 1024px, so the row's cards end level (no empty band).
+    pitch: 'Release notes from commits.',
     detail:
       'Release notes are written from the commits. An optional release train ships on a schedule, only when there is work a user would notice. This site releases with it.',
     github: 'https://github.com/n8watkins/release-kit',
@@ -351,7 +353,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'devguard',
     name: 'devguard',
     group: 'dev',
-    pitch: 'Room for many agents on one machine.',
+    pitch: 'Many agents, one PC.',
     detail:
       'A watchdog stops runaway and finished dev servers, each worktree gets a stable port, heavy jobs wait for a free slot, and a sweep finds build output you can delete. Plain Python, no dependencies.',
     github: 'https://github.com/n8watkins/devguard',
@@ -363,7 +365,7 @@ export const toolsIBuilt: BuiltTool[] = [
     id: 'demo-kit',
     name: 'demo-kit',
     group: 'dev',
-    pitch: 'Scripted demo clips of the real product.',
+    pitch: 'Clips of the real product.',
     detail:
       'Playwright drives the product and logs what it does, a planner turns the log into a camera path, and Remotion renders the desktop and phone clips.',
     github: 'https://github.com/n8watkins/demo-kit',

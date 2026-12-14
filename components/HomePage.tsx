@@ -83,6 +83,7 @@ export default async function HomePage({
   setupPicker = false,
   notionsCta = false,
   ambient = false,
+  appsEven = false,
 }: {
   /** The preview's ambient movement (owner, 2026-12-13): the page's glows drift slowly. */
   ambient?: boolean
@@ -95,6 +96,8 @@ export default async function HomePage({
   setupPicker?: boolean
   /** The preview's newsletter sign-up at the end of the N8's Notions band (owner, 2026-12-13). */
   notionsCta?: boolean
+  /** The preview's desktop apps as three equal cards, Scribe no bigger than Pulse and Traybay (owner, 2026-12-13). */
+  appsEven?: boolean
 }) {
   return (
     <>
@@ -222,7 +225,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={setupPicker} />
+            <HomeStack setupPicker={setupPicker} appsEven={appsEven} />
           </SectionErrorBoundary>
         </Band>
 

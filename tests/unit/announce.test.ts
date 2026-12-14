@@ -442,7 +442,10 @@ describe('Announcements: sending', () => {
     // Cancelling a finished one changes nothing.
     expect(await service.cancel(start.id, 'owner')).toMatchObject({ state: 'cancelled', sent: RUN_LIMIT })
     expect(await service.cancel('0'.repeat(32), 'owner')).toBeNull()
-  })
+    // Not a wall-clock wait (the service's clock is the injected `later`): a full run of RUN_LIMIT sends, each
+    // with its own database writes, is about 2s of CPU when idle and past the 5s default on a loaded machine.
+    // It gets the same explicit budget as the other full-run tests above.
+  }, 30_000)
 
   it('lists the newest first, with the same fields as status', async () => {
     const { service, people, later } = setup()

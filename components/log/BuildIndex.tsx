@@ -20,7 +20,9 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 /** Reports the URL's `?build=`; in its own Suspense boundary so the cards still prerender (see LogFeed's UrlFilter). */
 function UrlBuild({ onChange }: { onChange: (build: string | null) => void }) {
   const build = useSearchParams().get('build')
-  useLayoutEffect(() => onChange(build), [build, onChange])
+  // The hook only says when to look: while this boundary hydrates, Next can still hold the URL it
+  // loaded with, so a card picked in the meantime would be reset. The address bar is the truth.
+  useLayoutEffect(() => onChange(new URLSearchParams(window.location.search).get('build')), [build, onChange])
   return null
 }
 

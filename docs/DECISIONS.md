@@ -983,6 +983,20 @@ Where these conflict with an older entry above, these win; the older entries are
   On a phone the chips are one row that scrolls sideways, so the part is no taller than the chips it replaced at 360, 390 and 412 wide.
   `/` keeps the plain chips.
 
+## Three equal desktop apps as a preview, all of What's cookin', shorter dev tool copy (owner, 2026-12-13)
+
+- **Desktop apps, a preview only** (owner: "the amount of emphasis we put on Scribe, it just being at the top. I feel like Traybay and Pulse also should have a similar kind of emphasis. Maybe make Scribe a little bit smaller. We can just have Scribe, Pulse and Traybay all kind of being there together.").
+  `/preview/sidebar` passes `appsEven` to the home page, and the Loadout's "Desktop apps I've built" shows Scribe, Pulse and Traybay as three equal cards (`components/sections/DesktopAppsEven.tsx`): three across from 1024px, stacked below that.
+  Each card has a picture of the app's window, its name, tagline and one line, "Windows only", its download, Full story, and Star | GitHub.
+  Scribe keeps its system-aware buttons (`ScribeActions`); Pulse's and Traybay's download leads for everyone, with what it fetches under it.
+  `/` and `/loadout` keep Scribe's row over the two smaller cards.
+- **What's cookin' shows every project, on the preview** (owner: "What's cooking can display all of what we're working on. I think what's cooking is a little bit short.").
+  The slim part lists every project the live part and `/upcoming` list, still one row each: two across from 640px, three from 1024px, a short last line centred.
+  Its link to `/upcoming` says "More on each", since nothing is left out any more.
+- **Shorter dev tools copy, live** (owner: "The dev tools description is too long.").
+  The "How I build" line over the dev tools is one sentence, and the cards' lines and the dotfiles parts are a few words each.
+  pass-env's credit line is unchanged (a standing decision above).
+
 ## The hero grid fades out on every side, and ambient movement as a preview (owner, 2026-12-13)
 
 - **Owner:** "the hero section has like a clear end on the left, but a kind of a fade out on the right. I kind of want like a gradient fade out that's clear on all sides."
@@ -1246,3 +1260,16 @@ Where these conflict with an older entry above, these win; the older entries are
 - **No shimmer anywhere.**
   His words: "the shimmer effect is a little bit too common, it's a little bit much."
   The sweep on the three Featured primary buttons and on the release-kit ad's button is removed, and no call to action earns one.
+
+## Loadout hover and the dev setup lists (owner, 2026-12-13)
+
+- **The tech stack items lift and glow on hover and keyboard focus** (owner, 2026-12-13: "there should be some hover effects for hovering over my tech stack").
+  This is live on the home Loadout's stacks and on `/loadout`'s stack chips.
+  The effect is a 2px lift and a glow in the stack's accent color, using transform and opacity only, so nothing moves around it.
+  It is off under reduced motion and does nothing on touch-only screens.
+  The shared classes are in `components/ui/hoverLift.ts`.
+- **The dev setup picker stays, and each pick can list everything behind it** (owner, 2026-12-13: "if I click on monitor, I want to see everything listed. If I click Claude Code, I'd want to see all of the agents that I use").
+  Monitor lists every piece of hardware (The rig and The desk), and Claude Code lists every agent, model and AI tool in the AI kit plus the agent tooling in My dev setup.
+  The lists come from `data/loadout.tsx` and `data/stack.tsx`, never typed by hand.
+  The chips have the same hover effect, so they also work as a plain hover grid.
+  The picker is still preview only (`/preview/sidebar`).

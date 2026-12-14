@@ -585,7 +585,18 @@ test.describe('dino easter egg (motion allowed)', () => {
       const seconds = Math.min((b.t - a.t) / 1000, MAX_FRAME)
       const reachX = FASTEST * seconds + SNAP + MARGIN
       const reachY = Math.sqrt(2 * GRAVITY * b.h) * seconds + MARGIN
-      if (Math.abs(b.x - a.x - travel) > reachX || Math.abs(dy) > reachY)
+      // After a gap in its frames longer than a frame the game may not have
+      // ridden the row's travel: it stops while its panel is off screen or the
+      // tab is hidden, and measures the rows afresh when it starts again
+      // (nothing was on screen meanwhile), so the dino stays where it was while
+      // the row scrolled on. Whether it stopped can't be seen from here (a
+      // starved machine stalls frames for seconds without the game stopping,
+      // and then it rides them), so after such a gap either is fine. Seen in
+      // WebKit CI and locally under load: 9.5s between two frames, the row
+      // 208px on, the dino 5px.
+      const gapped = (b.t - a.t) / 1000 > MAX_FRAME
+      const stayedPut = gapped && Math.abs(b.x - a.x) <= reachX
+      if ((Math.abs(b.x - a.x - travel) > reachX && !stayedPut) || Math.abs(dy) > reachY)
         jumps.push(
           `${a.mode}@${a.level} (${a.x.toFixed(0)}, ${a.y.toFixed(0)}) -> ${b.mode}@${b.level} (${b.x.toFixed(0)}, ${b.y.toFixed(0)}) in ${(seconds * 1000).toFixed(0)}ms, limit ${reachX.toFixed(0)} across ${reachY.toFixed(0)} up/down, ${b.why}`
         )
