@@ -91,6 +91,15 @@ export interface Highlight {
   leave?: string
 }
 
+/** A build's live demo; see `demo` on Build. */
+export interface BuildDemo {
+  id: string
+  width: number
+  height: number
+  still: { src: string; alt: string }
+  watch?: { label: string; scene: string }
+}
+
 export interface Build {
   slug: string
   name: string
@@ -138,7 +147,14 @@ export interface Build {
    * `watch`, for a demo of a whole window, makes it full width on a phone with
    * a button under it that plays one of its scenes, to watch rather than tap.
    */
-  demo?: { id: string; width: number; height: number; still: { src: string; alt: string }; watch?: { label: string; scene: string } }
+  demo?: BuildDemo
+  /**
+   * A live demo shown only on the build's preview page (/preview/builds/<slug>),
+   * not yet on its live page: the live page stays as it is until the owner
+   * moves this to `demo`. Traybay's real window built for the browser
+   * (owner, 2026-12-12), waiting on the Slint license question.
+   */
+  previewDemo?: BuildDemo
   /** People and projects the build stands on, credited with links on its page. */
   credits?: { name: string; href: string; note: string }[]
   /** Attribution badges its license asks for, shown as a "Built with" row (components/builds/BuiltWith.tsx). */
@@ -471,12 +487,13 @@ export const builds: Build[] = [
     // Native (Slint, no web view) since 0.7.0 (Traybay's CHANGELOG and README, checked 2026-12-10).
     tags: ['Slint', 'Rust', 'Open contract'],
     highlights: [
-      { icon: 'layers', title: 'One hub', detail: 'Your local apps together, each still running on its own', shot: '/builds/traybay/hub.webp' },
-      { icon: 'activity', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC', shot: '/builds/traybay/app-panel.webp' },
-      { icon: 'file', title: 'Open contract', detail: 'A small manifest and a status report' },
-      { icon: 'shield', title: 'Supervised', detail: 'Windows Job Objects; installs nothing unasked' },
+      // The scenes are the web demo's own ids (Traybay's native-web-demo/scenes.json); only the preview page plays them.
+      { icon: 'layers', title: 'One hub', detail: 'Your local apps together, each still running on its own', shot: '/builds/traybay/hub.webp', scene: 'hub' },
+      { icon: 'activity', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC', shot: '/builds/traybay/app-panel.webp', scene: 'panel' },
+      { icon: 'file', title: 'Open contract', detail: 'A small manifest and a status report', scene: 'trouble' },
+      { icon: 'shield', title: 'Supervised', detail: 'Windows Job Objects; installs nothing unasked', scene: 'warning' },
       { icon: 'eye', title: 'Accessible hub', detail: 'Keyboard, screen reader and High Contrast' },
-      { icon: 'refresh', title: 'Updates itself', detail: 'Nothing installs without a click', shot: '/builds/traybay/settings.webp' },
+      { icon: 'refresh', title: 'Updates itself', detail: 'Nothing installs without a click', shot: '/builds/traybay/settings.webp', scene: 'update' },
     ],
     color: 'from-slate-500/20 to-cyan-600/20',
     problem:
@@ -510,6 +527,18 @@ export const builds: Build[] = [
       },
     ],
     builtWith: ['slint'],
+    // Traybay's real window, built for the browser at each release and loaded from demos.n8builds.dev
+    // (components/builds/demos/wasm/), on the preview page only until the Slint license question is settled.
+    previewDemo: {
+      id: 'traybay',
+      width: 380,
+      height: 400,
+      still: {
+        // The release's own poster (0.10.0, dark), so nothing moves when the demo's poster replaces it.
+        src: '/builds/traybay/demo-poster-dark.webp',
+        alt: "Traybay's hub on sample data, dark: three of four apps running with their memory and CPU, one over its 1 GB warning",
+      },
+    },
     tryIt: { label: 'Download for Windows', href: '/download/traybay', download: 'traybay' },
     github: 'https://github.com/n8watkins/traybay',
     // The repo was renamed from n8tray to traybay with the 0.9.0 release (2026-12-08).

@@ -86,6 +86,20 @@ describe('buildContentSecurityPolicy', () => {
     }
   })
 
+  it("allows the desktop apps' demo packs: their module, manifest, WebAssembly and poster", () => {
+    const csp = buildContentSecurityPolicy()
+    const packs = 'https://demos.n8builds.dev'
+    expect(directive(csp, 'script-src')).toContain(packs)
+    expect(directive(csp, 'connect-src')).toContain(packs)
+    expect(directive(csp, 'img-src')).toContain(packs)
+    // Compiling WebAssembly, and nothing more: JavaScript eval stays off in production.
+    expect(directive(csp, 'script-src')).toContain("'wasm-unsafe-eval'")
+    expect(directive(csp, 'script-src')).not.toContain("'unsafe-eval'")
+    for (const name of ['frame-src', 'style-src', 'default-src']) {
+      expect(directive(csp, name)).not.toContain('demos.n8builds.dev')
+    }
+  })
+
   it('adds reporting only when given an endpoint', () => {
     expect(directive(buildContentSecurityPolicy(), 'report-uri')).toBeUndefined()
     const csp = buildContentSecurityPolicy({ reportUri: 'https://example.com/report' })
