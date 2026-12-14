@@ -1244,3 +1244,14 @@ Where these conflict with an older entry above, these win; the older entries are
   The lists come from `data/loadout.tsx` and `data/stack.tsx`, never typed by hand.
   The chips have the same hover effect, so they also work as a plain hover grid.
   The picker is still preview only (`/preview/sidebar`).
+
+## A desktop app's demo is its real window, built for the browser (owner, 2026-12-12)
+
+- **Owner, 2026-12-12:** "if I make a change to Pulse, how can we keep the web app demo updated? ... this is like a standard. If I'm going to have the same thing with Traybay and Scribe, then it should be able to update accordingly."
+  A desktop app's build page demo is the app's own Slint window compiled to WebAssembly at each release and published to `demos.n8builds.dev/<app>/`, not a hand-written React copy.
+- The site loads it with one generic loader (`components/builds/demos/wasm/`), driven by the app's `latest.json`; a new release updates the demo with no site change.
+  The release's poster shows first.
+  On a large screen with a mouse the window loads by itself once on screen and the browser is idle; on a phone, a tablet or with Data Saver it waits for a tap on it or on a feature (about 1.6 MB to download and 6 MB to compile).
+  If it fails, the poster stays with a note.
+- Traybay is first, on `/preview/builds/traybay` only (the build's `previewDemo`), until the Slint license question is settled; the live Traybay page is unchanged.
+  The Pulse and Scribe React demos stay until their packs exist.
