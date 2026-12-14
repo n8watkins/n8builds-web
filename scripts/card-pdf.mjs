@@ -3,7 +3,8 @@
 //
 //   pass-env run -- node scripts/card-pdf.mjs --out <path>
 //
-// Page 1 is the code that opens /card, page 2 a contact code (vCard) with the
+// Page 1 is the code that opens /card (?src=pdf, which /card accepts as the
+// printed card: no number, lib/card-token.ts cardAccess), page 2 a contact code (vCard) with the
 // n8builds number, page 3 a contact code with the personal number. The numbers
 // come only from CARD_PHONE_BUSINESS and CARD_PHONE_PERSONAL (E.164, from the
 // secrets store through .env.pass), so they are never in the repo, the built
@@ -76,11 +77,11 @@ export function planPages({ business = '', personal = '' }, openUrl) {
 // The site's dark blue (--color-darkBlue), the code's ink; the mark's own proportions (public/brand/n8-mark.png).
 const INK = '#050812'
 const MARK_RATIO = 826 / 1086
-// The holes for the n8 mark, in modules, as app/card/show/page.tsx. Odd, so they center on the code's middle module.
+// The holes for the n8 mark, in modules, as lib/card-link.ts. Odd, so they center on the code's middle module.
 const LINK_HOLE = 9
 const CONTACT_HOLE = 15
 
-/** The code as inline SVG, drawn as /card/show draws it (components/card/ShowCodes.tsx): rounded eyes and the mark in the hole. */
+/** The code as inline SVG, drawn as the card app draws it (components/card/QrCode.tsx): rounded eyes and the mark in the hole. */
 function qrMarkup(qr, markUri) {
   const eyes = qr.eyes
     .map(([x, y]) => `<rect x="${x + 0.5}" y="${y + 0.5}" width="6" height="6" rx="1.7" fill="none" stroke="${INK}" stroke-width="1"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="0.9" fill="${INK}"/>`)
@@ -147,7 +148,7 @@ function parseArgs(argv) {
 }
 
 /** Lets this plain .mjs import the site's TypeScript: Node strips the types, and this resolves the "@/" alias and the missing extensions. */
-function registerTsLoader() {
+export function registerTsLoader() {
   const loader = `
 import { existsSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'

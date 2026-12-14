@@ -8,7 +8,10 @@ import HeroPortraitSwap from '@/components/sections/HeroPortraitSwap'
 import CardShareButton from '@/components/card/CardShareButton'
 import layout from '@/components/card/CardLayout.module.css'
 import { PORTRAIT_BLUR } from '@/components/sections/HeroPortraitBlur'
+import { redirect } from 'next/navigation'
 import { CARD, VCARD_PATH, cardSummary, fullName, primaryActions } from '@/lib/card'
+import { phoneFor } from '@/lib/card-phone'
+import { cardAccess } from '@/lib/card-token'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import { pageMetadata } from '@/lib/seo'
 
@@ -41,10 +44,24 @@ const tileHandle = 'min-w-0 flex-1 truncate text-[0.78rem] text-slate-400 max-[4
  * (the printed card's QR, his phone, or a shared link). Its job is to
  * connect: save his contact, reach him, send him yours. The whole card fits
  * one phone screen without scrolling (sizes in CardLayout.module.css). Unlisted for now
- * (app/card/layout.tsx); /card?src=card|phone|link says where a visit came from.
+ * (app/card/layout.tsx).
+ *
+ * Only with a card token (owner, 2026-12-13: "if you go to /card it just
+ * redirects you, because you can only access it from my QR code, or maybe if I
+ * give you a temporary share link"): `?k=<token>` from his card app, or the
+ * printed card's own `?src=card` (and the PDF's `?src=pdf`). Anything else goes
+ * home. The token's kind picks the number Call, Text and Save contact carry,
+ * read per request from the Worker's secrets (lib/card-phone.ts); the printed
+ * card has none.
  */
-export default function CardPage() {
-  const name = fullName(CARD)
+export default async function CardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const query = await searchParams
+  const kind = await cardAccess(query)
+  if (!kind) redirect('/')
+  const card = { ...CARD, phone: phoneFor(kind) }
+  // The contact file takes the same pass as the page.
+  const vcardPath = `${VCARD_PATH}?${typeof query.k === 'string' ? `k=${encodeURIComponent(query.k)}` : `src=${query.src}`}`
+  const name = fullName(card)
   return (
     <main
       id="main-content"
@@ -56,12 +73,14 @@ export default function CardPage() {
 
       <div
         data-card-block="sm"
+        // Call and Text add a row of buttons, which the one-screen fit has to count (CardLayout.module.css).
+        data-phone={card.phone ? '' : undefined}
         className={`${layout.fit} mx-auto w-full max-w-[26rem] px-5 pb-(--gap) sm:rounded-3xl sm:border sm:border-white/8 sm:bg-slate-950/90 sm:px-7 sm:pb-8 sm:shadow-[0_30px_80px_-30px_rgba(8,145,178,0.35)] sm:backdrop-blur-sm`}
       >
         <header className="flex h-(--header) items-center justify-between">
           <Link href="/" aria-label="n8builds.dev home" className="-ml-1 flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-bold tracking-tight text-slate-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400">
-            <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="30px" className="h-[22px] w-auto" />
-            n8builds.dev
+            <Image src={card.brand.mark.src} alt="" width={card.brand.mark.width} height={card.brand.mark.height} sizes="30px" className="h-[22px] w-auto" />
+            {card.brand.siteLabel}
           </Link>
           <CardShareButton />
         </header>
@@ -96,10 +115,10 @@ export default function CardPage() {
         </section>
 
         <CardActions
-          actions={primaryActions(CARD)}
-          email={CARD.email}
-          phone={CARD.phone}
-          vcardPath={VCARD_PATH}
+          actions={primaryActions(card)}
+          email={card.email}
+          phone={card.phone}
+          vcardPath={vcardPath}
           turnstileSiteKey={turnstileSiteKey()}
         />
 
@@ -107,11 +126,11 @@ export default function CardPage() {
         <Link href="/" data-card-block="" className={`${layout.site} group mt-(--gap) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}>
           <span className={`${layout.siteInner} gap-3 px-3.5 py-(--tile-pad) max-[340px]:gap-2.5`}>
             <span className={`${layout.neon} flex size-(--tile-logo) shrink-0 items-center justify-center rounded-xl`}>
-              <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="32px" className="h-auto w-[62%]" />
+              <Image src={card.brand.mark.src} alt="" width={card.brand.mark.width} height={card.brand.mark.height} sizes="32px" className="h-auto w-[62%]" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block whitespace-nowrap text-[1.1rem] font-extrabold leading-tight tracking-tight text-slate-50 max-[340px]:text-base">Check out my site</span>
-              <span className="mt-0.5 block text-[0.9rem] font-semibold leading-snug text-cyan-200">n8builds.dev</span>
+              <span className="mt-0.5 block text-[0.9rem] font-semibold leading-snug text-cyan-200">{card.brand.siteLabel}</span>
               <span className="block whitespace-nowrap text-[0.8rem] leading-snug text-slate-300 max-[340px]:text-[0.72rem]">The apps and tools I&rsquo;ve built</span>
             </span>
             <span className={`${layout.arrow} flex size-8 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-slate-950`}>

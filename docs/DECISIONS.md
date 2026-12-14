@@ -690,6 +690,35 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The PDF can never be committed.**
   The script refuses an `--out` inside the repository or any git checkout, and `.gitignore` lists `n8-card.pdf` and `*.card.pdf` as a second guard.
 - The config's `phone` stays unset, so `/card`, `/card/show` and the `.vcf` are unchanged.
+  _Superseded the same day: see "The card behind a token" below._
+
+## The card behind a token (owner, 2026-12-13)
+
+- **The card carries his number, and he picks which one per person.**
+  His words: "if I have people save my contact, either with the contact QR code, or if they go to my card and download my contact, I want to have my number there, either my personal or my Telnyx number. And I want to be able to pick which one depending on who I talk to."
+- **Neither number is public, and /card opens only from his code or a share link.**
+  His words: "I don't want to expose the Telnyx number either, I don't want that to get scraped. We shouldn't be able to go to /card unless we have the token created by the QR code. It should have a limited life and get updated often automatically. I can select business or personal and I get a different QR code for either, and if you go to /card it just redirects you, because you can only access it from my QR code, or maybe if I give you a temporary share link."
+  `/card` and its contact file need `?k=<token>`: a signed token (HMAC with the `CARD_TOKEN_KEY` secret, `lib/card-token.ts`) that says its kind and expiry, good for 7 days (`CARD_TOKEN_TTL_SECONDS`).
+  No token, a bad one or an expired one goes to `/` with nothing said about the card.
+  A business token shows the n8builds number (`CARD_PHONE_BUSINESS`), a personal token his cell (`CARD_PHONE_PERSONAL`), each read per request and never in the build.
+  Rotating `CARD_TOKEN_KEY` voids every link at once.
+- **`/card/show` is his app, installable on Android and locked by a passkey.**
+  His words: "is there a way to set it up as an app that I can log in with a passkey on Android."
+  It has a web app manifest (standalone, the n8 icons) and a passkey lock (WebAuthn, `@simplewebauthn`); passkeys live in the waitlist database (`card_passkeys`).
+  A passkey can only be added with the one-time enrollment code (`CARD_ENROLL_CODE`), and the code alone adds only the first; once one exists, another needs the code and an unlocked session, and anything else gets the same refusal as a wrong code.
+  An unlock starts a 30-day session cookie (HttpOnly, Secure, SameSite=Strict, signed with `CARD_SESSION_KEY`).
+  Unlocked, it shows a Business | Personal switch and a QR code to a fresh link of that kind, made again when the app opens, every five minutes while it is on screen and when it comes back on screen, plus "Copy share link" for texting.
+  Links are made only on the server, for a valid session.
+- **The printed card keeps working, with no number.**
+  The printed QR encodes `/card?src=card` and the PDF's first page `/card?src=pdf`; those exact two open the card as the "printed" kind (email and links, no phone), so nothing needs reprinting.
+  A future reprint can use a printed-kind token instead (`pass-env run -- node scripts/card-link.mjs`, five years).
+  He confirmed it the same day: the printed kind shows the card with no phone number, email and links only.
+  His future printed cards will be Tech for Pros cards with the public Tech for Pros business number, so the n8builds printed card never needs a number.
+- **One config per brand, so a Tech for Pros version is a new config, not a fork.**
+  He wants a Tech for Pros-branded version of this same app later, once this one works.
+  So the brand (name, mark, colors, the app's manifest, the secret names of its numbers) lives in one object, `CARD.brand` in `lib/card.ts`, and the components take it from there.
+  The Tech for Pros version is not built yet.
+- The PDF keeps its contact codes with the numbers inside (they never touch the web); its first page is the printed kind.
 
 ## Contact mail goes to contact@n8builds.dev (owner, 2026-12-03)
 
@@ -1244,6 +1273,19 @@ Where these conflict with an older entry above, these win; the older entries are
   The lists come from `data/loadout.tsx` and `data/stack.tsx`, never typed by hand.
   The chips have the same hover effect, so they also work as a plain hover grid.
   The picker is still preview only (`/preview/sidebar`).
+
+## The games band: a tighter line, and the games' characters as a preview (owner, 2026-12-13)
+
+- **Owner, on the band's line:** "the description could be tighter, a better sell."
+  Live on `/`: "Party games on your friends' phones, nothing to install. Share a code, walk into the room and stand in a game's light to play it."
+- **Owner, on the characters:** "the n8games section, I'd like to see some of the little [character] icons that we can see when we're trying to play."
+  **Owner, on decoration:** "random little assets like the checkers or the robot, as decoration over this part of the section."
+  A preview only, on `/preview/sidebar` (`HomePage`'s `gamesDecor`): each game's chip carries the little character that perches on its card on the games site (the cork, the wind-up key, the potato, the card, the fox mask), and the robot and the checkered flag sit by the words.
+  They bob gently only while the band is on screen, never under reduced motion, and never cover words, links or the room's clip.
+  The cork and the potato are copies of `site/art/fl-cork.svg` and `site/art/fl-potato.svg` from n8watkins/n8-games (MIT, the owner's own art) in `public/games/n8games/props/`; the key, card, fox mask, robot and flag are the n8games page's own pictures in `media/games/n8games/page/`.
+- **Owner, on the games site:** the character "is disappearing when we hover over" a game under "Games to play solo", and "Same thing with Who Am I"; the party games "should also have their corresponding icons in the open source section on the bottom."
+  Both are on the games site (partygames.n8builds.dev), so they are fixed in n8watkins/n8-games, not here (n8watkins/n8-games#156).
+  The cause: a pointed-at card is lifted and tilted, and when the props were placed again meanwhile, its words were measured where they hovered, over the prop, so the prop was hidden until the next placing.
 
 ## A desktop app's demo is its real window, built for the browser (owner, 2026-12-12)
 
