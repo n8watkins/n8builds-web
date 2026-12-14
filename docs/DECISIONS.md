@@ -1244,3 +1244,16 @@ Where these conflict with an older entry above, these win; the older entries are
   The lists come from `data/loadout.tsx` and `data/stack.tsx`, never typed by hand.
   The chips have the same hover effect, so they also work as a plain hover grid.
   The picker is still preview only (`/preview/sidebar`).
+
+## The games band: a tighter line, and the games' characters as a preview (owner, 2026-12-13)
+
+- **Owner, on the band's line:** "the description could be tighter, a better sell."
+  Live on `/`: "Party games on your friends' phones, nothing to install. Share a code, walk into the room and stand in a game's light to play it."
+- **Owner, on the characters:** "the n8games section, I'd like to see some of the little [character] icons that we can see when we're trying to play."
+  **Owner, on decoration:** "random little assets like the checkers or the robot, as decoration over this part of the section."
+  A preview only, on `/preview/sidebar` (`HomePage`'s `gamesDecor`): each game's chip carries the little character that perches on its card on the games site (the cork, the wind-up key, the potato, the card, the fox mask), and the robot and the checkered flag sit by the words.
+  They bob gently only while the band is on screen, never under reduced motion, and never cover words, links or the room's clip.
+  The cork and the potato are copies of `site/art/fl-cork.svg` and `site/art/fl-potato.svg` from n8watkins/n8-games (MIT, the owner's own art) in `public/games/n8games/props/`; the key, card, fox mask, robot and flag are the n8games page's own pictures in `media/games/n8games/page/`.
+- **Owner, on the games site:** the character "is disappearing when we hover over" a game under "Games to play solo", and "Same thing with Who Am I"; the party games "should also have their corresponding icons in the open source section on the bottom."
+  Both are on the games site (partygames.n8builds.dev), so they are fixed in n8watkins/n8-games, not here (n8watkins/n8-games#156).
+  The cause: a pointed-at card is lifted and tilted, and when the props were placed again meanwhile, its words were measured where they hovered, over the prop, so the prop was hidden until the next placing.
