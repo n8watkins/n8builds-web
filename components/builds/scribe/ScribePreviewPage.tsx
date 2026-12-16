@@ -124,7 +124,8 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                 {/* The demo first in the markup and on a phone; beside the list, sticky, from 1024px. */}
                 <figure className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 [&_[data-build-demo]]:scroll-mt-36" data-build-picture="">
                   <AppDemoFrame id={demo.id} name={build.name} width={demo.width} height={demo.height} still={demo.still} watch={demo.watch} />
-                  <figcaption className="mt-3 text-sm text-slate-400">
+                  {/* Centered under the window, which keeps its real size and sits centered in a wide column. */}
+                  <figcaption className="mt-3 text-center text-sm text-slate-400">
                     Scribe&apos;s window, working on sample data. Nothing you do here is recorded.
                   </figcaption>
                 </figure>
@@ -142,13 +143,14 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                 Inside the app
               </h2>
               <LightboxGallery images={build.images} title={build.name}>
-                <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+                {/* A phone swipes through them in one row; from 640px they sit in a grid. */}
+                <ul className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4" data-screens>
                   {build.images.map((img, i) => (
-                    <li key={img.src}>
+                    <li key={img.src} className="w-[82%] shrink-0 snap-start sm:w-auto">
                       <figure>
                         <LightboxThumb index={i} label={img.alt} className="w-full rounded-2xl border border-white/8 bg-[#0a1428]">
-                          <span className="relative block aspect-[4/3]">
-                            <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-contain p-2" />
+                          <span className="relative block aspect-[8/5]">
+                            <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 82vw" className="object-contain" />
                           </span>
                         </LightboxThumb>
                         <figcaption className="mt-3 text-sm leading-snug text-pretty text-slate-300">{SCRIBE_CAPTIONS[img.src] ?? img.alt}</figcaption>

@@ -1309,3 +1309,10 @@ Where these conflict with an older entry above, these win; the older entries are
 - "The why and the build should be simpler and on brand": the why is two sentences in his words, the build one line and a few measured figures (the build's `pitch`).
 - "The build log is way too long; it should be way shorter, closer to the build.log on the n8builds.dev home page": the homepage's build log card for the one build, beside that month's days (what shipped, how many changes, any release), in a list that scrolls on its own and follows the day picked on the card.
 - This is a preview: `/builds/traybay` and `/builds/pulse` are unchanged until he approves it.
+
+## Scribe's page in Cantrip's spirit (owner, 2026-12-16; preview, pending his look)
+
+- **Owner, 2026-12-16:** "I just don't like our build page. I like the aesthetics and the delivery of Cantrip's information." Cantrip (cantrip.mistystep.io, a friend's MIT dictation app) is the reference for its calm look and the way it delivers information; nothing of its brand, words, art or assets is used.
+- `/preview/builds/scribe` replaces the desktop app layout above for Scribe only (`components/builds/scribe/`, words in `data/scribe-page.ts`): a promise under the name, Download beside Play sample, a "What you said / What Scribe pastes" block with a labelled synthetic sample voice, the live window beside what it does, captioned screens, Ships / Coming / Paused cards, one privacy sentence, a short build log and one closing call to action. Pulse and Traybay keep the layout above.
+- **Owner's feedback on it, 2026-12-16:** much wider on large screens (88rem from 1280px, 104rem from 1536px, prose held to a readable measure); the live demo side by side with "What Scribe does", sticky; the feature rows narrower and lighter with no "Show me" buttons: hovering a feature drives the demo ("just hover over it and you'll see what happens"), keyboard focus does the same, and a tap does it on touch, where the demo sits above the list.
+- No "Voice" tab in the sample block until voice paste ships. `/builds/scribe` is unchanged until he approves the preview.

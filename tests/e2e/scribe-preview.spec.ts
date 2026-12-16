@@ -62,11 +62,12 @@ test.describe('Scribe preview', () => {
 
     if (!isPhone(page)) {
       // Keyboard focus does the same.
-      const models = features.getByRole('button', { name: /^11 Whisper models/ })
+      const notes = features.getByRole('button', { name: /^Notes and export/ })
       await history.focus()
       await page.keyboard.press('Tab')
-      await expect(models).toBeFocused()
-      await expect(models).toHaveAttribute('aria-pressed', 'true')
+      await expect(notes).toBeFocused()
+      await expect(notes).toHaveAttribute('aria-pressed', 'true')
+      await expect(app.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true')
       // Beside each other from 1024px: the list on the left, the window on the right.
       const [list, demo] = [await features.boundingBox(), await page.locator('[data-build-picture]').boundingBox()]
       expect(list!.x + list!.width).toBeLessThanOrEqual(demo!.x)
@@ -95,7 +96,7 @@ test.describe('Scribe preview', () => {
   })
 
   test('keeps the build log short, with a link to the rest', async ({ page }) => {
-    const log = page.getByRole('region', { name: 'Build log' })
+    const log = page.getByRole('region', { name: 'Build log', exact: true })
     await log.scrollIntoViewIfNeeded()
     const rows = log.locator('li')
     expect(await rows.count()).toBeGreaterThan(0)
