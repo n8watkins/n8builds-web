@@ -1375,5 +1375,10 @@ Where these conflict with an older entry above, these win; the older entries are
   Each main section's heading (The Lab, N8's Notions, People I follow, My Loadout) gets the hero loop's wire under it, and the same light runs round the icon and along the wire once, when the heading is scrolled to.
   The footer ends in slow, dim currents of dots, drawn by Misty Step's Manaburn field (MIT, `lib/manaburn/`).
 - The sub headers had it too at first; the owner found the underline and shimmer overapplied there (2026-12-16), so they are as they were.
-- Under reduced motion the wires are still and no light runs.
-- This is a preview: `/` is unchanged until he approves it.
+- **Hover effects, picked by the owner over two rounds (2026-12-16):** links to a full list lift off a lit edge (`LitButton`); the Tech for Pros template tabs have a frame that springs to the picked one and icons that play (`PlayTabs`); a tool card's light goes round it once and sets off its icon (`ToolCardLights`; on a touch screen, once when it is scrolled to).
+  The footer's dots have something alive in them, and a small switch for who: the dino (first), the n8 logo or a loose light (`LiveDots`).
+  Dropped: the school of fish, the rocket, dots alone, and pictures that break into dots.
+- The moving dots are credited in view, beside the switch, to Manaburn and Misty Step with links to both (the owner asked for the credit).
+- **`/preview/components`** shows the site's own components as cards, each the real component running, with a link to its code.
+- Under reduced motion the wires, icons and dots are still and no light runs.
+- This is a preview, at unlisted addresses: `/` is unchanged until the owner approves it.

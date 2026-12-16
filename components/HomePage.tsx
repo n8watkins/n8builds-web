@@ -85,6 +85,7 @@ export default async function HomePage({
   notionsCta = false,
   ambient = false,
   appsEven = false,
+  lively = false,
 }: {
   /** The preview's ambient movement (owner, 2026-12-13): the page's glows drift slowly. */
   ambient?: boolean
@@ -101,6 +102,8 @@ export default async function HomePage({
   notionsCta?: boolean
   /** The preview's desktop apps as three equal cards, Scribe no bigger than Pulse and Traybay (owner, 2026-12-13). */
   appsEven?: boolean
+  /** The preview's hover effects (owner, 2026-12-16): the template picker's icons play, and the build log's and notes' buttons lift off a lit edge. */
+  lively?: boolean
 }) {
   return (
     <>
@@ -122,14 +125,14 @@ export default async function HomePage({
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
           <SectionErrorBoundary sectionName="Currently Building">
-            <NowBuilding />
+            <NowBuilding lively={lively} />
           </SectionErrorBoundary>
         </Band>
 
         {/* What shipped lately, right under what I'm working on (owner, 2026-11-08;
              the Lab's first part from 2026-11-02). Hidden if the log can't load. */}
         <SectionErrorBoundary sectionName="Build Log">
-          <BuildLogStrip />
+          <BuildLogStrip lively={lively} />
         </SectionErrorBoundary>
 
         {/* ===== THE LAB: one section in parts, each in its own colour wash
@@ -213,7 +216,7 @@ export default async function HomePage({
         {/* N8's Notions: latest blog posts */}
         <Band tone="raised">
           <SectionErrorBoundary sectionName="N8's Notions">
-            <NotionsStrip posts={posts} cta={notionsCta} />
+            <NotionsStrip posts={posts} cta={notionsCta} lively={lively} />
           </SectionErrorBoundary>
         </Band>
 

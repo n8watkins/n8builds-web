@@ -131,14 +131,15 @@ const partTile = 'rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2.5'
  * repo), what it does for you, the credit for a fork, and its buttons
  * pinned to the foot.
  */
-const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: 'h3' | 'h4' | 'h5' }) => (
+export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; heading: 'h3' | 'h4' | 'h5' }) => (
   <article
     id={tool.id}
     aria-labelledby={`${tool.id}-title`}
+    data-tool-card=""
     className={`${toolCard} flex-col`}
   >
     <div className="flex items-start gap-3.5">
-      <span aria-hidden="true" className={toolMark}>
+      <span aria-hidden="true" data-tool-mark="" className={toolMark}>
         {tool.icon}
       </span>
       <div className="min-w-0 flex-1">
