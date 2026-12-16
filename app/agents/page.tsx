@@ -66,9 +66,22 @@ export default function AgentsPage() {
                         {ownToolIcon(guide.slug)}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h2 id={`${guide.slug}-title`} className="font-mono text-lg font-bold text-slate-50">
-                          {guide.name}
-                        </h2>
+                        <div className="flex items-baseline justify-between gap-3">
+                          <h2 id={`${guide.slug}-title`} className="font-mono text-lg font-bold text-slate-50">
+                            {guide.name}
+                          </h2>
+                          {/* The repo sits by the name, so the actions below fit one row on a phone. */}
+                          <a
+                            href={guide.repo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&_svg]:h-3.5 [&_svg]:w-3.5"
+                          >
+                            GitHub
+                            <FiArrowUpRight aria-hidden="true" />
+                            <span className="sr-only"> repository of {guide.name} (opens in a new tab)</span>
+                          </a>
+                        </div>
                         <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5] sm:text-[0.95rem]">
                           {tool?.pitch ?? guide.summary}
                         </p>
@@ -109,11 +122,6 @@ export default function AgentsPage() {
                         <FiFileText aria-hidden="true" />
                         View the guide
                         <span className="sr-only"> for {guide.name} (opens in a new tab)</span>
-                      </a>
-                      <a href={guide.repo} target="_blank" rel="noopener noreferrer" className={textLink}>
-                        GitHub
-                        <FiArrowUpRight aria-hidden="true" />
-                        <span className="sr-only"> repository of {guide.name} (opens in a new tab)</span>
                       </a>
                     </div>
                   </section>
