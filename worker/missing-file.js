@@ -25,6 +25,7 @@ const DOTTED_ROUTES = new Set([
   '/games/og.png', // app/games/og.png/route.tsx
   '/card/nathan-watkins.vcf', // app/card/nathan-watkins.vcf/route.ts
   '/card/show/manifest.webmanifest', // app/card/show/manifest.webmanifest/route.ts (the card app)
+  '/llms.txt', // app/llms.txt/route.ts
 ])
 
 /**
@@ -36,6 +37,8 @@ const DOTTED_PATTERNS = [
   /^\/(?:blog|builds)\/[^/]+\/og\.png$/, // app/{blog,builds}/[slug]/og.png
   /^\/builds\/[^/]+\/[^/]+\/og\.png$/, // app/builds/[slug]/[game]/og.png
   /^\/notions-cover\/[^/]+\/[^/]+\/[^/]+\.svg$/, // app/notions-cover/[version]/[topic]/[file]
+  /^\/agents\/[a-z0-9-]+\.md$/, // app/agents/[file] (the setup guides for coding agents)
+  /^\/builds\/[a-z0-9-]+\.md$/, // app/builds/[slug]/markdown, rewritten from .md in next.config.mjs
 ]
 
 /**

@@ -1326,6 +1326,21 @@ Where these conflict with an older entry above, these win; the older entries are
   Colors mean something: cyan is a question and the reader's path, green an end that goes as planned, amber a fallback.
 - A second case study is a data file in `data/caseStudies/` and a line in its `index.ts`; no new code.
 
+## Pages for coding agents (2026-12-16; /agents unlisted, pending the owner's look)
+
+- **A page and plain-text files so people can point a coding agent at his open-source tools** (owner's brief, 2026-12-16, after Misty Step's llms.txt and "Build with an agent" card).
+- `/llms.txt` is a plain-text map of the site in the llms.txt form: the three dev tools with agent guides first (pass-env, devguard, release-kit), then every build, his other open-source tools, the notes and the contact.
+  It is generated from the same data as the pages (`lib/agents/llms.ts`), never kept by hand, and revalidates like /blog.
+- Each of the three tools has a Markdown setup guide for coding agents at `/agents/<tool>.md` (`lib/agents/guides.ts`): what it is for, when to use it and not, requirements, install, first use, how to check it worked, the rules an agent must follow, and links.
+  Every command in a guide comes from the tool's README or its `--help`, checked on 2026-12-16; a guide says the README wins when they disagree.
+  pass-env keeps its credit: his fork of a tool created by Phaedrus Raznikov at Misty Step.
+- Every build page has a Markdown copy at `/builds/<slug>.md`, from the same `data/builds.tsx` entry (`lib/agents/build-markdown.ts`), with the page as its canonical link.
+  `worker/missing-file.js` lets these dotted addresses through to Next.
+- `/agents` is for people: one prompt per tool with a Copy button, a link to the guide, and a small Copy menu (Copy link, Copy as Markdown, View as Markdown, Open in ChatGPT, Open in Claude).
+  "Open in" links pass only the guide's public address and a short prompt.
+  It is **not linked** from the navbar, the homepage or the footer, and is `noindex`, until he has seen it; the guides and llms.txt are public at once.
+- The Copy menu is ready for the build pages behind `BuildPageView`'s `copyMenu` prop, which stays off.
+
 ## The hero's light goes down the page, and dots stay in the footer (owner, 2026-12-16; preview, pending his look)
 
 - **Owner, 2026-12-16**, on a homepage redone in moving dots (pull request 359, held back): "you went too far", "I kinda like the hero section we had but we could move this idea to other parts", and "reverse engineer a style from what we already had on n8builds and maybe enhance some of what we have that is generic".

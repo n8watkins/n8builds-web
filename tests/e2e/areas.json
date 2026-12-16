@@ -334,6 +334,10 @@
       "specs": ["tests/e2e/api/card.spec.ts", "tests/e2e/card-phone.spec.ts"],
       "sources": ["app/card/**", "app/api/card/**", "components/card/**"]
     },
+    "agents": {
+      "specs": ["tests/e2e/agents.spec.ts"],
+      "sources": ["app/agents/**", "app/llms.txt/**", "app/builds/[slug]/markdown/**", "components/agents/**"]
+    },
     "seo": {
       "specs": ["tests/e2e/api/seo.spec.ts", "tests/e2e/api/image-optimizer.spec.ts"],
       "sources": [

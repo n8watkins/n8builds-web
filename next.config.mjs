@@ -37,6 +37,12 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['motion/react', 'react-icons'],
   },
+  async rewrites() {
+    // A build page's Markdown copy lives at /builds/<slug>.md, for coding agents
+    // (app/builds/[slug]/markdown/route.ts): a route segment cannot end in ".md"
+    // beside the page's own [slug]. worker/missing-file.js lets the address through.
+    return [{ source: '/builds/:slug([a-z0-9-]+).md', destination: '/builds/:slug/markdown' }]
+  },
   async redirects() {
     // /portfolio, /techforpros and /appturnity are counted short links: route handlers, not redirects here.
     return [
