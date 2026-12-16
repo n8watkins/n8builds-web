@@ -98,6 +98,15 @@ export async function desktopDownloads(slug: string): Promise<Record<DesktopOs, 
 /** The apps with a per-OS download block on their build page. */
 export const isDesktopApp = (slug: string | undefined): slug is string => !!slug && slug in DESKTOP
 
+/**
+ * Whether a build gets the desktop app layout on its preview page
+ * (/preview/builds/<slug>, owner 2026-12-16): a desktop app with a live demo
+ * (Scribe, Pulse, Traybay).
+ */
+export function hasDesktopLayout(build: { tryIt?: { download?: string }; demo?: unknown; previewDemo?: unknown }): boolean {
+  return isDesktopApp(build.tryIt?.download) && !!(build.demo ?? build.previewDemo)
+}
+
 /** Scribe's Windows download, with the newest release's version and size where GitHub can say. */
 export async function scribeDownload(): Promise<PlatformDownload> {
   return (await desktopDownloads('scribe')).windows!

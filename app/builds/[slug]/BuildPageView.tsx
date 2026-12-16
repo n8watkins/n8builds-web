@@ -9,7 +9,7 @@ import Reveal from '@/components/ui/Reveal'
 import BuildPageLog from '@/components/log/BuildPageLog'
 import RepoButtons from '@/components/ui/RepoButtons'
 import ActionLabel from '@/components/ui/ActionLabel'
-import { desktopDownloads, downloadCaption, isDesktopApp } from '@/lib/downloads'
+import { desktopDownloads, downloadCaption, hasDesktopLayout, isDesktopApp } from '@/lib/downloads'
 import PlatformDownload from '@/components/builds/PlatformDownload'
 import { getRecentActivity } from '@/lib/build-log'
 import N8buildsCaseStudy from '@/components/builds/n8builds/CaseStudy'
@@ -31,14 +31,29 @@ import FeatureScenes from '@/components/builds/FeatureScenes'
 import BuildSidebar, { BuildFactsPanel, type BuildFacts, type PagePart } from '@/components/builds/BuildSidebar'
 import { repoFacts, repoFromUrl } from '@/lib/github-stars'
 import { LOG_TIME_ZONE, type LogEntry } from '@/lib/build-log'
+import { buildDayLog } from '@/lib/build-day-log'
+import { AppIdentityPhone, AppIdentitySidebar } from '@/components/builds/desktop/AppIdentity'
+import StickyAppBar from '@/components/builds/desktop/StickyAppBar'
+import BuildPitch from '@/components/builds/desktop/BuildPitch'
+import BuildDayLog from '@/components/builds/desktop/BuildDayLog'
 
 /**
  * A build's page (app/builds/[slug]/page.tsx), and its preview
  * (app/preview/builds/[slug]/page.tsx), which passes `previewDemo` to show a
- * live demo that is not on the live page yet (the build's `previewDemo`).
+ * live demo that is not on the live page yet (the build's `previewDemo`), and
+ * `desktopLayout` for a desktop app's new layout (DesktopAppPage), pending the owner.
  */
-export default async function BuildPageView({ build: listed, previewDemo = false }: { build: Build; previewDemo?: boolean }) {
+export default async function BuildPageView({
+  build: listed,
+  previewDemo = false,
+  desktopLayout = false,
+}: {
+  build: Build
+  previewDemo?: boolean
+  desktopLayout?: boolean
+}) {
   const build = previewDemo && listed.previewDemo ? { ...listed, demo: listed.previewDemo } : listed
+  if (desktopLayout && hasDesktopLayout(build)) return <DesktopAppPage build={build} />
   const slug = build.slug
 
   // n8games has its own page in the games' own look, with a page per game
@@ -265,12 +280,21 @@ export default async function BuildPageView({ build: listed, previewDemo = false
  * invitation and credits, how it's built (a tab per layer) and the process
  * notes. Ids for the sidebar's links (pageParts).
  */
-function StoryParts({ build, layers }: { build: Build; layers: ('Frontend' | 'Backend' | 'Cloud')[] }) {
+function StoryParts({
+  build,
+  layers,
+  story = true,
+}: {
+  build: Build
+  layers: ('Frontend' | 'Backend' | 'Cloud')[]
+  /** Off where the page draws its own why and build (DesktopAppPage's BuildPitch). */
+  story?: boolean
+}) {
   return (
     <>
         {/* Why, and the build: a sentence each, in one card that reads in a
             few seconds (owner, 2026-12-10: "too wordy"). */}
-        {build.problem && (
+        {story && build.problem && (
           <Reveal>
             <section
               id="story"
@@ -428,6 +452,146 @@ function StoryParts({ build, layers }: { build: Build; layers: ('Frontend' | 'Ba
             </section>
           </Reveal>
         )}
+    </>
+  )
+}
+
+/**
+ * A desktop app's page in its new layout, on its preview page only
+ * (/preview/builds/<slug>; owner, 2026-12-16), pending his look: the live
+ * page is unchanged.
+ *
+ * - The app's identity (its icon, name, one line and a plain Download) and its
+ *   basics (stack, license, version, source) live in the sidebar from 1024px,
+ *   which stays in view as the page scrolls; the header no longer repeats
+ *   them ("the hero is cannibalizing what should be sidebar-only"). Below
+ *   1024px they head the page, and a slim bar with the icon, name and
+ *   Download takes over once they scroll away (StickyAppBar).
+ * - The live demo, its notices right under it, and the features that drive it.
+ * - A short why and build (BuildPitch), then how it's built and process notes.
+ * - A short build log: the homepage's build log card for this build, beside
+ *   the month's days (BuildDayLog).
+ */
+async function DesktopAppPage({ build }: { build: Build }) {
+  const slug = build.slug
+  const shelf = shelfMeta[getShelf(build)]
+  const activity = await getRecentActivity(slug, Infinity)
+  const layers = (['Frontend', 'Backend', 'Cloud'] as const).filter((layer) => build.stack.some((item) => item.layer === layer))
+  const facts = await buildFacts(build, activity)
+  const log = buildDayLog(activity)
+  const icon = BUILD_ICONS[slug]
+  const demo = build.demo!
+  const features = build.highlights ?? []
+  const wideDemo = demo.width > 700
+  const perOs = await desktopDownloads(build.tryIt!.download!)
+  const identity = {
+    name: build.name,
+    icon,
+    kind: build.status ? `${build.category} · ${build.status}` : build.category,
+    tagline: build.tagline,
+    download: { href: build.tryIt!.href, label: build.tryIt!.label, facts: perOs.windows?.facts },
+    windowsOnly: build.availableOn ? isWindowsOnly(build.availableOn) : false,
+  }
+  const parts: PagePart[] = [
+    features.length ? ({ id: 'features', label: 'What it does', icon: 'features' } as const) : null,
+    { id: 'story', label: 'Why I built it', icon: 'story' } as const,
+    layers.length ? ({ id: 'built', label: "How it's built", icon: 'built' } as const) : null,
+    build.process.length ? ({ id: 'process', label: 'Process notes', icon: 'process' } as const) : null,
+    log ? ({ id: 'log', label: 'Build log', icon: 'log' } as const) : null,
+    { id: 'more', label: 'More builds', icon: 'more' } as const,
+  ].filter((p) => p !== null)
+
+  return (
+    <>
+      <Navbar />
+      <StickyAppBar name={build.name} icon={icon} href={build.tryIt!.href} />
+      <main id="main-content" tabIndex={-1} className="relative min-h-screen bg-darkBlue text-slate-100 focus:outline-none" data-desktop-layout>
+        <div className="mx-auto max-w-6xl px-5 pt-24 pb-10 sm:px-8 md:pt-28 md:pb-14">
+          <Link
+            href={shelf.href}
+            className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300"
+          >
+            <FiArrowLeft className="h-4 w-4" />
+            Back to {shelf.label}
+          </Link>
+
+          <div className="mt-6 md:mt-8 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[15rem_minmax(0,1fr)] xl:gap-14">
+            <BuildSidebar facts={facts} parts={parts} top={<AppIdentitySidebar {...identity} />} />
+            <div className="min-w-0">
+              <FadeIn>
+                <AppIdentityPhone {...identity} facts={facts} />
+              </FadeIn>
+
+              {/* The demo and the features that drive it: side by side where both fit (768 to
+                  1023px, and from 1280px beside the sidebar), the demo first otherwise. */}
+              <DemoSceneProvider>
+                <div
+                  className={`mt-10 lg:mt-0 ${wideDemo ? '' : 'md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-8 lg:block xl:grid xl:gap-10'}`}
+                  data-build-hero="desktop"
+                >
+                  <FadeIn
+                    delay={0.12}
+                    // Below 1024px a "Show me" scrolls the demo clear of the site's bar and the app's (StickyAppBar).
+                    className={`[&_[data-build-demo]]:scroll-mt-36 lg:[&_[data-build-demo]]:scroll-mt-24 ${wideDemo ? '' : 'md:sticky md:top-36 md:col-start-2 md:row-start-1 lg:static xl:sticky xl:top-24'}`}
+                    data-build-picture=""
+                  >
+                    <AppDemoFrame id={demo.id} name={build.name} width={demo.width} height={demo.height} still={demo.still} watch={demo.watch} />
+                    {demo.notices && <DemoNotices />}
+                  </FadeIn>
+                  {features.length > 0 && (
+                    <FadeIn
+                      delay={0.2}
+                      className={`mt-10 ${wideDemo ? '' : 'md:col-start-1 md:row-start-1 md:mt-0 lg:mt-10 xl:mt-0'}`}
+                    >
+                      <FeatureScenes name={build.name} features={features} />
+                    </FadeIn>
+                  )}
+                </div>
+              </DemoSceneProvider>
+
+              <div className="mt-14">
+                <Reveal>
+                  <BuildPitch build={build} />
+                </Reveal>
+              </div>
+              <StoryParts build={build} layers={layers} story={false} />
+
+              {log ? (
+                <div id="log" className="mt-14 scroll-mt-24">
+                  <Reveal>
+                    <BuildDayLog name={build.name} slug={slug} log={log} />
+                  </Reveal>
+                </div>
+              ) : null}
+
+              {build.builtWith && <BuiltWith items={build.builtWith} />}
+              <div id="more" className="scroll-mt-24">
+                <MoreBuilds current={slug} className="mt-12" />
+              </div>
+            </div>
+          </div>
+
+          <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/8 pt-6">
+            <Link
+              href="/builds"
+              className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300"
+            >
+              <FiArrowLeft className="h-4 w-4" />
+              All builds
+            </Link>
+            <a
+              href="https://github.com/n8watkins"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300"
+            >
+              <FiGithub className="h-4 w-4" />
+              github.com/n8watkins
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </footer>
+        </div>
+      </main>
     </>
   )
 }
