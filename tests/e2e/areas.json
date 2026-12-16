@@ -168,6 +168,10 @@
       ],
       "sources": ["app/builds/[slug]/**", "app/preview/builds/**", "tests/fixtures/demo-pack/**", "app/download/**", "components/builds/**", "public/builds/**", "public/third-party/**", "public/work/**"]
     },
+    "case-study": {
+      "specs": ["tests/e2e/case-study.spec.ts"],
+      "sources": ["app/preview/case-study/**", "components/case-study/**", "data/caseStudies/**"]
+    },
     "n8games-pages": {
       "specs": ["tests/e2e/n8games-pages.spec.ts", "tests/e2e/api/media-cache.spec.ts"],
       "sources": ["app/builds/[slug]/[game]/**", "components/builds/n8games/**", "data/n8games/**", "public/games/n8games/**", "media/games/n8games/**"]
