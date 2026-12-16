@@ -98,6 +98,11 @@ export interface BuildDemo {
   height: number
   still: { src: string; alt: string }
   watch?: { label: string; scene: string }
+  /**
+   * A demo drawn with Slint (a real window built for the browser): show the Slint
+   * badge and the Inter font credit right under it (components/builds/DemoNotices.tsx).
+   */
+  notices?: boolean
 }
 
 export interface Build {
@@ -488,12 +493,12 @@ export const builds: Build[] = [
     tags: ['Slint', 'Rust', 'Open contract'],
     highlights: [
       // The scenes are the web demo's own ids (Traybay's native-web-demo/scenes.json); only the preview page plays them.
-      { icon: 'layers', title: 'One hub', detail: 'Your local apps together, each still running on its own', shot: '/builds/traybay/hub.webp', scene: 'hub' },
-      { icon: 'activity', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC', shot: '/builds/traybay/app-panel.webp', scene: 'panel' },
+      { icon: 'layers', title: 'One hub', detail: 'Your local apps together, each still running on its own', scene: 'hub' },
+      { icon: 'activity', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC', scene: 'panel' },
       { icon: 'file', title: 'Open contract', detail: 'A small manifest and a status report', scene: 'trouble' },
       { icon: 'shield', title: 'Supervised', detail: 'Windows Job Objects; installs nothing unasked', scene: 'warning' },
       { icon: 'eye', title: 'Accessible hub', detail: 'Keyboard, screen reader and High Contrast' },
-      { icon: 'refresh', title: 'Updates itself', detail: 'Nothing installs without a click', shot: '/builds/traybay/settings.webp', scene: 'update' },
+      { icon: 'refresh', title: 'Updates itself', detail: 'Nothing installs without a click', scene: 'update' },
     ],
     color: 'from-slate-500/20 to-cyan-600/20',
     problem:
@@ -523,16 +528,23 @@ export const builds: Build[] = [
       {
         name: 'Slint',
         href: 'https://slint.dev',
-        note: 'the native window is drawn with Slint, used under its royalty-free desktop license.',
+        note: 'the native window and the live demo are drawn with Slint, used under its royalty-free license.',
+      },
+      {
+        name: 'Inter',
+        href: '/third-party/Inter-OFL.txt',
+        note: "the demo window's typeface, under the SIL Open Font License 1.1.",
       },
     ],
     builtWith: ['slint'],
     // Traybay's real window, built for the browser at each release and loaded from demos.n8builds.dev
-    // (components/builds/demos/wasm/), on the preview page only until the Slint license question is settled.
-    previewDemo: {
+    // (components/builds/demos/wasm/). Live since the owner settled the Slint license question
+    // (2026-12-16, Royalty-free 2.0, badge beside the demo).
+    demo: {
       id: 'traybay',
       width: 380,
       height: 400,
+      notices: true,
       still: {
         // The release's own poster (0.10.0, dark), so nothing moves when the demo's poster replaces it.
         src: '/builds/traybay/demo-poster-dark.webp',

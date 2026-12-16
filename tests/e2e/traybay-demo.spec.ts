@@ -4,9 +4,9 @@ import { stubDemoPack } from './demo-pack'
 /**
  * Traybay's live demo (owner, 2026-12-12: a desktop app's demo is its real
  * window built for the browser at each release, components/builds/demos/wasm/).
- * It is on the preview page only (/preview/builds/traybay) until the Slint
- * license question is settled; the live page stays as it was. The pack is a
- * stand-in (tests/e2e/demo-pack.ts), so nothing here reaches demos.n8builds.dev.
+ * Live on /builds/traybay since the owner settled the Slint license question
+ * (2026-12-16), with Slint's badge and the Inter credit right under it. The pack
+ * is a stand-in (tests/e2e/demo-pack.ts), so nothing here reaches demos.n8builds.dev.
  */
 
 function trackErrors(page: Page): string[] {
@@ -32,20 +32,23 @@ async function startIfAsked(page: Page) {
 }
 
 test.describe("Traybay's live demo", () => {
-  test('the live page is unchanged: no demo, its features beside their screenshots', async ({ page }) => {
-    const { requests } = await stubDemoPack(page)
+  test("carries Slint's badge and the Inter credit right under the demo", async ({ page }) => {
+    await stubDemoPack(page)
     await page.goto('/builds/traybay')
     await expect(page.getByRole('heading', { level: 1, name: 'Traybay' })).toBeVisible()
-    await expect(page.locator('[data-build-demo]')).toHaveCount(0)
-    await expect(page.locator('[data-feature-scenes]')).toHaveCount(0)
-    await expect(page.locator('#features')).toBeAttached()
-    expect(requests).toEqual([])
+    const notices = page.locator('[data-build-picture] [data-demo-notices]')
+    await expect(notices.getByRole('img', { name: 'Made with Slint' })).toBeVisible()
+    await expect(notices.getByRole('link', { name: /Made with Slint/ })).toHaveAttribute('href', 'https://slint.dev')
+    await expect(notices.getByRole('link', { name: /Inter, SIL Open Font License/ })).toHaveAttribute('href', '/third-party/Inter-OFL.txt')
+    const res = await page.request.get('/third-party/Inter-OFL.txt')
+    expect(res.ok()).toBe(true)
+    expect(await res.text()).toContain('SIL Open Font License')
   })
 
   test('shows the poster first, then loads the window', async ({ page }) => {
     const errors = trackErrors(page)
     const pack = await stubDemoPack(page, 'traybay', { hold: true })
-    await page.goto('/preview/builds/traybay')
+    await page.goto('/builds/traybay')
     await demo(page).scrollIntoViewIfNeeded()
     // The release's own poster, from its versioned folder, before any of its code.
     const poster = demo(page).locator('[data-wasm-poster]')
@@ -71,7 +74,7 @@ test.describe("Traybay's live demo", () => {
   test("a feature plays its scene in the window, and Reset takes it back to the hub", async ({ page }) => {
     const errors = trackErrors(page)
     await stubDemoPack(page)
-    await page.goto('/preview/builds/traybay')
+    await page.goto('/builds/traybay')
     // Tapping a feature is asking for the demo: it starts it if it has not started.
     await page.locator('[data-feature-scenes] button[data-scene="update"]').click()
     await expect(canvas(page)).toHaveAttribute('data-ready', 'true')
@@ -90,7 +93,7 @@ test.describe("Traybay's live demo", () => {
   test('a window that cannot load leaves its poster, with a note', async ({ page }) => {
     trackErrors(page)
     await stubDemoPack(page, 'traybay', { entry: 'missing' })
-    await page.goto('/preview/builds/traybay')
+    await page.goto('/builds/traybay')
     await demo(page).scrollIntoViewIfNeeded()
     await startIfAsked(page)
     await expect(demo(page).locator('[data-wasm-demo]')).toHaveAttribute('data-state', 'failed')
@@ -102,7 +105,7 @@ test.describe("Traybay's live demo", () => {
   test('a window that fails as it starts leaves its poster too', async ({ page }) => {
     const errors = trackErrors(page)
     await stubDemoPack(page, 'traybay', { entry: 'fails' })
-    await page.goto('/preview/builds/traybay')
+    await page.goto('/builds/traybay')
     await demo(page).scrollIntoViewIfNeeded()
     await startIfAsked(page)
     await expect(demo(page).locator('[data-wasm-demo]')).toHaveAttribute('data-state', 'failed')

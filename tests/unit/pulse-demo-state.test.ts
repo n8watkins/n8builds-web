@@ -124,7 +124,7 @@ describe('the Pulse demo', () => {
 
   it('is named by its build, and every named demo has a loader and a still of its own size', () => {
     const withDemo = builds.filter((b) => b.demo)
-    expect(withDemo.map((b) => b.slug)).toEqual(['scribe', 'pulse'])
+    expect(withDemo.map((b) => b.slug)).toEqual(['scribe', 'pulse', 'traybay'])
     for (const b of withDemo) {
       expect(DEMOS[b.demo!.id], b.slug).toBeTypeOf('function')
       expect(existsSync(`public${b.demo!.still.src}`), b.slug).toBe(true)
