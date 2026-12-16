@@ -8,10 +8,10 @@ import { PeopleGrid, PrPostCard } from '@/components/sections/LoadoutDevTools'
  * pr-post prints from their public GitHub activity, right under them. The
  * tools on /loadout credit their makers with a link to these cards.
  */
-export default function HomePeople() {
+export default function HomePeople({ mark }: { mark?: React.ReactNode } = {}) {
   return (
     <section id="people" aria-labelledby="people-title" className="scroll-mt-20 py-16">
-      <SectionMark id="people-title" icon={<LuUsers aria-hidden="true" />} title="People I follow">
+      <SectionMark id="people-title" icon={mark ?? <LuUsers aria-hidden="true" />} title="People I follow">
         What each of them is working on in public.
       </SectionMark>
       <PeopleGrid />

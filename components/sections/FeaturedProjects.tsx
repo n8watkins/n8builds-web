@@ -365,13 +365,13 @@ const Rows = ({ group, bleed = true }: { group: FeaturedProject['group']; bleed?
 )
 
 /** The Lab's featured builds, the first part under its intro. */
-const FeaturedProjects = () => {
+const FeaturedProjects = ({ mark }: { mark?: React.ReactNode } = {}) => {
   return (
     <section id="featured" aria-label="Featured" className="lab-accent-featured py-10">
       <Reveal className={`${container} pb-4`}>
         {/* "Featured" (owner, 2026-11-09; "Featured builds" before), with no blurb: the
             open-source checks sit once under "The Lab" now (components/HomePage.tsx). */}
-        <LabSubheader title="Featured" icon={<StarIcon />} />
+        <LabSubheader title="Featured" icon={mark ?? <StarIcon />} />
       </Reveal>
       {/* Side by side from 1024px, OpenPing first (round 9 of 2026-11-09), stacked below that;
           their clips take turns. Two cards since 2026-11-11; an odd one out, should a

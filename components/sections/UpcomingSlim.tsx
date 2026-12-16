@@ -53,14 +53,14 @@ function Row({ project: p }: { project: UpcomingProject }) {
  * cards, beside the heading. Same id as the full part, so the sidebar's scroll
  * spy finds it.
  */
-export default function UpcomingSlim() {
+export default function UpcomingSlim({ mark }: { mark?: React.ReactNode } = {}) {
   const projects = UPCOMING_LISTED
   return (
     <section id="upcoming" aria-label="What's cookin': upcoming projects" className="lab-accent-upcoming lab-part-wash py-8" data-lab-slim>
       <div className="mx-auto max-w-site px-5 sm:px-8">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 [&>div:first-child]:mb-0">
           <LabSubheader
-            icon={<PotIcon />}
+            icon={mark ?? <PotIcon />}
             title={<>What&rsquo;s cookin&rsquo;</>}
             blurb={<span className="hidden sm:inline">Things I&rsquo;m building in public, each with a landing page and a waitlist.</span>}
           />

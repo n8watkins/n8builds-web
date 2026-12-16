@@ -1,0 +1,159 @@
+/* The build loop (components/dots/BuildLoop.tsx). It sizes itself to the space it is given. */
+
+@property --turn {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.frame {
+  width: 100%;
+  container-type: inline-size;
+}
+/* The loop: four stops on one wire, with the way back under them. */
+.loop {
+  --gap: clamp(0.5rem, 3.2cqw, 3.25rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  padding-bottom: 2rem;
+}
+.stop {
+  position: relative;
+}
+.chip {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: clamp(0.7rem, 2cqw, 1.3rem) 0.25rem clamp(0.6rem, 1.4cqw, 0.95rem);
+  border-radius: 10px;
+  background: #07101f;
+  box-shadow: inset 0 0 0 1.5px #16335a;
+  color: #4f7fb5;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: clamp(0.8rem, 2.2cqw, 1.05rem);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 300ms, background-color 300ms;
+}
+.chip span {
+  color: #a9bdd6;
+  transition: color 300ms;
+}
+.chipIcon {
+  width: clamp(44px, 12cqw, 84px);
+  height: auto;
+}
+.chip:hover {
+  color: #7cc4ea;
+}
+.chip[data-lit] {
+  color: #a5f3fc;
+  background: #0a1a33;
+}
+.chip[data-lit] span {
+  color: #fff;
+}
+.chip:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
+/* The light that runs round the stop it has reached. */
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  opacity: 0;
+  background: conic-gradient(from 270deg, #67e8f9 0 var(--turn), transparent calc(var(--turn) + 1deg));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.chip[data-lit]::before {
+  opacity: 1;
+  --turn: 360deg;
+  animation: run calc(var(--step) * 0.82) linear;
+}
+@keyframes run {
+  from {
+    --turn: 0deg;
+  }
+}
+
+/* Dots along the wire between two stops; they light in order as the light moves on. */
+.link,
+.back {
+  --dot: 5px;
+  position: absolute;
+  pointer-events: none;
+  background: radial-gradient(circle, #2a62a3 1.5px, transparent 1.9px) 0 50% / var(--dot) var(--dot) repeat-x;
+}
+.link {
+  top: 50%;
+  left: calc(100% + 1px);
+  width: calc(var(--gap) - 2px);
+  height: var(--dot);
+  translate: 0 -50%;
+}
+.link::after,
+.back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-image: radial-gradient(circle, #a5f3fc 1.7px, transparent 2.1px);
+  clip-path: inset(0 100% 0 0);
+}
+.link[data-on]::after {
+  animation: across calc(var(--step) * 0.2) linear calc(var(--step) * 0.8) both;
+}
+@keyframes across {
+  to {
+    clip-path: inset(0);
+  }
+}
+/* The way back: down from repeat, along, and up into prompt. */
+.back {
+  left: 12.5%;
+  right: 12.5%;
+  bottom: 0.1rem;
+  height: calc(1.8rem);
+  background:
+    radial-gradient(circle, #2a62a3 1.5px, transparent 1.9px) 0 100% / var(--dot) var(--dot) repeat-x,
+    radial-gradient(circle, #2a62a3 1.5px, transparent 1.9px) 0 0 / var(--dot) var(--dot) repeat-y,
+    radial-gradient(circle, #2a62a3 1.5px, transparent 1.9px) 100% 0 / var(--dot) var(--dot) repeat-y;
+}
+.back::after {
+  background:
+    radial-gradient(circle, #a5f3fc 1.7px, transparent 2.1px) 0 100% / var(--dot) var(--dot) repeat-x,
+    radial-gradient(circle, #a5f3fc 1.7px, transparent 2.1px) 0 0 / var(--dot) var(--dot) repeat-y,
+    radial-gradient(circle, #a5f3fc 1.7px, transparent 2.1px) 100% 0 / var(--dot) var(--dot) repeat-y;
+  clip-path: inset(0 0 0 100%);
+}
+.back[data-on]::after {
+  animation: across calc(var(--step) * 0.36) ease-in-out calc(var(--step) * 0.64) both;
+}
+.loop[data-still] :is(.chip::before, .link::after, .back::after) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chip span {
+    transition: none;
+  }
+  .chip::before,
+  .link::after,
+  .back::after {
+    animation: none !important;
+  }
+}

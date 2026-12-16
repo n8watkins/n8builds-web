@@ -216,7 +216,7 @@ const SlimRow = ({ ext }: { ext: Ext }) => {
  * `slimPhone` also puts every Star | GitHub on the right of its name's line, the
  * desktop tabs' and the detail panel's included (owner, 2026-12-13).
  */
-const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }) => (
+const ExtensionsShowcase = async ({ slimPhone = false, mark }: { slimPhone?: boolean; mark?: React.ReactNode }) => (
   // A full-bleed part of the Lab in its own indigo wash (`.lab-part-wash` in app/globals.css).
   <section
     id="extensions"
@@ -225,7 +225,7 @@ const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }
     className={`lab-accent-extensions lab-part-wash ${slimPhone ? 'py-10 md:py-12' : 'py-12'}`}
   >
     <div className="mx-auto max-w-site px-5 sm:px-8">
-    <LabSubheader title="Chrome Extensions" icon={<PuzzleIcon />} />
+    <LabSubheader title="Chrome Extensions" icon={mark ?? <PuzzleIcon />} />
 
     {/* ===== Desktop: 3 side-by-side + auto-cycle detail ===== */}
     <ExtensionsCarousel

@@ -24,6 +24,17 @@ import { GAMES } from '@/data/games'
 import Footer from '@/components/layout/Footer'
 import type { Post } from '@/lib/sanity'
 
+export interface HomeLook {
+  hero?: React.ReactNode
+  marks?: Partial<
+    Record<
+      'buildLog' | 'lab' | 'featured' | 'extensions' | 'upcoming' | 'notions' | 'people' | 'loadout' | 'aiKit' | 'stacks' | 'tools' | 'setup',
+      React.ReactNode
+    >
+  >
+  band?: React.ReactNode
+}
+
 /**
  * Under "The Lab": true of its featured builds, extensions and templates (each
  * repo is public and MIT-licensed; "Tested on every pull request" left on 2026-11-09, round 8); the
@@ -85,7 +96,13 @@ export default async function HomePage({
   notionsCta = false,
   ambient = false,
   appsEven = false,
+  look = {},
 }: {
+  /**
+   * The pieces another look swaps in (the dots look, /preview/dots): its hero, its drawings of the
+   * section icons, and a band of its own before the contact form. Passed in, so / never loads them.
+   */
+  look?: HomeLook
   /** The preview's ambient movement (owner, 2026-12-13): the page's glows drift slowly. */
   ambient?: boolean
   posts: Post[]
@@ -116,7 +133,7 @@ export default async function HomePage({
 
         <SectionErrorBoundary sectionName="Hero Section">
           {/* The redesigned hero, the home page's own since 2026-12-13. */}
-          <HeroV2 />
+          {look.hero ?? <HeroV2 />}
         </SectionErrorBoundary>
 
         {/* What I'm working on: flows straight out of the hero. */}
@@ -129,7 +146,7 @@ export default async function HomePage({
         {/* What shipped lately, right under what I'm working on (owner, 2026-11-08;
              the Lab's first part from 2026-11-02). Hidden if the log can't load. */}
         <SectionErrorBoundary sectionName="Build Log">
-          <BuildLogStrip />
+          <BuildLogStrip mark={look.marks?.buildLog} />
         </SectionErrorBoundary>
 
         {/* ===== THE LAB: one section in parts, each in its own colour wash
@@ -160,7 +177,7 @@ export default async function HomePage({
               {/* The Lab's mark (the owner's pick, 2026-10-26): a flask in a chip like the rows' app icons. */}
               <div className="flex items-center gap-4 sm:gap-5">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-400/10 text-cyan-300 ring-1 ring-cyan-300/30 sm:h-16 sm:w-16">
-                  <BubblingFlask className="h-7 w-7 sm:h-9 sm:w-9" />
+                  {look.marks?.lab ?? <BubblingFlask className="h-7 w-7 sm:h-9 sm:w-9" />}
                 </span>
                 <h2 className="text-5xl font-bold tracking-tight text-slate-50 sm:text-6xl lg:text-7xl">The Lab</h2>
               </div>
@@ -181,12 +198,12 @@ export default async function HomePage({
           </div>
 
           <SectionErrorBoundary sectionName="Featured Projects">
-            {labSlim ? <FeaturedSlim /> : <FeaturedProjects />}
+            {labSlim ? <FeaturedSlim mark={look.marks?.featured} /> : <FeaturedProjects mark={look.marks?.featured} />}
           </SectionErrorBoundary>
 
           <SectionErrorBoundary sectionName="Extensions">
             <Reveal>
-              <ExtensionsShowcase slimPhone={extensionsSlim} />
+              <ExtensionsShowcase slimPhone={extensionsSlim} mark={look.marks?.extensions} />
             </Reveal>
           </SectionErrorBoundary>
 
@@ -194,7 +211,7 @@ export default async function HomePage({
                waitlist (owner, 2026-11-01). The full detail lives on /upcoming. */}
           <SectionErrorBoundary sectionName="Upcoming">
             <Reveal>
-              {labSlim ? <UpcomingSlim /> : <UpcomingStrip />}
+              {labSlim ? <UpcomingSlim mark={look.marks?.upcoming} /> : <UpcomingStrip mark={look.marks?.upcoming} />}
             </Reveal>
           </SectionErrorBoundary>
         </div>
@@ -213,14 +230,14 @@ export default async function HomePage({
         {/* N8's Notions: latest blog posts */}
         <Band tone="raised">
           <SectionErrorBoundary sectionName="N8's Notions">
-            <NotionsStrip posts={posts} cta={notionsCta} />
+            <NotionsStrip posts={posts} cta={notionsCta} mark={look.marks?.notions} />
           </SectionErrorBoundary>
         </Band>
 
         {/* People I follow, and The Pull Request Post right under them (moved from /loadout, 2026-11-01) */}
         <Band>
           <SectionErrorBoundary sectionName="People I Follow">
-            <HomePeople />
+            <HomePeople mark={look.marks?.people} />
           </SectionErrorBoundary>
         </Band>
 
@@ -228,9 +245,11 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={setupPicker} appsEven={appsEven} />
+            <HomeStack setupPicker={setupPicker} appsEven={appsEven} marks={look.marks} />
           </SectionErrorBoundary>
         </Band>
+
+        {look.band && <Band>{look.band}</Band>}
 
         {/* The contact form animates its own fields in. */}
         <Band id="contact" as="section" reveal={false}>

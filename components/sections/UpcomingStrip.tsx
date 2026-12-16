@@ -85,7 +85,7 @@ function Row({ project: p }: { project: UpcomingProject }) {
  * as /upcoming in a modal (WaitlistDialog); since round 10 it sits top right,
  * beside "See all upcoming". The full cards and code links stay on /upcoming.
  */
-export default function UpcomingStrip() {
+export default function UpcomingStrip({ mark }: { mark?: React.ReactNode } = {}) {
   // Never an unlisted project (`unlisted` in data/upcoming.ts).
   const projects = UPCOMING_LISTED
   return (
@@ -96,7 +96,7 @@ export default function UpcomingStrip() {
           <LabSubheader
             eyebrow="Upcoming"
             eyebrowClass="text-orange-300"
-            icon={<PotIcon />}
+            icon={mark ?? <PotIcon />}
             title={<>What&rsquo;s cookin&rsquo;</>}
             blurb="Things I’m building in public, each with a landing page and a waitlist."
           />
