@@ -10,13 +10,23 @@ import type { Page, Route } from '@playwright/test'
  *
  * - `entry: 'missing'`: the module is not there (a failed download).
  * - `entry: 'fails'`: the module loads and reports its own failure.
+ * - `pulse: true`: shaped like Pulse 0.9.1's real manifest instead (its scenes, a
+ *   canvas with a width and no height, the first scene `panel`).
  * - `hold`: the module is answered only once the returned `release` is called,
  *   so a test can see the poster and the loading state first.
  */
-export async function stubDemoPack(page: Page, app = 'traybay', options: { entry?: 'ok' | 'missing' | 'fails'; hold?: boolean } = {}) {
+export async function stubDemoPack(page: Page, app = 'traybay', options: { entry?: 'ok' | 'missing' | 'fails'; hold?: boolean; pulse?: boolean } = {}) {
   const dir = path.join(process.cwd(), 'tests/fixtures/demo-pack')
-  const manifest = readFileSync(path.join(dir, 'latest.json'), 'utf8').replaceAll('traybay', app)
-  const script = readFileSync(path.join(dir, 'demo.js'), 'utf8').replaceAll('traybay', app)
+  let manifest = readFileSync(path.join(dir, 'latest.json'), 'utf8').replaceAll('traybay', app)
+  let script = readFileSync(path.join(dir, 'demo.js'), 'utf8').replaceAll('traybay', app)
+  if (options.pulse) {
+    const json = JSON.parse(manifest)
+    json.demo.canvas = { id: 'canvas', width: 380 }
+    json.demo.looks = ['system', 'light', 'dark']
+    json.demo.scenes = ['panel', 'history', 'wsl', 'alerts', 'pins', 'update', 'compact'].map((id) => ({ id, title: id }))
+    manifest = JSON.stringify(json)
+    script = script.replaceAll("'hub'", "'panel'")
+  }
   const poster = readFileSync(path.join(process.cwd(), 'public/builds/traybay/demo-poster-dark.webp'))
   const cors = { 'access-control-allow-origin': '*' }
   const requests: string[] = []

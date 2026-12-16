@@ -176,7 +176,7 @@ export default async function BuildPageView({
                   still={build.demo.still}
                   watch={build.demo.watch}
                 />
-                {build.demo.notices && <DemoNotices />}
+                {build.demo.notices && <DemoNotices fonts={build.demo.notices.fonts} />}
               </FadeIn>
             ) : build.clip ? (
               <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">
@@ -536,7 +536,7 @@ async function DesktopAppPage({ build }: { build: Build }) {
                     data-build-picture=""
                   >
                     <AppDemoFrame id={demo.id} name={build.name} width={demo.width} height={demo.height} still={demo.still} watch={demo.watch} />
-                    {demo.notices && <DemoNotices />}
+                    {demo.notices && <DemoNotices fonts={demo.notices.fonts} />}
                   </FadeIn>
                   {features.length > 0 && (
                     <FadeIn

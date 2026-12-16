@@ -61,12 +61,12 @@ const subscribe = (l: () => void) => {
 const START_TIMEOUT = 20_000
 const LOAD_TIMEOUT = 90_000
 
-function fetchPack(app: string): Promise<DemoPack | null> {
+function fetchPack(app: string, height?: number): Promise<DemoPack | null> {
   let pending = manifests.get(app)
   if (!pending) {
     pending = fetch(`${DEMOS_ORIGIN}/${app}/latest.json`, { mode: 'cors', credentials: 'omit' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((json) => readPack(app, json))
+      .then((json) => readPack(app, json, DEMOS_ORIGIN, height))
       .catch(() => null)
     manifests.set(app, pending)
     // A failed read may be tried again on the next visit to the page.
@@ -152,7 +152,7 @@ function useMedia(query: string): boolean | null {
 
 const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
 
-export default function WasmDemo({ app, name, active, onReady, scene }: DemoProps & { app: string; name: string }) {
+export default function WasmDemo({ app, name, height, active, onReady, scene }: DemoProps & { app: string; name: string; height?: number }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const [pack, setPack] = useState<DemoPack | null | undefined>(undefined)
   const [asked, setAsked] = useState(false)
@@ -187,11 +187,11 @@ export default function WasmDemo({ app, name, active, onReady, scene }: DemoProp
 
   useEffect(() => {
     let current = true
-    fetchPack(app).then((p) => current && setPack(p))
+    fetchPack(app, height).then((p) => current && setPack(p))
     return () => {
       current = false
     }
-  }, [app])
+  }, [app, height])
 
   // Wait for an idle moment on screen before loading by itself, so the page's own work comes first.
   useEffect(() => {

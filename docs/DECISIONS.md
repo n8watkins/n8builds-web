@@ -1303,6 +1303,10 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Traybay's real window is live on its build page** (owner, 2026-12-16, "go public now", relayed by the Traybay session): he relies on reading Slint's Royalty-free 2.0 as covering a Web Application, without asking Slint first.
   The demo moved from `previewDemo` to `demo`; Slint's badge (unmodified) and the Inter credit (SIL Open Font License 1.1, text in `public/third-party/Inter-OFL.txt`) sit right under the demo (`components/builds/DemoNotices.tsx`), and the "Built with" row stays at the bottom.
   Pulse's demo goes live the same way once its pack is published.
+- **Pulse's real window is live on its build page** (owner, 2026-12-16, relayed by the Pulse/Traybay session), the same way, from its 0.9.1 pack.
+  It replaces Pulse's React copy, whose code, state tests and picture script are gone; the build's features still play the pack's scenes.
+  Each app credits only the typefaces its own pack embeds, with that pack's own license texts: a build's `demo.notices.fonts` lists them, Traybay's Inter (`public/third-party/Inter-OFL.txt`) and Pulse's Inter and Space Grotesk (`public/third-party/pulse/`), and a unit test checks every linked file exists.
+  Pulse's manifest names the canvas width (380) and no height, so the loader takes the 620 px the page already reserves; the pack should add its height.
 
 ## A desktop app's page: identity in the sidebar, a short story and log (owner, 2026-12-16; preview, pending his look)
 

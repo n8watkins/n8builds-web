@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { stubDemoPack } from './demo-pack'
 import { asWindows } from './platform'
 
 /**
@@ -210,6 +211,7 @@ test('every build page ends with More builds: three others, the featured ones fi
 // Owner, 2026-12-10: "more icons and tighter descriptions", a short why, and process notes that fold.
 test("Pulse's page is tight: marked features that drive the live demo, a two-line why, and the later notes folded", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
+  await stubDemoPack(page, 'pulse', { pulse: true })
   await page.goto('/builds/pulse')
   const features = page.getByRole('region', { name: 'What Pulse does' })
   const items = features.getByRole('list').first().getByRole('listitem')
@@ -220,7 +222,7 @@ test("Pulse's page is tight: marked features that drive the live demo, a two-lin
   await expect(page.locator('[data-build-picture] [data-build-demo="pulse"]')).toBeVisible()
   await expect(features.locator('img')).toHaveCount(0)
   await features.getByRole('button', { name: /^WSL card/ }).hover()
-  await expect(page.getByRole('group', { name: 'WSL (Linux) details' })).toBeVisible()
+  await expect(page.locator('[data-build-demo="pulse"] canvas#canvas')).toHaveAttribute('data-scene', 'wsl')
   await expect(features.getByRole('button', { name: /^WSL card/ })).toHaveAttribute('aria-pressed', 'true')
   const why = page.getByRole('region', { name: 'Why I built it' })
   await expect(why.getByRole('heading', { level: 2 })).toHaveText(['Why', 'The build'])
