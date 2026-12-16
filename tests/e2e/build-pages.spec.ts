@@ -89,11 +89,12 @@ test.describe('a build page', () => {
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
     const panel = how.getByRole('tabpanel')
     await expect(panel).toHaveCount(1)
-    await expect(panel).toContainText('React · TypeScript · Vite')
+    // The native app's stack (owner, 2026-12-16), not the Tauri app's web dashboard.
+    await expect(panel).toContainText('Slint 1.19 · Rust')
     const height = (await how.boundingBox())!.height
     await tabs.nth(1).click()
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
-    for (const name of ['Tauri 2 · Rust', 'whisper.cpp', 'SQLite']) await expect(how.getByRole('tabpanel').getByText(name, { exact: true })).toBeVisible()
+    for (const name of ['scribe-core · Rust', 'whisper.cpp', 'NVIDIA Parakeet v3', 'SQLite (rusqlite)']) await expect(how.getByRole('tabpanel').getByText(name, { exact: true })).toBeVisible()
     // The arrow keys move between tabs, and the section keeps its height.
     await page.keyboard.press('ArrowRight')
     await expect(tabs.nth(2)).toBeFocused()

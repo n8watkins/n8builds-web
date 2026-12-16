@@ -13,6 +13,7 @@ import {
   SiLighthouse,
   SiNextdotjs,
   SiNodedotjs,
+  SiNvidia,
   SiPython,
   SiPuppeteer,
   SiPwa,
@@ -89,6 +90,8 @@ export const TECH = {
   sentry: { label: 'Sentry', Icon: SiSentry, color: '#A78BFA' },
   upstash: { label: 'Upstash', Icon: SiUpstash, color: '#00E9A3' },
   lighthouse: { label: 'Lighthouse', Icon: SiLighthouse, color: '#F44B21' },
+  // Scribe's second speech engine, NVIDIA's Parakeet v3.
+  nvidia: { label: 'NVIDIA Parakeet', Icon: SiNvidia, color: '#76B900' },
 } satisfies Record<string, TechMark>
 
 export type TechKey = keyof typeof TECH
