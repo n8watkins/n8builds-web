@@ -708,6 +708,8 @@ Where these conflict with an older entry above, these win; the older entries are
   It has a web app manifest (standalone, the n8 icons) and a passkey lock (WebAuthn, `@simplewebauthn`); passkeys live in the waitlist database (`card_passkeys`).
   A passkey can only be added with the one-time enrollment code (`CARD_ENROLL_CODE`), and the code alone adds only the first; once one exists, another needs the code and an unlocked session, and anything else gets the same refusal as a wrong code.
   An unlock starts a 30-day session cookie (HttpOnly, Secure, SameSite=Strict, signed with `CARD_SESSION_KEY`).
+  The Worker setting `CARD_SESSION_TTL_SECONDS` (60 up to 30 days) shortens it without a deploy, and also ends longer sessions already given out; the owner set 120 seconds to test the lock (2026-12-16), and it goes back to 30 days when he says.
+  The lock screen says it works on a computer too, with the phone's passkey (owner asked, 2026-12-16).
   Unlocked, it shows a Business | Personal switch and a QR code to a fresh link of that kind, made again when the app opens, every five minutes while it is on screen and when it comes back on screen, plus "Copy share link" for texting.
   Links are made only on the server, for a valid session.
 - **The printed card keeps working, with no number.**

@@ -76,6 +76,7 @@ export default function CardUnlock({ brand }: { brand: AppBrand }) {
           <FiLock className="size-5" aria-hidden="true" />
           Unlock with passkey
         </button>
+        <p className="mt-2 text-xs text-slate-400">On a computer too: use the passkey from your phone.</p>
 
         {enrolling ? (
           <form onSubmit={enroll} className="mt-5 text-left">

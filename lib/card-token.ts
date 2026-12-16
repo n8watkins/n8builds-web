@@ -28,8 +28,18 @@ export const CARD_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60
 /** How long a printed-kind token stays good: a printed code cannot be updated, so years. */
 export const PRINTED_TOKEN_TTL_SECONDS = 5 * 365 * 24 * 60 * 60
 
-/** How long one passkey unlock keeps the card app open. */
+/** How long one passkey unlock keeps the card app open, unless CARD_SESSION_TTL_SECONDS says otherwise. */
 export const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60
+
+/**
+ * The session length in force: CARD_SESSION_TTL_SECONDS when it holds a whole
+ * number from 60 up to SESSION_TTL_SECONDS (a Worker setting, so a short test
+ * length needs no deploy), else SESSION_TTL_SECONDS.
+ */
+export function sessionTtlSeconds(env: Env = process.env): number {
+  const set = Number(env.CARD_SESSION_TTL_SECONDS?.trim())
+  return Number.isInteger(set) && set >= 60 && set <= SESSION_TTL_SECONDS ? set : SESSION_TTL_SECONDS
+}
 
 export const SESSION_COOKIE = 'n8_card_session'
 
@@ -172,23 +182,29 @@ export async function cardAccess(query: Query, options: { env?: Env; now?: numbe
   return null
 }
 
-/** A session for the card app, good for SESSION_TTL_SECONDS; null while CARD_SESSION_KEY is unset. */
+/** A session for the card app, good for sessionTtlSeconds(); null while CARD_SESSION_KEY is unset. */
 export async function mintSession({ env = process.env, now = Date.now() }: { env?: Env; now?: number } = {}): Promise<{ value: string; maxAge: number } | null> {
   const key = secret(env.CARD_SESSION_KEY)
   if (!key) return null
+  const ttl = sessionTtlSeconds(env)
   const payload = new Uint8Array(5)
   payload[0] = VERSION
-  writeUint32(new DataView(payload.buffer), 1, nowSeconds(now) + SESSION_TTL_SECONDS)
-  return { value: await seal(key, 'card-session', payload), maxAge: SESSION_TTL_SECONDS }
+  writeUint32(new DataView(payload.buffer), 1, nowSeconds(now) + ttl)
+  return { value: await seal(key, 'card-session', payload), maxAge: ttl }
 }
 
-/** Whether a session cookie's value is genuine and unexpired. */
+/**
+ * Whether a session cookie's value is genuine and unexpired. A session with
+ * more time left than the length in force is refused too, so shortening it
+ * (CARD_SESSION_TTL_SECONDS) also ends the longer sessions already given out.
+ */
 export async function validSession(value: string | null | undefined, { env = process.env, now = Date.now() }: { env?: Env; now?: number } = {}): Promise<boolean> {
   const key = secret(env.CARD_SESSION_KEY)
   if (!key) return false
   const payload = await open(key, 'card-session', value)
   if (!payload || payload.length !== 5 || payload[0] !== VERSION) return false
-  return new DataView(payload.buffer).getUint32(1) > nowSeconds(now)
+  const left = new DataView(payload.buffer).getUint32(1) - nowSeconds(now)
+  return left > 0 && left <= sessionTtlSeconds(env)
 }
 
 /** A short-lived signed value (the passkey ceremony's challenge), so the server keeps no state between its two steps. */
