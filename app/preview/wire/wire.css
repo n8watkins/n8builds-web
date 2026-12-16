@@ -1,0 +1,161 @@
+/* The hero's wire, carried to the section headings (a preview at /preview/wire).
+   Everything is scoped to [data-wires], so no other page changes. The wire and
+   its light copy the hero loop's (`.n8-loop` in app/globals.css): a dim line
+   hooked under the title, and one light that runs along it, here only once. */
+
+[data-wires] main {
+  --wire: 34 211 238;
+}
+[data-wires] main [class*='lab-accent-'] {
+  --wire: var(--lab-from);
+}
+
+/* The row: icon, then title. Hugging the title, so the wire ends where it does. */
+[data-wires] main :is([data-part-icon], span:has(> svg):has(+ h2)) {
+  position: relative;
+}
+[data-wires] main :is(:has(> [data-part-icon]), :has(> span > svg):has(> h2)) {
+  --chip: 2.25rem;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 1rem;
+}
+[data-wires] main :has(> span > svg):has(> h2) {
+  --chip: 2.75rem;
+}
+
+/* The dim wire: down from the icon, round the corner, along under the title. */
+[data-wires] main :is(:has(> [data-part-icon]), :has(> span > svg):has(> h2))::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(var(--chip) / 2);
+  right: 0;
+  height: 9px;
+  border: solid rgb(var(--wire) / 0.28);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 7px;
+  -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent);
+  mask-image: linear-gradient(90deg, #000 60%, transparent);
+  pointer-events: none;
+}
+
+/* The light on the wire: a bright line in a soft glow, seen through a window that slides along. */
+[data-wires] main [data-wire]::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 1px);
+  left: calc(var(--chip) / 2 - 1px);
+  right: 0;
+  height: 15px;
+  background:
+    linear-gradient(rgb(var(--wire)), rgb(var(--wire))) 0 7px / 100% 1.5px no-repeat,
+    linear-gradient(transparent, rgb(var(--wire) / 0.4), transparent) 0 0 / 100% 15px no-repeat;
+  /* The window, and the same fade at the wire's end as the wire itself. */
+  -webkit-mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 55%, #000 92%, transparent) -130px 0 / 120px 100% no-repeat, linear-gradient(90deg, #000 60%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 55%, #000 92%, transparent) -130px 0 / 120px 100% no-repeat, linear-gradient(90deg, #000 60%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* The light round the icon: two halves from the top, meeting at the foot, where the wire begins. */
+[data-wires] main [data-wire] > span:first-child::before,
+[data-wires] main [data-wire] > span:first-child::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  opacity: 0;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 5px rgb(var(--wire) / 0.7));
+  pointer-events: none;
+}
+[data-wires] main [data-wire] > span:first-child::before {
+  background: conic-gradient(from var(--n8ang), rgb(var(--wire)) 0deg, transparent 2deg, transparent 290deg, rgb(var(--wire) / 0.4) 330deg, rgb(var(--wire)) 360deg);
+}
+[data-wires] main [data-wire] > span:first-child::after {
+  background: conic-gradient(from calc(0deg - var(--n8ang)), rgb(var(--wire)) 0deg, rgb(var(--wire) / 0.4) 30deg, transparent 70deg, transparent 358deg, rgb(var(--wire)) 360deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* After the heading's own fade-up has mostly landed. */
+  [data-wires] main [data-wire] > span:first-child::before,
+  [data-wires] main [data-wire] > span:first-child::after {
+    animation: wire-ring 800ms 450ms linear both;
+  }
+  [data-wires] main [data-wire]::after {
+    animation: wire-run 1300ms 1150ms cubic-bezier(0.35, 0, 0.5, 1) both;
+  }
+}
+@keyframes wire-ring {
+  0% {
+    --n8ang: 0deg;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    --n8ang: 180deg;
+    opacity: 1;
+  }
+  100% {
+    --n8ang: 180deg;
+    opacity: 0;
+  }
+}
+@keyframes wire-run {
+  from {
+    -webkit-mask-position: -125px 0, 0 0;
+    mask-position: -125px 0, 0 0;
+  }
+  to {
+    -webkit-mask-position: calc(100% + 130px) 0, 0 0;
+    mask-position: calc(100% + 130px) 0, 0 0;
+  }
+}
+
+@media (min-width: 640px) {
+  [data-wires] main :has(> [data-part-icon]) {
+    --chip: 2.5rem;
+  }
+  [data-wires] main :has(> span > svg):has(> h2) {
+    --chip: 3.25rem;
+  }
+  [data-wires] main #lab :has(> span > svg):has(> h2) {
+    --chip: 4rem;
+  }
+}
+
+/* The footer's currents: low, dim, fading up into the footer. */
+.footer-currents {
+  position: relative;
+  height: clamp(7rem, 13vw, 10rem);
+  overflow: hidden;
+  contain: content;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%);
+  mask-image: linear-gradient(transparent, #000 70%);
+}
+.footer-currents > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms;
+  image-rendering: pixelated;
+}
+.footer-currents > canvas.mb-downsample {
+  image-rendering: auto;
+}
+.footer-currents > canvas.ready {
+  opacity: 1;
+}
