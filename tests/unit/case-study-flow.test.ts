@@ -101,10 +101,10 @@ describe('layoutFlow', () => {
 
   it('runs a decision’s outline line down past its yes branch to its no branch', () => {
     // q1 (depth 0): its line passes "ok" (its yes branch) to reach q2.
-    expect(at('ok').rails).toEqual([0])
+    expect(at('ok').rails).toEqual([{ level: 0, decision: 'q1' }])
     expect(at('q2').rails).toEqual([])
     // q2 (depth 1): its line passes "fb" (yes) to reach "wait" (no).
-    expect(at('fb').rails).toEqual([1])
+    expect(at('fb').rails).toEqual([{ level: 1, decision: 'q2' }])
     expect(at('wait').rails).toEqual([])
   })
 

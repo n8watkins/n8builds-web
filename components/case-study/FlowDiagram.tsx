@@ -84,8 +84,15 @@ export default function FlowDiagram({ flow }: { flow: Flow }) {
                 data-state={state}
                 data-first={placed.parent ? undefined : ''}
               >
-                {placed.rails.map((level) => (
-                  <span key={level} aria-hidden className={styles.rail} style={{ '--level': level } as CSSProperties} />
+                {placed.rails.map((rail) => (
+                  <span
+                    key={rail.level}
+                    aria-hidden
+                    className={styles.rail}
+                    // Lit when the reader's path takes this decision's no branch, which the line leads to.
+                    data-state={path.lit.has(rail.decision) && choices[rail.decision] === 'no' ? 'lit' : undefined}
+                    style={{ '--level': rail.level } as CSSProperties}
+                  />
                 ))}
                 {placed.parent && (
                   <span className={styles.lead} data-branch={placed.answer} aria-hidden>

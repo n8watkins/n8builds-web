@@ -180,6 +180,10 @@
     0 0 1.25rem rgb(34 211 238 / 0.3);
 }
 
+.rail[data-state='lit'] {
+  background: var(--flow-lit);
+}
+
 .item[data-state='lit'] .elbow {
   border-color: var(--flow-lit);
 }
