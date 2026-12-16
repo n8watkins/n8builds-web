@@ -16,6 +16,7 @@ import N8buildsCaseStudy from '@/components/builds/n8builds/CaseStudy'
 import { LightboxGallery, LightboxThumb } from '@/components/builds/Lightbox'
 import MoreBuilds from '@/components/builds/MoreBuilds'
 import BuiltWith from '@/components/builds/BuiltWith'
+import DemoNotices from '@/components/builds/DemoNotices'
 import N8gamesPage from '@/components/builds/n8games/N8gamesPage'
 import FadeIn from '@/components/ui/FadeIn'
 import FeatureShots, { type Feature } from '@/components/builds/FeatureShots'
@@ -160,6 +161,7 @@ export default async function BuildPageView({ build: listed, previewDemo = false
                   still={build.demo.still}
                   watch={build.demo.watch}
                 />
+                {build.demo.notices && <DemoNotices />}
               </FadeIn>
             ) : build.clip ? (
               <FadeIn delay={0.12} className="mt-8 md:mt-10 lg:mt-0" data-build-picture="">

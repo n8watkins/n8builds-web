@@ -160,7 +160,9 @@ test("Traybay's page shows its native stack and its CI's pictures, with no Tauri
     await expect(how.getByRole('tabpanel')).not.toContainText('Tauri')
   }
   await expect(page.getByRole('region', { name: 'Why I built it' })).not.toContainText('Tauri')
-  await expect(page.locator('[data-build-picture] img')).toHaveAttribute('alt', /^Traybay's hub/)
+  // The live demo's still (its window, before it loads), with Slint's badge right under it.
+  await expect(page.locator('[data-build-picture] [data-build-demo] img').first()).toHaveAttribute('alt', /^Traybay's hub/)
+  await expect(page.locator('[data-build-picture] [data-demo-notices] img')).toHaveAttribute('alt', 'Made with Slint')
   await expect(page.locator('[data-built-with] a[href="https://slint.dev"]')).toBeVisible()
 })
 

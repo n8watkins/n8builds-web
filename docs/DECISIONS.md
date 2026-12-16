@@ -1297,3 +1297,6 @@ Where these conflict with an older entry above, these win; the older entries are
   If it fails, the poster stays with a note.
 - Traybay is first, on `/preview/builds/traybay` only (the build's `previewDemo`), until the Slint license question is settled; the live Traybay page is unchanged.
   The Pulse and Scribe React demos stay until their packs exist.
+- **Traybay's real window is live on its build page** (owner, 2026-12-16, "go public now", relayed by the Traybay session): he relies on reading Slint's Royalty-free 2.0 as covering a Web Application, without asking Slint first.
+  The demo moved from `previewDemo` to `demo`; Slint's badge (unmodified) and the Inter credit (SIL Open Font License 1.1, text in `public/third-party/Inter-OFL.txt`) sit right under the demo (`components/builds/DemoNotices.tsx`), and the "Built with" row stays at the bottom.
+  Pulse's demo goes live the same way once its pack is published.

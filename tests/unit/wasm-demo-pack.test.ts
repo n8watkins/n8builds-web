@@ -71,12 +71,12 @@ describe('the helpers', () => {
   })
 })
 
-describe("Traybay's preview demo", () => {
+describe("Traybay's live demo", () => {
   const traybay = builds.find((b) => b.slug === 'traybay')!
 
-  it('is on the preview page only, not the live one', () => {
-    expect(traybay.demo).toBeUndefined()
-    expect(traybay.previewDemo).toMatchObject({ id: 'traybay', width: 380, height: 400 })
+  it('is on the live page, with its Slint and Inter notices', () => {
+    expect(traybay.previewDemo).toBeUndefined()
+    expect(traybay.demo).toMatchObject({ id: 'traybay', width: 380, height: 400, notices: true })
   })
 
   it("plays only scenes the pack knows", () => {
