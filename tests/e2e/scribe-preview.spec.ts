@@ -74,9 +74,12 @@ test.describe('Scribe preview', () => {
       const [list, demo] = [await features.boundingBox(), await page.locator('[data-build-picture]').boundingBox()]
       expect(list!.x + list!.width).toBeLessThanOrEqual(demo!.x)
     } else {
-      // Stacked on a phone: the window above the list.
-      const [list, demo] = [await features.boundingBox(), await page.locator('[data-build-picture]').boundingBox()]
-      expect(demo!.y + demo!.height).toBeLessThanOrEqual(list!.y)
+      // Stacked on a phone: the window above the list. Both measured at once, since the tap scrolls the page.
+      const [demoBottom, listTop] = await page.evaluate(() => [
+        document.querySelector('[data-build-picture]')!.getBoundingClientRect().bottom,
+        document.getElementById('features')!.getBoundingClientRect().top,
+      ])
+      expect(demoBottom).toBeLessThanOrEqual(listTop)
     }
   })
 
