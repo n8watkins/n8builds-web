@@ -100,9 +100,11 @@ export interface BuildDemo {
   watch?: { label: string; scene: string }
   /**
    * A demo drawn with Slint (a real window built for the browser): show the Slint
-   * badge and the Inter font credit right under it (components/builds/DemoNotices.tsx).
+   * badge and a credit for each typeface the app embeds right under it
+   * (components/builds/DemoNotices.tsx). Each font links to the license text that
+   * app's own pack ships, kept under public/third-party/ (checked by a unit test).
    */
-  notices?: boolean
+  notices?: { fonts: { name: string; href: string }[] }
 }
 
 export interface Build {
@@ -502,15 +504,33 @@ export const builds: Build[] = [
       {
         name: 'Slint',
         href: 'https://slint.dev',
-        note: "the native panel is drawn with Slint, used under its royalty-free desktop license.",
+        note: "the native panel and the live demo are drawn with Slint, used under its royalty-free license.",
+      },
+      {
+        name: 'Inter',
+        href: '/third-party/pulse/OFL-Inter.txt',
+        note: "one of the demo window's typefaces, under the SIL Open Font License 1.1.",
+      },
+      {
+        name: 'Space Grotesk',
+        href: '/third-party/pulse/OFL-SpaceGrotesk.txt',
+        note: "the other typeface in the demo window, under the SIL Open Font License 1.1.",
       },
     ],
     builtWith: ['slint'],
-    // The panel itself, clickable on sample data, beside the header (owner, 2026-12-10).
+    // Pulse's real panel, built for the browser at each release and loaded from demos.n8builds.dev
+    // (components/builds/demos/wasm/), on sample data, beside the header. Live since the owner
+    // settled the Slint license question (2026-12-16, Royalty-free 2.0, badge beside the demo).
     demo: {
       id: 'pulse',
       width: 380,
       height: 620,
+      notices: {
+        fonts: [
+          { name: 'Inter', href: '/third-party/pulse/OFL-Inter.txt' },
+          { name: 'Space Grotesk', href: '/third-party/pulse/OFL-SpaceGrotesk.txt' },
+        ],
+      },
       still: {
         src: '/builds/pulse/panel-expanded-light.webp',
         alt: "Pulse's expanded panel, light: processor and memory tiles with sparklines, the top apps with their icons, and graphics, drive and network tiles (sample data)",
@@ -600,7 +620,7 @@ export const builds: Build[] = [
       id: 'traybay',
       width: 380,
       height: 400,
-      notices: true,
+      notices: { fonts: [{ name: 'Inter', href: '/third-party/Inter-OFL.txt' }] },
       still: {
         // The release's own poster (0.10.0, dark), so nothing moves when the demo's poster replaces it.
         src: '/builds/traybay/demo-poster-dark.webp',

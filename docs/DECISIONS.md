@@ -708,6 +708,8 @@ Where these conflict with an older entry above, these win; the older entries are
   It has a web app manifest (standalone, the n8 icons) and a passkey lock (WebAuthn, `@simplewebauthn`); passkeys live in the waitlist database (`card_passkeys`).
   A passkey can only be added with the one-time enrollment code (`CARD_ENROLL_CODE`), and the code alone adds only the first; once one exists, another needs the code and an unlocked session, and anything else gets the same refusal as a wrong code.
   An unlock starts a 30-day session cookie (HttpOnly, Secure, SameSite=Strict, signed with `CARD_SESSION_KEY`).
+  The Worker setting `CARD_SESSION_TTL_SECONDS` (60 up to 30 days) shortens it without a deploy, and also ends longer sessions already given out; the owner set 120 seconds to test the lock (2026-12-16), and it goes back to 30 days when he says.
+  The lock screen says it works on a computer too, with the phone's passkey (owner asked, 2026-12-16).
   Unlocked, it shows a Business | Personal switch and a QR code to a fresh link of that kind, made again when the app opens, every five minutes while it is on screen and when it comes back on screen, plus "Copy share link" for texting.
   Links are made only on the server, for a valid session.
 - **The printed card keeps working, with no number.**
@@ -1301,6 +1303,10 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Traybay's real window is live on its build page** (owner, 2026-12-16, "go public now", relayed by the Traybay session): he relies on reading Slint's Royalty-free 2.0 as covering a Web Application, without asking Slint first.
   The demo moved from `previewDemo` to `demo`; Slint's badge (unmodified) and the Inter credit (SIL Open Font License 1.1, text in `public/third-party/Inter-OFL.txt`) sit right under the demo (`components/builds/DemoNotices.tsx`), and the "Built with" row stays at the bottom.
   Pulse's demo goes live the same way once its pack is published.
+- **Pulse's real window is live on its build page** (owner, 2026-12-16, relayed by the Pulse/Traybay session), the same way, from its 0.9.1 pack.
+  It replaces Pulse's React copy, whose code, state tests and picture script are gone; the build's features still play the pack's scenes.
+  Each app credits only the typefaces its own pack embeds, with that pack's own license texts: a build's `demo.notices.fonts` lists them, Traybay's Inter (`public/third-party/Inter-OFL.txt`) and Pulse's Inter and Space Grotesk (`public/third-party/pulse/`), and a unit test checks every linked file exists.
+  Pulse's manifest names the canvas width (380) and no height, so the loader takes the 620 px the page already reserves; the pack should add its height.
 
 ## A desktop app's page: identity in the sidebar, a short story and log (owner, 2026-12-16; preview, pending his look)
 

@@ -47,9 +47,10 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /**
  * Checks a parsed latest.json for `app` and returns what the page needs, or
  * null when anything it relies on is missing or points outside the app's own
- * folder on the demos origin.
+ * folder on the demos origin. A pack that names a width but no height (Pulse's
+ * 0.9.1) takes `fallbackHeight`, the height the build's page already reserves.
  */
-export function readPack(app: string, json: unknown, origin = DEMOS_ORIGIN): DemoPack | null {
+export function readPack(app: string, json: unknown, origin = DEMOS_ORIGIN, fallbackHeight?: number): DemoPack | null {
   if (!SEGMENT.test(app) || !isRecord(json) || !isRecord(json.demo)) return null
   const { path } = json
   const demo = json.demo
@@ -62,7 +63,7 @@ export function readPack(app: string, json: unknown, origin = DEMOS_ORIGIN): Dem
   const canvas = demo.canvas
   if (!isRecord(canvas) || typeof canvas.id !== 'string' || !SEGMENT.test(canvas.id)) return null
   const width = canvas.width
-  const height = canvas.maxHeight ?? canvas.height
+  const height = canvas.maxHeight ?? canvas.height ?? fallbackHeight
   if (typeof width !== 'number' || typeof height !== 'number' || width <= 0 || height <= 0) return null
 
   const scenes = Array.isArray(demo.scenes)

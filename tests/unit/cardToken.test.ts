@@ -95,6 +95,20 @@ describe('the card app session', () => {
     expect(await validSession(session!.value, { env: { ...env, CARD_SESSION_KEY: 'rotated-session-key-0123' }, now: NOW })).toBe(false)
   })
 
+  it('can be shortened by CARD_SESSION_TTL_SECONDS, which also ends longer sessions', async () => {
+    const short = { ...env, CARD_SESSION_TTL_SECONDS: '120' }
+    const session = await mintSession({ env: short, now: NOW })
+    expect(session?.maxAge).toBe(120)
+    expect(await validSession(session!.value, { env: short, now: NOW + 119_000 })).toBe(true)
+    expect(await validSession(session!.value, { env: short, now: NOW + 120_000 })).toBe(false)
+    const long = (await mintSession({ env, now: NOW }))!.value
+    expect(await validSession(long, { env: short, now: NOW })).toBe(false)
+    // Out of range or not a whole number: the 30 days stand.
+    for (const value of ['30', '0', '-5', '1.5', 'two', String(SESSION_TTL_SECONDS + 1), '']) {
+      expect((await mintSession({ env: { ...env, CARD_SESSION_TTL_SECONDS: value }, now: NOW }))?.maxAge).toBe(SESSION_TTL_SECONDS)
+    }
+  })
+
   it('cannot be passed off as a card token, or the other way round', async () => {
     const session = (await mintSession({ env: { ...env, CARD_SESSION_KEY: env.CARD_TOKEN_KEY }, now: NOW }))!.value
     expect(await readCardToken(session, { env, now: NOW })).toBeNull()
