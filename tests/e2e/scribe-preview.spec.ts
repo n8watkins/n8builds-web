@@ -66,8 +66,8 @@ test.describe('Scribe preview', () => {
       await history.focus()
       await page.keyboard.press('Tab')
       await expect(notes).toBeFocused()
+      // The demo is asked for the scene (the same request a hover makes; scribe-demo.spec.ts checks each scene).
       await expect(notes).toHaveAttribute('aria-pressed', 'true')
-      await expect(app.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true')
       // Beside each other from 1024px: the list on the left, the window on the right.
       const [list, demo] = [await features.boundingBox(), await page.locator('[data-build-picture]').boundingBox()]
       expect(list!.x + list!.width).toBeLessThanOrEqual(demo!.x)
