@@ -7,7 +7,7 @@ import { UNLISTED_SLUGS } from '@/data/upcoming'
  * others the site features without a build page of their own, so their name
  * in the log links where the site shows them (`href`).
  */
-export type LogBuild = Pick<Build, 'slug' | 'name' | 'tagline' | 'category' | 'color' | 'repo' | 'github' | 'log' | 'logHide'> & {
+export type LogBuild = Pick<Build, 'slug' | 'name' | 'tagline' | 'category' | 'color' | 'repo' | 'github' | 'log' | 'logHide' | 'logReleases'> & {
   /** Where the project's name links in the log: its build page (`/builds/<slug>`) unless set. */
   href?: string
   /**

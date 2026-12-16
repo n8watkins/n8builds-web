@@ -23,9 +23,22 @@ export type LogRowData = {
   title: string
   /** The line of what's in it: a release's note, a highlight's, or the day's other changes. */
   line?: string
+  /** A short note of the site's own under the line (LogEntry's `aside`). */
+  aside?: string
   /** Where the row goes: the build in the full log, or (on a build's page) the entry on GitHub. */
   href?: string
 }
+
+/**
+ * A release's patch notes as one line: each note a sentence, joined with ". ".
+ * A note that already ends in a full stop keeps just the one (Scribe's notes
+ * are sentences; without this they read "...a dictation.. No error sound").
+ */
+export const notesLine = (notes: { text: string }[]) =>
+  notes
+    .map((n) => n.text.trim().replace(/\.+$/, ''))
+    .filter(Boolean)
+    .join('. ')
 
 const names = Object.fromEntries(allBuilds.map((b) => [b.slug, b.name]))
 
@@ -36,7 +49,7 @@ const names = Object.fromEntries(allBuilds.map((b) => [b.slug, b.name]))
 export function toLogRow(entry: LogEntry, showBuild = true): LogRowData {
   const line =
     entry.detail ??
-    (entry.notes?.length ? entry.notes.map((n) => n.text).join('. ') : undefined) ??
+    (entry.notes?.length ? notesLine(entry.notes) : undefined) ??
     (entry.more > 0 ? `And ${entry.more} more ${entry.more === 1 ? 'change' : 'changes'} that day.` : undefined)
   const href = showBuild ? `/builds?build=${entry.build}` : entry.url
   const row: LogRowData = {
@@ -53,6 +66,7 @@ export function toLogRow(entry: LogEntry, showBuild = true): LogRowData {
   const icon = BUILD_ICONS[entry.build]
   if (icon) row.icon = icon
   if (line) row.line = line
+  if (entry.aside) row.aside = entry.aside
   if (href) row.href = href
   return row
 }

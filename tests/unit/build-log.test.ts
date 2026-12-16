@@ -257,11 +257,50 @@ describe('entries for a build', () => {
     })
   })
 
+  it('counts only published releases once a repo has them: a tag whose release run failed is not a release', () => {
+    const published = (tag: string, at: string) => ({ tag, name: tag, publishedAt: at, url: '', draft: false, prerelease: false, notes: [] })
+    const entries = entriesForBuild(
+      { slug: 'example', log: 'releases', github: 'https://github.com/n8watkins/example' },
+      repoOf(
+        [
+          // Before the repo published releases: a version commit is still a release.
+          commit('chore(release): v0.1.0', '2026-06-01T18:00:00Z'),
+          commit('chore(release): v0.2.0', '2026-12-08T19:40:00Z'),
+          // Tagged after it, but its release run failed: no published release.
+          commit('chore(release): v0.21.0', '2026-12-16T18:00:00Z'),
+          commit('chore(release): v0.21.1', '2026-12-16T19:00:00Z'),
+        ],
+        [published('v0.2.0', '2026-12-08T19:44:40Z'), { ...published('v0.3.0-beta', '2026-12-10T04:00:00Z'), prerelease: true }],
+      ),
+    )
+    expect(entries.map((e) => e.title)).toEqual(['Shipped v0.2.0', 'Shipped v0.1.0'])
+  })
+
+  it("gives a release the build's own line and aside where its GitHub page says nothing readable", () => {
+    const published = (tag: string, at: string, notes: { section: 'new'; text: string }[] = []) => ({ tag, name: tag, publishedAt: at, url: '', draft: false, prerelease: false, notes })
+    const [withNotes, bare] = entriesForBuild(
+      {
+        slug: 'example',
+        log: 'releases',
+        github: 'https://github.com/n8watkins/example',
+        logReleases: { 'v0.1.0': { line: 'The first build' }, 'v0.2.0': { line: 'Never shown', aside: 'Linux is paused.' } },
+      },
+      repoOf([], [published('v0.1.0', '2026-06-01T18:00:00Z'), published('v0.2.0', '2026-07-01T18:00:00Z', [{ section: 'new', text: 'Linux support' }])]),
+    )
+    // The release's own notes win over the site's line; the aside still shows.
+    expect(withNotes).toMatchObject({ title: 'Shipped v0.2.0', detail: undefined, aside: 'Linux is paused.' })
+    expect(bare).toMatchObject({ title: 'Shipped v0.1.0', detail: 'The first build', more: 0 })
+    expect(bare.aside).toBeUndefined()
+  })
+
   it('shows only releases for a releases-only build, newest version per day', () => {
     const scribe = build('scribe')
     expect(scribe.log).toBe('releases')
     const entries = entriesForBuild(scribe, snapshot('scribe'))
-    expect(entries.every((e) => e.kind === 'release' && /^Shipped v\d+\.\d+\.\d+$/.test(e.title) && !e.detail)).toBe(true)
+    // No commit details: a release says only its own notes, or the site's line where GitHub has none.
+    const own = (e: (typeof entries)[number]) => scribe.logReleases?.[e.title.replace('Shipped ', '')]?.line
+    expect(entries.every((e) => e.kind === 'release' && /^Shipped v\d+\.\d+\.\d+$/.test(e.title) && e.detail === own(e))).toBe(true)
+    expect(entries.find((e) => e.day === '2026-06-14')).toMatchObject({ title: 'Shipped v0.5.22', detail: own({ title: 'Shipped v0.5.22' } as LogEntry) })
     expect(entries.find((e) => e.day === '2026-06-14')?.title).toBe('Shipped v0.5.22')
     expect(entries.find((e) => e.day === '2026-06-13')?.title).toBe('Shipped v0.5.7')
     expect(entries[0]).toMatchObject({ title: 'Shipped v0.8.0', url: 'https://github.com/n8watkins/scribe/releases/tag/v0.8.0' })
