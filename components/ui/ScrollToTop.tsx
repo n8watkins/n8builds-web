@@ -25,9 +25,9 @@ function liftedBy(): number {
 }
 
 /**
- * True while an element marked `data-scroll-top-avoid` (the contact and waitlist forms) is
- * under the button's spot, so the button never covers its fields, Send or the
- * email line on a phone.
+ * True while an element marked `data-scroll-top-avoid` (the quote and waitlist forms, and
+ * the homepage's way in to the contact panel) is under the button's spot, so the button
+ * never covers its fields, buttons or the email line on a phone.
  */
 function covering(): boolean {
   const right = window.innerWidth - INSET
@@ -42,7 +42,7 @@ function covering(): boolean {
 const ScrollToTop = () => {
   // Shown once the page is scrolled past 300px, including when it loads
   // already scrolled (a reload mid-page, or a /#section link); steps aside
-  // while it would cover the contact form.
+  // while it would cover a form or the way in to the contact panel.
   const state = useSyncExternalStore(
     subscribe,
     () => (window.scrollY <= 300 ? 'hidden' : covering() ? 'aside' : 'shown'),

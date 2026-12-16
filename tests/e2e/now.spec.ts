@@ -177,11 +177,19 @@ test('a link to the quote preset from elsewhere fills the form on arrival, then 
 })
 
 test("a preset never overwrites a message the visitor already wrote", async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#contact')
   await expect(page.locator('#contact-form button[type="submit"]')).toBeEnabled({ timeout: 20_000 })
   await page.getByRole('textbox', { name: 'Message' }).fill('My own words about the job.')
-  // As a preset link on the page does (components/ui/ContactPresetLink.tsx).
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent('contact:preset', { detail: 'techforpros-quote' })))
+  await page.keyboard.press('Escape')
+  // As a preset link on the page does (components/ui/ContactPresetLink.tsx): it opens the panel in place.
+  await page.evaluate(() => {
+    const a = document.createElement('a')
+    a.href = '/?inquiry=techforpros-quote#contact'
+    a.id = 'preset-link'
+    a.textContent = 'Request a quote'
+    document.getElementById('get-in-touch')!.append(a) // in view, not under the fixed navbar
+  })
+  await page.locator('#preset-link').click()
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('My own words about the job.')
 })
 

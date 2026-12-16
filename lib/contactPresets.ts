@@ -1,12 +1,9 @@
 /**
- * Ways into the contact form with a message started,
- * from a link elsewhere on the site: `/?inquiry=<id>#contact`, or, on the
- * page that has the form, the `contact:preset` event (ContactPresetLink),
- * so the form fills in without a reload. A preset never overwrites a message
- * the visitor has already typed.
+ * Ways into the contact form with a message started, from a link:
+ * `/?inquiry=<id>#contact` opens the contact panel in place, on any page
+ * (components/ContactForm/ContactPanelLoader.tsx), and on arrival. A preset
+ * never overwrites a message the visitor has already typed.
  */
-export const CONTACT_PRESET_EVENT = 'contact:preset'
-
 export type ContactPreset = { message: string }
 
 export const CONTACT_PRESETS = {
