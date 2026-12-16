@@ -36,21 +36,30 @@ import { AppIdentityPhone, AppIdentitySidebar } from '@/components/builds/deskto
 import StickyAppBar from '@/components/builds/desktop/StickyAppBar'
 import BuildPitch from '@/components/builds/desktop/BuildPitch'
 import BuildDayLog from '@/components/builds/desktop/BuildDayLog'
+import CopyMenu from '@/components/agents/CopyMenu'
+import { buildMarkdownPath, buildPath } from '@/lib/agents/build-markdown'
+import { askPrompt } from '@/lib/agents/open-in'
+import { absoluteUrl } from '@/lib/seo'
 
 /**
  * A build's page (app/builds/[slug]/page.tsx), and its preview
  * (app/preview/builds/[slug]/page.tsx), which passes `previewDemo` to show a
  * live demo that is not on the live page yet (the build's `previewDemo`), and
  * `desktopLayout` for a desktop app's new layout (DesktopAppPage), pending the owner.
+ * `copyMenu` shows the Copy menu (copy link or Markdown, open in ChatGPT or
+ * Claude) under the header's actions; off everywhere until the owner has seen
+ * it on /agents (2026-12-16).
  */
 export default async function BuildPageView({
   build: listed,
   previewDemo = false,
   desktopLayout = false,
+  copyMenu = false,
 }: {
   build: Build
   previewDemo?: boolean
   desktopLayout?: boolean
+  copyMenu?: boolean
 }) {
   const build = previewDemo && listed.previewDemo ? { ...listed, demo: listed.previewDemo } : listed
   if (desktopLayout && hasDesktopLayout(build)) return <DesktopAppPage build={build} />
@@ -156,6 +165,16 @@ export default async function BuildPageView({
                 <p className={`mx-auto mt-2 max-w-2xl text-lg text-balance text-slate-300 md:text-xl ${split ? 'lg:mx-0' : ''}`}>{build.tagline}</p>
 
                 <BuildActions build={build} caption={caption} left={split} />
+                {copyMenu && (
+                  <div className={`mt-4 flex justify-center ${split ? 'lg:justify-start' : ''}`}>
+                    <CopyMenu
+                      name={`${build.name} page`}
+                      pageUrl={absoluteUrl(buildPath(slug))}
+                      markdownUrl={buildMarkdownPath(slug)}
+                      prompt={askPrompt(absoluteUrl(buildMarkdownPath(slug)), `tell me about ${build.name}.`)}
+                    />
+                  </div>
+                )}
               </FadeIn>
             </header>
 
