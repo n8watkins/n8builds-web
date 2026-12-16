@@ -363,6 +363,13 @@ test('validation errors are tied to their fields for screen readers', async ({ p
       return labelTop - headerBottom
     })
     .toBeGreaterThanOrEqual(0)
+
+  // Fixing a field clears its error as you type (it stayed until the next Send, 2026-12-16).
+  await name.fill('Maya Lin')
+  await expect(name).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(form.getByText('Name must be at least 2 characters')).toHaveCount(0)
+  // The other fields keep theirs until fixed.
+  await expect(form.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test("Vercel's firewall 429 gets a readable message, not the raw error object", async ({ page }) => {
