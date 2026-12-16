@@ -27,7 +27,7 @@ test.describe('Scribe preview', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     const hero = page.locator('[data-scribe-hero]')
     await expect(hero.getByRole('heading', { level: 1, name: 'Scribe' })).toBeVisible()
-    await expect(hero.locator('[data-headline]')).toHaveText('Talk in any app. The words land at your cursor.')
+    await expect(hero.locator('[data-headline]')).toHaveText('Talk in any app. It types for you.')
     await expect(hero.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
     await expect(hero.getByRole('link', { name: 'Play sample' })).toBeVisible()
     // The version and size come from the release the Download fetches.
@@ -93,12 +93,26 @@ test.describe('Scribe preview', () => {
     const closing = page.locator('[data-closing]')
     await expect(closing.getByRole('heading', { name: 'Stop typing what you can say.' })).toBeVisible()
     await expect(closing.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
+
+    // The stack is the native app's, with one line on what the download is today.
+    await expect(page.locator('[data-stack-note]')).toHaveText("Today's download is the earlier Tauri build; the native app replaces it from 0.22.")
+    const built = page.locator('#built dl')
+    await expect(built).toContainText('Slint 1.19 · Rust')
+    for (const gone of ['Tauri', 'React', 'WebView2']) await expect(built).not.toContainText(gone)
+  })
+
+  test('sets its headings in the serif, on paper', async ({ page }) => {
+    const hero = page.locator('[data-headline]')
+    expect(await hero.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Newsreader|scribe/i)
+    const paper = await page.locator('[data-scribe-hero]').evaluate((el) => getComputedStyle(el.closest('main > div')!).backgroundColor)
+    expect(paper).toBe('rgb(238, 234, 224)')
   })
 
   test('keeps the build log short, with a link to the rest', async ({ page }) => {
-    const log = page.getByRole('region', { name: 'Build log', exact: true })
+    const log = page.locator('[data-paper-log]')
     await log.scrollIntoViewIfNeeded()
-    const rows = log.locator('li')
+    await expect(log.getByRole('heading', { name: 'Build log.' })).toBeVisible()
+    const rows = log.locator('ol > li')
     expect(await rows.count()).toBeGreaterThan(0)
     expect(await rows.count()).toBeLessThanOrEqual(5)
     await expect(log.getByRole('link', { name: /^See all/ })).toHaveAttribute('href', '/builds?build=scribe#activity')

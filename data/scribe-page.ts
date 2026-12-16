@@ -8,17 +8,20 @@
  * 2026-12-16) or from the sample below; nothing is copied from Cantrip.
  */
 
-/** The promise under the name. The first is shown; the others wait on the owner's pick. */
+/**
+ * The promise under the name, with the phrase set in italic. The first is
+ * shown; the others wait on the owner's pick.
+ */
 export const SCRIBE_HEADLINES = [
-  'Talk in any app. The words land at your cursor.',
-  'Your voice, typed on your own PC.',
-  'Dictation that never leaves your PC.',
+  { lead: 'Talk in any app.', accent: 'It types for you.' },
+  { lead: 'Your voice, typed', accent: 'on your own PC.' },
+  { lead: 'Dictation that never', accent: 'leaves your PC.' },
 ] as const
 
 export const SCRIBE_HEADLINE = SCRIBE_HEADLINES[0]
 
 /** The line under the headline: how it works, in one breath. */
-export const SCRIBE_SUBLINE = 'Hold Ctrl + Win, talk, let go. Whisper turns your voice into text on your own PC, with no account and no subscription.'
+export const SCRIBE_SUBLINE = 'Hold Ctrl + Win, talk, let go: the words land at your cursor. Speech becomes text on your own PC, with no account and no subscription.'
 
 /**
  * "What you said / What Scribe pastes": a synthetic sample voice (ElevenLabs,
@@ -78,12 +81,12 @@ export const SCRIBE_PLATFORMS: PlatformStatus[] = [
   {
     name: 'Windows',
     state: 'Ships',
-    body: 'Windows 10 and 11, 64-bit. The app you download today, built with Tauri, updates itself.',
+    body: "Windows 10 and 11, 64-bit. Today's download is the earlier Tauri build, and it updates itself.",
   },
   {
     name: 'Native Windows app',
     state: 'Coming',
-    body: 'The same Scribe rebuilt with Slint and Rust, with no webview, for less memory. Not in the download yet.',
+    body: 'The same engine in a Slint window, with no web view. It replaces the Tauri build from 0.22, starting as a beta.',
   },
   {
     name: 'Mac and Linux',
@@ -100,5 +103,5 @@ export const SCRIBE_CAPTIONS: Record<string, string> = {
   '/builds/scribe/app-appearance-emerald.webp': 'Appearance: seven themes, here Emerald.',
 }
 
-/** The closing call to action. */
-export const SCRIBE_CLOSING = 'Stop typing what you can say.'
+/** The closing call to action, with its italic phrase. */
+export const SCRIBE_CLOSING = { lead: 'Stop typing what', accent: 'you can say.' } as const
