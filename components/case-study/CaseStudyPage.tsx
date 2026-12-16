@@ -38,10 +38,10 @@ export default function CaseStudyPage({ study }: { study: CaseStudy }) {
 
             <FadeIn>
               <header className="mt-6 max-w-3xl md:mt-8">
-                <h1 className="text-4xl font-bold tracking-tight text-balance md:text-5xl">
+                <h1 data-case-study-title="" className="text-4xl font-bold tracking-tight text-balance md:text-5xl">
                   <TitleText title={study.title} />
                 </h1>
-                <div className="mt-5 space-y-4 text-lg leading-relaxed text-slate-300">
+                <div className="mt-5 space-y-4 text-[1.0625rem] leading-relaxed md:text-lg text-slate-300">
                   {study.intro.map((p) => (
                     <p key={p}>
                       <Inline text={p} />

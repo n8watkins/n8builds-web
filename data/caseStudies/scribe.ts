@@ -149,7 +149,7 @@ export const scribe: CaseStudy = {
           paragraphs: [
             'Skipping the clipboard altogether. Typing the text out as keystrokes works, but in chat apps, browsers and Electron apps you can watch it stream in a character at a time; it stays as the Type it out setting for apps that block pasting. Windows UI Automation can set a text field directly, but only by replacing everything in it, and browsers and Electron apps often don’t offer it at all, so that stayed an experiment.',
             'My first restore saved only text, so an image or files you had copied were gone after a dictation. Now Scribe saves every format on the clipboard as raw bytes.',
-            'It also put the clipboard back on a timer, 180 ms after pressing Ctrl+V. When the app in front was slow to handle the keystroke (a busy PC, a big Electron app, a remote desktop), it read the clipboard after the restore and pasted your old clipboard instead of the dictation, and nothing reported a failure. My Windows end-to-end test caught it: the target box got the old clipboard text while the log said the paste had worked.',
+            'It also put the clipboard back on a timer, 180 ms after pressing Ctrl+V. When the app in front was slow to handle the keystroke (a busy PC, a big Electron app, a remote desktop), it read the clipboard after the restore and pasted your old clipboard instead of the dictation, and nothing reported a failure. Scribe’s Windows end-to-end test in CI caught it: the target box got the old clipboard text while the log said the paste had worked.',
           ],
         },
         {

@@ -26,7 +26,8 @@ test('loads unlisted, with the demo and both problems', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto(PAGE)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Scribe: getting your words to the cursor')
+  // The page's own heading (the demo's window has a heading of its own once it loads).
+  await expect(page.locator('[data-case-study-title]')).toHaveText('Scribe: getting your words to the cursor')
   await expect(page.locator('[data-case-demo] [data-build-demo="scribe"]')).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: 'Text that’s ready the moment you let go' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 2, name: 'Pasting without losing what you had copied' })).toBeVisible()

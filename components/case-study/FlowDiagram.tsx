@@ -84,10 +84,19 @@ export default function FlowDiagram({ flow }: { flow: Flow }) {
                 data-state={state}
                 data-first={placed.parent ? undefined : ''}
               >
+                {placed.rails.map((level) => (
+                  <span key={level} aria-hidden className={styles.rail} style={{ '--level': level } as CSSProperties} />
+                ))}
                 {placed.parent && (
-                  <span className={styles.lead} aria-hidden>
-                    <span className={styles.stem} />
-                    {placed.answer && <span className={styles.pill}>If {placed.answer}</span>}
+                  <span className={styles.lead} data-branch={placed.answer} aria-hidden>
+                    {placed.answer ? (
+                      <>
+                        <span className={styles.elbow} />
+                        <span className={styles.pill}>If {placed.answer}</span>
+                      </>
+                    ) : (
+                      <span className={styles.stem} />
+                    )}
                   </span>
                 )}
                 <div className={styles.box}>

@@ -22,6 +22,11 @@ export interface PlacedNode {
   lane: number
   /** Indent in the top-to-bottom outline: how many branches deep it is. */
   depth: number
+  /**
+   * In the outline, the indent levels whose line runs down past this box: a
+   * decision's line runs past its yes branch to reach its no branch.
+   */
+  rails: number[]
   /** The box it comes from, and the answer that leads here when that box is a decision. */
   parent?: string
   answer?: Answer
@@ -118,13 +123,17 @@ export function layoutFlow(flow: Flow): FlowLayout {
   // Reading order: yes before no, each branch one step deeper.
   const nodes: PlacedNode[] = []
   const edges: FlowEdge[] = []
-  const read = (id: string, depth: number, parent?: string, answer?: Answer) => {
+  const read = (id: string, depth: number, rails: number[], parent?: string, answer?: Answer) => {
     const node = byId.get(id)!
-    nodes.push({ node, rank: ranks.get(id)!, lane: lanes.get(id)!, depth, parent, answer })
+    nodes.push({ node, rank: ranks.get(id)!, lane: lanes.get(id)!, depth, rails, parent, answer })
     if (parent) edges.push({ from: parent, to: id, answer })
-    for (const child of children(node)) read(child.id, child.answer ? depth + 1 : depth, id, child.answer)
+    if (node.kind === 'decision') {
+      // The yes branch is read first, so the decision's line carries on past it down to the no branch.
+      read(node.yes, depth + 1, [...rails, depth], id, 'yes')
+      read(node.no, depth + 1, rails, id, 'no')
+    } else if (node.next) read(node.next, depth, rails, id)
   }
-  read(flow.start, 0)
+  read(flow.start, 0, [])
 
   return {
     nodes,

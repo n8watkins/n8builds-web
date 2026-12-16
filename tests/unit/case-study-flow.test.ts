@@ -99,6 +99,15 @@ describe('layoutFlow', () => {
     expect(at('a').parent).toBeUndefined()
   })
 
+  it('runs a decision’s outline line down past its yes branch to its no branch', () => {
+    // q1 (depth 0): its line passes "ok" (its yes branch) to reach q2.
+    expect(at('ok').rails).toEqual([0])
+    expect(at('q2').rails).toEqual([])
+    // q2 (depth 1): its line passes "fb" (yes) to reach "wait" (no).
+    expect(at('fb').rails).toEqual([1])
+    expect(at('wait').rails).toEqual([])
+  })
+
   it('has one line into every box but the first, labeled with its answer after a decision', () => {
     expect(layout.edges).toHaveLength(flow.nodes.length - 1)
     expect(layout.edges.find((e) => e.to === 'q2')).toEqual({ from: 'q1', to: 'q2', answer: 'no' })
