@@ -17,7 +17,8 @@ import {
 import BubblingFlask from '@/components/ui/BubblingFlask'
 import { HammerIcon, PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/components/ui/PartIcons'
 
-type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[] }
+/** `href`: where the row's link goes, when not to its section (`id` is then only where the page is). */
+type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[]; href?: string }
 
 /** How many of each thing the page shows, where the data says (the rest carry no count). */
 export type SidebarCounts = { upcoming: number; games: number; notions: number }
@@ -60,7 +61,8 @@ const sections = (counts: SidebarCounts): Part[] => [
       { id: 'my-setup', label: 'Dev setup', icon: <LuSquareTerminal className={partIcon} aria-hidden /> },
     ],
   },
-  { id: 'contact', label: 'Contact', icon: <LuMail className={icon} aria-hidden /> },
+  // Lit at the page's end (its "Shoot me a message" band); the link opens the contact panel (2026-12-16).
+  { id: 'get-in-touch', label: 'Contact', href: '/#contact', icon: <LuMail className={icon} aria-hidden /> },
 ]
 
 /** The easing every moving part of the sidebar shares, so they move as one. */
@@ -225,8 +227,9 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
           return (
             <li key={s.id} className="relative">
               <a
-                href={`#${s.id}`}
-                onClick={go(s.id)}
+                href={s.href ?? `#${s.id}`}
+                // A row with its own href (Contact) opens the contact panel instead of scrolling.
+                onClick={s.href ? () => setOpen(false) : go(s.id)}
                 aria-current={on ? 'location' : undefined}
                 aria-label={s.label}
                 className={`flex h-(--row) items-center rounded-xl px-1 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
