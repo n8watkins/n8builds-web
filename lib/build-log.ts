@@ -151,6 +151,8 @@ export type LogEntry = {
   releases?: number
   /** A release's patch notes (release-kit's sections), newest release only. */
   notes?: ReleaseNote[]
+  /** A short note of the site's own under a release's line (the build's `logReleases`). */
+  aside?: string
   url?: string
   highlightKind?: HighlightKind
   image?: { url: string; alt: string }
@@ -374,7 +376,7 @@ type Change = { title: string; score: number; date: string; url: string }
  * commits) whose detail is that version's notes or the day's strongest change;
  * any other day is its strongest change, plus "and N more changes".
  */
-export function entriesForBuild(build: Pick<Build, 'slug' | 'log' | 'github' | 'logHide'>, snapshot: RepoSnapshot): LogEntry[] {
+export function entriesForBuild(build: Pick<Build, 'slug' | 'log' | 'github' | 'logHide' | 'logReleases'>, snapshot: RepoSnapshot): LogEntry[] {
   const mode = build.log ?? 'commits'
   if (mode === 'off') return []
   // Builds without a public GitHub link (a private repo) get no links into it.
@@ -394,13 +396,18 @@ export function entriesForBuild(build: Pick<Build, 'slug' | 'log' | 'github' | '
       patchNotes: r.notes?.filter((note) => !hidden(note.text)),
     }))
   const released = new Set(versions.map((v) => v.version))
+  // Once a repo publishes GitHub Releases, those are what shipped: a version commit after
+  // its first release with no published release of its own (a tag whose release run
+  // failed, Scribe's v0.21.0 and v0.21.1) never reached anyone, so it is not a release.
+  // Version commits from before the first release still count, as they did then.
+  const firstRelease = versions.map((v) => v.date).sort()[0]
 
   const changes: Change[] = []
   for (const commit of snapshot.commits) {
     const verdict = classifyCommit(commit)
     if (verdict.kind === 'version') {
       // A repo with GitHub Releases also has a release commit per tag; count it once.
-      if (!released.has(verdict.version)) {
+      if (!released.has(verdict.version) && !(firstRelease && commit.date >= firstRelease)) {
         const notes = verdict.notes && !hidden(verdict.notes) ? verdict.notes : undefined
         versions.push({ version: verdict.version, date: commit.date, url: commit.url, notes })
       }
@@ -423,14 +430,17 @@ export function entriesForBuild(build: Pick<Build, 'slug' | 'log' | 'github' | '
 
     if (items.versions.length) {
       const latest = [...items.versions].sort((a, b) => compareVersions(b.version, a.version))[0]
+      const own = build.logReleases?.[latest.version]
       entries.push({
         ...base,
         id: `${build.slug}:${day}:release`,
         kind: 'release',
         title: `Shipped ${latest.version}`,
-        // The release's own notes when its commit has them, else the day's strongest change.
-        detail: latest.notes ?? (latest.patchNotes?.length ? undefined : ranked[0]?.title),
-        more: latest.notes || latest.patchNotes?.length ? ranked.length : Math.max(ranked.length - 1, 0),
+        // The release's own notes when its commit has them, else the site's line for a release
+        // whose GitHub page says nothing readable, else the day's strongest change.
+        detail: latest.notes ?? (latest.patchNotes?.length ? undefined : (own?.line ?? ranked[0]?.title)),
+        ...(own?.aside ? { aside: own.aside } : {}),
+        more: latest.notes || latest.patchNotes?.length || own?.line ? ranked.length : Math.max(ranked.length - 1, 0),
         // The day's news commits, and the release once however many versions it took.
         count: ranked.length + 1,
         releases: items.versions.length,

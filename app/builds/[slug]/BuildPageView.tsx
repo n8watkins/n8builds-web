@@ -9,7 +9,7 @@ import Reveal from '@/components/ui/Reveal'
 import BuildPageLog from '@/components/log/BuildPageLog'
 import RepoButtons from '@/components/ui/RepoButtons'
 import ActionLabel from '@/components/ui/ActionLabel'
-import { desktopDownloads, downloadCaption, hasDesktopLayout, isDesktopApp } from '@/lib/downloads'
+import { DOWNLOADS, desktopDownloads, downloadCaption, hasDesktopLayout, isDesktopApp, latestAsset } from '@/lib/downloads'
 import PlatformDownload from '@/components/builds/PlatformDownload'
 import { getRecentActivity } from '@/lib/build-log'
 import N8buildsCaseStudy from '@/components/builds/n8builds/CaseStudy'
@@ -636,14 +636,24 @@ const shippedFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'n
 /**
  * The sidebar's basics: what it is, where it is live, its stack's marks (each
  * once, in the stack's order), its license (GitHub's), its newest release and
- * when it last shipped anything (its build log).
+ * when it last shipped.
+ *
+ * A build with a download reads its version and date from the release its
+ * Download button fetches (GitHub's latest published release, lib/downloads.ts),
+ * so the sidebar and the button's caption can never disagree. Others read the
+ * newest release in their build log, which counts published releases only, and
+ * a build with no release at all its newest entry. A site's "last shipped" is
+ * its newest log entry of any kind, since it ships every change it deploys.
  */
 async function buildFacts(build: Build, activity: LogEntry[]): Promise<BuildFacts> {
   const repo = build.github ? repoFromUrl(build.github) : null
   const { license } = repo ? await repoFacts(repo) : { license: null }
+  const download = build.tryIt?.download ? DOWNLOADS[build.tryIt.download] : undefined
+  const asset = download ? await latestAsset(download) : null
   const release = activity.find((e) => e.kind === 'release')
-  const version = release ? /v\d+(?:\.\d+)*\S*/.exec(release.title)?.[0] : undefined
-  const newest = activity[0]
+  const version = asset?.version ?? (release ? /v\d+(?:\.\d+)*\S*/.exec(release.title)?.[0] : undefined)
+  // A download ships when its release does; a site ships with every change it deploys.
+  const newest = asset?.publishedAt ? { date: asset.publishedAt } : download ? (release ?? activity[0]) : activity[0]
   // A tryIt to the repo itself (release-kit's "Get release-kit") isn't a live site: Source already links it.
   const live =
     build.liveSite ??

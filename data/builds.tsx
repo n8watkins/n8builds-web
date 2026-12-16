@@ -222,6 +222,14 @@ export interface Build {
    * through that shouldn't be public.
    */
   logHide?: string[]
+  /**
+   * The site's own words for a release in the log, by version ("v0.7.0"):
+   * `line` for a release whose GitHub page has no readable notes (GitHub's
+   * generated list, or only a "Full Changelog" link), and `aside`, a short note
+   * under the release (Scribe's Linux release, now that it is Windows only).
+   * The release's own notes still win over `line` when it has them.
+   */
+  logReleases?: Record<string, { line?: string; aside?: string }>
 }
 
 export const builds: Build[] = [
@@ -365,13 +373,18 @@ export const builds: Build[] = [
       { name: 'whisper.cpp', layer: 'Backend', detail: 'Speech to text on your PC: a warm server keeps the model loaded, on your graphics card (Vulkan) or the CPU', tech: ['whispercpp'] },
       { name: 'SQLite', layer: 'Backend', detail: 'History, notes and stats, kept for as long as you choose', tech: ['sqlite'] },
       { name: 'React · TypeScript · Vite', layer: 'Frontend', detail: 'The dashboard (history, notes, stats, models, hotkeys, themes), shown in WebView2', tech: ['react', 'typescript', 'vite', 'webview2'] },
+      // The Made with Slint badge on this page is for the native app (Scribe's native/ folder,
+      // released behind a switch from v0.21.0): say so, so the badge and the Tauri cards agree.
+      { name: 'Slint · Rust (coming)', layer: 'Frontend', detail: "Today's app is the Tauri one. A native Windows app built with Slint, with no webview, is coming", tech: ['rust'] },
       { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Installers built and signed in CI; the app installs signed updates when it starts', tech: ['actions'] },
     ],
     process: [
       'The warm-transcriber design is the speed trick: whisper-server holds the model in memory so transcription starts instantly, with whisper-cli as the fallback path.',
       'Live transcription runs phrase-by-phrase in the background while you talk, so text is ready the moment you release the hotkey.',
       'The Windows installer is built and smoke-tested in CI on every release.',
-      'Privacy is mechanical, not a promise: speech is transcribed on your PC and audio never leaves it. Recordings stay on the PC for playback until their transcript is cleared (or right away, with saving clips turned off), and the only network calls are update checks, the model you choose to download, and the optional GitHub backup and AI tools.',
+      // From Scribe's README, Privacy (origin/main, 2026-12-16). "AI tools" are its selected-text
+      // transform and note analysis: off by default, and they send text, never audio.
+      'Privacy is mechanical, not a promise: speech is transcribed on your PC and the audio is never uploaded. Scribe goes online only to download the speech models you choose and to check GitHub for updates. Two extras are off until you turn them on: GitHub backup, which copies your notes (and, if you choose, every transcript) as text to a private repo you own, and the AI tools (rewrite selected text, summarize a note), which send that text to the AI server you set, by default LM Studio on your own PC. No telemetry, no account.',
     ],
     // The app's own screens (captured from its UI by scripts/scribe-tour/), not its landing page (round 4 of 2026-11-02).
     images: [
@@ -417,6 +430,16 @@ export const builds: Build[] = [
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.
     log: 'releases',
+    // Releases whose GitHub page has no readable notes, in words from Scribe's CHANGELOG
+    // (origin/main, 2026-12-16), and a note under the Linux release now that it is Windows only.
+    logReleases: {
+      'v0.11.0': { aside: 'The Mac and Linux builds are paused: Scribe is Windows only for now.' },
+      'v0.7.0': { line: 'Other apps can see when you are dictating, through a local server, a small command-line client and an MCP server' },
+      'v0.6.0': { line: 'Whisper runs on your graphics card, with the CPU as the fallback, and a silent recording no longer pastes made-up text' },
+      'v0.5.22': { line: 'Update checks no longer run into GitHub’s rate limit, so new versions are found again' },
+      'v0.5.7': { line: 'Updates no longer fail on a file the speech server left locked' },
+      'v0.2.0': { line: 'An early build, from before Scribe kept release notes' },
+    },
   },
   {
     slug: 'pulse',
