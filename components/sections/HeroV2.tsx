@@ -8,7 +8,7 @@ import { PortraitRing } from '@/components/card/CardBackdrop'
 import { CELL } from '@/components/card/cardGrid'
 import { HERO_FIELD, heroFieldStyle } from '@/components/sections/HeroField'
 import { whoamiTyping } from '@/components/features/WhoamiTerminal'
-import HeroChainMeter from '@/components/sections/HeroChainMeter'
+import BuildLoop from '@/components/ui/BuildLoop'
 import HeroPortraitPhoto from '@/components/sections/HeroPortraitPhoto'
 import { whoami, whoamiTitle } from '@/data/loadout'
 import { LINKEDIN_URL } from '@/lib/links'
@@ -132,49 +132,7 @@ export default function HeroV2() {
             delay={0.45}
             className="relative w-fit font-mono text-[0.66rem] select-none [--n8wire:280px] min-[360px]:text-[0.74rem] sm:text-[0.9rem] sm:[--n8wire:335px]"
           >
-            <HeroChainMeter />
-            <div className="flex items-center gap-1 min-[360px]:gap-1.5">
-              {['prompt', 'build', 'ship', 'repeat'].map((w, i, arr) => (
-                <React.Fragment key={w}>
-                  <span
-                    className={`n8-cnode rounded-md border px-1.5 py-1 tracking-wide lowercase min-[360px]:px-2 sm:px-3 sm:py-1.5${
-                      i === 0 ? ' n8-first' : i < arr.length - 1 ? ' n8-split' : ''
-                    }`}
-                    style={{
-                      ['--n8delay' as string]: `${(i === 0 ? -0.53 : i * 1.8) - 8.2}s`,
-                      ['--n8start' as string]: i === 0 ? '153deg' : i === arr.length - 1 ? '172deg' : '0deg',
-                      ...(i === 0 ? { ['--n8k' as string]: 0.92, ['--n8tail' as string]: '21.5%', ['--n8mid' as string]: '23.5%' } : {}),
-                    }}
-                  >
-                    {w}
-                  </span>
-                  {i < arr.length - 1 && (
-                    <span className="n8-carrow" style={{ animationDelay: `${(i === 0 ? 0.43 : i * 1.8 + 0.88) - 8.2}s` }}>
-                      →
-                    </span>
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-            <svg className="n8-loop" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true">
-              <path
-                className="n8-loop-base"
-                d="M98,0 L98,9 Q98,14 93,14 L7,14 Q2,14 2,9 L2,0"
-                fill="none"
-                strokeWidth="1.25"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                className="n8-loop-comet"
-                d="M98,0 L98,9 Q98,14 93,14 L7,14 Q2,14 2,9 L2,0"
-                fill="none"
-                strokeWidth="2"
-                strokeLinecap="round"
-                pathLength={100}
-                strokeDasharray="16 999"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
+            <BuildLoop />
           </FadeIn>
         </div>
 
