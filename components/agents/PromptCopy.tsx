@@ -39,7 +39,7 @@ export default function PromptCopy({ id, prompt }: { id: string; prompt: string 
           <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'failed' ? "Couldn't copy" : 'Copy prompt'}</span>
         </button>
       </div>
-      <p id={id} className="mt-3 font-mono text-[0.8rem] leading-relaxed text-pretty text-slate-200 sm:text-sm">
+      <p id={id} className="mt-3 font-mono text-[0.8rem] leading-relaxed text-pretty text-slate-200 [overflow-wrap:anywhere] sm:text-sm">
         {prompt}
       </p>
     </div>

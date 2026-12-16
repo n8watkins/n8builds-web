@@ -136,7 +136,8 @@ test.describe('/agents', () => {
     const box = (await menu.boundingBox())!
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(320)
-    for (const item of await menu.getByRole('menuitem').all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    // 44px tall for touch (Firefox reports 43.99997 for 2.75rem).
+    for (const item of await menu.getByRole('menuitem').all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(43.9)
     await page.getByRole('heading', { level: 1 }).tap()
     await expect(menu).toBeHidden()
     await context.close()
