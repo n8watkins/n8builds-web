@@ -3,6 +3,12 @@ import { SEND_TIMEOUT } from '../e2e-env'
 import { APP_JS } from './app-js'
 
 /**
+ * The panel appears once the page has hydrated and fetched its chunk; the first
+ * page a cold test server renders in WebKit under a full parallel run took over 5s.
+ */
+const HYDRATED = 15_000
+
+/**
  * The contact form, in its panel (opened at /#contact), driven like a visitor
  * would. Runs against the test-mode server: Turnstile uses Cloudflare's
  * always-pass test site key and no email is sent. The panel itself (opening,
@@ -44,7 +50,7 @@ async function openContactForm(page: Page) {
   // instead (the token, or the Send button being enabled).
   // The address opens the panel on arrival.
   await page.goto('/#contact', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible({ timeout: HYDRATED })
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
 }
 
@@ -203,7 +209,7 @@ test('on a slow connection, a contact link clicked before the page can handle it
   await expect(page.locator('#contact-panel')).toHaveCount(0)
 
   releaseJs()
-  await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible({ timeout: HYDRATED })
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
 })
 

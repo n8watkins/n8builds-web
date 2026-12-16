@@ -69,8 +69,9 @@
    than what the keyboard leaves (--vvh), so the field and Send stay in view. */
 @media (max-width: 639.98px) {
   .panel {
-    inset: auto 0 var(--kb, 0px) 0;
-    width: 100%;
+    /* The window's full width, over the page's scrollbar gutter on a narrow desktop window too. */
+    inset: auto auto var(--kb, 0px) 0;
+    width: 100vw;
     max-height: calc(var(--vvh, 100dvh) - 1.5rem);
     border-right: 1px solid rgb(255 255 255 / 0.1);
     border-radius: 1.5rem 1.5rem 0 0;

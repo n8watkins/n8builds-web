@@ -187,7 +187,7 @@ test("a preset never overwrites a message the visitor already wrote", async ({ p
     a.href = '/?inquiry=techforpros-quote#contact'
     a.id = 'preset-link'
     a.textContent = 'Request a quote'
-    document.querySelector('main')!.prepend(a)
+    document.getElementById('get-in-touch')!.append(a) // in view, not under the fixed navbar
   })
   await page.locator('#preset-link').click()
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue('My own words about the job.')

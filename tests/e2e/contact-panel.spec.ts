@@ -17,7 +17,8 @@ const endButton = (page: Page) => page.locator('#get-in-touch').getByRole('link'
 /** Opens a page and waits until the panel's loader listens, so a click opens it in place. */
 async function visit(page: Page, url: string) {
   await page.goto(url)
-  await expect(page.locator('html[data-contact-ready]')).toBeAttached()
+  // Hydration: the first page a cold test server renders in WebKit, under a full run, took over 5s.
+  await expect(page.locator('html[data-contact-ready]')).toBeAttached({ timeout: 15_000 })
 }
 
 test('the homepage has no inline form, and ends with a way in to it', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
@@ -29,7 +30,8 @@ test('the homepage has no inline form, and ends with a way in to it', { tag: ['@
   await expect(band.getByRole('link', { name: 'contact@n8builds.dev' })).toHaveAttribute('href', 'mailto:contact@n8builds.dev')
 })
 
-test('a button opens it from the right, focused on Name, and it closes back to the button', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+test('a button opens it from the right, focused on Name, and it closes back to the button', { tag: ['@cross-browser', '@smoke'] }, async ({ page, isMobile }) => {
+  test.skip(isMobile, 'a phone gets the sheet, focused on its heading (below)')
   await page.setViewportSize({ width: 1440, height: 900 })
   await visit(page, '/')
   await endButton(page).click()
@@ -78,7 +80,8 @@ test('Escape and a press on the dimmed page close it', { tag: '@cross-browser' }
   await expect(panel(page)).toBeVisible()
 })
 
-test('focus stays inside it, and the page behind does not scroll', async ({ page }) => {
+test('focus stays inside it, and the page behind does not scroll', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard Tab and the mouse wheel are desktop input')
   await page.setViewportSize({ width: 1280, height: 800 })
   await visit(page, '/')
   await endButton(page).click()
@@ -152,7 +155,7 @@ test.describe('links from outside', () => {
       a.href = '/?inquiry=techforpros-quote#contact'
       a.textContent = 'Preset'
       a.id = 'preset-link'
-      document.querySelector('main')!.prepend(a)
+      document.getElementById('get-in-touch')!.append(a) // in view, not under the fixed navbar
     })
     await page.locator('#preset-link').click()
     await expect(panel(page)).toBeVisible()
