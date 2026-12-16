@@ -1322,3 +1322,13 @@ Where these conflict with an older entry above, these win; the older entries are
 - `/preview/builds/scribe` replaces the desktop app layout above for Scribe only (`components/builds/scribe/`, words in `data/scribe-page.ts`): a promise under the name, Download beside Play sample, a "What you said / What Scribe pastes" block with a labelled synthetic sample voice, the live window beside what it does, captioned screens, Ships / Coming / Paused cards, one privacy sentence, a short build log and one closing call to action. Pulse and Traybay keep the layout above.
 - **Owner's feedback on it, 2026-12-16:** much wider on large screens (88rem from 1280px, 104rem from 1536px, prose held to a readable measure); the live demo side by side with "What Scribe does", sticky; the feature rows narrower and lighter with no "Show me" buttons: hovering a feature drives the demo ("just hover over it and you'll see what happens"), keyboard focus does the same, and a tap does it on touch, where the demo sits above the list.
 - No "Voice" tab in the sample block until voice paste ships. `/builds/scribe` is unchanged until he approves the preview.
+
+## The hero's light goes down the page, and dots stay in the footer (owner, 2026-12-16; preview, pending his look)
+
+- **Owner, 2026-12-16**, on a homepage redone in moving dots (pull request 359, held back): "you went too far", "I kinda like the hero section we had but we could move this idea to other parts", and "reverse engineer a style from what we already had on n8builds and maybe enhance some of what we have that is generic".
+- So `/preview/wire` is the live homepage, hero untouched, with two additions.
+  Each main section's heading (The Lab, N8's Notions, People I follow, My Loadout) gets the hero loop's wire under it, and the same light runs round the icon and along the wire once, when the heading is scrolled to.
+  The footer ends in slow, dim currents of dots, drawn by Misty Step's Manaburn field (MIT, `lib/manaburn/`).
+- The sub headers had it too at first; the owner found the underline and shimmer overapplied there (2026-12-16), so they are as they were.
+- Under reduced motion the wires are still and no light runs.
+- This is a preview: `/` is unchanged until he approves it.
