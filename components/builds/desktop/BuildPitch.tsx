@@ -31,8 +31,8 @@ export default function BuildPitch({ build }: { build: Build }) {
             // Full rows only: four figures in one row from 640px, six in two rows of three.
             <ul className={`mt-4 grid grid-cols-2 gap-2.5 ${facts.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`} data-pitch-facts>
               {facts.map((f) => (
-                <li key={f.value} className="rounded-xl border border-white/8 bg-[#0a1428]/70 px-3.5 py-3">
-                  <span className="block text-lg leading-tight font-bold text-cyan-200">{f.value}</span>
+                <li key={f.value} className="rounded-xl border border-white/8 bg-[#0a1428]/70 px-3 py-3 sm:px-3.5">
+                  <span className="block text-base leading-tight font-bold text-cyan-200 sm:text-lg">{f.value}</span>
                   <span className="mt-1 block text-[0.8rem] leading-snug text-slate-400">{f.label}</span>
                 </li>
               ))}

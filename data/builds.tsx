@@ -531,7 +531,7 @@ export const builds: Build[] = [
       lead: 'One lean, native tray for all of them.',
       facts: [
         { value: '~5 MB', label: 'installed' },
-        { value: '4.0 to 4.3 MB', label: 'open window, measured in CI' },
+        { value: '4.0-4.3 MB', label: 'open window, measured in CI' },
         { value: 'No webview', label: 'Rust and Slint, software rendered' },
         { value: 'Job Objects', label: 'each app supervised by Windows' },
         { value: 'Asks first', label: 'nothing installs without a click' },

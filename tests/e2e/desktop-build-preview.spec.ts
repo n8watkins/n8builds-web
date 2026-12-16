@@ -72,7 +72,7 @@ test.describe('Traybay preview', () => {
     await expect(pitch.locator('[data-pitch-why]')).toContainText('Chrome extensions')
     await expect(pitch.locator('[data-pitch-lead]')).toHaveText('One lean, native tray for all of them.')
     await expect(pitch.locator('[data-pitch-facts] li')).toHaveCount(6)
-    await expect(pitch).toContainText('4.0 to 4.3 MB')
+    await expect(pitch).toContainText('4.0-4.3 MB')
     // Short: the why is a couple of sentences, not a paragraph of patch notes.
     expect((await pitch.locator('[data-pitch-why]').innerText()).length).toBeLessThan(260)
     const notices = page.locator('[data-build-picture] [data-demo-notices]')
@@ -110,7 +110,12 @@ test("the preview's build log is short, by day, and follows the card", async ({ 
   if (isPhone(page)) await bar.tap()
   else await bar.hover()
   await expect(list.locator(`[data-day="${day}"]`)).toHaveAttribute('data-picked', 'true')
-  await expect(list.locator(`[data-day="${day}"]`)).toBeInViewport()
+  // ...and scrolls the list (not the page) to it.
+  await expect(async () => {
+    const [item, box] = [await list.locator(`[data-day="${day}"]`).boundingBox(), await list.boundingBox()]
+    expect(item!.y).toBeGreaterThanOrEqual(box!.y - 1)
+    expect(item!.y).toBeLessThan(box!.y + box!.height)
+  }).toPass()
 
   // The card's month arrows change the month for both.
   const title = await log.locator('[data-day-list]').getAttribute('aria-label')

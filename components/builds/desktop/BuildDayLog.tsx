@@ -112,7 +112,8 @@ export default function BuildDayLog({ name, slug, log }: { name: string; slug: s
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {d.rows.map((row) => {
-                      const title = row.kind === 'release' && row.line ? row.line : row.title
+                      // A release's version is on the day's line already: its row says what's in it.
+                      const title = row.kind === 'release' ? (row.line ?? (row.href ? 'Release notes on GitHub' : row.title)) : row.title
                       const text = (
                         <>
                           <span className="line-clamp-2">{title}</span>
