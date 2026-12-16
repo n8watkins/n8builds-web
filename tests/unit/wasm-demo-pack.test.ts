@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { downloadSize, isControlFlowException, lookFor, readPack } from '@/components/builds/demos/wasm/pack'
 import { builds } from '@/data/builds'
+import { DEMOS } from '@/components/builds/demos/registry'
 
 // The stand-in pack the browser tests serve, the same shape as Traybay 0.10.0's real latest.json.
 const latest = () => JSON.parse(readFileSync(path.join(process.cwd(), 'tests/fixtures/demo-pack/latest.json'), 'utf8'))
@@ -76,7 +77,8 @@ describe("Traybay's live demo", () => {
 
   it('is on the live page, with its Slint and Inter notices', () => {
     expect(traybay.previewDemo).toBeUndefined()
-    expect(traybay.demo).toMatchObject({ id: 'traybay', width: 380, height: 400, notices: true })
+    expect(traybay.demo).toMatchObject({ id: 'traybay', width: 380, height: 400 })
+    expect(traybay.demo?.notices?.fonts).toEqual([{ name: 'Inter', href: '/third-party/Inter-OFL.txt' }])
   })
 
   it("plays only scenes the pack knows", () => {
@@ -84,5 +86,57 @@ describe("Traybay's live demo", () => {
     const scenes = (traybay.highlights ?? []).flatMap((h) => (h.scene ? [h.scene] : []))
     expect(scenes.length).toBeGreaterThan(0)
     for (const s of scenes) expect(ids).toContain(s)
+  })
+})
+
+describe("Pulse's live demo", () => {
+  const pulse = builds.find((b) => b.slug === 'pulse')!
+  // Pulse 0.9.1's scenes (its published latest.json).
+  const scenes = ['panel', 'history', 'wsl', 'alerts', 'pins', 'update', 'compact']
+
+  it('is on the live page, with its Slint notice and both of its typefaces', () => {
+    expect(pulse.previewDemo).toBeUndefined()
+    expect(pulse.demo).toMatchObject({ id: 'pulse', width: 380, height: 620 })
+    expect(pulse.demo?.notices?.fonts.map((f) => f.name)).toEqual(['Inter', 'Space Grotesk'])
+  })
+
+  it("plays only scenes the pack knows", () => {
+    const played = (pulse.highlights ?? []).flatMap((h) => (h.scene ? [h.scene] : []))
+    expect(played.length).toBeGreaterThan(0)
+    for (const s of played) expect(scenes).toContain(s)
+  })
+
+  it('reads a manifest with a width and no canvas height, taking the height the page reserves', () => {
+    const json = latest()
+    json.path = 'pulse/0.9.1/'
+    json.demo.canvas = { id: 'canvas', width: 380 }
+    expect(readPack('pulse', json)).toBeNull()
+    expect(readPack('pulse', json, undefined, 620)!.canvas).toEqual({ id: 'canvas', width: 380, height: 620 })
+  })
+})
+
+describe('the demos on the live build pages', () => {
+  it('are named by their builds, each with a loader and a still of its own size', () => {
+    const withDemo = builds.filter((b) => b.demo)
+    expect(withDemo.map((b) => b.slug)).toEqual(['scribe', 'pulse', 'traybay'])
+    for (const b of withDemo) {
+      expect(DEMOS[b.demo!.id], b.slug).toBeTypeOf('function')
+      expect(existsSync(`public${b.demo!.still.src}`), b.slug).toBe(true)
+    }
+  })
+
+  it('link every typeface credit to a license file that exists, and name it as a credit too', () => {
+    const withNotices = builds.filter((b) => b.demo?.notices)
+    expect(withNotices.map((b) => b.slug)).toEqual(['pulse', 'traybay'])
+    for (const b of withNotices) {
+      for (const font of b.demo!.notices!.fonts) {
+        expect(font.href.startsWith('/third-party/'), `${b.slug} ${font.name}`).toBe(true)
+        const file = `public${font.href}`
+        expect(existsSync(file), `${b.slug} ${font.name}: ${file}`).toBe(true)
+        expect(readFileSync(file, 'utf8'), file).toContain('SIL OPEN FONT LICENSE')
+        // The credits list on the page names the same typeface with the same license file.
+        expect(b.credits?.some((c) => c.name === font.name && c.href === font.href), `${b.slug} credits ${font.name}`).toBe(true)
+      }
+    }
   })
 })

@@ -92,6 +92,12 @@ export default function LogRowView({
               {' '}
             </p>
           ) : null}
+          {/* The site's own note under a release (a build page's log; the two-line strip has no room). */}
+          {entry.aside && !twoLines ? (
+            <p className="mt-1 text-xs leading-snug text-slate-400 italic" data-row-aside>
+              {entry.aside}
+            </p>
+          ) : null}
         </div>
       </div>
       {showBuild ? (

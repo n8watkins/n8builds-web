@@ -20,11 +20,13 @@ describe('latestAsset', () => {
     else process.env.BUILD_LOG_FIXTURE = before
   })
 
-  it("picks Scribe's NSIS installer, with its version and size", async () => {
+  it("picks Scribe's NSIS installer, with its version, size and release date", async () => {
     expect(await latestAsset(DOWNLOADS.scribe)).toEqual({
       url: 'https://github.com/n8watkins/scribe/releases/download/v0.8.0/Scribe_0.8.0_x64-setup.exe',
       version: 'v0.8.0',
       size: 12519464,
+      // The sidebar's "last shipped" reads it, so it and the Download caption name one release.
+      publishedAt: '2026-07-15T02:13:14Z',
     })
   })
 })
