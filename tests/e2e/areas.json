@@ -164,6 +164,7 @@
         "tests/e2e/n8builds-build.spec.ts",
         "tests/e2e/traybay-demo.spec.ts",
         "tests/e2e/desktop-build-preview.spec.ts",
+        "tests/e2e/scribe-preview.spec.ts",
         "tests/e2e/api/n8builds-build.spec.ts"
       ],
       "sources": ["app/builds/[slug]/**", "app/preview/builds/**", "tests/fixtures/demo-pack/**", "app/download/**", "components/builds/**", "public/builds/**", "public/third-party/**", "public/work/**"]

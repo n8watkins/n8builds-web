@@ -36,6 +36,7 @@ import { AppIdentityPhone, AppIdentitySidebar } from '@/components/builds/deskto
 import StickyAppBar from '@/components/builds/desktop/StickyAppBar'
 import BuildPitch from '@/components/builds/desktop/BuildPitch'
 import BuildDayLog from '@/components/builds/desktop/BuildDayLog'
+import ScribePreviewPage from '@/components/builds/scribe/ScribePreviewPage'
 import CopyMenu from '@/components/agents/CopyMenu'
 import { buildMarkdownPath, buildPath } from '@/lib/agents/build-markdown'
 import { askPrompt } from '@/lib/agents/open-in'
@@ -62,7 +63,11 @@ export default async function BuildPageView({
   copyMenu?: boolean
 }) {
   const build = previewDemo && listed.previewDemo ? { ...listed, demo: listed.previewDemo } : listed
-  if (desktopLayout && hasDesktopLayout(build)) return <DesktopAppPage build={build} />
+  if (desktopLayout && hasDesktopLayout(build)) {
+    // Scribe's preview tries a new direction (owner, 2026-12-16: "I like the aesthetics and the
+    // delivery of Cantrip's information"); Pulse and Traybay keep the desktop app layout.
+    return build.slug === 'scribe' ? <ScribePreviewPage build={build} /> : <DesktopAppPage build={build} />
+  }
   const slug = build.slug
 
   // n8games has its own page in the games' own look, with a page per game
