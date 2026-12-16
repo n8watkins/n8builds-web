@@ -1,0 +1,217 @@
+/* The hero of the dots look (components/dots/HeroDots.tsx, a preview at /preview/dots). */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* The field fills the hero, steps back behind the menu, the words and the loop, and dissolves into the page at its foot. */
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --calm: linear-gradient(rgb(0 0 0 / 0.18) 52px, #000 130px, #000 72%, transparent), radial-gradient(ellipse 44% 34% at 50% 33%, rgb(0 0 0 / 0.07) 45%, #000 100%), radial-gradient(ellipse 40% 17% at 50% 70%, rgb(0 0 0 / 0.22) 60%, #000 100%);
+  -webkit-mask-image: var(--calm);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--calm);
+  mask-composite: intersect;
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms;
+  image-rendering: pixelated;
+}
+.canvas:global(.mb-downsample) {
+  image-rendering: auto;
+}
+.canvas:global(.ready) {
+  opacity: 1;
+}
+
+.inner {
+  max-width: var(--container-site, 72rem);
+  min-height: min(calc(100svh - 40px), 940px);
+  margin: 0 auto;
+  padding: 6rem 1.25rem 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+.portrait {
+  position: relative;
+  width: 148px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #050812;
+}
+.photo,
+.print {
+  object-fit: cover;
+  transition: opacity 350ms;
+}
+.print {
+  background: #050812;
+}
+.portrait:is(:hover, :focus-visible) .print {
+  opacity: 0;
+}
+.portrait:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 4px;
+}
+.name {
+  font-size: min(3.4rem, calc((100vw - 2.5rem) / 6.4));
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: #f8fafc;
+}
+.line {
+  margin-top: 0.7rem;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #67e8f9;
+}
+
+.whoami {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: min(1rem, calc((100vw - 2.5rem) / 23.4));
+  line-height: 1.75;
+  color: #e2e8f0;
+}
+.path {
+  font-size: 0.8em;
+  color: #cbd5e1;
+}
+.path span {
+  color: #22d3ee;
+}
+
+.loopSlot {
+  width: min(100%, 47rem);
+  margin-top: 2.2rem;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+.links nav {
+  display: flex;
+  gap: 0.5rem;
+}
+/* The portfolio button: solid ice, and under the pointer its own dots wipe across it. */
+.hire {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 1.6rem;
+  border-radius: 10px;
+  background: #67e8f9;
+  color: #04121f;
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+.hire::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, #e6fbff 2.6px, transparent 3px) 0 0 / 7px 7px;
+  -webkit-mask-image: linear-gradient(100deg, #000 30%, transparent 60%);
+  mask-image: linear-gradient(100deg, #000 30%, transparent 60%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition: mask-position 600ms, -webkit-mask-position 600ms;
+}
+.hire:is(:hover, :focus-visible)::before {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+.social {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: #07101f;
+  box-shadow: inset 0 0 0 1.5px #16335a;
+  color: #9bdcf5;
+  transition: color 200ms, background-color 200ms;
+}
+.social:hover {
+  color: #fff;
+  background: #0a1a33;
+}
+:is(.hire, .social):focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
+
+/* Upright phones: the words take the whole width, so the dots step back across it. */
+@media (max-width: 639px) {
+  .field {
+    --calm: linear-gradient(rgb(0 0 0 / 0.18) 52px, #000 110px, #000 76%, transparent), radial-gradient(ellipse 85% 27% at 50% 40%, rgb(0 0 0 / 0.1) 62%, #000 100%), radial-gradient(ellipse 75% 7% at 50% 68%, rgb(0 0 0 / 0.2) 60%, #000 100%);
+  }
+}
+@media (min-width: 640px) {
+  .links {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+}
+@media (min-width: 768px) {
+  .plate {
+    flex-direction: row;
+    gap: 2rem;
+    text-align: left;
+  }
+  .portrait {
+    width: 164px;
+  }
+  .name {
+    font-size: clamp(4.5rem, 8vw, 6.25rem);
+  }
+  .line {
+    font-size: 1.9rem;
+  }
+  .whoami {
+    font-size: 1.08rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas,
+  .print,
+  .hire::before {
+    transition: none;
+  }
+}

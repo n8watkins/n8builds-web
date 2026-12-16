@@ -138,7 +138,7 @@ describe('choosing the specs for a pull request', () => {
   })
 
   it("runs a section's own area, the areas that contain it, and the always-on group", () => {
-    expect(select('components/sections/HeroV2.tsx').specs).toEqual(specsOf('hero', 'home', ...areas.always))
+    expect(select('components/sections/HeroV2.tsx').specs).toEqual(specsOf('hero', 'home', 'dots', ...areas.always))
     expect(select('components/log/LogFeed.tsx').specs).toEqual(specsOf('build-log', ...areas.always))
   })
 

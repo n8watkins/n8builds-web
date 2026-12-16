@@ -219,7 +219,7 @@ const detailParts = (project: FeaturedProject): DetailParts | null => {
  * modal (FeaturedDetail.tsx), at `#featured-<slug>` for a link. Same id as the
  * full part, so the sidebar's scroll spy finds it.
  */
-export default function FeaturedSlim() {
+export default function FeaturedSlim({ mark }: { mark?: React.ReactNode } = {}) {
   const projects = featured.filter((p) => p.group === 'featured')
   const withDetails = projects.map((p) => ({ project: p, parts: detailParts(p) }))
   const detailed = withDetails.filter((d): d is { project: FeaturedProject; parts: DetailParts } => d.parts !== null)
@@ -227,7 +227,7 @@ export default function FeaturedSlim() {
     <section id="featured" aria-label="Featured" className="lab-accent-featured py-8" data-lab-slim>
       <div className="mx-auto max-w-site px-5 sm:px-8">
         <Reveal className="[&>div]:mb-6">
-          <LabSubheader title="Featured" icon={<StarIcon />} />
+          <LabSubheader title="Featured" icon={mark ?? <StarIcon />} />
         </Reveal>
         <ClipTurns count={projects.length}>
           <FeaturedDetails

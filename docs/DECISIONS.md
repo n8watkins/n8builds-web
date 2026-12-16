@@ -1309,3 +1309,13 @@ Where these conflict with an older entry above, these win; the older entries are
 - "The why and the build should be simpler and on brand": the why is two sentences in his words, the build one line and a few measured figures (the build's `pitch`).
 - "The build log is way too long; it should be way shorter, closer to the build.log on the n8builds.dev home page": the homepage's build log card for the one build, beside that month's days (what shipped, how many changes, any release), in a list that scrolls on its own and follows the day picked on the card.
 - This is a preview: `/builds/traybay` and `/builds/pulse` are unchanged until he approves it.
+
+## The homepage printed in dots (owner, 2026-12-16; preview, pending their look)
+
+- **Owner, 2026-12-16**, on a first page that stood apart from the site: "I want to, like, give me a preview of what n8builds.dev could be like if we borrowed from this" (Misty Step's Manaburn).
+  They like its currents, bloom and cinders, want the portfolio button and the GitHub icons in the style, and the build loop shown off.
+- `/preview/dots` is the homepage itself, same words and sections, with the build loop as the hero's centerpiece.
+  Each step changes what the dots behind the hero do: prompt is cinders, build is currents, ship is bloom, repeat is caustics.
+- The portrait and section icons are printed as dots (`scripts/gen-dot-icons.mjs`), the Lab's washes are halftones, the footer ends in currents, and a "Take the parts" band offers the components with their code.
+- The dot field is Manaburn's, by Misty Step, MIT: its notice stays in `lib/manaburn/LICENSE`, and the band credits it.
+- `/` is unchanged and loads none of this: `HomePage` takes the pieces as its `look` prop, and the styles are scoped to `[data-look='dots']`.

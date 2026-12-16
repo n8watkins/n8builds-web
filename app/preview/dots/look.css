@@ -1,0 +1,131 @@
+/* The dots look (a preview at /preview/dots): the homepage's own colors and
+   layout, with its soft glows printed as dots and its corners a little
+   squarer. Everything is scoped to [data-look='dots'], so no other page changes. */
+
+[data-look='dots'] {
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --halftone: radial-gradient(circle, #000 30%, transparent 36%);
+}
+
+/* The page's glows and the Lab's washes, as dots. */
+[data-look='dots'] main > .fade-in[aria-hidden] > div {
+  -webkit-mask: var(--halftone) 0 0 / 6px 6px;
+  mask: var(--halftone) 0 0 / 6px 6px;
+  filter: brightness(2.2);
+}
+[data-look='dots'] .lab-part-wash {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+[data-look='dots'] .lab-part-wash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(var(--lab-from) / 0.3) 22%, rgb(var(--lab-to) / 0.3) 78%, transparent);
+  /* Strong at the page's edges, faint behind the words. */
+  --edges: linear-gradient(90deg, #000, rgb(0 0 0 / 0.22) 16%, rgb(0 0 0 / 0.22) 84%, #000);
+  -webkit-mask: var(--halftone) 0 0 / 9px 9px, var(--edges);
+  -webkit-mask-composite: source-in;
+  mask: var(--halftone) 0 0 / 9px 9px, var(--edges);
+  mask-composite: intersect;
+}
+/* Upright phones have no edges to spare, so the dots keep to the part's top, beside its heading. */
+@media (max-width: 639px) {
+  [data-look='dots'] .lab-part-wash::before {
+    --edges: linear-gradient(rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.16) 9rem);
+    background: linear-gradient(to bottom, transparent, rgb(var(--lab-from) / 0.5) 3rem, rgb(var(--lab-to) / 0.3) 90%, transparent);
+  }
+}
+[data-look='dots'] .lab-row-wash::before {
+  -webkit-mask: var(--halftone) 0 0 / 9px 9px;
+  mask: var(--halftone) 0 0 / 9px 9px;
+  filter: brightness(1.8);
+}
+
+/* Section icons: bigger, so their dots can be seen. */
+[data-look='dots'] span:has(> svg.dot-icon):has(+ h2) {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 10px;
+  background: #07101f;
+  color: #a5f3fc;
+  box-shadow: inset 0 0 0 1.5px #16335a;
+}
+[data-look='dots'] [data-part-icon]:has(> svg.dot-icon) {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+[data-look='dots'] [data-part-icon] > svg.dot-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+[data-look='dots'] span:has(+ h2) > svg.dot-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+/* GitHub's mark in square pixels, where it is too small for round dots. */
+:is([data-look='dots'] [role='group'][aria-label$=' on GitHub'] > a:last-child > svg, body:has([data-look='dots']) a[href^='https://github.com/'] > svg:only-child:not(.dot-icon)) {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url('/dots/github.svg') center / 16px 16px no-repeat;
+  mask: url('/dots/github.svg') center / 16px 16px no-repeat;
+}
+:is([data-look='dots'] [role='group'][aria-label$=' on GitHub'] > a:last-child > svg, body:has([data-look='dots']) a[href^='https://github.com/'] > svg:only-child:not(.dot-icon)) > * {
+  display: none;
+}
+
+/* A dot icon prints itself when its button or link is hovered, or its step is lit. */
+@keyframes dot-print {
+  from {
+    opacity: 0;
+    translate: -1.5px 1.5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-look='dots'] :is(a, button):hover > .dot-icon > g,
+  [data-look='dots'] [data-lit] > .dot-icon > g {
+    animation: dot-print 320ms calc(var(--band) * 55ms) ease-out backwards;
+  }
+}
+
+/* The fields outside the hero. */
+.dots-stage,
+.dots-strip {
+  position: relative;
+  overflow: hidden;
+  contain: content;
+}
+.dots-stage {
+  flex: 1 0 15rem;
+  border-radius: 8px;
+  background: #050812;
+  touch-action: pan-y;
+}
+.dots-strip {
+  height: clamp(9rem, 20vw, 15rem);
+  -webkit-mask-image: linear-gradient(transparent, #000 45%);
+  mask-image: linear-gradient(transparent, #000 45%);
+}
+:is(.dots-stage, .dots-strip) > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms;
+  image-rendering: pixelated;
+}
+:is(.dots-stage, .dots-strip) > canvas.mb-downsample {
+  image-rendering: auto;
+}
+:is(.dots-stage, .dots-strip) > canvas.ready {
+  opacity: 1;
+}

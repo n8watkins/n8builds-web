@@ -200,11 +200,20 @@ function TechStack({ stack }: { stack: BuildStack }) {
   )
 }
 
-export default function HomeStack({ setupPicker = false, appsEven = false }: { setupPicker?: boolean; appsEven?: boolean }) {
+export default function HomeStack({
+  setupPicker = false,
+  appsEven = false,
+  marks,
+}: {
+  setupPicker?: boolean
+  appsEven?: boolean
+  /** Other drawings of the headings' icons (the dots look, /preview/dots). */
+  marks?: Partial<Record<'loadout' | 'aiKit' | 'stacks' | 'tools' | 'setup', React.ReactNode>>
+}) {
   return (
     <section id="loadout" aria-label="My stack" className="py-16">
       <SectionMark
-        icon={<LuBackpack aria-hidden="true" />}
+        icon={marks?.loadout ?? <LuBackpack aria-hidden="true" />}
         title="My Loadout"
         action={
           <Link
@@ -223,7 +232,7 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
       <div id="ai-kit" role="group" aria-labelledby="ai-kit-title">
         <LoadoutPartHeading
           id="ai-kit-title"
-          icon={<LuSparkles />}
+          icon={marks?.aiKit ?? <LuSparkles />}
           title="AI kit"
           blurb="The agents, models and tools I build with, in daily use."
           accent={HOME_PART_ACCENTS.aiKit}
@@ -237,7 +246,7 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
       <div id="default-stack" role="group" aria-labelledby="default-stack-title" className="mt-14">
         <LoadoutPartHeading
           id="default-stack-title"
-          icon={<LuServer />}
+          icon={marks?.stacks ?? <LuServer />}
           title="My tech stacks"
           blurb="One to get something up fast, and the one my live apps run on."
           accent={HOME_PART_ACCENTS.stacks}
@@ -248,14 +257,14 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
           ))}
         </div>
       </div>
-      <HomeToolsIBuilt appsEven={appsEven} />
+      <HomeToolsIBuilt appsEven={appsEven} mark={marks?.tools} />
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}
       <div id="my-setup" role="group" aria-labelledby="my-setup-title" data-setup-teaser className="mt-14">
         <LoadoutPartHeading
           id="my-setup-title"
-          icon={<LuSquareTerminal />}
+          icon={marks?.setup ?? <LuSquareTerminal />}
           title="Dev setup"
           blurb="Windows 11 with WSL2, and Claude Code and Codex running side by side in herdr."
           accent={HOME_PART_ACCENTS.setup}

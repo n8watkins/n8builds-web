@@ -17,14 +17,14 @@ import type { Post } from '@/lib/sanity'
 // `cta` (the home page preview's notionsCta, owner 2026-12-13: "I'm not really
 // seeing any call to actions to join the newsletter") ends the band with the
 // newsletter's one-line sign-up; like every sign-up it hides while the switch is off.
-const NotionsStrip = ({ posts, cta = false }: { posts: Post[]; cta?: boolean }) => {
+const NotionsStrip = ({ posts, cta = false, mark }: { posts: Post[]; cta?: boolean; mark?: React.ReactNode }) => {
   if (posts.length === 0) return null
   const [featured, ...rest] = posts
 
   return (
     <section id="notions" aria-label="N8's Notions" className="py-10 sm:py-12">
       <SectionMark
-        icon={<LuNotebookPen aria-hidden="true" />}
+        icon={mark ?? <LuNotebookPen aria-hidden="true" />}
         title={<>N8&apos;s Notions</>}
         action={
           <Link
