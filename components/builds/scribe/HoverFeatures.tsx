@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import { useDemoScene } from '@/components/builds/demos/scene'
 import type { SceneFeature } from '@/components/builds/FeatureScenes'
 import { HIGHLIGHT_ICONS } from '@/lib/highlight-icons'
@@ -15,6 +16,8 @@ import { serifHeading } from './paper'
  */
 export default function HoverFeatures({ name, features }: { name: string; features: SceneFeature[] }) {
   const { selected, play } = useDemoScene()
+  // A pointer is pressing a row: the focus that follows is not from the keyboard.
+  const pressing = useRef(false)
   return (
     <section id="features" aria-labelledby="features-heading" className="scroll-mt-28">
       <h2 id="features-heading" className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
@@ -55,8 +58,15 @@ export default function HoverFeatures({ name, features }: { name: string; featur
                 onPointerEnter={(e) => {
                   if (e.pointerType === 'mouse' && selected !== scene) play(scene)
                 }}
-                onFocus={(e) => {
-                  if (e.currentTarget.matches(':focus-visible') && selected !== scene) play(scene)
+                onPointerDown={() => {
+                  pressing.current = true
+                }}
+                onPointerUp={() => {
+                  pressing.current = false
+                }}
+                onFocus={() => {
+                  // Focus from the keyboard (or a screen reader); a press plays it on click instead.
+                  if (!pressing.current && selected !== scene) play(scene)
                 }}
                 onClick={(e) => {
                   // A tap (no hover to have played it), or Enter on a focused row: play it, and on

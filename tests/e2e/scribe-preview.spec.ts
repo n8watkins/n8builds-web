@@ -63,6 +63,8 @@ test.describe('Scribe preview', () => {
     if (!isPhone(page)) {
       // Keyboard focus does the same.
       const notes = features.getByRole('button', { name: /^Notes and export/ })
+      // The pointer off the list first, so only the keyboard drives it.
+      await page.mouse.move(2, 2)
       await history.focus()
       await page.keyboard.press('Tab')
       await expect(notes).toBeFocused()
