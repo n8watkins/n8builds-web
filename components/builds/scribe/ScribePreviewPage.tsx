@@ -130,8 +130,9 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                   {/* The demo first in the markup and on a phone; beside the list, sticky, from 1024px. */}
                   <figure className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 [&_[data-build-demo]]:scroll-mt-36" data-build-picture="">
                     {/* A dark panel, so the demo's own controls read as they do on the rest of the site. Below
-                        768px the demo is the screen's full width (to watch), so the panel runs edge to edge too. */}
-                    <div className="-mx-5 bg-[#141519] pt-3 pb-5 sm:-mx-8 md:mx-0 md:rounded-[1.25rem] md:px-5 md:pt-4 md:pb-6 md:shadow-[0_30px_60px_-30px_rgba(24,25,29,0.45)]">
+                        640px the demo takes back the page's side padding to fill the screen (AppDemoFrame's
+                        bleed), so the panel runs edge to edge too, with that same padding inside it. */}
+                    <div className="-mx-5 bg-[#141519] px-5 pt-3 pb-5 sm:mx-0 sm:rounded-[1.25rem] sm:pt-4 sm:pb-6 sm:shadow-[0_30px_60px_-30px_rgba(24,25,29,0.45)]">
                       <AppDemoFrame id={demo.id} name={build.name} width={demo.width} height={demo.height} still={demo.still} watch={demo.watch} />
                     </div>
                     <figcaption className={`mt-4 text-center text-sm ${PAPER.quiet}`}>
