@@ -102,7 +102,14 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                     data-app-download
                   >
                     <FiDownload aria-hidden className="h-4 w-4" />
-                    {download.label}
+                    {/* "Download" on a phone, so Play sample fits beside it; screen readers always hear the platform. */}
+                    {download.label === 'Download for Windows' ? (
+                      <span>
+                        Download<span className="sr-only sm:not-sr-only"> for Windows</span>
+                      </span>
+                    ) : (
+                      download.label
+                    )}
                   </a>
                   <PlaySampleButton className={secondaryButton} />
                 </div>
