@@ -32,6 +32,9 @@ describe('isMissingFile', () => {
       '/builds/n8games/hot-potato/og.png',
       '/blog/some-post/og.png',
       '/notions-cover/v1/design/some-post.svg',
+      '/llms.txt',
+      '/agents/pass-env.md',
+      '/builds/release-kit.md',
     ]) {
       expect(isMissingFile(path), path).toBe(false)
     }
@@ -75,6 +78,10 @@ describe('isMissingFile', () => {
       '/blog/x/y/og.png',
       '/notions-cover/v1/design/some-post.png',
       '/sitemap.xml.bak',
+      '/llms.txt.bak',
+      '/agents/x/y.md',
+      '/builds/portfolio/notes.md',
+      '/blog/some-post.md',
     ]) {
       expect(isMissingFile(path), path).toBe(true)
     }
