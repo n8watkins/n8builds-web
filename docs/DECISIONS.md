@@ -1343,6 +1343,16 @@ Where these conflict with an older entry above, these win; the older entries are
 - "The build log is way too long; it should be way shorter, closer to the build.log on the n8builds.dev home page": the homepage's build log card for the one build, beside that month's days (what shipped, how many changes, any release), in a list that scrolls on its own and follows the day picked on the card.
 - This is a preview: `/builds/traybay` and `/builds/pulse` are unchanged until he approves it.
 
+## Case studies for some builds, Scribe's first, as a preview (owner, 2026-12-16; pending his look)
+
+- **Owner, 2026-12-16:** he wants "for some of the projects for n8builds to have this explanation of what we did in this project that was interesting ... a true case study ... this level of thought", after a page that tells one real problem well with a small flow diagram in the middle (the idea only: that site's code, layout, styling and wording are not used).
+- Scribe's is at `/preview/case-study/scribe`: unlisted (`noindex`, linked from nowhere), in the site's own look, and it reads as the real page, with no preview notes on it.
+  It says what Scribe is in two lines, runs Scribe's live demo (the same one as `/builds/scribe`), then tells two problems from Scribe's own code and history: having the text ready when you let go (phrases cut at pauses while you talk, and why the pause went from 350 ms to 3 s), and putting your clipboard back only once the app has read the paste (delayed rendering, issue #105 and pull request #108).
+  Each has why it's hard, what was tried first, what was built, a diagram and what it costs; every number is from Scribe's repository and true of its latest stable release (0.20.0), with the sources listed in `data/caseStudies/scribe.ts`.
+- The diagrams are drawn by our own code from data (`components/case-study/`): left to right from 1024px, top to bottom as an indented outline below it, readable untouched; a yes or no at a question lights that path and says what happens at its end.
+  Colors mean something: cyan is a question and the reader's path, green an end that goes as planned, amber a fallback.
+- A second case study is a data file in `data/caseStudies/` and a line in its `index.ts`; no new code.
+
 ## Pages for coding agents (2026-12-16; /agents unlisted, pending the owner's look)
 
 - **A page and plain-text files so people can point a coding agent at his open-source tools** (owner's brief, 2026-12-16, after Misty Step's llms.txt and "Build with an agent" card).

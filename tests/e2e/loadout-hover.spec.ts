@@ -19,10 +19,17 @@ const glow = (page: Page, selector: string) =>
 
 async function layoutOf(page: Page, selector: string) {
   return page.evaluate((sel) => {
+    // Rounded to a hundredth of a pixel: a lifted tile's box can measure 30.00006px, which is not a shift.
+    const px = (n: number) => Math.round(n * 100) / 100
     const el = document.querySelector(sel)!
     const section = el.closest('section')!
     const r = el.getBoundingClientRect()
-    return { sectionHeight: section.getBoundingClientRect().height, width: r.width, height: r.height, scrollWidth: document.documentElement.scrollWidth }
+    return {
+      sectionHeight: px(section.getBoundingClientRect().height),
+      width: px(r.width),
+      height: px(r.height),
+      scrollWidth: document.documentElement.scrollWidth,
+    }
   }, selector)
 }
 
