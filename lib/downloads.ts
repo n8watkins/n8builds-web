@@ -114,12 +114,14 @@ export async function scribeDownload(): Promise<PlatformDownload> {
 
 interface Release {
   tag_name: string
+  published_at: string | null
   assets: { name: string; browser_download_url: string; size: number }[]
 }
 
 // The E2E suite's releases (BUILD_LOG_FIXTURE=1), so the tests never call GitHub.
 const SCRIBE_FIXTURE: Release = {
   tag_name: 'v0.8.0',
+  published_at: '2026-07-15T02:13:14Z',
   assets: [
     { name: 'latest.json', browser_download_url: 'https://github.com/n8watkins/scribe/releases/download/v0.8.0/latest.json', size: 667 },
     {
@@ -138,6 +140,7 @@ const SCRIBE_FIXTURE: Release = {
 // Pulse's and Traybay's real file names and sizes, as of v0.5.0 and v0.6.0 (2026-11-29).
 const PULSE_FIXTURE: Release = {
   tag_name: 'v0.5.0',
+  published_at: '2026-11-29T19:54:19Z',
   assets: [
     {
       name: 'Pulse-0.5.0-setup.exe',
@@ -149,6 +152,7 @@ const PULSE_FIXTURE: Release = {
 
 const TRAYBAY_FIXTURE: Release = {
   tag_name: 'v0.9.0',
+  published_at: '2026-12-08T19:05:53Z',
   assets: [
     { name: 'latest.json', browser_download_url: 'https://github.com/n8watkins/traybay/releases/download/v0.9.0/latest.json', size: 1193 },
     {
@@ -179,6 +183,8 @@ export interface Asset {
   version: string
   /** The file's size in bytes, as GitHub reports it. */
   size: number
+  /** When the release was published (ISO), if GitHub says. */
+  publishedAt?: string
 }
 
 /** The newest release's file for `download`, or null when GitHub can't say. */
@@ -206,7 +212,9 @@ export async function latestAsset(download: Download): Promise<Asset | null> {
       release = (await res.json()) as Release
     }
     const file = release.assets.find((a) => download.asset.test(a.name))
-    return file ? { url: file.browser_download_url, version: release.tag_name, size: file.size } : null
+    return file
+      ? { url: file.browser_download_url, version: release.tag_name, size: file.size, ...(release.published_at ? { publishedAt: release.published_at } : {}) }
+      : null
   } catch {
     return null
   }
