@@ -80,7 +80,7 @@ const LINKEDIN_CARD_URL =
 export const CARD: CardConfig = {
   firstName: 'Nathan',
   lastName: 'Watkins',
-  title: 'Full Stack Software Developer',
+  title: 'Applied AI Software Developer',
   // The second sentence of the hero's whoami (data/loadout.tsx); tests/unit/card.test.ts keeps them the same.
   tagline: 'I build apps and tools I wish existed.',
   email: 'nate@n8builds.dev',
