@@ -77,7 +77,7 @@ function expectNoEmptySections(text: string, where: string) {
   })
 }
 
-const expectNoEmDash = (text: string, where: string) => expect(text.includes('—'), `${where} has an em dash`).toBe(false)
+const expectNoEmDash = (text: string, where: string) => expect(text.includes('\u2014'), `${where} has an em dash`).toBe(false)
 
 const llms = () => llmsText({ guides: GUIDES, builds, tools: toolsIBuilt, posts: POSTS, contact: CONTACT })
 
