@@ -44,13 +44,33 @@ export type PagePart = { id: string; label: string; icon: PartIcon }
  * into one "At a glance" panel under the product (BuildFactsPanel), and the
  * links are left out: the page is one column you scroll anyway.
  */
-export default function BuildSidebar({ facts, parts }: { facts: BuildFacts; parts: PagePart[] }) {
+export default function BuildSidebar({
+  facts,
+  parts,
+  top,
+}: {
+  facts: BuildFacts
+  parts: PagePart[]
+  /**
+   * The app itself (icon, name, Download) above its basics: a desktop app's
+   * preview page, where the sidebar holds its identity and the header does not
+   * repeat it (owner, 2026-12-16: "simplified"). "What it is" is then left
+   * out (the line over the name says it), and so are the page links.
+   */
+  top?: ReactNode
+}) {
   const active = useCurrentPart(parts)
   const railParts = parts.map((p) => ({ id: p.id, label: p.label, icon: PART_ICONS[p.icon], iconSize: 'size-3.5' }))
   return (
-    <aside aria-label={`${facts.name} at a glance`} className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto pb-6 lg:block" data-testid="build-sidebar">
-      <FactList facts={facts} />
-      {parts.length > 1 ? (
+    <aside
+      aria-label={`${facts.name} at a glance`}
+      className={`sticky top-24 hidden overflow-y-auto pb-6 lg:block ${top ? 'max-h-[calc(100vh-6.5rem)] [scrollbar-width:none]' : 'max-h-[calc(100vh-7rem)]'}`}
+      data-testid="build-sidebar"
+    >
+      {top}
+      <FactList facts={facts} omitKind={!!top} />
+      {/* With the app's identity on top the sidebar stays short, so it fits a laptop's height: no page links. */}
+      {!top && parts.length > 1 ? (
         // The homepage rails' pattern (round 12 of 2026-11-09): an icon per part on a wire
         // that fills to the part being read, the current one lit and circled.
         <nav aria-label="On this page" className="mt-7 border-t border-white/[0.07] pt-5 [--chip:1.625rem] [--row:2.625rem]">
@@ -88,14 +108,17 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function FactList({ facts }: { facts: BuildFacts }) {
+/** The basics as a list; `omitKind` leaves out "What it is" where the page already says it. */
+export function FactList({ facts, omitKind = false }: { facts: BuildFacts; omitKind?: boolean }) {
   const link = 'inline-flex items-center gap-1 font-semibold text-cyan-200 hover:text-cyan-100'
   return (
     <dl className="divide-y divide-white/[0.06]">
-      <Fact label="What it is">
-        {facts.category}
-        {facts.status ? <span className="text-slate-400">, {facts.status}</span> : null}
-      </Fact>
+      {omitKind ? null : (
+        <Fact label="What it is">
+          {facts.category}
+          {facts.status ? <span className="text-slate-400">, {facts.status}</span> : null}
+        </Fact>
+      )}
       {facts.live ? (
         <Fact label="Live at">
           <a href={facts.live.href} target="_blank" rel="noopener noreferrer" className={`${link} break-all`}>

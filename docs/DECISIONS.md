@@ -1301,3 +1301,11 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Traybay's real window is live on its build page** (owner, 2026-12-16, "go public now", relayed by the Traybay session): he relies on reading Slint's Royalty-free 2.0 as covering a Web Application, without asking Slint first.
   The demo moved from `previewDemo` to `demo`; Slint's badge (unmodified) and the Inter credit (SIL Open Font License 1.1, text in `public/third-party/Inter-OFL.txt`) sit right under the demo (`components/builds/DemoNotices.tsx`), and the "Built with" row stays at the bottom.
   Pulse's demo goes live the same way once its pack is published.
+
+## A desktop app's page: identity in the sidebar, a short story and log (owner, 2026-12-16; preview, pending his look)
+
+- **Owner, 2026-12-16:** "the left side of what it is (stack, license, version, source) should all be on the left side, no matter what. As I scroll down I should see Traybay with the icon in a sticky bar ... with a simple download button. Currently the hero is cannibalizing what should be sidebar-only."
+  On `/preview/builds/traybay`, `/pulse` and `/scribe` only (the `desktopLayout` prop of `BuildPageView`), the app's icon, name, one line and a plain Download sit at the top of the sticky sidebar with its stack, license, version and source; below 1024px they head the page and a slim sticky bar (icon, name, Download) takes over once they scroll away.
+- "The why and the build should be simpler and on brand": the why is two sentences in his words, the build one line and a few measured figures (the build's `pitch`).
+- "The build log is way too long; it should be way shorter, closer to the build.log on the n8builds.dev home page": the homepage's build log card for the one build, beside that month's days (what shipped, how many changes, any release), in a list that scrolls on its own and follows the day picked on the card.
+- This is a preview: `/builds/traybay` and `/builds/pulse` are unchanged until he approves it.

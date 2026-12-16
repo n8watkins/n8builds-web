@@ -129,6 +129,14 @@ export interface Build {
   /** The problem the build solves, shown on its page (the n8builds case study has none). */
   problem?: string
   solution: string
+  /**
+   * A desktop app's short why and build, on its preview page only
+   * (/preview/builds/<slug>; owner, 2026-12-16: "the why and the build should
+   * be simpler and on brand"), pending his look: `why` in his voice, `lead`
+   * one line, `facts` a few measured figures. The live page keeps
+   * `problem` and `solution`.
+   */
+  pitch?: { why: string; lead: string; facts: { value: string; label: string }[] }
   stack: BuildStackItem[]
   process: string[]
   images: BuildImage[]
@@ -432,6 +440,17 @@ export const builds: Build[] = [
       'I run coding agents all day and they were eating my RAM, so a monitor that costs about 100 MB every time I open it defeats the point.',
     solution:
       'Pulse is drawn natively: about 12 MB open and 7 MB hidden, where the webview version I built first took about 100 MB open and 28 MB hidden.',
+    // Preview page only, pending the owner (2026-12-16). Figures from 0.4.1's measurement (process notes).
+    pitch: {
+      why: 'I run coding agents all day and they eat my RAM. A monitor that costs 100 MB every time I open it defeats the point.',
+      lead: 'A native tray panel that watches memory without eating it.',
+      facts: [
+        { value: '~12 MB', label: 'open' },
+        { value: '~7 MB', label: 'hidden in the tray' },
+        { value: 'No webview', label: 'Rust and Slint, software rendered' },
+        { value: 'Tray only', label: 'no taskbar button' },
+      ],
+    },
     stack: [
       { name: 'Slint · Skia (software)', layer: 'Frontend', detail: 'The panel is drawn natively, with no webview, for memory', tech: ['rust'] },
       { name: 'Rust', layer: 'Backend', detail: 'The tray app, and a system reader for processor, memory, top apps with icons, graphics, drive, network and battery', tech: ['rust'] },
@@ -505,6 +524,20 @@ export const builds: Build[] = [
       'Every local tool brings its own tray icon, and nothing shows what they cost together.',
     solution:
       'One native tray hosts every app that follows its open contract and shows what each one costs; its window measured about 5 MB, against 66 MB for the web view version.',
+    // Preview page only, pending the owner (2026-12-16), from his dictated story. The open window's
+    // 4.0 to 4.3 MB is private memory measured in Traybay's Windows CI.
+    pitch: {
+      why: "I made a lot of local apps and Chrome extensions, and I wanted to see what each one costs in memory and CPU. I didn't want my tray full of things I'd made, but I still wanted to stop and start them without tearing them down.",
+      lead: 'One lean, native tray for all of them.',
+      facts: [
+        { value: '~5 MB', label: 'installed' },
+        { value: '4.0-4.3 MB', label: 'open window, measured in CI' },
+        { value: 'No webview', label: 'Rust and Slint, software rendered' },
+        { value: 'Job Objects', label: 'each app supervised by Windows' },
+        { value: 'Asks first', label: 'nothing installs without a click' },
+        { value: 'Open contract', label: 'a manifest and a status report' },
+      ],
+    },
     stack: [
       { name: 'Slint · Rust', layer: 'Frontend', detail: 'The tray icon, its menu and the hub window, drawn natively with no web view', tech: ['rust'] },
       { name: 'Rust workspace', layer: 'Backend', detail: 'The contract types and validation, the conformance kit, the OS layer (process snapshots, Job Objects, memory, GPU counters) and the host core', tech: ['rust'] },
