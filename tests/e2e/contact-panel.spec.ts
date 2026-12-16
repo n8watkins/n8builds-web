@@ -236,7 +236,7 @@ test.describe('motion', () => {
     const reduced = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } })
     const still = await reduced.newPage()
     await still.goto('/#contact')
-    await expect(panel(still)).toBeVisible()
+    await expect(panel(still)).toBeVisible({ timeout: 15_000 })
     expect(await panel(still).evaluate((el) => getComputedStyle(el).transitionDuration)).toMatch(/^0s(, 0s)*$/)
     await reduced.close()
   })

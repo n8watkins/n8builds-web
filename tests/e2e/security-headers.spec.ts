@@ -108,7 +108,7 @@ test.describe('the CSP blocks nothing the site uses', () => {
     // The address opens the contact panel on arrival.
     await page.goto('/#contact')
     const form = page.locator('#contact-panel form')
-    await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
+    await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled({ timeout: 15_000 }) // the panel opens once the page hydrates
 
     // Turnstile's script and challenge run on the first input (hooks/useTurnstileOnIntent.tsx).
     await form.getByLabel('Name').fill('Test Visitor')

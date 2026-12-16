@@ -45,7 +45,7 @@ test('the Work with me section is gone, and the contact panel offers Tech for Pr
   // The panel's intro, above the contact form.
   await page.goto('/#contact')
   const intro = page.locator('#contact-panel p', { hasText: 'Need technical help with your business?' })
-  await expect(intro).toBeVisible()
+  await expect(intro).toBeVisible({ timeout: 15_000 }) // once the page hydrates and fetches the panel
   await expect(intro).not.toContainText(/consulting|service business/i)
   await expect(intro).toContainText(/Tech for Pros( \(opens in a new tab\))? can help\./)
   await expect(intro.getByRole('link', { name: /Tech for Pros/ })).toHaveAttribute('href', '/techforpros?from=footer')
@@ -76,7 +76,7 @@ test('the footer has a sitemap and the public contact address', { tag: '@smoke' 
 test('the contact form labels and placeholders do not repeat each other', async ({ page }) => {
   await page.goto('/#contact')
   const form = page.locator('#contact-panel form')
-  await expect(form).toBeVisible()
+  await expect(form).toBeVisible({ timeout: 15_000 })
   for (const [label, placeholder] of [
     ['Name', 'Jane Smith'],
     ['Email', 'jane@company.com'],

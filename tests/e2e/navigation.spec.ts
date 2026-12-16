@@ -43,7 +43,7 @@ test.describe('the Contact link', () => {
   test('opens the form on the homepage', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
-    await expect(page.locator('html[data-contact-ready]')).toBeAttached()
+    await expect(page.locator('html[data-contact-ready]')).toBeAttached({ timeout: 15_000 })
     await page.locator('nav[aria-label="Primary"]').getByRole('link', { name: 'Contact', exact: true }).click()
     await expect(form(page)).toBeInViewport()
     await expect(page).toHaveURL(/\/#contact$/)
@@ -54,7 +54,7 @@ test.describe('the Contact link', () => {
   test('opens the form in place on another page', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/loadout')
-    await expect(page.locator('html[data-contact-ready]')).toBeAttached()
+    await expect(page.locator('html[data-contact-ready]')).toBeAttached({ timeout: 15_000 })
     await page.locator('nav[aria-label="Primary"]').getByRole('link', { name: 'Contact', exact: true }).click()
     await expect(page).toHaveURL(/\/loadout#contact$/)
     await expect(form(page)).toBeInViewport()

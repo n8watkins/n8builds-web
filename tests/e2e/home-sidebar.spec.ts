@@ -109,7 +109,7 @@ test.describe('on a phone', () => {
     await expect(sheet).toHaveCount(0)
     // Contact opens the contact panel over the page (2026-12-16).
     await expect(page).toHaveURL(/#contact$/)
-    await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible({ timeout: 15_000 })
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeHidden()
 

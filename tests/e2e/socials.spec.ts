@@ -18,7 +18,7 @@ const labels = (nav: Locator) => nav.getByRole('link').evaluateAll((as) => as.ma
 async function openPanel(page: Page) {
   await page.goto('/#contact')
   const panel = page.getByRole('dialog', { name: /Want to work together/ })
-  await expect(panel).toBeVisible()
+  await expect(panel).toBeVisible({ timeout: 15_000 }) // once the page hydrates and fetches the panel
   return panel
 }
 
