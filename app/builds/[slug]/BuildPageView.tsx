@@ -401,6 +401,11 @@ function StoryParts({
                 How it&apos;s{' '}
                 <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">built</span>
               </h2>
+              {build.stackNote ? (
+                <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-slate-400" data-stack-note>
+                  {build.stackNote}
+                </p>
+              ) : null}
               <div className="mt-4">
                 <StackTabs
                   tabs={layers.map((layer) => ({

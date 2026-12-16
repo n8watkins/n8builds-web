@@ -140,6 +140,8 @@ export interface Build {
    */
   pitch?: { why: string; lead: string; facts: { value: string; label: string }[] }
   stack: BuildStackItem[]
+  /** One short line under "How it's built", for what the stack alone would leave untrue (Scribe's download is still its earlier Tauri build). */
+  stackNote?: string
   process: string[]
   images: BuildImage[]
   /**
@@ -355,7 +357,7 @@ export const builds: Build[] = [
     tagline: 'Speech-to-text for Windows',
     category: 'Desktop app',
     mine: true,
-    tags: ['Tauri', 'Rust', 'Whisper'],
+    tags: ['Slint', 'Rust', 'Whisper'],
     highlights: [
       // Each plays its scene in the live demo beside them (components/builds/demos/scribe/state.ts `sceneState`).
       { icon: 'mic', title: 'Works in any app', detail: 'Hold Ctrl + Win, talk, let go', scene: 'dictate' },
@@ -370,19 +372,23 @@ export const builds: Build[] = [
       'Dictation tools stream your voice to the cloud and charge a subscription, for something you use all day.',
     solution:
       'Hold a hotkey, talk, let go: whisper.cpp transcribes on your PC and the words land at your cursor. No audio leaves the machine.',
+    // The native Windows app (Scribe's native/, checked on its main 2026-12-16; owner, same day:
+    // "the stack must describe the native app"). The Tauri app's dashboard (React, TypeScript,
+    // Vite, WebView2) is not part of it, so it is not listed; `stackNote` says what the download is.
     stack: [
-      { name: 'Tauri 2 · Rust', layer: 'Backend', detail: 'The desktop app: tray menu, global hotkeys, audio capture, and text typed at your cursor with your clipboard put back', tech: ['tauri', 'rust'] },
-      { name: 'whisper.cpp', layer: 'Backend', detail: 'Speech to text on your PC: a warm server keeps the model loaded, on your graphics card (Vulkan) or the CPU', tech: ['whispercpp'] },
-      { name: 'SQLite', layer: 'Backend', detail: 'History, notes and stats, kept for as long as you choose', tech: ['sqlite'] },
-      { name: 'React · TypeScript · Vite', layer: 'Frontend', detail: 'The dashboard (history, notes, stats, models, hotkeys, themes), shown in WebView2', tech: ['react', 'typescript', 'vite', 'webview2'] },
-      // The Made with Slint badge on this page is for the native app (Scribe's native/ folder,
-      // released behind a switch from v0.21.0): say so, so the badge and the Tauri cards agree.
-      { name: 'Slint · Rust (coming)', layer: 'Frontend', detail: "Today's app is the Tauri one. A native Windows app built with Slint, with no webview, is coming", tech: ['rust'] },
+      { name: 'Slint 1.19 · Rust', layer: 'Frontend', detail: 'The native window, tray menu and floating pill, drawn by Slint with no web view', tech: ['rust'] },
+      { name: 'scribe-core · Rust', layer: 'Backend', detail: 'The shared engine: global hotkeys, audio capture with cpal, and text typed at your cursor through Win32, with your clipboard put back', tech: ['rust'] },
+      { name: 'whisper.cpp', layer: 'Backend', detail: 'Speech to text on your PC: whisper-server keeps the model loaded, on your graphics card through Vulkan or on the CPU', tech: ['whispercpp'] },
+      { name: 'NVIDIA Parakeet v3', layer: 'Backend', detail: 'A second speech engine: fast on a CPU, with punctuation built in, for 25 European languages', tech: ['nvidia'] },
+      { name: 'SQLite (rusqlite)', layer: 'Backend', detail: 'History, notes and stats, kept for as long as you choose', tech: ['sqlite'] },
       { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Installers built and signed in CI; the app installs signed updates when it starts', tech: ['actions'] },
     ],
+    // The release workflow's windows_shell still defaults to tauri: v0.21.2 is the Tauri app (owner, 2026-12-16).
+    stackNote: "Today's download is the earlier Tauri build; the native app replaces it from 0.22.",
     process: [
-      'The warm-transcriber design is the speed trick: whisper-server holds the model in memory so transcription starts instantly, with whisper-cli as the fallback path.',
+      'The warm-transcriber design is the speed trick: whisper-server holds the model in memory, so transcription starts at once.',
       'Live transcription runs phrase-by-phrase in the background while you talk, so text is ready the moment you release the hotkey.',
+      'The native app is a Slint window around the shared engine, scribe-core, with no web view: the same dictation, in a lighter shell.',
       'The Windows installer is built and smoke-tested in CI on every release.',
       // From Scribe's README, Privacy (origin/main, 2026-12-16). "AI tools" are its selected-text
       // transform and note analysis: off by default, and they send text, never audio.

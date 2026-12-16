@@ -166,6 +166,24 @@ test("Traybay's page shows its native stack and its CI's pictures, with no Tauri
   await expect(page.locator('[data-built-with] a[href="https://slint.dev"]')).toBeVisible()
 })
 
+// Owner, 2026-12-16: "the stack must describe the native app"; one line says the download is still Tauri.
+test("Scribe's page shows the native app's stack, and says today's download is the earlier Tauri build", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/builds/scribe')
+  const how = page.getByRole('region', { name: "How it's built" })
+  await how.scrollIntoViewIfNeeded()
+  await expect(how.locator('[data-stack-note]')).toHaveText("Today's download is the earlier Tauri build; the native app replaces it from 0.22.")
+  const panels: string[] = []
+  for (const tab of await how.getByRole('tab').all()) {
+    await tab.click()
+    panels.push(await how.getByRole('tabpanel').innerText())
+  }
+  const all = panels.join('\n')
+  for (const part of ['Slint 1.19 · Rust', 'scribe-core · Rust', 'whisper.cpp', 'NVIDIA Parakeet v3', 'SQLite (rusqlite)', 'GitHub Actions']) expect(all).toContain(part)
+  for (const gone of ['Tauri', 'React', 'Vite', 'WebView2']) expect(all).not.toContain(gone)
+  await expect(page.locator('[data-built-with] a[href="https://slint.dev"]')).toBeVisible()
+})
+
 test('Pulse and Traybay have their own pages, named Traybay, with their real downloads', async ({ page, request }) => {
   await page.goto('/builds/traybay')
   await expect(page.getByRole('heading', { level: 1, name: 'Traybay' })).toBeVisible()
