@@ -1,11 +1,11 @@
 'use client'
 import { useEffect } from 'react'
 
-/** The homepage's section headings that open with an icon: cyan like the hero's light, and the Lab's parts each in their own color. */
-const CHIPS = '[data-wires] main span:has(> svg):has(+ h2), [data-wires] main [data-part-icon]'
+/** The main sections' headings (The Lab, N8's Notions, People I follow, My Loadout), not the sub headers inside them. */
+const CHIPS = '[data-wires] main span:not([data-part-icon]):has(> svg):has(+ h2)'
 
 /**
- * Sends the hero's light once along each section heading as it scrolls into
+ * Sends the hero's light once along each main section's heading as it scrolls into
  * view: round the icon, then down the wire under the title (wire.css draws
  * both). It only marks the heading's row, so the headings stay as they are.
  */

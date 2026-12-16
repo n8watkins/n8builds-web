@@ -1314,7 +1314,8 @@ Where these conflict with an older entry above, these win; the older entries are
 
 - **Owner, 2026-12-16**, on a homepage redone in moving dots (pull request 359, held back): "you went too far", "I kinda like the hero section we had but we could move this idea to other parts", and "reverse engineer a style from what we already had on n8builds and maybe enhance some of what we have that is generic".
 - So `/preview/wire` is the live homepage, hero untouched, with two additions.
-  Each section heading that opens with an icon gets the hero loop's wire under it, and the same light runs round the icon and along the wire once, when the heading is scrolled to.
+  Each main section's heading (The Lab, N8's Notions, People I follow, My Loadout) gets the hero loop's wire under it, and the same light runs round the icon and along the wire once, when the heading is scrolled to.
   The footer ends in slow, dim currents of dots, drawn by Misty Step's Manaburn field (MIT, `lib/manaburn/`).
+- The sub headers had it too at first; the owner found the underline and shimmer overapplied there (2026-12-16), so they are as they were.
 - Under reduced motion the wires are still and no light runs.
 - This is a preview: `/` is unchanged until he approves it.

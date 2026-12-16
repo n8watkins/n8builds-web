@@ -19,6 +19,15 @@ test.describe('wire preview', () => {
     await expect(row).toHaveAttribute('data-wire', 'run')
   })
 
+  test('only the four main sections have the wire, not their sub headers', async ({ page }) => {
+    await page.goto('/preview/wire')
+    const titles = page.locator('main h2, main h3')
+    const wired = await titles.evaluateAll((all) =>
+      all.filter((h) => h.parentElement && getComputedStyle(h.parentElement, '::before').borderBottomLeftRadius === '7px').map((h) => h.textContent?.trim()),
+    )
+    expect(wired).toEqual(['The Lab', "N8's Notions", 'People I follow', 'My Loadout'])
+  })
+
   test('under reduced motion no light runs', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/preview/wire')

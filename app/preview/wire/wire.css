@@ -6,27 +6,22 @@
 [data-wires] main {
   --wire: 34 211 238;
 }
-[data-wires] main [class*='lab-accent-'] {
-  --wire: var(--lab-from);
-}
 
-/* The row: icon, then title. Hugging the title, so the wire ends where it does. */
-[data-wires] main :is([data-part-icon], span:has(> svg):has(+ h2)) {
+/* The main sections' headings only (owner, 2026-12-16: on the sub headers it was too much).
+   The row: icon, then title. Hugging the title, so the wire ends where it does. */
+[data-wires] main span:not([data-part-icon]):has(> svg):has(+ h2) {
   position: relative;
 }
-[data-wires] main :is(:has(> [data-part-icon]), :has(> span > svg):has(> h2)) {
-  --chip: 2.25rem;
+[data-wires] main :has(> span:not([data-part-icon]) > svg):has(> h2) {
+  --chip: 2.75rem;
   position: relative;
   width: fit-content;
   max-width: 100%;
   margin-bottom: 1rem;
 }
-[data-wires] main :has(> span > svg):has(> h2) {
-  --chip: 2.75rem;
-}
 
 /* The dim wire: down from the icon, round the corner, along under the title. */
-[data-wires] main :is(:has(> [data-part-icon]), :has(> span > svg):has(> h2))::before {
+[data-wires] main :has(> span:not([data-part-icon]) > svg):has(> h2)::before {
   content: '';
   position: absolute;
   top: 100%;
@@ -122,13 +117,10 @@
 }
 
 @media (min-width: 640px) {
-  [data-wires] main :has(> [data-part-icon]) {
-    --chip: 2.5rem;
-  }
-  [data-wires] main :has(> span > svg):has(> h2) {
+  [data-wires] main :has(> span:not([data-part-icon]) > svg):has(> h2) {
     --chip: 3.25rem;
   }
-  [data-wires] main #lab :has(> span > svg):has(> h2) {
+  [data-wires] main #lab :has(> span:not([data-part-icon]) > svg):has(> h2) {
     --chip: 4rem;
   }
 }
