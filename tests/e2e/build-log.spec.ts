@@ -356,7 +356,7 @@ test.describe('navigation to the build log', () => {
     await expect(page.locator('#build-log')).toBeInViewport()
 
     // Already on the homepage: it scrolls there from anywhere on the page.
-    await page.locator('#contact').scrollIntoViewIfNeeded()
+    await page.locator('#get-in-touch').scrollIntoViewIfNeeded()
     await primary.getByRole('link', { name: 'Lab' }).hover()
     await menu.click()
     await expect(page.locator('#build-log')).toBeInViewport()

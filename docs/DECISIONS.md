@@ -103,6 +103,7 @@ When the owner decides something new, add it here (with the date) in the same ch
   The navbar has a Ko-fi link (https://ko-fi.com/n8watkins, the same as Portfolio Rank's) left of Portfolio, and in the mobile menu (2026-10-26). _Superseded 2026-11-08: see "Homepage trim" below._
   The navbar keeps Twitch; **YouTube was removed on 2026-10-23** (its `@n8watkins` handle was a 404) and goes back in the same spot, after Twitch, once the channel is live (also add it back to `sameAs` in `lib/seo.ts`).
   The live player is built (see "Live streams"); Twitch and YouTube detection switch on once their credentials are in Vercel.
+  _The contact card's socials row is gone since 2026-12-16 (the card became the contact panel); the footer keeps them._
   The contact card and footer socials come from one list, `data/socials.ts`, each with an `enabled` flag (2026-10-26), always in this order: GitHub, LinkedIn, Email, X, Twitch, YouTube, Ko-fi (ko-fi.com/n8watkins). Twitch and YouTube are hidden until the owner starts streaming, then switched on by flipping the flag (YouTube's URL there is a placeholder until the channel exists).
 - **n8builds.dev has its own build page** (`/builds/n8builds`, added 2026-10-24): the site as a case study.
   It is not a featured row (since 2026-10-25): the "Building your own site?" part of the Lab (`#template`, right after the featured builds since 2026-10-26) offers n8builds-web and dev-portfolio as public templates with their licenses and linking to the case study.
@@ -173,7 +174,7 @@ When the owner decides something new, add it here (with the date) in the same ch
   **Stacks I build with say why, and each tool's role:** the "+" chain is gone; each stack lists its tools with their role ("Framework", "Database", "Hosting") and mark, and ends with one short line of why, in the owner's reasons: Turso for its generous free tier and Vercel because it gets new Next.js releases first (the Turso Stack); a new Cloudflare Stack (Next.js, Hono, Workers, D1: OpenPing and the upcoming projects' landing pages), because Cloudflare rebuilt Next.js on Vite as vinext to run on Workers; Firebase when the project already lives in Google Cloud and uses Google APIs (the Supabase sentence kept as it was); the Local-First Stack adds the local speech models really in use (whisper.cpp in Scribe; Piper and Kokoro in VoiceDock and T-Hub); the Extension Stack is what the extensions are really built with (Chrome MV3, React, TypeScript, Vite + CRXJS for TL;DW, esbuild for VoiceDock and TubeVault), not WXT. The two widest stacks share the first row from 1024px, the other three the second. The homepage's default stack uses the same Turso and Vercel reasons.
   **The Tech for Pros ad ("What I'm working on") is reworked:** the headline is "Websites built for pros."; the pitch is about the service, never a list of trades ("A few details about your business become a launch-ready website. Then Tech for Pros takes the follow-up off your plate."); the checklist became four compact features with icons ("A pro site, fast", "Every lead captured", "Review requests", "Reminders, next up").
   Its picture is an endless carousel of Tech for Pros' four trade templates (pool, HVAC, landscaping, roofing: the hub's example shots, `public/now/template-*.webp`) in a browser frame: the current one slides out left as the next comes in from the right every 4.5s, only while on screen and the tab is shown, holding while hovered or focused; small icons under it (named from 640px) jump to a template; under reduced motion it never moves by itself. The scrolling HVAC phone is gone. _Superseded 2026-11-08: see "Homepage trim" below._
-  Its buttons: "Request a quote" (to this site's contact form, `/?inquiry=techforpros-quote#contact`, which picks "New project" and starts the message, never overwriting one already typed; in place, without a reload, on the homepage), then "Book an intro call" and "Visit techforpros.com" (through the counted `/techforpros?from=hero`), each only once its link is set in `TECH_FOR_PROS_LINKS` (`lib/techForPros.ts`): techforpros.com has no site and there is no booking page yet. No email collector until techforpros.com has its own form.
+  Its buttons: "Request a quote" (to this site's contact form, `/?inquiry=techforpros-quote#contact`, which picks "New project" and starts the message, never overwriting one already typed; in place, without a reload, on the homepage; _since 2026-12-16 it opens the contact panel in place on any page_), then "Book an intro call" and "Visit techforpros.com" (through the counted `/techforpros?from=hero`), each only once its link is set in `TECH_FOR_PROS_LINKS` (`lib/techForPros.ts`): techforpros.com has no site and there is no booking page yet. No email collector until techforpros.com has its own form.
 - **Round 3 of 2026-11-02** (owner's asks; on the `preview/all-together` branch until the owner approves it). These supersede round 2 and the lines above where they differ.
   **The Tech for Pros ad is back to its original layout:** copy on the left (icon and techforpros.com, "Websites built for pros.", the pitch "A few details about your business become a launch-ready website. Then Tech for Pros takes the follow-up off your plate.", the buttons), and on the right a larger browser window with the scrolling HVAC phone in front of it (restored, `public/now/hvac-phone-full.webp`).
   Inside the window the four templates (Pool, HVAC, Landscaping, Roofing) slide side to side without end, every 5 seconds; a thin line along the window's bottom fills up as the timer, and the slide moves on when that line's animation ends, so pausing the line pauses the carousel exactly where it is.
@@ -426,6 +427,7 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Contact card copy:** "Shoot me a message." (the form's "Prefer email? contact@n8builds.dev" keeps the address in view), then "Need technical help with your business? Tech for Pros can help." (linked, not limited to service businesses).
   The "Everything I ship lands in the build log..." line is gone.
   The card clips with `overflow: clip`, not `hidden`, so nothing inside it can scroll it (a jump to its form scrolled it 53px and cut off the avatar and name).
+  _Superseded 2026-12-16: the card is now the contact panel, which keeps this copy; see "The contact form slides in as a panel"._
 
 - **Round 2 of the trim (owner, 2026-11-08):**
   The hero heading is "n8builds.dev" (was "n8builds"), on one line at every width (it scales on phones and steps down to 3rem on tablets, beside the portrait).
@@ -1025,6 +1027,31 @@ Where these conflict with an older entry above, these win; the older entries are
   The contact form's Topic is required: an empty or blank one shows an inline error on the field and stops the send, and the API rejects a message without one.
 - **Reading time:** a card's "min read" now counts words per block, the same way the post page does (a card said 11 min for a post whose page said 12).
 
+## The contact form slides in as a panel (owner, 2026-12-16)
+
+- **Owner:** "i also love his contact form animation rather than having a contact form thats in view on the bottom of n8builds" and "I want the contact form to be applied to my n8builds.dev, so go ahead".
+  Approved for the live site, with no preview switch.
+- **The homepage's inline contact card is gone.**
+  Every link to `#contact`, on any page, opens the form in a panel over the dimmed page instead: the navbar's and the mobile menu's Contact, the sidebar's Contact, the footer's "Contact form", the Tech for Pros "Request a quote" presets and links in emails.
+  It opens in place on the page you are on; the address gains `#contact` while it is open.
+- **The homepage ends with a way in:** a short band above the footer (`#get-in-touch`) with the card's old heading, "Want to work together or follow the build?", a "Shoot me a message" button that opens the panel, and "Prefer email? contact@n8builds.dev".
+  No new copy.
+- **The panel keeps the card's words and the real form:** the portrait, name and "building software in public" in a header that stays put, the heading, "Shoot me a message.", the Tech for Pros line, the streaming line when streaming is on, then the same form (fields, required topic, Turnstile, honeypot, inline errors, success with confetti, fallbacks, `/api/contact`).
+  The card's row of socials did not move into the panel; the footer keeps them.
+  It is in the site's own navy and cyan, not the reference's colors.
+- **Layout:** from 640px it slides in from the right, up to 460px wide and the window's full height under a small gap; on a phone it rises from the bottom as a sheet the window's width.
+  On a phone the panel sits above the on-screen keyboard (the visual viewport sets its bottom and height) and scrolls the focused field into view.
+  It is a native `<dialog>` opened with `showModal()`: focus moves into it (Name on a desktop, the heading on a phone so no keyboard pops up), stays inside it, and goes back to the link that opened it; Escape, the close button and a press on the dimmed page close it; the page behind does not scroll; Turnstile runs inside it.
+  Reduced motion turns the slide off.
+- **History:** opening it adds one history entry, so Back closes it and stays on the page; closing it steps back off that entry.
+  `/#contact` and `/?inquiry=<preset>#contact` from outside open it on arrival (the preset is read once and dropped from the address, and never overwrites a message already typed), and Back then closes it.
+  What you typed stays when you close and reopen it, until the page is left.
+  A link opened in a new tab or window is left to the browser.
+- **Speed:** the root layout holds only a small loader (`components/ContactForm/ContactPanelLoader.tsx`) that listens for clicks on `#contact` links.
+  The panel, the form and its validation load on the first hover or focus of such a link, or on arrival at `#contact`, never before the hero paints; Turnstile still waits for the first focus or input in the form.
+  See "Headroom under the phone LCP budget on the home page" above.
+- This replaces the contact card parts of "Homepage trim" (the card's copy and its `overflow: clip`), the contact card socials in "Brand and content", and "in place, without a reload, on the homepage" for the Tech for Pros preset, which now opens in place on any page.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
@@ -1324,6 +1351,31 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Owner, 2026-12-16, later:** the page should look like Cantrip "aesthetic-wise". So the preview is warm paper under the site's dark bar, with a serif for headings (Newsreader, OFL, bundled in `components/builds/scribe/fonts/`) and one italic phrase each in a cobalt accent, the site's sans for the rest, hairlines instead of boxes, pill buttons, the demo in a dark panel, and a dark closing band that runs into the footer. Cantrip's own fonts, vermilion and art are not used.
 - No "Voice" tab in the sample block until voice paste ships. `/builds/scribe` is unchanged until he approves the preview.
 
+## Case studies for some builds, Scribe's first, as a preview (owner, 2026-12-16; pending his look)
+
+- **Owner, 2026-12-16:** he wants "for some of the projects for n8builds to have this explanation of what we did in this project that was interesting ... a true case study ... this level of thought", after a page that tells one real problem well with a small flow diagram in the middle (the idea only: that site's code, layout, styling and wording are not used).
+- Scribe's is at `/preview/case-study/scribe`: unlisted (`noindex`, linked from nowhere), in the site's own look, and it reads as the real page, with no preview notes on it.
+  It says what Scribe is in two lines, runs Scribe's live demo (the same one as `/builds/scribe`), then tells two problems from Scribe's own code and history: having the text ready when you let go (phrases cut at pauses while you talk, and why the pause went from 350 ms to 3 s), and putting your clipboard back only once the app has read the paste (delayed rendering, issue #105 and pull request #108).
+  Each has why it's hard, what was tried first, what was built, a diagram and what it costs; every number is from Scribe's repository and true of its latest stable release (0.20.0), with the sources listed in `data/caseStudies/scribe.ts`.
+- The diagrams are drawn by our own code from data (`components/case-study/`): left to right from 1024px, top to bottom as an indented outline below it, readable untouched; a yes or no at a question lights that path and says what happens at its end.
+  Colors mean something: cyan is a question and the reader's path, green an end that goes as planned, amber a fallback.
+- A second case study is a data file in `data/caseStudies/` and a line in its `index.ts`; no new code.
+
+## Pages for coding agents (2026-12-16; /agents unlisted, pending the owner's look)
+
+- **A page and plain-text files so people can point a coding agent at his open-source tools** (owner's brief, 2026-12-16, after Misty Step's llms.txt and "Build with an agent" card).
+- `/llms.txt` is a plain-text map of the site in the llms.txt form: the three dev tools with agent guides first (pass-env, devguard, release-kit), then every build, his other open-source tools, the notes and the contact.
+  It is generated from the same data as the pages (`lib/agents/llms.ts`), never kept by hand, and revalidates like /blog.
+- Each of the three tools has a Markdown setup guide for coding agents at `/agents/<tool>.md` (`lib/agents/guides.ts`): what it is for, when to use it and not, requirements, install, first use, how to check it worked, the rules an agent must follow, and links.
+  Every command in a guide comes from the tool's README or its `--help`, checked on 2026-12-16; a guide says the README wins when they disagree.
+  pass-env keeps its credit: his fork of a tool created by Phaedrus Raznikov at Misty Step.
+- Every build page has a Markdown copy at `/builds/<slug>.md`, from the same `data/builds.tsx` entry (`lib/agents/build-markdown.ts`), with the page as its canonical link.
+  `worker/missing-file.js` lets these dotted addresses through to Next.
+- `/agents` is for people: one prompt per tool with a Copy button, a link to the guide, and a small Copy menu (Copy link, Copy as Markdown, View as Markdown, Open in ChatGPT, Open in Claude).
+  "Open in" links pass only the guide's public address and a short prompt.
+  It is **not linked** from the navbar, the homepage or the footer, and is `noindex`, until he has seen it; the guides and llms.txt are public at once.
+- The Copy menu is ready for the build pages behind `BuildPageView`'s `copyMenu` prop, which stays off.
+
 ## The hero's light goes down the page, and dots stay in the footer (owner, 2026-12-16; preview, pending his look)
 
 - **Owner, 2026-12-16**, on a homepage redone in moving dots (pull request 359, held back): "you went too far", "I kinda like the hero section we had but we could move this idea to other parts", and "reverse engineer a style from what we already had on n8builds and maybe enhance some of what we have that is generic".
@@ -1331,5 +1383,10 @@ Where these conflict with an older entry above, these win; the older entries are
   Each main section's heading (The Lab, N8's Notions, People I follow, My Loadout) gets the hero loop's wire under it, and the same light runs round the icon and along the wire once, when the heading is scrolled to.
   The footer ends in slow, dim currents of dots, drawn by Misty Step's Manaburn field (MIT, `lib/manaburn/`).
 - The sub headers had it too at first; the owner found the underline and shimmer overapplied there (2026-12-16), so they are as they were.
-- Under reduced motion the wires are still and no light runs.
-- This is a preview: `/` is unchanged until he approves it.
+- **Hover effects, picked by the owner over two rounds (2026-12-16):** links to a full list lift off a lit edge (`LitButton`); the Tech for Pros template tabs have a frame that springs to the picked one and icons that play (`PlayTabs`); a tool card's light goes round it once and sets off its icon (`ToolCardLights`; on a touch screen, once when it is scrolled to).
+  The footer's dots have something alive in them, and a small switch for who: the dino (first), the n8 logo or a loose light (`LiveDots`).
+  Dropped: the school of fish, the rocket, dots alone, and pictures that break into dots.
+- The moving dots are credited in view, beside the switch, to Manaburn and Misty Step with links to both (the owner asked for the credit).
+- **`/preview/components`** shows the site's own components as cards, each the real component running, with a link to its code.
+- Under reduced motion the wires, icons and dots are still and no light runs.
+- This is a preview, at unlisted addresses: `/` is unchanged until the owner approves it.

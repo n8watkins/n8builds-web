@@ -379,7 +379,7 @@ export const builds: Build[] = [
       { name: 'Slint 1.19 · Rust', layer: 'Frontend', detail: 'The native window, tray menu and floating pill, drawn by Slint with no web view', tech: ['rust'] },
       { name: 'scribe-core · Rust', layer: 'Backend', detail: 'The shared engine: global hotkeys, audio capture with cpal, and text typed at your cursor through Win32, with your clipboard put back', tech: ['rust'] },
       { name: 'whisper.cpp', layer: 'Backend', detail: 'Speech to text on your PC: whisper-server keeps the model loaded, on your graphics card through Vulkan or on the CPU', tech: ['whispercpp'] },
-      { name: 'NVIDIA Parakeet v3', layer: 'Backend', detail: 'A second speech engine: fast on a CPU, with punctuation built in, for 25 European languages' },
+      { name: 'NVIDIA Parakeet v3', layer: 'Backend', detail: 'A second speech engine: fast on a CPU, with punctuation built in, for 25 European languages', tech: ['nvidia'] },
       { name: 'SQLite (rusqlite)', layer: 'Backend', detail: 'History, notes and stats, kept for as long as you choose', tech: ['sqlite'] },
       { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Installers built and signed in CI; the app installs signed updates when it starts', tech: ['actions'] },
     ],

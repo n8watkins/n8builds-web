@@ -1,12 +1,11 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React from 'react'
 import { UseFormReturn } from 'react-hook-form'
 import FadeIn from '@/components/ui/FadeIn'
 import { ContactInput } from '@/components/ui/ContactInput'
 import { ContactTextarea } from '@/components/ui/ContactTextarea'
 import type { ContactFormData } from '@/lib/validations/contact'
-import { CONTACT_PRESETS, CONTACT_PRESET_EVENT, isContactPresetId } from '@/lib/contactPresets'
 import { trackContactEvent } from '@/lib/analytics'
 import { useHydrated } from '@/hooks/useHydrated'
 import type { TurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
@@ -35,8 +34,6 @@ export function ContactFormFields({
   const {
     register,
     watch,
-    setValue,
-    getValues,
     formState: { errors, isSubmitting },
   } = form
 
@@ -45,28 +42,6 @@ export function ContactFormFields({
   // The server-rendered button has no click handler until hydration, so a
   // click before then would be silently lost.
   const hydrated = useHydrated()
-
-  // A preset from a link (lib/contactPresets.ts): `?inquiry=<id>` on arrival,
-  // or the contact:preset event from a link on this page. It starts the
-  // message, unless the visitor has already typed one.
-  useEffect(() => {
-    const apply = (id: unknown) => {
-      if (!isContactPresetId(id)) return
-      const preset = CONTACT_PRESETS[id]
-      if (!getValues('message')?.trim()) setValue('message', preset.message, { shouldDirty: true })
-    }
-    const url = new URL(window.location.href)
-    const inquiry = url.searchParams.get('inquiry')
-    if (inquiry) {
-      apply(inquiry)
-      // Read once: the address bar goes back to the plain page.
-      url.searchParams.delete('inquiry')
-      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
-    }
-    const onPreset = (e: Event) => apply((e as CustomEvent<unknown>).detail)
-    window.addEventListener(CONTACT_PRESET_EVENT, onPreset)
-    return () => window.removeEventListener(CONTACT_PRESET_EVENT, onPreset)
-  }, [setValue, getValues])
 
   const handleFieldFocus = (fieldName: string) => {
     trackContactEvent('field_focus', fieldName)
@@ -99,7 +74,8 @@ export function ContactFormFields({
 
       {/* The fields fade up in a stagger, in CSS (FadeIn), so the form
           needs no animation library. */}
-      <FadeIn delay={0.1} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Name and Email side by side when the panel is wide enough (a container query: the panel, not the screen). */}
+      <FadeIn delay={0.1} className="grid grid-cols-1 gap-4 @sm:grid-cols-2 @sm:gap-3">
         <FadeIn delay={0.2}>
           <ContactInput
             {...register('name')}
@@ -182,7 +158,7 @@ export function ContactFormFields({
         <button
           type="submit"
           disabled={!hydrated || isBusy}
-          className={`relative inline-flex h-12 w-full sm:w-60 shrink-0 overflow-hidden rounded-lg p-px focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 transition-all duration-200 ${
+          className={`relative inline-flex h-12 w-full shrink-0 overflow-hidden rounded-lg p-px focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 transition-all duration-200 ${
             isBusy ? "opacity-75 cursor-not-allowed" : ""
           }`}
         >

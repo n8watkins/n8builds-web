@@ -19,11 +19,12 @@ test("Tech for Pros' buttons take Appturnity's place, and nothing links to Apptu
   )
   // Every link to it is counted: none goes straight to techforpros.com.
   await expect(page.locator('a[href*="techforpros.com"]')).toHaveCount(0)
-  // The navbar, the ad (its heading and "Don't see yours?", to its templates), the contact card and the footer.
-  expect(await page.locator('a[href^="/techforpros"]').count()).toBeGreaterThanOrEqual(5)
+  // The navbar, the ad (its heading and "Don't see yours?", to its templates) and the footer
+  // (the contact panel's link, checked below, loads with the panel).
+  expect(await page.locator('a[href^="/techforpros"]').count()).toBeGreaterThanOrEqual(4)
   await expect(page.locator('a[href*="appturnity"]')).toHaveCount(0)
   // Live: nothing says it is on its way (only more templates are, round 3 of 2026-11-02).
-  for (const part of ['#now', '#contact'])
+  for (const part of ['#now', '#get-in-touch'])
     await expect(page.locator(part), part).not.toContainText(/(?<!templates )coming soon|launching soon|will soon/i)
 })
 
@@ -37,13 +38,14 @@ test('"What I\'m working on" advertises Tech for Pros for service businesses', a
   await expect(page.getByRole('link', { name: 'Check out the lab' })).toHaveCount(0)
 })
 
-test('the Work with me section is gone, and the contact card offers Tech for Pros to any business', async ({ page }) => {
+test('the Work with me section is gone, and the contact panel offers Tech for Pros to any business', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('#work-with-me')).toHaveCount(0)
   await expect(page.getByText('Two ways to put me to work')).toHaveCount(0)
-  // The card's intro, next to the contact form.
-  const intro = page.locator('#contact p', { hasText: 'Need technical help with your business?' })
-  await intro.scrollIntoViewIfNeeded()
+  // The panel's intro, above the contact form.
+  await page.goto('/#contact')
+  const intro = page.locator('#contact-panel p', { hasText: 'Need technical help with your business?' })
+  await expect(intro).toBeVisible({ timeout: 15_000 }) // once the page hydrates and fetches the panel
   await expect(intro).not.toContainText(/consulting|service business/i)
   await expect(intro).toContainText(/Tech for Pros( \(opens in a new tab\))? can help\./)
   await expect(intro.getByRole('link', { name: /Tech for Pros/ })).toHaveAttribute('href', '/techforpros?from=footer')
@@ -72,9 +74,9 @@ test('the footer has a sitemap and the public contact address', { tag: '@smoke' 
 })
 
 test('the contact form labels and placeholders do not repeat each other', async ({ page }) => {
-  await page.goto('/')
-  const form = page.locator('#contact form')
-  await form.scrollIntoViewIfNeeded()
+  await page.goto('/#contact')
+  const form = page.locator('#contact-panel form')
+  await expect(form).toBeVisible({ timeout: 15_000 })
   for (const [label, placeholder] of [
     ['Name', 'Jane Smith'],
     ['Email', 'jane@company.com'],

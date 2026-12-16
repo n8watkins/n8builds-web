@@ -1,0 +1,82 @@
+/* The button lifts and shows the lit edge it stands on. The link itself stays put, so the pointer never loses it. */
+.lit {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  border-radius: 0.75rem;
+  --edge: linear-gradient(90deg, #22d3ee, #3b82f6);
+}
+.lit::before {
+  content: '';
+  position: absolute;
+  inset: 1px 0 -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--edge);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: inherit;
+  /* Opaque, so the edge shows only under it. */
+  background: #0d1526;
+  padding: 0.5rem 1rem;
+  color: rgb(203 213 225);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  transition: translate 220ms cubic-bezier(0.22, 0.7, 0.25, 1), border-color 220ms, color 220ms;
+}
+.face svg {
+  width: 1rem;
+  height: 1rem;
+  transition: translate 300ms cubic-bezier(0.22, 0.7, 0.25, 1);
+}
+.lit:focus-visible {
+  outline: 2px solid rgb(103 232 249);
+  outline-offset: 4px;
+}
+/* A mouse over it, a keyboard on it, or a finger on it. */
+@media (hover: hover) {
+  .lit:hover::before {
+    opacity: 1;
+  }
+  .lit:hover .face {
+    translate: 0 -3px;
+    border-color: rgb(103 232 249 / 0.5);
+    color: #fff;
+  }
+  .lit:hover .face svg {
+    translate: 3px -3px;
+  }
+}
+.lit:is(:focus-visible, :active)::before {
+  opacity: 1;
+}
+.lit:is(:focus-visible, :active) .face {
+  translate: 0 -3px;
+  border-color: rgb(103 232 249 / 0.5);
+  color: #fff;
+}
+.lit:is(:focus-visible, :active) .face svg {
+  translate: 3px -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit::before,
+  .face,
+  .face svg {
+    transition: none;
+  }
+  .lit .face,
+  .lit .face svg {
+    translate: none !important;
+  }
+  /* No lift, so the edge peeks out from under it instead. */
+  .lit::before {
+    inset: 3px 0 -3px;
+  }
+}

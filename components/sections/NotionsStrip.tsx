@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { LuNotebookPen } from 'react-icons/lu'
+import LitButton from '@/components/wire/LitButton'
 import SectionMark from '@/components/ui/SectionMark'
 import PostCard, { FeaturedPostCard, PostRow } from '@/components/blog/PostCard'
 import NewsletterSignup from '@/components/blog/NewsletterSignup'
@@ -17,7 +18,8 @@ import type { Post } from '@/lib/sanity'
 // `cta` (the home page preview's notionsCta, owner 2026-12-13: "I'm not really
 // seeing any call to actions to join the newsletter") ends the band with the
 // newsletter's one-line sign-up; like every sign-up it hides while the switch is off.
-const NotionsStrip = ({ posts, cta = false }: { posts: Post[]; cta?: boolean }) => {
+// `lively` is the preview's button, which lifts off a lit edge (owner, 2026-12-16).
+const NotionsStrip = ({ posts, cta = false, lively = false }: { posts: Post[]; cta?: boolean; lively?: boolean }) => {
   if (posts.length === 0) return null
   const [featured, ...rest] = posts
 
@@ -27,6 +29,9 @@ const NotionsStrip = ({ posts, cta = false }: { posts: Post[]; cta?: boolean }) 
         icon={<LuNotebookPen aria-hidden="true" />}
         title={<>N8&apos;s Notions</>}
         action={
+          lively ? (
+            <LitButton href="/blog">Read all notes</LitButton>
+          ) : (
           <Link
             href="/blog"
             className="group flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:scale-[1.02] hover:bg-white/8"
@@ -34,6 +39,7 @@ const NotionsStrip = ({ posts, cta = false }: { posts: Post[]; cta?: boolean }) 
             Read all notes
             <FiArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
+          )
         }
       >
         Notes, essays, and lessons from building in public.
