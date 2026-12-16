@@ -84,12 +84,16 @@ export default function CardUnlock({ brand }: { brand: AppBrand }) {
             </label>
             <input
               id="card-enroll-code"
-              type="password"
+              // Shown as typed, so a 20-character code is easy to check on a phone; it works only once.
+              type="text"
               autoComplete="one-time-code"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               required
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/12 bg-[#0a1122] px-3 text-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
+              className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/12 bg-[#0a1122] px-3 font-mono tracking-wide text-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
             />
             <button
               type="submit"

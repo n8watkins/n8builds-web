@@ -118,6 +118,9 @@ describe('the enrollment code', () => {
   it('must match CARD_ENROLL_CODE, and nothing passes while it is unset', async () => {
     expect(await isEnrollCode(env.CARD_ENROLL_CODE, { env })).toBe(true)
     expect(await isEnrollCode(` ${env.CARD_ENROLL_CODE}\n`, { env })).toBe(true)
+    // Typed on a phone: case, spaces and dashes don't count.
+    expect(await isEnrollCode(env.CARD_ENROLL_CODE.toUpperCase(), { env })).toBe(true)
+    expect(await isEnrollCode(env.CARD_ENROLL_CODE.replace(/(.{4})/g, '$1 '), { env })).toBe(true)
     expect(await isEnrollCode('unit-enroll-code-012345678', { env })).toBe(false)
     expect(await isEnrollCode('', { env })).toBe(false)
     expect(await isEnrollCode(undefined, { env })).toBe(false)
