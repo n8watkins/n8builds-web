@@ -14,7 +14,7 @@ describe('the card config', () => {
   })
 
   it("has its own job title, and the homepage hero's second sentence as the tagline", () => {
-    expect(CARD.title).toBe('Full Stack Software Developer')
+    expect(CARD.title).toBe('Applied AI Software Developer')
     expect(CARD.tagline).toBe(whoami[1])
   })
 
@@ -59,7 +59,7 @@ describe('buildVCard', () => {
       'VERSION:3.0',
       'N:Watkins;Nathan;;;',
       'FN:Nathan Watkins',
-      'TITLE:Full Stack Software Developer',
+      'TITLE:Applied AI Software Developer',
       'EMAIL;TYPE=INTERNET,WORK:nate@n8builds.dev',
       'URL:https://n8builds.dev',
       'item1.URL:https://linkedin.com/in/n8watkins',

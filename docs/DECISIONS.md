@@ -634,6 +634,7 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Owner's review on his phone, 2026-12-08:**
   - The card has its own job title, "Full Stack Software Developer" (the words of his LinkedIn headline), on the page and as the contact file's TITLE.
     It no longer copies the homepage hero's "AI-first software developer."; the hero is unchanged.
+    Changed to "Applied AI Software Developer" (owner, 2026-12-16), after a look at current titles: "Applied" says he builds products with AI, not models.
   - "I build apps and tools I wish existed." sits on its own line under the title, and is the contact file's NOTE.
   - The LinkedIn row opens his LinkedIn business card (the `linkedin.com/qr/...` link from the code in the LinkedIn app), so someone with the app can connect and keep his card; in a browser LinkedIn sends it to his profile.
     The contact file keeps the plain profile address.
