@@ -8,13 +8,14 @@ import { ContactFormFields } from './ContactFormFields'
 
 import { SendingFallback, SuccessFallback } from './ContactFormFallbacks'
 import { trackContactEvent } from '@/lib/analytics'
-import { latestEntry } from '@/lib/intersection'
+import { CONTACT_PRESETS } from '@/lib/contactPresets'
 import { useTurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
+import type { ContactPreset } from './ContactPanel'
 
-// The sending and success screens (and their motion animations) and the
-// validation are not part of the page's first JavaScript: they load once the
-// form scrolls into view (preloadScreens), so they are ready well before a
-// message is sent. Each
+// The form is in no page's first JavaScript: it comes with the contact panel
+// (ContactPanelLoader). The sending and success screens (and their motion
+// animations) and the validation load once the panel first opens
+// (preloadScreens), so they are ready well before a message is sent. Each
 // holds the form's height while it loads, so the card doesn't collapse, and
 // if its chunk is gone (a deploy since the page was opened) a plain version
 // still tells the visitor their message went out.
@@ -34,9 +35,11 @@ const ContactFormSuccess = dynamic(
 
 interface ContactFormProps {
   className?: string
+  /** A message to start with, from a preset link (lib/contactPresets.ts). */
+  preset?: ContactPreset | null
 }
 
-export default function ContactForm({ className }: ContactFormProps) {
+export default function ContactForm({ className, preset = null }: ContactFormProps) {
   // Under `next dev` the server skips Turnstile, and the production site key
   // rejects localhost (Cloudflare error 110200), so don't render the widget.
   const turnstileSiteKey =
@@ -65,28 +68,22 @@ export default function ContactForm({ className }: ContactFormProps) {
     handleFormSubmit,
   } = useContactFormSubmit(turnstile)
 
-  // Track form view when component mounts
+  // The form mounts when the panel first opens: count the view, and fetch the
+  // validation and the sending and success screens.
   useEffect(() => {
     trackContactEvent('view')
+    preloadScreens()
   }, [])
 
-  // Fetch the sending and success screens once the form is near the screen.
-  const sentinel = useRef<HTMLSpanElement>(null)
+  // A preset link (lib/contactPresets.ts) starts the message, unless the
+  // visitor has already typed one. Each request applies once.
+  const applied = useRef(0)
+  const { getValues, setValue } = form
   useEffect(() => {
-    const form = sentinel.current?.parentElement
-    if (!form || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = latestEntry(entries)
-        if (!entry.isIntersecting) return
-        observer.disconnect()
-        preloadScreens()
-      },
-      { rootMargin: '400px' }
-    )
-    observer.observe(form)
-    return () => observer.disconnect()
-  }, [])
+    if (!preset || preset.n === applied.current) return
+    applied.current = preset.n
+    if (!getValues('message')?.trim()) setValue('message', CONTACT_PRESETS[preset.id].message, { shouldDirty: true })
+  }, [preset, getValues, setValue])
 
   // Auto-reset state after timeout (30 seconds)
   useEffect(() => {
@@ -119,7 +116,6 @@ export default function ContactForm({ className }: ContactFormProps) {
 
   return (
     <FadeIn className={className}>
-      <span ref={sentinel} hidden />
       {/* Accessibility: Live region for screen readers */}
       <div
         aria-live="polite"

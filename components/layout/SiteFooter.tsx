@@ -12,7 +12,8 @@ import { LuArrowUpRight, LuLayoutTemplate } from 'react-icons/lu'
 /**
  * The footer on every page: a sitemap (every page and section, so the build
  * log and the rest are always one click away), then the copyright and socials.
- * The homepage's contact card sits just above it.
+ * Its "Contact form" link opens the contact panel in place (ContactPanelLoader);
+ * the homepage's "Shoot me a message" band sits just above it.
  */
 
 const SITEMAP: { heading: string; links: { label: string; href: string; mark?: ReactNode }[]; cookieSettings?: boolean }[] = [

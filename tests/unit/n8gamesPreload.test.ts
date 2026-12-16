@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { HERO_TALL, HERO_WIDE } from '@/components/builds/n8games/breakpoints'
 import { GAME_FACES, gameFaceCss, gameFaceStack } from '@/components/builds/n8games/gameFaces'
 import LoopVideo, { type LoopClip } from '@/components/builds/n8games/LoopVideo'
@@ -104,9 +104,15 @@ describe('game faces', () => {
 })
 
 describe('a game page', () => {
+  // The page's module graph is large: imported cold inside the first test, it ran
+  // past the 5s test limit on a busy machine (2026-12-16), so it loads once, up
+  // front, with a budget of its own.
+  let GamePage: typeof import('@/components/builds/n8games/GamePage').default
+  beforeAll(async () => {
+    GamePage = (await import('@/components/builds/n8games/GamePage')).default
+  }, 60_000)
   for (const game of N8GAMES_GAMES) {
-    it(`${game.slug}: preloads its own face and hero poster, and declares no other game's face`, async () => {
-      const { default: GamePage } = await import('@/components/builds/n8games/GamePage')
+    it(`${game.slug}: preloads its own face and hero poster, and declares no other game's face`, () => {
       const html = renderToString(createElement(GamePage, { game }))
       const links = preloads(html)
       const fonts = links.filter((l) => l.includes('as="font"'))

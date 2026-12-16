@@ -10,6 +10,8 @@ import { test, expect, type Page } from '@playwright/test'
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 const SECTIONS = ['now', 'build-log', 'lab', 'games', 'notions', 'people', 'loadout-band', 'contact']
+/** A section's link: Contact opens the contact panel (2026-12-16), the rest jump on the page. */
+const sectionLink = (id: string) => (id === 'contact' ? 'a[href="/#contact"]' : `a[href="#${id}"]`)
 
 const sidebar = (page: Page) => page.getByTestId('home-sidebar')
 
@@ -28,7 +30,7 @@ test.describe('on a wide desktop', () => {
     await openHome(page)
     // Shown from the first paint, over the hero too.
     await expect(sidebar(page)).toBeVisible()
-    for (const id of SECTIONS) await expect(sidebar(page).locator(`a[href="#${id}"]`), id).toHaveCount(1)
+    for (const id of SECTIONS) await expect(sidebar(page).locator(sectionLink(id)), id).toHaveCount(1)
     // The template offer left the Lab for the footer.
     await expect(sidebar(page).locator('a[href="#template"]')).toHaveCount(0)
 
@@ -102,10 +104,14 @@ test.describe('on a phone', () => {
     await button.click()
     const sheet = page.getByRole('dialog', { name: 'Page sections' })
     await expect(sheet).toBeVisible()
-    for (const id of SECTIONS) await expect(sheet.locator(`a[href="#${id}"]`), id).toHaveCount(1)
+    for (const id of SECTIONS) await expect(sheet.locator(sectionLink(id)), id).toHaveCount(1)
     await sheet.getByRole('link', { name: 'Contact' }).click()
     await expect(sheet).toHaveCount(0)
+    // Contact opens the contact panel over the page (2026-12-16).
     await expect(page).toHaveURL(/#contact$/)
+    await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible({ timeout: 15_000 })
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeHidden()
 
     await button.click()
     await expect(sheet).toBeVisible()

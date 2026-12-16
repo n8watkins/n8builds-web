@@ -1,5 +1,5 @@
 import React from 'react'
-import { FiCheck } from 'react-icons/fi'
+import { FiArrowRight, FiCheck } from 'react-icons/fi'
 import BubblingFlask from '@/components/ui/BubblingFlask'
 import HeroV2 from '@/components/sections/HeroV2'
 import Navbar from '@/components/layout/Navbar'
@@ -21,7 +21,6 @@ import HomePeople from '@/components/sections/HomePeople'
 import HomeSidebar from '@/components/sections/HomeSidebar'
 import { UPCOMING_LISTED } from '@/data/upcoming'
 import { GAMES } from '@/data/games'
-import Footer from '@/components/layout/Footer'
 import type { Post } from '@/lib/sanity'
 
 /**
@@ -72,8 +71,9 @@ function Band({
 /**
  * The homepage, rendered on the server. Only its interactive parts are client
  * components (islands): the navbar, the hero's grid and wire meter, the
- * carousels, the Lab rows' gallery, the scroll reveals, the
- * contact form, and HomeEffects (analytics and the ambient glows). A phone
+ * carousels, the Lab rows' gallery, the scroll reveals, and HomeEffects
+ * (analytics and the ambient glows). The contact form is not on the page: it
+ * opens as a panel from the root layout, loaded when wanted. A phone
  * downloads and hydrates those, not every section's code.
  */
 export default async function HomePage({
@@ -232,11 +232,30 @@ export default async function HomePage({
           </SectionErrorBoundary>
         </Band>
 
-        {/* The contact form animates its own fields in. */}
-        <Band id="contact" as="section" reveal={false}>
-          <SectionErrorBoundary sectionName="Contact Section">
-            <Footer />
-          </SectionErrorBoundary>
+        {/* The way in to the contact panel at the page's end (owner, 2026-12-16): the form
+             itself opens over the page from any link to #contact (ContactPanelLoader). */}
+        <Band id="get-in-touch" as="section">
+          {/* data-scroll-top-avoid: the scroll-to-top button steps aside while it would cover the button or the email. */}
+          <div data-scroll-top-avoid className="flex flex-col items-center gap-5 py-8 text-center sm:py-12">
+            <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight text-balance text-slate-50 md:text-4xl">
+              Want to work together or{' '}
+              <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
+            </h2>
+            <a
+              href="#contact"
+              aria-haspopup="dialog"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-6 text-base font-bold text-white shadow-lg shadow-cyan-950/50 transition-all duration-200 hover:scale-[1.02] hover:from-blue-500 hover:to-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:hover:scale-100"
+            >
+              Shoot me a message
+              <FiArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <p className="text-sm text-slate-400">
+              Prefer email?{' '}
+              <a href="mailto:contact@n8builds.dev" className="text-cyan-400 underline underline-offset-2 hover:text-cyan-300">
+                contact@n8builds.dev
+              </a>
+            </p>
+          </div>
         </Band>
 
         <ScrollToTop />
