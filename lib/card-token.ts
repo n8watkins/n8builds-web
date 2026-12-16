@@ -216,6 +216,9 @@ export async function isEnrollCode(given: unknown, { env = process.env }: { env?
   if (!code || typeof given !== 'string' || given.length > 512) return false
   // Compared as HMACs, so the comparison time says nothing about the code.
   const salt = 'card-enroll'
-  const [a, b] = await Promise.all([hmac(salt + code, 'card-challenge', encoder.encode(given.trim())), hmac(salt + code, 'card-challenge', encoder.encode(code))])
+  // Typed on a phone: case, spaces and dashes don't count (a 20-character code
+  // keeps about 100 bits without case), so a capitalized first letter still works.
+  const plain = (s: string) => s.replace(/[\s-]+/g, '').toLowerCase()
+  const [a, b] = await Promise.all([hmac(salt + code, 'card-challenge', encoder.encode(plain(given))), hmac(salt + code, 'card-challenge', encoder.encode(plain(code)))])
   return sameBytes(a, b)
 }
