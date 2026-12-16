@@ -90,6 +90,23 @@ export function useContactFormSubmit(turnstile: Pick<TurnstileOnIntent, 'getToke
 
   const { handleSubmit, setValue, trigger, reset } = form
 
+  // A field showing an error checks itself again as it changes, so the error
+  // clears once fixed. The form's own re-check only starts after a send that
+  // went through handleSubmit, and a Send pressed before Turnstile had a token
+  // shows its errors through trigger() instead (handleFormSubmit).
+  const { subscribe, getFieldState } = form
+  useEffect(
+    () =>
+      subscribe({
+        formState: { values: true },
+        callback: ({ name, type }) => {
+          const field = VISIBLE_FIELDS.find((f) => f === name)
+          if (type === 'change' && field && getFieldState(field).error) void trigger(field)
+        },
+      }),
+    [subscribe, getFieldState, trigger]
+  )
+
   const onSubmit = async (data: ContactFormData) => {
     try {
       if (!isMountedRef.current) return

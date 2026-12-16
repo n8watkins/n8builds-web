@@ -257,7 +257,7 @@
       ]
     },
     "contact": {
-      "specs": ["tests/e2e/contact-form.spec.ts", "tests/e2e/api/contact.spec.ts"],
+      "specs": ["tests/e2e/contact-form.spec.ts", "tests/e2e/contact-panel.spec.ts", "tests/e2e/api/contact.spec.ts"],
       "sources": [
         "components/ContactForm/**",
         "components/ContactFormErrorBoundary.tsx",

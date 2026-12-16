@@ -33,24 +33,30 @@ test('Ko-fi is not in the header, only in the footer', { tag: '@smoke' }, async 
   await expect(page.locator(`footer a[href="${KOFI}"]`).first()).toBeAttached()
 })
 
-/** "Contact" in the navbar and the mobile menu (2026-10-28): it jumps to the homepage's contact form. */
+/**
+ * "Contact" in the navbar and the mobile menu (2026-10-28): it opens the contact
+ * panel in place, on any page (2026-12-16; it jumped to the homepage's form before).
+ */
 test.describe('the Contact link', () => {
-  const form = (page: Page) => page.locator('#contact form')
+  const form = (page: Page) => page.locator('#contact-panel form')
 
-  test('scrolls to the form on the homepage', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+  test('opens the form on the homepage', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
-    await expect(form(page)).not.toBeInViewport()
+    await expect(page.locator('html[data-contact-ready]')).toBeAttached({ timeout: 15_000 })
     await page.locator('nav[aria-label="Primary"]').getByRole('link', { name: 'Contact', exact: true }).click()
     await expect(form(page)).toBeInViewport()
     await expect(page).toHaveURL(/\/#contact$/)
+    // The page stays where it was.
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
   })
 
-  test('takes you to the form from another page', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+  test('opens the form in place on another page', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/loadout')
+    await expect(page.locator('html[data-contact-ready]')).toBeAttached({ timeout: 15_000 })
     await page.locator('nav[aria-label="Primary"]').getByRole('link', { name: 'Contact', exact: true }).click()
-    await expect(page).toHaveURL(/\/#contact$/)
+    await expect(page).toHaveURL(/\/loadout#contact$/)
     await expect(form(page)).toBeInViewport()
   })
 
@@ -60,13 +66,8 @@ test.describe('the Contact link', () => {
     await openMenu(page)
     await page.locator('#mobile-menu').getByRole('link', { name: 'Contact', exact: true }).click()
     await expect(form(page)).toBeInViewport()
-    // Under the navbar at the page's scroll-padding-top, not 80px lower: WebKit
-    // counted the padding twice while the open menu held the body's overflow.
-    // Within a few pixels: WebKit's smooth scroll on CI's Linux runner settles
-    // 5px past the mark (75, 2026-11-09), which no one sees; the bug was 80px.
-    await expect
-      .poll(() => page.locator('#contact').evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top) - 80)), { timeout: 10_000 })
-      .toBeLessThanOrEqual(8)
+    // The menu closed behind it.
+    await expect(page.locator('#mobile-menu')).toBeHidden()
   })
 })
 

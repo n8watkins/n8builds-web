@@ -29,7 +29,7 @@ export function SuccessFallback({ onSendAnother }: { onSendAnother: () => void }
       <button
         type="button"
         onClick={onSendAnother}
-        className="text-cyan-400 underline underline-offset-2 transition-colors duration-200 hover:text-cyan-300"
+        className="min-h-11 px-2 text-cyan-400 underline underline-offset-2 transition-colors duration-200 hover:text-cyan-300"
       >
         Send another message →
       </button>

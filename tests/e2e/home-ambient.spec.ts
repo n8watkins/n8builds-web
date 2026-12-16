@@ -34,7 +34,7 @@ test.describe('the ambient glows', () => {
       )
       expect(new Set(properties.filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))).toEqual(new Set(['translate', 'opacity']))
       // Scrolled to the foot, that glow wakes and the first one rests.
-      await page.locator('#contact').scrollIntoViewIfNeeded()
+      await page.locator('#get-in-touch').scrollIntoViewIfNeeded()
       await expect.poll(async () => (await glowStates(page))[4].states).toEqual(['running', 'running'])
       await expect.poll(async () => (await glowStates(page))[0].states).toEqual(['paused', 'paused'])
     })
