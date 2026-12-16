@@ -7,7 +7,7 @@ import openNext from '../.open-next/worker.js'
 import { dataCollection } from '../lib/sentry-data-collection'
 import { scrubContactBody } from '../lib/sentry-scrub'
 import { MEDIA, fetchWithRanges } from './range.js'
-import { forCache, forEdge, mayUseEdgeCache, withImageCacheControl } from './edge-cache.js'
+import { COOKIE_PAGES, forCache, forEdge, mayUseEdgeCache, withImageCacheControl } from './edge-cache.js'
 import { refuseGameOrigin } from './game-gate.js'
 import { missingFileResponse } from './missing-file.js'
 import { TUNNEL_PATH, forwardEnvelope } from '../lib/sentry/tunnel'
@@ -35,9 +35,11 @@ const DRAFT_MODE_COOKIE = /(?:^|;\s*)__prerender_bypass=/
 
 /**
  * What may come from the edge cache (worker/edge-cache.js): the site's own
- * host only, and never the videos, which worker/range.js answers in ranges.
+ * host only, never the videos, which worker/range.js answers in ranges, and
+ * never a page that reads the visitor's cookies (the cache strips them): the
+ * card app (COOKIE_PAGES in worker/edge-cache.js).
  */
-const EDGE_CACHE_SITE = { host: 'n8builds.dev', uncachedPaths: MEDIA }
+const EDGE_CACHE_SITE = { host: 'n8builds.dev', uncachedPaths: MEDIA, cookiePages: COOKIE_PAGES }
 
 /**
  * The uptime check's URL (OpenPing, Sentry): answered here, before Next, so a

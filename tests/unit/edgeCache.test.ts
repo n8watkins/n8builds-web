@@ -1,5 +1,8 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  COOKIE_PAGES,
   EDGE_STALE_SECONDS,
   IMAGE_CACHE_CONTROL,
   IMAGE_TTL_SECONDS,
@@ -12,7 +15,39 @@ import {
 } from '@/worker/edge-cache.js'
 import { MEDIA } from '@/worker/range.js'
 
-const site = { host: 'n8builds.dev', uncachedPaths: MEDIA }
+const site = { host: 'n8builds.dev', uncachedPaths: MEDIA, cookiePages: COOKIE_PAGES }
+
+/** Every page under app/ (not app/api) whose source calls cookies(), as its URL path. */
+function pagesReadingCookies(dir = join(process.cwd(), 'app')): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) return entry.name === 'api' ? [] : pagesReadingCookies(path)
+    if (!/^page\.tsx?$/.test(entry.name) || !/\bcookies\(\)/.test(readFileSync(path, 'utf8'))) return []
+    const route = relative(join(process.cwd(), 'app'), dir).split(sep).filter((part) => !part.startsWith('('))
+    return [`/${route.join('/')}`]
+  })
+}
+
+describe('pages that read cookies', () => {
+  // The cache drops the Cookie header on its way to the cached entrypoint, so a
+  // page that reads cookies there never sees them (the card app stayed locked).
+  it('never use the edge cache, signed in or not', () => {
+    for (const cookie of [undefined, 'n8_card_session=x']) {
+      const headers = cookie ? { cookie } : undefined
+      expect(mayUseEdgeCache(request('/card/show', { headers }), site)).toBe(false)
+      expect(mayUseEdgeCache(request('/card/show/manifest.webmanifest', { headers }), site)).toBe(false)
+    }
+    expect(mayUseEdgeCache(request('/card'), site)).toBe(true)
+    expect(mayUseEdgeCache(request('/card/showcase'), site)).toBe(true)
+  })
+
+  it('are all listed (app/live reads one only in its test mode, never on the Worker)', () => {
+    for (const page of pagesReadingCookies()) {
+      if (page === '/live') continue
+      expect(COOKIE_PAGES.test(page), `${page} calls cookies() but may use the edge cache`).toBe(true)
+    }
+  })
+})
 
 function request(path: string, init: RequestInit & { host?: string } = {}) {
   return new Request(`https://${init.host ?? 'n8builds.dev'}${path}`, init)

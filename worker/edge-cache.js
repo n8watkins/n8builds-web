@@ -10,7 +10,10 @@
 // What may be cached is decided twice, on the request and on the response:
 // - The request: a GET or HEAD for the site's own host, from a visitor with no
 //   draft-mode cookie, that is not one of OpenNext's own revalidations or a
-//   video (worker/range.js answers byte ranges itself).
+//   video (worker/range.js answers byte ranges itself), nor a page that reads
+//   the visitor's cookies: Cloudflare's cache drops the Cookie header on its way
+//   to the cached entrypoint, so such a page would only ever see a stranger
+//   (the card app at /card/show stayed locked after a good passkey, 2026-12-16).
 // - The response: only what Next itself marks as the same for everyone, an
 //   ISR or static page (`s-maxage`) or a `public` answer with a max-age (the
 //   image optimizer, given one by withImageCacheControl). Anything else is marked no-store for the edge, so a
@@ -33,9 +36,17 @@ export const EDGE_STALE_SECONDS = 86_400
 const DRAFT_MODE_COOKIE = /(?:^|;\s*)__prerender_bypass=/
 
 /**
+ * The pages that read the visitor's cookies (cookies() in app/), which must
+ * never go through the cache. tests/unit/edgeCache.test.ts fails when a page
+ * outside app/api calls cookies() and is not listed here. (app/live reads a
+ * cookie only in its test mode, which never runs on the Worker.)
+ */
+export const COOKIE_PAGES = /^\/card\/show(?:\/|$)/
+
+/**
  * Whether this request may be answered from the edge cache.
  * @param {Request} request
- * @param {{ host: string, uncachedPaths: RegExp }} site
+ * @param {{ host: string, uncachedPaths: RegExp, cookiePages: RegExp }} site
  */
 export function mayUseEdgeCache(request, site) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false
@@ -44,6 +55,7 @@ export function mayUseEdgeCache(request, site) {
   // and workers.dev never read or write it.
   if (url.hostname !== site.host) return false
   if (site.uncachedPaths.test(url.pathname)) return false
+  if (site.cookiePages.test(url.pathname)) return false
   if (request.headers.has('authorization')) return false
   // OpenNext's background revalidation must reach Next, not the cached copy.
   if (request.headers.has('x-prerender-revalidate')) return false
