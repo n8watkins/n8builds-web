@@ -3,9 +3,10 @@ import { SEND_TIMEOUT } from '../e2e-env'
 import { APP_JS } from './app-js'
 
 /**
- * The homepage contact form, driven like a visitor would. Runs against the
- * test-mode server: Turnstile uses Cloudflare's always-pass test site key and
- * no email is sent.
+ * The contact form, in its panel (opened at /#contact), driven like a visitor
+ * would. Runs against the test-mode server: Turnstile uses Cloudflare's
+ * always-pass test site key and no email is sent. The panel itself (opening,
+ * closing, history, focus) is covered in contact-panel.spec.ts.
  */
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
@@ -23,7 +24,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function fillForm(page: Page) {
-  const form = page.locator('#contact form')
+  const form = page.locator('#contact-panel form')
   await form.getByLabel('Name').fill('Test Visitor')
   await form.getByLabel('Email').fill('visitor@example.com')
   await form.getByLabel('Topic').fill('An end-to-end test')
@@ -34,17 +35,16 @@ async function waitForTurnstileToken(page: Page) {
   // Turnstile runs on the first focus or input in the form (hooks/useTurnstileOnIntent.tsx),
   // so call this after filling a field. The token comes from Cloudflare's real script,
   // so it gets the same budget as a send (5s was flaky in WebKit under load).
-  await expect(page.locator('#contact input[name="cf-turnstile-response"]')).toHaveValue(/.+/, { timeout: SEND_TIMEOUT })
+  await expect(page.locator('#contact-panel input[name="cf-turnstile-response"]')).toHaveValue(/.+/, { timeout: SEND_TIMEOUT })
 }
 
 async function openContactForm(page: Page) {
   // Not 'load': a test holding Turnstile's script back would hang whenever the
   // page's other resources are slow. Tests wait on hydration-dependent state
   // instead (the token, or the Send button being enabled).
+  // The address opens the panel on arrival.
   await page.goto('/#contact', { waitUntil: 'domcontentloaded' })
-  await page.locator('#contact form').scrollIntoViewIfNeeded()
-  // Hydrated: a field filled before then would never start Turnstile (it runs on
-  // the first focus or input React sees).
+  await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
 }
 
@@ -129,7 +129,7 @@ test('shows the server message on failure, and a retry succeeds with a fresh Tur
   await fillForm(page)
   await waitForTurnstileToken(page)
   await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.locator('#contact form').getByText(limitMessage)).toBeVisible()
+  await expect(page.locator('#contact-panel form').getByText(limitMessage)).toBeVisible()
 
   // Retry straight away: the spent token was discarded, so the form waits for
   // the fresh one (asked for as the error showed) before sending.
@@ -150,16 +150,19 @@ test('Turnstile runs only once the visitor starts on the form, not on page view 
   page.on('request', (r) => {
     if (r.url().startsWith('https://challenges.cloudflare.com/')) challenge.push(r.url())
   })
-  await openContactForm(page)
-  await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
+  await page.goto('/')
+  const open = page.locator('#get-in-touch').getByRole('link', { name: 'Shoot me a message' })
   // A wheel turn; Playwright's mobile WebKit has no wheel (and no touch scrolling), so a phone scrolls the page itself.
   if (browserName === 'webkit' && isMobile) await page.evaluate(() => window.scrollBy(0, 400))
   else await page.mouse.wheel(0, 400)
+  // Focusing the link fetches the panel, but runs no challenge.
+  await open.focus()
   await page.waitForTimeout(1500)
   expect(challenge).toEqual([])
   await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveCount(0)
 
-  await page.locator('#contact form').getByLabel('Name').focus()
+  await open.click()
+  await page.locator('#contact-panel form').getByLabel('Name').focus()
   await waitForTurnstileToken(page)
   expect(challenge.some((url) => url.includes('/turnstile/v0/api.js'))).toBe(true)
 })
@@ -182,8 +185,8 @@ test('clicking Send before Turnstile is ready waits for the token, then sends', 
   await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
 })
 
-test('on a slow connection, Send is not clickable until the form can handle it', async ({ page }) => {
-  // Hold all JS back so the server-rendered form is on screen before it can
+test('on a slow connection, a contact link clicked before the page can handle it still opens the form', async ({ page }) => {
+  // Hold all JS back so the server-rendered page is on screen before it can
   // hydrate. Released in one go (not a per-request delay, which adds up across
   // the chunk waterfall).
   let releaseJs = () => {}
@@ -192,16 +195,16 @@ test('on a slow connection, Send is not clickable until the form can handle it',
     await jsReleased
     await route.continue()
   })
-  await page.route('https://challenges.cloudflare.com/turnstile/**', () => {}) // never answers
 
-  await page.goto('/#contact', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('button', { name: /Send Message/ })).toBeDisabled()
-  await fillForm(page)
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  // A plain link: before hydration it only sets the address to #contact.
+  await page.locator('#get-in-touch').getByRole('link', { name: 'Shoot me a message' }).click()
+  await expect(page).toHaveURL(/#contact$/)
+  await expect(page.locator('#contact-panel')).toHaveCount(0)
 
-  // Playwright's click waits for the button to become enabled, as a visitor would.
   releaseJs()
-  await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.getByRole('button', { name: /Verifying/ })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
 })
 
 test('if Turnstile never loads, the visitor gets an explanation instead of a dead button', async ({ page }) => {
@@ -213,7 +216,7 @@ test('if Turnstile never loads, the visitor gets an explanation instead of a dea
   await page.getByRole('button', { name: /Send Message/ }).click()
   await expect(page.getByRole('button', { name: /Verifying/ })).toBeVisible()
 
-  await expect(page.locator('#contact form').getByText("We couldn't verify your browser")).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('#contact-panel form').getByText("We couldn't verify your browser")).toBeVisible({ timeout: 20_000 })
 })
 
 test('network failures show the generic message', async ({ page }) => {
@@ -224,14 +227,14 @@ test('network failures show the generic message', async ({ page }) => {
   await waitForTurnstileToken(page)
   await page.getByRole('button', { name: /Send Message/ }).click()
 
-  await expect(page.locator('#contact form').getByText('Oops! Something went wrong. Please try again or email me directly.')).toBeVisible()
+  await expect(page.locator('#contact-panel form').getByText('Oops! Something went wrong. Please try again or email me directly.')).toBeVisible()
 })
 
 test('Send shows a focus indicator when reached by keyboard', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
   const send = page.getByRole('button', { name: /Send Message/ })
   await expect(send).toBeEnabled() // hydrated, so focus won't be reset under us
-  await page.locator('#contact form').getByLabel('Message').focus()
+  await page.locator('#contact-panel form').getByLabel('Message').focus()
   await page.keyboard.press('Tab')
   await expect(send).toBeFocused()
   expect(await send.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none')
@@ -240,7 +243,7 @@ test('Send shows a focus indicator when reached by keyboard', { tag: '@cross-bro
 test('the form is name, email, a typed required topic and message, with nothing to click (2026-12-12)', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
-  const form = page.locator('#contact form')
+  const form = page.locator('#contact-panel form')
   await expect(form.getByRole('group', { name: 'Topic' })).toHaveCount(0)
   await expect(form.getByRole('radio')).toHaveCount(0)
   await expect(form.getByLabel('Name')).toBeVisible()
@@ -270,7 +273,7 @@ test('a message without a topic is blocked, with the error tied to the field', {
   })
   await openContactForm(page)
   await fillForm(page)
-  const form = page.locator('#contact form')
+  const form = page.locator('#contact-panel form')
   const topic = form.getByLabel('Topic')
   await topic.fill('   ')
   await waitForTurnstileToken(page)
@@ -288,7 +291,7 @@ test('a message without a topic is blocked, with the error tied to the field', {
 test('a typed topic is sent with the message', async ({ page }) => {
   await openContactForm(page)
   await fillForm(page)
-  await page.locator('#contact form').getByLabel('Topic').fill('A new website')
+  await page.locator('#contact-panel form').getByLabel('Topic').fill('A new website')
   await waitForTurnstileToken(page)
   let sent: Record<string, unknown> = {}
   await page.route('/api/contact', (route) => {
@@ -331,7 +334,7 @@ test('pressing Enter in a field submits the form, like Go on a phone keyboard', 
   await openContactForm(page)
   await fillForm(page)
   await waitForTurnstileToken(page)
-  await page.locator('#contact form').getByLabel('Email').press('Enter')
+  await page.locator('#contact-panel form').getByLabel('Email').press('Enter')
 
   await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
 })
@@ -341,15 +344,19 @@ test('validation errors are tied to their fields for screen readers', async ({ p
   await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
   await page.getByRole('button', { name: /Send Message/ }).click()
 
-  const form = page.locator('#contact form')
+  const form = page.locator('#contact-panel form')
   const name = form.getByLabel('Name')
   await expect(name).toHaveAttribute('aria-invalid', 'true')
   await expect(name).toHaveAccessibleDescription('Name must be at least 2 characters')
-  // The first invalid field is focused, and its label clears the fixed navbar.
+  // The first invalid field is focused, and its label clears the panel's pinned header.
   await expect(name).toBeFocused()
-  const navBottom = await page.locator('nav[aria-label="Primary"]').evaluate((el) => el.getBoundingClientRect().bottom)
-  const labelTop = await form.locator('label[for="name"]').evaluate((el) => el.getBoundingClientRect().top)
-  expect(labelTop).toBeGreaterThanOrEqual(navBottom)
+  await expect
+    .poll(async () => {
+      const headerBottom = await page.locator('#contact-panel [data-panel-header]').evaluate((el) => el.getBoundingClientRect().bottom)
+      const labelTop = await form.locator('label[for="name"]').evaluate((el) => el.getBoundingClientRect().top)
+      return labelTop - headerBottom
+    })
+    .toBeGreaterThanOrEqual(0)
 })
 
 test("Vercel's firewall 429 gets a readable message, not the raw error object", async ({ page }) => {
@@ -366,7 +373,7 @@ test("Vercel's firewall 429 gets a readable message, not the raw error object", 
   await waitForTurnstileToken(page)
   await page.getByRole('button', { name: /Send Message/ }).click()
 
-  const form = page.locator('#contact form')
+  const form = page.locator('#contact-panel form')
   await expect(form.getByText(/too many messages/i)).toBeVisible()
   await expect(form.getByText('[object Object]')).toHaveCount(0)
 })
@@ -374,9 +381,31 @@ test("Vercel's firewall 429 gets a readable message, not the raw error object", 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 760 }, hasTouch: true })
 
-  test('the scroll-to-top button never covers the form or the contact email', { tag: '@cross-browser' }, async ({ page }) => {
+  test('the form is a sheet from the bottom, the full width, with Send in reach', { tag: '@cross-browser' }, async ({ page }) => {
+    await openContactForm(page)
+    const panel = page.locator('#contact-panel')
+    // Settled: the sheet's rise has ended at the window's foot.
+    await expect.poll(() => panel.evaluate((el) => Math.round(el.getBoundingClientRect().bottom))).toBe(760)
+    const box = (await panel.boundingBox())!
+    expect(box.x).toBe(0)
+    expect(box.width).toBe(375)
+    expect(box.y).toBeGreaterThan(0)
+    // Nothing spills sideways, and Send scrolls into view inside the sheet.
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    const send = page.getByRole('button', { name: /Send Message/ })
+    await send.scrollIntoViewIfNeeded()
+    await expect(send).toBeInViewport({ ratio: 1 })
+    const sendBox = (await send.boundingBox())!
+    expect(sendBox.height).toBeGreaterThanOrEqual(44)
+    const close = panel.getByRole('button', { name: 'Close' })
+    const closeBox = (await close.boundingBox())!
+    expect(closeBox.width).toBeGreaterThanOrEqual(44)
+    expect(closeBox.height).toBeGreaterThanOrEqual(44)
+  })
+
+  test('the scroll-to-top button never covers the way in to the form or the contact email', { tag: '@cross-browser' }, async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
+    await expect(page.locator('button[aria-label="Scroll to top of page"]')).toHaveCount(0) // at the top, hidden
     // No step waits for a painted frame. An earlier version awaited two
     // requestAnimationFrame calls per step (400 frames), and one CI run (2026-12-02)
     // stopped getting frames from the headless browser for 86s and hit the 90s test
@@ -387,14 +416,14 @@ test.describe('on a phone', () => {
     // React flush its update on a timer before reading the geometry.
     const covered = await page.evaluate(async () => {
       const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
-      const email = document.querySelector<HTMLElement>('#contact form a[href="mailto:contact@n8builds.dev"]')!
-      const send = document.querySelector<HTMLElement>('#contact button[type="submit"]')!
+      const email = document.querySelector<HTMLElement>('#get-in-touch a[href="mailto:contact@n8builds.dev"]')!
+      const send = document.querySelector<HTMLElement>('#get-in-touch a[href="#contact"]')!
       const max = document.documentElement.scrollHeight - innerHeight
       const hits: string[] = []
       let shown = 0
       let aside = 0
-      // Through the whole contact band, 10px at a time, to the very bottom.
-      for (let y = max - 2000; y <= max; y += 10) {
+      // Through the page's end, 10px at a time, to the very bottom.
+      for (let y = max - 1500; y <= max; y += 10) {
         window.scrollTo({ top: y, behavior: 'instant' })
         window.dispatchEvent(new Event('scroll'))
         await settle()
@@ -408,7 +437,7 @@ test.describe('on a phone', () => {
         }
         shown++
         const b = button.getBoundingClientRect()
-        for (const [name, el] of [['email', email], ['Send', send]] as const) {
+        for (const [name, el] of [['email', email], ['Shoot me a message', send]] as const) {
           const r = el.getBoundingClientRect()
           if (r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) hits.push(`${name} at scrollY ${y}`)
         }
@@ -416,7 +445,7 @@ test.describe('on a phone', () => {
       return { hits, shown, aside }
     })
     expect(covered.hits).toEqual([])
-    // The walk really exercised both states: shown above and below the form, aside over it.
+    // The walk really exercised both states: shown above the band, aside over it.
     expect(covered.shown).toBeGreaterThan(0)
     expect(covered.aside).toBeGreaterThan(0)
   })
@@ -432,7 +461,7 @@ for (const [saved, colorScheme] of [['light', 'dark'], ['system', 'light']] as c
     const page = await context.newPage()
     await openContactForm(page)
     await expect(page.locator('html')).toHaveClass(/\bdark\b/)
-    await expect(page.locator('#contact form').getByLabel('Name')).toHaveCSS('background-color', /^(?!rgb\(255, 255, 255\))/)
+    await expect(page.locator('#contact-panel form').getByLabel('Name')).toHaveCSS('background-color', /^(?!rgb\(255, 255, 255\))/)
     await context.close()
   })
 }

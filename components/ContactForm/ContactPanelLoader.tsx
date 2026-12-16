@@ -97,6 +97,8 @@ export default function ContactPanelLoader() {
     window.addEventListener('focusin', onIntent, true)
     window.addEventListener('popstate', sync)
     window.addEventListener('hashchange', sync)
+    // Listening: a click from here on opens the panel in place (the tests wait for it).
+    document.documentElement.dataset.contactReady = ''
 
     // Arrival: `#contact`, or a preset link (`?inquiry=<id>`, with or without the hash).
     const inquiry = new URLSearchParams(window.location.search).get('inquiry')
@@ -132,6 +134,7 @@ export default function ContactPanelLoader() {
       window.removeEventListener('focusin', onIntent, true)
       window.removeEventListener('popstate', sync)
       window.removeEventListener('hashchange', sync)
+      delete document.documentElement.dataset.contactReady
     }
   }, [show])
 

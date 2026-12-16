@@ -141,7 +141,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
       <div aria-hidden className="h-1 bg-linear-to-r from-cyan-400 via-blue-500 to-cyan-400" />
 
       {/* Who it goes to, and close, pinned while the panel scrolls. */}
-      <div className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-white/8 bg-[#08152a]/95 px-5 py-3 backdrop-blur-sm sm:px-7">
+      <div data-panel-header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-white/8 bg-[#08152a]/95 px-5 py-3 backdrop-blur-sm sm:px-7">
         <div className="relative h-10 w-10 shrink-0">
           <Image
             src="/hero/portrait.jpg"

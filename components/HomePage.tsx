@@ -235,7 +235,8 @@ export default async function HomePage({
         {/* The way in to the contact panel at the page's end (owner, 2026-12-16): the form
              itself opens over the page from any link to #contact (ContactPanelLoader). */}
         <Band id="get-in-touch" as="section">
-          <div className="flex flex-col items-center gap-5 py-8 text-center sm:py-12">
+          {/* data-scroll-top-avoid: the scroll-to-top button steps aside while it would cover the button or the email. */}
+          <div data-scroll-top-avoid className="flex flex-col items-center gap-5 py-8 text-center sm:py-12">
             <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight text-balance text-slate-50 md:text-4xl">
               Want to work together or{' '}
               <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>

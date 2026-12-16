@@ -1,0 +1,240 @@
+import { test, expect, type Page } from '@playwright/test'
+
+/**
+ * The contact panel (owner, 2026-12-16): the contact form opens over a dimmed
+ * page from every link to #contact, on any page, instead of sitting at the
+ * homepage's foot. From the right on wide screens, from the bottom on a phone.
+ * The form itself (fields, Turnstile, sending) is covered in contact-form.spec.ts.
+ */
+
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+const panel = (page: Page) => page.getByRole('dialog', { name: /Want to work together/ })
+const name = (page: Page) => panel(page).getByLabel('Name')
+const primaryNav = (page: Page) => page.locator('nav[aria-label="Primary"]')
+const endButton = (page: Page) => page.locator('#get-in-touch').getByRole('link', { name: 'Shoot me a message' })
+
+/** Opens a page and waits until the panel's loader listens, so a click opens it in place. */
+async function visit(page: Page, url: string) {
+  await page.goto(url)
+  await expect(page.locator('html[data-contact-ready]')).toBeAttached()
+}
+
+test('the homepage has no inline form, and ends with a way in to it', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+  await visit(page, '/')
+  await expect(page.locator('#contact, #contact-form, #contact-panel')).toHaveCount(0)
+  const band = page.locator('#get-in-touch')
+  await expect(band.getByRole('heading', { name: 'Want to work together or follow the build?' })).toBeVisible()
+  await expect(endButton(page)).toHaveAttribute('aria-haspopup', 'dialog')
+  await expect(band.getByRole('link', { name: 'contact@n8builds.dev' })).toHaveAttribute('href', 'mailto:contact@n8builds.dev')
+})
+
+test('a button opens it from the right, focused on Name, and it closes back to the button', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await visit(page, '/')
+  await endButton(page).click()
+  await expect(panel(page)).toBeVisible()
+  await expect(page).toHaveURL(/\/#contact$/)
+  await expect(name(page)).toBeFocused()
+  // A side panel flush with the window's right edge, the full height under a small gap.
+  const box = (await panel(page).boundingBox())!
+  expect(Math.round(box.x + box.width)).toBeGreaterThanOrEqual(1440 - 16)
+  expect(box.width).toBeLessThanOrEqual(460)
+  expect(Math.round(box.y + box.height)).toBe(900)
+  // The page behind is locked.
+  await expect(page.locator('html')).toHaveClass(/\bmodal-open\b/)
+
+  await panel(page).getByRole('button', { name: 'Close' }).click()
+  await expect(panel(page)).toBeHidden()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(endButton(page)).toBeFocused()
+  await expect(page.locator('html')).not.toHaveClass(/\bmodal-open\b/)
+})
+
+test('Escape and a press on the dimmed page close it', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await visit(page, '/')
+  await primaryNav(page).getByRole('link', { name: 'Contact', exact: true }).click()
+  await expect(panel(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel(page)).toBeHidden()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(primaryNav(page).getByRole('link', { name: 'Contact', exact: true })).toBeFocused()
+
+  await primaryNav(page).getByRole('link', { name: 'Contact', exact: true }).click()
+  await expect(panel(page)).toBeVisible()
+  // Left of the panel, on the dimmed page.
+  await page.mouse.click(200, 400)
+  await expect(panel(page)).toBeHidden()
+
+  // A press that starts in a field and ends on the page (selecting text) does not.
+  await primaryNav(page).getByRole('link', { name: 'Contact', exact: true }).click()
+  await expect(panel(page)).toBeVisible()
+  const field = (await name(page).boundingBox())!
+  await page.mouse.move(field.x + 20, field.y + field.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(200, 400)
+  await page.mouse.up()
+  await expect(panel(page)).toBeVisible()
+})
+
+test('focus stays inside it, and the page behind does not scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await visit(page, '/')
+  await endButton(page).click()
+  await expect(name(page)).toBeFocused()
+  const outside: string[] = []
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press('Tab')
+    const where = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!el || el === document.body) return 'none'
+      return el.closest('#contact-panel') ? 'inside' : el.outerHTML.slice(0, 80)
+    })
+    if (where !== 'inside' && where !== 'none') outside.push(where)
+  }
+  expect(outside).toEqual([])
+
+  const before = await page.evaluate(() => window.scrollY)
+  await page.mouse.move(200, 400)
+  await page.mouse.wheel(0, -600)
+  await page.waitForTimeout(400)
+  expect(await page.evaluate(() => window.scrollY)).toBe(before)
+})
+
+test('what was typed is still there after closing and opening it again', { tag: '@cross-browser' }, async ({ page }) => {
+  await visit(page, '/')
+  await endButton(page).click()
+  await name(page).fill('Maya Lin')
+  await panel(page).getByLabel('Message').fill('Half a thought ...')
+  await page.keyboard.press('Escape')
+  await expect(panel(page)).toBeHidden()
+  await endButton(page).click()
+  await expect(name(page)).toHaveValue('Maya Lin')
+  await expect(panel(page).getByLabel('Message')).toHaveValue('Half a thought ...')
+})
+
+test.describe('links from outside', () => {
+  test('/#contact opens it on arrival; Back closes it and stays on the page', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+    await visit(page, '/blog')
+    await visit(page, '/#contact')
+    await expect(panel(page)).toBeVisible()
+    await page.goBack()
+    await expect(panel(page)).toBeHidden()
+    await expect(page).toHaveURL(/\/$/)
+    // The same link again, later, opens it again.
+    await endButton(page).click()
+    await expect(panel(page)).toBeVisible()
+    await expect(page).toHaveURL(/\/#contact$/)
+    // Closing steps back off its entry: one Back from here leaves the homepage.
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL(/\/$/)
+    await page.goBack()
+    await expect(page).toHaveURL(/\/blog$/)
+  })
+
+  test('/?inquiry=techforpros-quote#contact opens it with the quote message started', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+    await visit(page, '/?inquiry=techforpros-quote#contact')
+    await expect(panel(page)).toBeVisible()
+    await expect(panel(page).getByLabel('Message')).toHaveValue(/I'd like a quote from Tech for Pros\./)
+    // Read once: the address goes back to the plain page.
+    await expect(page).toHaveURL(/\/#contact$/)
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL(/\/$/)
+  })
+
+  test('a preset never overwrites a message already typed', async ({ page }) => {
+    await visit(page, '/#contact')
+    await panel(page).getByLabel('Message').fill('My own words')
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => {
+      const a = document.createElement('a')
+      a.href = '/?inquiry=techforpros-quote#contact'
+      a.textContent = 'Preset'
+      a.id = 'preset-link'
+      document.querySelector('main')!.prepend(a)
+    })
+    await page.locator('#preset-link').click()
+    await expect(panel(page)).toBeVisible()
+    await expect(panel(page).getByLabel('Message')).toHaveValue('My own words')
+  })
+})
+
+test.describe('from every way in', () => {
+  test('the navbar opens it in place on another page', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await visit(page, '/loadout')
+    await primaryNav(page).getByRole('link', { name: 'Contact', exact: true }).click()
+    await expect(panel(page)).toBeVisible()
+    await expect(page).toHaveURL(/\/loadout#contact$/)
+    await page.goBack()
+    await expect(panel(page)).toBeHidden()
+    await expect(page).toHaveURL(/\/loadout$/)
+  })
+
+  test("the footer's Contact form link opens it", { tag: '@cross-browser' }, async ({ page }) => {
+    await visit(page, '/blog')
+    await page.locator('footer').getByRole('link', { name: 'Contact form' }).click()
+    await expect(panel(page)).toBeVisible()
+    await expect(page).toHaveURL(/\/blog#contact$/)
+  })
+
+  test("the sidebar's Contact opens it", async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 })
+    await visit(page, '/')
+    await page.locator('nav[aria-label="Page sections"]').getByRole('link', { name: 'Contact' }).click()
+    await expect(panel(page)).toBeVisible()
+  })
+
+  test('a link opened in a new tab is left to the browser', async ({ page, context }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await visit(page, '/blog')
+    const opened = context.waitForEvent('page')
+    await page.locator('footer').getByRole('link', { name: 'Contact form' }).click({ modifiers: ['ControlOrMeta'] })
+    const tab = await opened
+    await expect(panel(page)).toHaveCount(0)
+    await expect(tab).toHaveURL(/\/#contact$/)
+    await expect(panel(tab)).toBeVisible()
+  })
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('the menu opens it as a sheet from the bottom, with the keyboard left down', { tag: '@cross-browser' }, async ({ page }) => {
+    await visit(page, '/')
+    // Clicked until it opens: a click before hydration does nothing.
+    const menu = page.locator('button[aria-controls="mobile-menu"]')
+    await expect(async () => {
+      if ((await menu.getAttribute('aria-expanded')) !== 'true') await menu.click()
+      await expect(menu).toHaveAttribute('aria-expanded', 'true', { timeout: 500 })
+    }).toPass()
+    await page.locator('#mobile-menu').getByRole('link', { name: 'Contact', exact: true }).click()
+    await expect(panel(page)).toBeVisible()
+    await expect.poll(() => panel(page).evaluate((el) => Math.round(el.getBoundingClientRect().bottom))).toBe(844)
+    const box = (await panel(page).boundingBox())!
+    expect(box.x).toBe(0)
+    expect(box.width).toBe(390)
+    // Focus is on the heading, not a field, so no keyboard pops up over the sheet.
+    await expect(panel(page).getByRole('heading', { name: /Want to work together/ })).toBeFocused()
+  })
+})
+
+test.describe('motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  test('it slides in, and not at all under reduced motion', async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await visit(page, '/')
+    await endButton(page).click()
+    await expect(panel(page)).toBeVisible()
+    expect(await panel(page).evaluate((el) => getComputedStyle(el).transitionDuration)).not.toMatch(/^0s(, 0s)*$/)
+
+    const reduced = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } })
+    const still = await reduced.newPage()
+    await still.goto('/#contact')
+    await expect(panel(still)).toBeVisible()
+    expect(await panel(still).evaluate((el) => getComputedStyle(el).transitionDuration)).toMatch(/^0s(, 0s)*$/)
+    await reduced.close()
+  })
+})
