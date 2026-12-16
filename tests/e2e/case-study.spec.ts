@@ -99,6 +99,11 @@ test('runs left to right on a wide screen', async ({ page }) => {
   expect(copied.y).toBeGreaterThan(asked.y + asked.height)
   expect(copied.x).toBeGreaterThan(asked.x + asked.width)
   await expect(flow(page, 'clipboard-loan').locator('svg path')).toHaveCount(7)
+  // The boxes fill the same width as the lines drawn under them, so every line meets its box.
+  const lines = (await flow(page, 'clipboard-loan').locator('svg').boundingBox())!
+  const grid = (await flow(page, 'clipboard-loan').locator('ol').boundingBox())!
+  expect(Math.abs(grid.width - lines.width)).toBeLessThanOrEqual(1)
+  expect(Math.abs(grid.height - lines.height)).toBeLessThanOrEqual(1)
 })
 
 for (const width of [390, 320]) {

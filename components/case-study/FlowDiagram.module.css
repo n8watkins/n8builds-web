@@ -409,6 +409,7 @@
   }
 
   .list {
+    max-width: none;
     display: grid;
     grid-template-columns: repeat(var(--ranks), minmax(0, 1fr));
     grid-template-rows: repeat(var(--lanes), minmax(5rem, 1fr));

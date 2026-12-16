@@ -31,7 +31,7 @@ export const scribe: CaseStudy = {
     'The trip from letting go of the key to text in the app you are typing in is where two of the harder problems in Scribe live: having the text ready right away, and pasting it without wrecking whatever you had copied. Here is how each one works, what I tried first, and what it still costs.',
   ],
   demoNote:
-    'This is a copy of Scribe’s window running in your browser on sample data. Play a dictation to watch one go through it; there is no microphone, and nothing is sent anywhere.',
+    'This is a copy of Scribe’s window running in your browser on sample data. Start a dictation to watch one go through it; there is no microphone, and nothing is sent anywhere.',
   problems: [
     {
       id: 'live-transcription',
