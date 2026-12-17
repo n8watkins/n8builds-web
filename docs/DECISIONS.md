@@ -710,10 +710,11 @@ Where these conflict with an older entry above, these win; the older entries are
   It has a web app manifest (standalone, the n8 icons) and a passkey lock (WebAuthn, `@simplewebauthn`); passkeys live in the waitlist database (`card_passkeys`).
   A passkey can only be added with the one-time enrollment code (`CARD_ENROLL_CODE`), and the code alone adds only the first; once one exists, another needs the code and an unlocked session, and anything else gets the same refusal as a wrong code.
   An unlock starts a 30-day session cookie (HttpOnly, Secure, SameSite=Strict, signed with `CARD_SESSION_KEY`).
-  The Worker setting `CARD_SESSION_TTL_SECONDS` (60 up to 30 days) shortens it without a deploy, and also ends longer sessions already given out; the owner set 120 seconds to test the lock (2026-12-16), and it goes back to 30 days when he says.
+  The Worker setting `CARD_SESSION_TTL_SECONDS` (60 up to 30 days) shortens it without a deploy, and also ends longer sessions already given out; the owner set 120 seconds to test the lock, and it went back to 30 days on 2026-12-16 (owner).
   The lock screen says it works on a computer too, with the phone's passkey (owner asked, 2026-12-16).
-  Unlocked, it shows a Business | Personal switch and a QR code to a fresh link of that kind, made again when the app opens, every five minutes while it is on screen and when it comes back on screen, plus "Copy share link" for texting.
+  Unlocked, it shows a switch and a QR code to a link of that kind, made when the app opens, every five minutes while it is on screen and when it comes back on screen, plus "Copy share link" for texting.
   Links are made only on the server, for a valid session.
+  _Changed (owner, 2026-12-16): a third option added; the switch reads Personal | n8builds | Tech for Pros, each with a small icon (a person, the n8 mark, the Tech for Pros mark), and the app opens on Personal. "n8builds" is the business kind (the API and tokens still say business). Tech for Pros shows a fixed QR to exactly https://techforpros.com/card (no query parameters, nothing signed, never refreshed). One link is kept per kind, so a switch shows it again without asking; the code on screen is made again every five minutes and on return. A line under "Scan to open my card" says "This code works for 7 days" (read from the token lifetime) or, for Tech for Pros, "Always works"._
 - **The printed card keeps working, with no number.**
   The printed QR encodes `/card?src=card` and the PDF's first page `/card?src=pdf`; those exact two open the card as the "printed" kind (email and links, no phone), so nothing needs reprinting.
   A future reprint can use a printed-kind token instead (`pass-env run -- node scripts/card-link.mjs`, five years).

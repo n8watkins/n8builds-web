@@ -189,6 +189,8 @@ describe('qrSvg', () => {
     for (const [text, ecc, holeSize, recovers] of [
       [cardUrl('phone'), 'Q', 9, 0.25],
       [buildVCard(CARD), 'M', 15, 0.15],
+      // The Tech for Pros code (lib/card-link.ts techForProsLink): level H, so version 4 like the card links.
+      ['https://techforpros.com/card', 'H', 9, 0.3],
     ] as const) {
       const { size, path, hole } = qrSvg(text, { ecc, hole: holeSize })
       const modules = size - 8
