@@ -1427,3 +1427,19 @@ Where these conflict with an older entry above, these win; the older entries are
   Fixed in pull request perf/blog-speed, with the before and after numbers in its body.
 - **Newsletter band (taste, preview only):** the redesign is at the unlisted `/preview/notions`; `/` keeps the live band until the owner picks.
   The newsletter itself (Kit, double opt-in, one email per new post) is already live since 2026-12-03 and is reused as it is.
+
+## The Loadout on a phone, round 2 (owner, 2026-12-17; /preview/tight, pending his look)
+
+- **Owner's phone notes, 2026-12-17**, on the Loadout at `/preview/tight`:
+  the AI kit's dino game needs sound that can play, with a visible control (off by default, a clear on/off switch, remembered);
+  the dino walked across empty space where it should jump onto the tiles, and on a phone its head was cut off with no room to jump;
+  on a phone the AI kit is two rows high, with the extra tools spread over them;
+  less description under the tech stacks and "Apps and tools I've built", and Scribe in one line;
+  Pulse and Traybay get what Scribe has: the app at work and "Try it out" / "Preview before you download";
+  "Dev tools I rely on daily" tighter, the dotfiles card's benefits as short points instead of its three parts, and every dev tool card the height of dotfiles;
+  "Take it with you" tighter.
+- **Everywhere (live too):** the dino only stands on a tile, and every gap is crossed in a hop that leaves the row (`components/features/dino/physics.ts`).
+  The game's toggle is a labelled switch ("Game sound": a speaker, the word Sound where the panel has room, and a switch that slides and lights up), still off by default and remembered; on an iPhone it plays even with the ring/silent switch on (`navigator.audioSession`).
+- **Under 640px on `/preview/tight` only:** the AI kit is two rows (AI agents and tools, then the dev stack) with 92px over the top row, room for the dino's highest hop under the scoreboards.
+  The Loadout parts' lines are shorter, the tech stacks show names only, Scribe is one line with an icon-only download, Pulse and Traybay show a picture of their window and "Try it out" (their page, where the live demo runs), and the dotfiles card lists what it does as three checked points.
+- **Still to do:** a clip of Pulse and of Traybay at work, like Scribe's tour; until then their cards show a still of the real window.

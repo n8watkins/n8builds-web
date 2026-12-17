@@ -159,7 +159,8 @@ function StackPiece({ name, role, icon }: { name: string; role?: string; icon?: 
       </span>
       <span className="min-w-0 leading-tight">
         <span className={`block font-semibold text-slate-100 ${hoverLiftName}`}>{name}</span>
-        {role && <span className="block text-[0.8rem] text-[#9cadc5]">{role}</span>}
+        {/* The tight phone page shows the names only (owner, 2026-12-17: "less description"). */}
+        {role && <span className="block text-[0.8rem] text-[#9cadc5] tight:hidden">{role}</span>}
       </span>
     </li>
   )
@@ -201,7 +202,16 @@ function TechStack({ stack }: { stack: BuildStack }) {
   )
 }
 
-export default function HomeStack({ setupPicker = false, appsEven = false }: { setupPicker?: boolean; appsEven?: boolean }) {
+export default function HomeStack({
+  setupPicker = false,
+  appsEven = false,
+  tight = false,
+}: {
+  setupPicker?: boolean
+  appsEven?: boolean
+  /** The tight phone page (HomePage's `tight`): the AI kit's two rows and the desktop apps' clips under 640px. */
+  tight?: boolean
+}) {
   return (
     <section id="loadout" aria-label="My stack" className="py-16 tight:py-3">
       <SectionMark
@@ -227,10 +237,11 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
           icon={<LuSparkles />}
           title="AI kit"
           blurb="The agents, models and tools I build with, in daily use."
+          shortBlurb="What I build with, every day."
           accent={HOME_PART_ACCENTS.aiKit}
         />
         <div className="mt-6 tight:mt-3">
-          <AITechStack dino />
+          <AITechStack dino tight={tight} />
         </div>
       </div>
 
@@ -241,6 +252,7 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
           icon={<LuServer />}
           title="My tech stacks"
           blurb="One to get something up fast, and the one my live apps run on."
+          shortBlurb="One for speed, one for live apps."
           accent={HOME_PART_ACCENTS.stacks}
         />
         {/* One sideways rail on the tight phone page (TIGHT_RAIL). */}
@@ -250,7 +262,7 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
           ))}
         </div>
       </div>
-      <HomeToolsIBuilt appsEven={appsEven} />
+      <HomeToolsIBuilt appsEven={appsEven} tight={tight} />
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}

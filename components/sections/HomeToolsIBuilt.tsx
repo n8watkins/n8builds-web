@@ -14,7 +14,7 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
  * with no "Built by me" eyebrow and no accent bar (round 8 of 2026-11-09),
  * in the heading every Loadout part shares (LoadoutPartHeading, round 9).
  */
-export default function HomeToolsIBuilt({ appsEven = false }: { appsEven?: boolean }) {
+export default function HomeToolsIBuilt({ appsEven = false, tight = false }: { appsEven?: boolean; tight?: boolean }) {
   return (
     <section id="tools-i-built" aria-labelledby="tools-i-built-title" className="mt-14 tight:mt-7">
       <LoadoutPartHeading
@@ -22,6 +22,7 @@ export default function HomeToolsIBuilt({ appsEven = false }: { appsEven?: boole
         icon={<HammerIcon />}
         title={TOOLS_I_BUILT_TITLE}
         blurb={TOOLS_I_BUILT_BLURB}
+        shortBlurb="Made for myself, used daily. All MIT."
         accent={HOME_PART_ACCENTS.tools}
       />
       <div className="mt-6 tight:mt-3">
@@ -29,7 +30,7 @@ export default function HomeToolsIBuilt({ appsEven = false }: { appsEven?: boole
         {appsEven ? (
           <BuiltToolsGrid heading="h4" apps={<DesktopAppsEven heading="h5" />} />
         ) : (
-          <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} />
+          <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} tight={tight} />
         )}
       </div>
     </section>
