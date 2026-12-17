@@ -144,27 +144,96 @@ test.describe('the card app (/card/show)', () => {
     for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200)
   })
 
-  test('switches between Business and Personal, each with its own link', async ({ page, context }) => {
+  test('opens on Personal, switches to n8builds and back without asking again', async ({ page, context }) => {
     await signIn(context)
     await page.goto('/card/show')
     const frame = codeFrame(page)
-    await expect(frame).toHaveAttribute('data-card-kind', 'business')
-    const businessLink = (await frame.getAttribute('data-card-link'))!
-    expect(businessLink).toMatch(/\/card\?k=[\w-]+\.[\w-]+$/)
-
-    const personalButton = page.getByRole('button', { name: 'Personal' })
-    await expect(async () => {
-      await personalButton.click()
-      await expect(frame).toHaveAttribute('data-card-kind', 'personal', { timeout: 1000 })
-    }).toPass()
+    await expect(frame).toHaveAttribute('data-card-kind', 'personal')
     const personalLink = (await frame.getAttribute('data-card-link'))!
-    expect(personalLink).not.toBe(businessLink)
+    expect(personalLink).toMatch(/\/card\?k=[\w-]+\.[\w-]+$/)
+    await expect(page.locator('[data-card-lifetime]')).toHaveText('This code works for 7 days')
+    await expect(page.getByRole('group').getByRole('button')).toHaveText(['Personal', 'n8builds', 'Tech for Pros'])
+
+    const asked: string[] = []
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/card/link')) asked.push(r.method())
+    })
+    const businessButton = page.getByRole('button', { name: 'n8builds' })
+    await expect(async () => {
+      await businessButton.click()
+      await expect(frame).toHaveAttribute('data-card-kind', 'business', { timeout: 1000 })
+    }).toPass()
+    const businessLink = (await frame.getAttribute('data-card-link'))!
+    expect(businessLink).not.toBe(personalLink)
+    expect(asked).toEqual(['POST'])
+
+    // Back to Personal: the kept link, instantly, no new request.
+    await page.getByRole('button', { name: 'Personal' }).click()
+    await expect(frame).toHaveAttribute('data-card-link', personalLink)
+    await businessButton.click()
+    await expect(frame).toHaveAttribute('data-card-link', businessLink)
+    await page.waitForTimeout(300)
+    expect(asked).toEqual(['POST'])
 
     // Each link opens the card with its own number.
     await page.goto(new URL(personalLink).pathname + new URL(personalLink).search)
     await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:${personal}`)
     await page.goto(new URL(businessLink).pathname + new URL(businessLink).search)
     await expect(page.getByRole('link', { name: 'Call' })).toHaveAttribute('href', `tel:${business}`)
+  })
+
+  test('Tech for Pros shows the fixed techforpros.com/card code and asks the server for nothing', async ({ page, context }) => {
+    await signIn(context)
+    await page.clock.install()
+    await page.goto('/card/show')
+    const frame = codeFrame(page)
+    await expect(frame).toHaveAttribute('data-card-kind', 'personal')
+    const asked: string[] = []
+    page.on('request', (r) => {
+      if (r.url().endsWith('/api/card/link')) asked.push(r.method())
+    })
+
+    const button = page.getByRole('button', { name: 'Tech for Pros' })
+    await expect(async () => {
+      await button.click()
+      await expect(frame).toHaveAttribute('data-card-kind', 'techforpros', { timeout: 1000 })
+    }).toPass()
+    await expect(frame).toHaveAttribute('data-card-link', 'https://techforpros.com/card')
+    await expect(page.getByRole('img', { name: 'QR code: my Tech for Pros card' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Open the card/ })).toHaveAttribute('href', 'https://techforpros.com/card')
+
+    // No refresh for it: not on the five-minute timer, not when the app comes back on screen.
+    await page.clock.fastForward(11 * 60 * 1000)
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await page.waitForTimeout(500)
+    expect(asked).toEqual([])
+    await expect(frame).toHaveAttribute('data-card-link', 'https://techforpros.com/card')
+
+    await expect(page.locator('[data-card-lifetime]')).toHaveText('Always works')
+    // To n8builds, which has no link yet: a fresh signed link.
+    const businessButton = page.getByRole('button', { name: 'n8builds' })
+    await expect(async () => {
+      await businessButton.click()
+      await expect(frame).toHaveAttribute('data-card-kind', 'business', { timeout: 1000 })
+    }).toPass()
+    expect(await frame.getAttribute('data-card-link')).toMatch(/\/card\?k=[\w-]+\.[\w-]+$/)
+    expect(asked).toContain('POST')
+  })
+
+  test('the three-way switch fits a 360px phone with 44px targets', async ({ page, context }) => {
+    await signIn(context)
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('/card/show')
+    for (const name of ['Personal', 'n8builds', 'Tech for Pros']) {
+      const box = (await page.getByRole('button', { name }).boundingBox())!
+      expect(box.height, name).toBeGreaterThanOrEqual(44)
+      expect(box.x, name).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width, name).toBeLessThanOrEqual(360)
+      // The label sits on one line inside its button.
+      const label = await page.getByRole('button', { name }).evaluate((el) => el.scrollWidth <= el.clientWidth)
+      expect(label, name).toBe(true)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
   })
 
   test('copies a share link of the chosen kind', async ({ page, context, browserName }) => {
@@ -200,7 +269,7 @@ test.describe('the card app (/card/show)', () => {
       expect(await frame.getAttribute('data-card-link')).not.toBe(first)
     }).toPass({ timeout: 20_000 })
     expect(asked[0]).toBe('POST')
-    await expect(frame).toHaveAttribute('data-card-kind', 'business')
+    await expect(frame).toHaveAttribute('data-card-kind', 'personal')
   })
 })
 
@@ -235,13 +304,13 @@ test.describe('enrolling a passkey (/card/show)', () => {
 
     await page.getByLabel('Setup code').fill(env.CARD_ENROLL_CODE)
     await page.getByRole('button', { name: 'Add a passkey on this phone' }).click()
-    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
+    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'personal')
 
     // Locked again (the session cookie gone): the passkey alone opens it.
     await context.clearCookies()
     await page.reload()
     await page.getByRole('button', { name: 'Unlock with passkey' }).click()
-    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'business')
+    await expect(codeFrame(page)).toHaveAttribute('data-card-kind', 'personal')
   })
 
   test('once a passkey exists, the code alone is refused like a wrong one', async ({ request }) => {

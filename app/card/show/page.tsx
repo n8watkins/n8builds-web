@@ -3,8 +3,8 @@ import { cookies, headers } from 'next/headers'
 import CardApp from '@/components/card/CardApp'
 import CardUnlock from '@/components/card/CardUnlock'
 import { CARD, fullName } from '@/lib/card'
-import { cardLink } from '@/lib/card-link'
-import { SESSION_COOKIE, validSession } from '@/lib/card-token'
+import { cardLink, techForProsLink } from '@/lib/card-link'
+import { CARD_TOKEN_TTL_SECONDS, SESSION_COOKIE, validSession } from '@/lib/card-token'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = {
@@ -26,7 +26,8 @@ export const viewport: Viewport = {
 /**
  * n8builds.dev/card/show: the owner's card app. Locked by his passkey
  * (CardUnlock); unlocked (a session cookie, lib/card-token.ts) it shows a QR
- * code to a fresh card link (CardApp), Business or Personal. The first link is
+ * code to a fresh card link (CardApp), Personal or n8builds, or the fixed one
+ * to the Tech for Pros card (made here, nothing to sign). The first link is
  * made here, with this request, so opening the app always shows a new one.
  * Reading the cookies makes the page per request, and Next marks it private,
  * no-store.
@@ -39,7 +40,7 @@ export default async function CardShowPage() {
   if (!unlocked) return <CardUnlock brand={brand} />
   const host = (await headers()).get('host') ?? new URL(CARD.site).host
   const protocol = host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https'
-  const link = await cardLink('business', `${protocol}://${host}/card/show`)
+  const link = await cardLink('personal', `${protocol}://${host}/card/show`)
   if (!link) return <CardUnlock brand={brand} />
-  return <CardApp name={fullName(CARD)} title={CARD.title} brand={brand} initial={link} />
+  return <CardApp name={fullName(CARD)} title={CARD.title} brand={brand} initial={link} techForPros={techForProsLink()} lifetimeDays={Math.round(CARD_TOKEN_TTL_SECONDS / 86_400)} />
 }
