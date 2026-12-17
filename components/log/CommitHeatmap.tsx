@@ -26,9 +26,14 @@ const commits = (n: number) => (n === 0 ? 'No commits' : `${n} ${n === 1 ? 'comm
 type Props = {
   weeks: (HeatCell | null)[][]
   thresholds: [number, number, number]
+  /**
+   * The narrowest the grid is drawn before it scrolls sideways, as a share of its natural size
+   * (1 by default). Below 1 the days shrink to fit a half-width card (the compact log, 2026-12-17).
+   */
+  minScale?: number
 }
 
-export default function CommitHeatmap({ weeks, thresholds }: Props) {
+export default function CommitHeatmap({ weeks, thresholds, minScale = 1 }: Props) {
   const scroller = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<{ cell: HeatCell; x: number; y: number } | null>(null)
   const [keyboard, setKeyboard] = useState(false)
@@ -125,7 +130,7 @@ export default function CommitHeatmap({ weeks, thresholds }: Props) {
           viewBox={`0 0 ${width} ${height}`}
           aria-hidden="true"
           className="block h-auto"
-          style={{ width: '100%', minWidth: width }}
+          style={{ width: '100%', minWidth: Math.round(width * minScale) }}
           onPointerLeave={(e) => e.pointerType === 'mouse' && setPicked(null)}
         >
           {labels.map((l) => (

@@ -163,6 +163,44 @@ export function monthTotals({ perDay }: Pick<CommitActivity, 'perDay'>): { month
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
 
+/** The build log's own figures the board can add (the live page's three tiles). */
+export type LogFigures = { builds: number; changes: number; releases: number }
+
+/**
+ * The split-flap board under the build log's heading (owner, 2026-12-17: "one pill ... that cycles
+ * through the stats"): each view is two short phrases read as one line ("1,284 COMMITS" "ON 213 DAYS"),
+ * upper case as on a departure board. `spoken` is every figure in full, for screen readers and as the
+ * text a reader without motion can always reach.
+ */
+export function boardViews(stats: CommitStats, figures?: LogFigures): { views: [string, string][]; spoken: string[] } {
+  const n = (v: number) => v.toLocaleString('en-US')
+  const day = (d: string) =>
+    new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  const views: [string, string][] = [
+    [`${n(stats.total)} ${stats.total === 1 ? 'COMMIT' : 'COMMITS'}`, `ON ${n(stats.activeDays)} ${stats.activeDays === 1 ? 'DAY' : 'DAYS'}`],
+    [`${n(stats.currentStreak)}-DAY STREAK`, `BEST ${n(stats.longestStreak)} ${stats.longestStreak === 1 ? 'DAY' : 'DAYS'}`],
+  ]
+  if (stats.busiest) views.push([`PEAK ${day(stats.busiest.day).toUpperCase()}`, `${n(stats.busiest.count)} ${stats.busiest.count === 1 ? 'COMMIT' : 'COMMITS'}`])
+  views.push([`${n(stats.repos)} ${stats.repos === 1 ? 'REPO' : 'REPOS'}`, figures ? `${n(figures.builds)} BUILDS` : 'ACTIVE'])
+  if (figures) views.push([`${n(figures.changes)} CHANGES`, `${n(figures.releases)} ${figures.releases === 1 ? 'RELEASE' : 'RELEASES'}`])
+
+  const spoken = [
+    `${plural(stats.total, 'commit', 'commits')} in the last ${plural(stats.span, 'day', 'days')}`,
+    `${plural(stats.activeDays, 'day', 'days')} with a commit, of ${n(stats.span)}`,
+    `Current streak: ${plural(stats.currentStreak, 'day', 'days')}`,
+    `Longest streak: ${plural(stats.longestStreak, 'day', 'days')}${stats.longestStreakFrom ? `, from ${day(stats.longestStreakFrom)}` : ''}`,
+    stats.busiest ? `Busiest day: ${plural(stats.busiest.count, 'commit', 'commits')} on ${day(stats.busiest.day)}` : 'Busiest day: none yet',
+    `${plural(stats.repos, 'public repo', 'public repos')} active`,
+  ]
+  if (figures)
+    spoken.push(
+      `${plural(figures.builds, 'build', 'builds')} tracked`,
+      `${plural(figures.changes, 'change', 'changes')} in 12 months`,
+      `${plural(figures.releases, 'release', 'releases')} in 12 months`,
+    )
+  return { views, spoken }
+}
+
 /** The whole chart as one sentence, for screen readers and the figure's caption. */
 export function summarize(stats: CommitStats, activity: Pick<CommitActivity, 'from' | 'to'>): string {
   const fmt = (day: string) =>
