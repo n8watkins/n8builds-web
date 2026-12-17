@@ -24,6 +24,7 @@ export default function LoadoutPartHeading({
   icon,
   title,
   blurb,
+  shortBlurb,
   accent,
   action,
 }: {
@@ -32,6 +33,8 @@ export default function LoadoutPartHeading({
   icon: ReactNode
   title: string
   blurb?: ReactNode
+  /** A shorter line in place of `blurb` on the tight phone page (`tight:`); elsewhere `blurb`. */
+  shortBlurb?: ReactNode
   accent: string
   action?: ReactNode
 }) {
@@ -50,7 +53,19 @@ export default function LoadoutPartHeading({
           <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 tight:text-lg tight:leading-snug">
             {title}
           </h3>
-          {blurb && <p className="mt-0.5 text-sm font-semibold text-blue-300 tight:mt-0 tight:text-xs tight:leading-snug">{blurb}</p>}
+          {blurb && (
+            <p className="mt-0.5 text-sm font-semibold text-blue-300 tight:mt-0 tight:text-xs tight:leading-snug">
+              {/* The tight phone page's shorter line, where there is one (owner, 2026-12-17: "less description"). */}
+              {shortBlurb ? (
+                <>
+                  <span className="tight:hidden">{blurb}</span>
+                  <span className="hidden tight:inline">{shortBlurb}</span>
+                </>
+              ) : (
+                blurb
+              )}
+            </p>
+          )}
         </div>
       </div>
       {action}

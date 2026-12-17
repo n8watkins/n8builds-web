@@ -48,9 +48,13 @@ export default async function ScribeToolRow() {
               <p className="text-sm font-semibold text-blue-300 tight:text-xs">Speech-to-text for Windows</p>
             </div>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-pretty text-[#9cadc5] sm:text-[0.95rem] tight:mt-1.5 tight:text-[13px] tight:leading-snug">
+          <p className="mt-3 text-sm leading-relaxed text-pretty text-[#9cadc5] sm:text-[0.95rem] tight:hidden">
             I dictate with Scribe every day: hold a hotkey, talk and let go, and your words land at the cursor. Your audio
             never leaves your PC.
+          </p>
+          {/* One line on the tight phone page (owner, 2026-12-17: "Scribe gets a 1-line description"). */}
+          <p className="mt-1.5 hidden truncate text-[13px] leading-snug text-[#9cadc5] tight:block" data-scribe-short>
+            Hold a hotkey and talk: it types at your cursor.
           </p>
           <div className="mt-5 tight:mt-2.5">
             <ScribeActions download={download} story="/builds/scribe" />

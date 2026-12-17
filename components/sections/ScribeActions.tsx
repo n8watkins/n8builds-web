@@ -56,7 +56,8 @@ export default function ScribeActions({
       <div className="grid gap-2 @md:grid-cols-2 tight:grid-cols-[auto_minmax(0,1fr)] tight:gap-1.5 tight:*:px-3 tight:*:text-[13px]">
         {onWindows ? [downloadLink, storyLink] : [storyLink, downloadLink]}
       </div>
-      <p id="scribe-download-note" className="mt-1.5 min-h-8 text-xs leading-4 text-pretty text-slate-400 tight:mt-1">
+      {/* Left out on the tight phone page: Scribe's line above already says Windows (owner, 2026-12-17: less description). */}
+      <p id="scribe-download-note" className="mt-1.5 min-h-8 text-xs leading-4 text-pretty text-slate-400 tight:hidden">
         {onWindows ? download.facts : 'Scribe is a desktop app for Windows.'}
       </p>
     </div>

@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiGitPullRequest, FiPackage, FiPlay, FiPlusSquare } from 'react-icons/fi'
+import { FiCheck, FiGitPullRequest, FiPackage, FiPlay, FiPlusSquare } from 'react-icons/fi'
 import { LuExternalLink, LuGlobe, LuUsers } from 'react-icons/lu'
 import { SiGithub, SiSubstack, SiX, SiYoutube } from 'react-icons/si'
 import { DesktopAppCard, desktopApps } from '@/components/builds/DesktopBuilds'
@@ -158,29 +158,44 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
         tile takes up any height the row adds, so its foot lines up with the parts'
         and no empty band opens above the buttons. */}
     {tool.credit && (
-      <p className={`mt-3 flex-1 ${partTile} tight:mt-2 text-[0.8rem] leading-snug text-pretty text-slate-400`} data-credit>
+      <p className={`mt-3 flex-1 ${partTile} tight:mt-2 tight:px-2.5 tight:py-2 text-[0.8rem] leading-snug text-pretty text-slate-400`} data-credit>
         Created by <External link={tool.credit.author} />
-        {tool.credit.org && (
-          <>
-            {' '}
-            at <External link={tool.credit.org} />
-          </>
-        )}
-        ; {tool.credit.note}
+        {/* The tight phone page keeps the credit and drops the rest (owner, 2026-12-17: tighter). */}
+        <span className="tight:hidden">
+          {tool.credit.org && (
+            <>
+              {' '}
+              at <External link={tool.credit.org} />
+            </>
+          )}
+          ; {tool.credit.note}
+        </span>
+        <span className="hidden tight:inline">; this is my fork.</span>
       </p>
+    )}
+    {/* On the tight phone page, what the smaller tools do for you, as short points (owner,
+        2026-12-17: "should not have 3 components: list the benefits as short points instead"). */}
+    {tool.parts && (
+      <ul className="mt-2 hidden flex-1 space-y-1 text-[13px] leading-snug text-slate-300 tight:block" data-tool-points>
+        {tool.parts.map((part) => (
+          <li key={part.name} className="flex items-start gap-1.5">
+            <FiCheck aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-amber-300" />
+            {part.text.replace(/\.$/, '')}
+          </li>
+        ))}
+      </ul>
     )}
     {/* The smaller tools inside this repo (my dotfiles), side by side from 640px;
         like the credit tile, they take up any height the row adds. */}
     {tool.parts && (
-      // Two to a row on the tight phone page (`tight:`).
-      <ul className="mt-3 grid flex-1 gap-2 sm:grid-cols-3 tight:mt-2 tight:grid-cols-2 tight:gap-1.5" data-tool-parts>
+      <ul className="mt-3 grid flex-1 gap-2 sm:grid-cols-3 tight:hidden" data-tool-parts>
         {tool.parts.map((part) => (
-          <li key={part.name} className={`${partTile} tight:px-2.5 tight:py-2`}>
-            <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm tight:text-[13px]`}>
+          <li key={part.name} className={partTile}>
+            <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm`}>
               {part.name}
               <span className="sr-only"> in {tool.name} on GitHub (opens in a new tab)</span>
             </a>
-            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-[#9cadc5] tight:text-xs">{part.text}</p>
+            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-[#9cadc5]">{part.text}</p>
           </li>
         ))}
       </ul>
@@ -216,6 +231,9 @@ const BUILT_GROUPS: { id: 'apps' | BuiltTool['group']; title: string }[] = [
   { id: 'other', title: 'Other things I built' },
 ]
 
+/** `buildPhilosophy`, tighter, for the tight phone page (owner, 2026-12-17). */
+const BUILD_PHILOSOPHY_SHORT = 'Agents do most of my typing, so I build the rails they run on.'
+
 const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase tight:mb-2 tight:text-[0.65rem]'
 
 /**
@@ -237,12 +255,15 @@ export const BuiltToolsGrid = ({
   lead,
   apps: appsOverride,
   column = '',
+  tight = false,
 }: {
   heading?: 'h3' | 'h4'
   lead?: ReactNode
   /** The desktop apps in place of `lead` and the cards under it (the preview's three equal cards, DesktopAppsEven). */
   apps?: ReactNode
   column?: string
+  /** The tight phone page: Pulse's and Traybay's cards show the app at work and "Try it out" (DesktopAppCard). */
+  tight?: boolean
 }) => {
   const Sub = heading
   const card = heading === 'h3' ? 'h4' : 'h5'
@@ -279,7 +300,7 @@ export const BuiltToolsGrid = ({
                   {/* One sideways rail on the tight phone page (TIGHT_RAIL). */}
                   <ul className={`grid gap-4 sm:grid-cols-2 ${TIGHT_RAIL} ${TIGHT_BLEED}`} aria-label="More desktop apps">
                     {apps.map((app) => (
-                      <DesktopAppCard key={app.slug} app={app} heading={card} />
+                      <DesktopAppCard key={app.slug} app={app} heading={card} tight={tight} />
                     ))}
                   </ul>
                 </div>
@@ -291,12 +312,14 @@ export const BuiltToolsGrid = ({
                     data-philosophy
                     className="mb-6 max-w-[760px] border-l-2 border-amber-300/50 pl-4 text-[0.95rem] leading-relaxed text-pretty text-slate-300 md:text-base tight:mb-3 tight:pl-3 tight:text-[13px] tight:leading-snug"
                   >
-                    {buildPhilosophy}
+                    <span className="tight:hidden">{buildPhilosophy}</span>
+                    {/* Tighter on the tight phone page (owner, 2026-12-17). */}
+                    <span className="hidden tight:inline">{BUILD_PHILOSOPHY_SHORT}</span>
                   </p>
                 )}
-                {/* One sideways rail on the tight phone page (TIGHT_RAIL), each card its own
-                    height: the dotfiles card's parts would otherwise stretch the rest. */}
-                <ul className={`grid gap-4 lg:grid-cols-3 ${TIGHT_RAIL} ${TIGHT_BLEED} tight:items-start`}>
+                {/* One sideways rail on the tight phone page (TIGHT_RAIL). There every card is the
+                    same height (owner, 2026-12-17: "the same height as dotfiles"), its buttons at the foot. */}
+                <ul className={`grid gap-4 lg:grid-cols-3 ${TIGHT_RAIL} ${TIGHT_BLEED}`}>
                   {tools.map((tool) => (
                     <li key={tool.id} className={tool.parts ? 'lg:col-span-2' : undefined}>
                       <BuiltToolCard tool={tool} heading={card} />
