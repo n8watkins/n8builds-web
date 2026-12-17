@@ -321,6 +321,7 @@
         "tests/e2e/blog-newsletter.spec.ts",
         "tests/e2e/share.spec.ts",
         "tests/e2e/notions-strip.spec.ts",
+        "tests/e2e/notions-preview.spec.ts",
         "tests/e2e/api/feed.spec.ts",
         "tests/e2e/api/draft-preview.spec.ts",
         "tests/e2e/api/sanity-revalidate.spec.ts"
@@ -331,7 +332,8 @@
         "app/api/sanity/**",
         "app/notions-cover/**",
         "components/blog/**",
-        "components/sections/NotionsStrip.tsx"
+        "components/sections/NotionsStrip.tsx",
+        "app/preview/notions/**"
       ]
     },
     "card": {
