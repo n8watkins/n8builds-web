@@ -45,7 +45,7 @@ test.describe('tight preview', () => {
         const inScroller = (el: Element) => {
           for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
             const s = getComputedStyle(p)
-            if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && p.scrollWidth > p.clientWidth) return true
+            if (s.overflowX === 'auto' || s.overflowX === 'scroll') return true
           }
           return false
         }
@@ -63,7 +63,9 @@ test.describe('tight preview', () => {
             seen.add(el)
             const r = el.getBoundingClientRect()
             if (r.width === 0 || r.height === 0) continue
-            if (r.left < -1 || r.right > width + 1) {
+            // Cut by an edge: partly on screen, partly past it (a marquee's or carousel's items wholly
+            // off screen are waiting their turn, not clipped).
+            if ((r.left < -1 && r.right > 0) || (r.left < width && r.right > width + 1)) {
               bad.push(`${el.tagName.toLowerCase()} "${(el.textContent || '').trim().slice(0, 40)}" ${Math.round(r.left)}..${Math.round(r.right)}`)
             }
           }

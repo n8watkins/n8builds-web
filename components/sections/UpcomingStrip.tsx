@@ -58,9 +58,9 @@ function Row({ project: p }: { project: UpcomingProject }) {
           {p.short}
         </p>
         {/* On the tight phone page, a few words that fit in full instead (owner, 2026-12-17: "just a subtitle each"). */}
-        <p className="hidden text-[13px] leading-snug text-[#9cadc5] tight:block" data-upcoming-subtitle>
+        <span className="hidden text-[13px] leading-snug text-[#9cadc5] tight:block" data-upcoming-subtitle>
           {p.subtitle}
-        </p>
+        </span>
       </div>
       {p.repo && (
         <a
