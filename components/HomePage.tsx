@@ -239,7 +239,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={setupPicker} appsEven={appsEven} />
+            <HomeStack setupPicker={setupPicker} appsEven={appsEven} tight={tight} />
           </SectionErrorBoundary>
         </Band>
 
