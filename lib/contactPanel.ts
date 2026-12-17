@@ -23,6 +23,16 @@ const base = () => window.location.pathname + window.location.search
 
 export const atContact = () => window.location.hash === CONTACT_HASH
 
+/**
+ * Inline in the root layout's head: a contact link tapped before the page
+ * hydrates (a slow phone) turns the address to `#contact`, and Next's router,
+ * hydrating, then writes back the address it started from, so the hash is gone
+ * by the time the loader runs. This notes the tap on <html> for the loader to
+ * read; once the loader listens (`data-contact-ready`) it does nothing.
+ */
+export const EARLY_TAP_ATTR = 'data-contact-tap'
+export const EARLY_TAP_SCRIPT = `addEventListener('hashchange',function(){var d=document.documentElement;if(location.hash==='${CONTACT_HASH}'&&!d.hasAttribute('data-contact-ready'))d.setAttribute('${EARLY_TAP_ATTR}','')})`
+
 export const isOurs = () => !!(window.history.state as Record<string, unknown> | null)?.[OURS]
 
 /**
