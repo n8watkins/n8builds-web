@@ -3,6 +3,7 @@ import { cache } from 'react'
 import { builds, type Build } from '@/data/builds'
 import { logOnlyBuilds, type LogBuild } from '@/data/logBuilds'
 import { logger } from '@/lib/logger'
+import { commitActivity, shiftDay, type CommitActivity } from '@/lib/commit-heatmap'
 
 /**
  * The /builds log: what shipped across the builds, fed automatically from
@@ -22,6 +23,8 @@ import { logger } from '@/lib/logger'
 export type RepoSnapshot = {
   repo: string
   pushedAt: string | null
+  /** A private repo: its commits never reach the commit heatmap (no fixture has it, so absent means public). */
+  private?: boolean
   releases: SnapshotRelease[]
   /** Newest first. Only the header line of each message is kept. */
   commits: SnapshotCommit[]
@@ -205,6 +208,8 @@ export type BuildLog = {
    * so. Null when every repo was read back to the window's start.
    */
   incompleteBefore: string | null
+  /** Commits per day for the commit heatmap (lib/commit-heatmap.ts). Counts only; set by `getBuildLog`. */
+  commits?: CommitActivity
 }
 
 // ---------------------------------------------------------------------------
@@ -618,7 +623,7 @@ async function github<T>(path: string): Promise<T> {
   return res.json() as Promise<T>
 }
 
-type GitHubRepo = { pushed_at: string | null }
+type GitHubRepo = { pushed_at: string | null; private?: boolean }
 type GitHubRelease = { tag_name: string; name: string | null; published_at: string | null; html_url: string; draft: boolean; prerelease: boolean; body?: string | null }
 type GitHubCommit = {
   sha: string
@@ -746,6 +751,7 @@ async function fetchRepoSnapshot(repo: string): Promise<RepoSnapshot> {
   return {
     repo,
     pushedAt: info.pushed_at,
+    ...(info.private ? { private: true } : {}),
     releases: releases.map(normalizeRelease).filter((r) => r.publishedAt),
     commits: commits.filter((c) => c.date),
     ...(history.truncated && commits.at(-1) ? { truncatedBefore: commits.at(-1)!.date } : {}),
@@ -776,21 +782,26 @@ type Fixture = { capturedAt: string; snapshots: RepoSnapshot[]; highlights: High
 const loadFixture = async (): Promise<Fixture> =>
   (await import('@/tests/fixtures/build-log-github.json')).default as Fixture
 
-/** The fetchers, swapped for the recorded fixture under BUILD_LOG_FIXTURE=1. */
-function fetchers() {
-  if (usesFixtures()) {
-    return {
-      snapshot: async (repo: string) => {
-        const found = (await loadFixture()).snapshots.find((s) => s.repo === repo)
-        if (!found) throw new Error(`No fixture for ${repo}`)
-        return found
-      },
-      highlights: async () => (await loadFixture()).highlights,
-      now: async () => new Date((await loadFixture()).capturedAt),
-    }
-  }
-  return { snapshot: fetchRepoSnapshot, highlights: fetchHighlights, now: async () => new Date() }
+type Source = {
+  snapshot: (repo: string) => Promise<RepoSnapshot>
+  highlights: () => Promise<Highlight[]>
+  now: () => Promise<Date>
 }
+
+/** The recorded fixture as a source: no GitHub, no Sanity, and "now" is when it was captured. */
+const fixtureSource: Source = {
+  snapshot: async (repo) => {
+    const found = (await loadFixture()).snapshots.find((s) => s.repo === repo)
+    if (!found) throw new Error(`No fixture for ${repo}`)
+    return found
+  },
+  highlights: async () => (await loadFixture()).highlights,
+  now: async () => new Date((await loadFixture()).capturedAt),
+}
+
+/** The fetchers, swapped for the recorded fixture under BUILD_LOG_FIXTURE=1. */
+const fetchers = (): Source =>
+  usesFixtures() ? fixtureSource : { snapshot: fetchRepoSnapshot, highlights: fetchHighlights, now: async () => new Date() }
 
 /**
  * The whole log. Never fails a build: a repo GitHub can't serve is left out
@@ -798,8 +809,12 @@ function fetchers() {
  * response). When every repo fails on a revalidation (GitHub down, the token
  * revoked), it throws, so ISR keeps serving the last good page.
  */
-export const getBuildLog = cache(async (): Promise<BuildLog & { asOf: string }> => {
-  const source = fetchers()
+export const getBuildLog = cache(() => composeLog(fetchers()))
+
+/** The log from the recorded fixture, whatever the environment: a labeled stand-in when GitHub can't be read. */
+export const getBuildLogSample = cache(() => composeLog(fixtureSource))
+
+async function composeLog(source: Source): Promise<BuildLog & { asOf: string }> {
   const tracked = allBuilds.filter(isTracked)
   const [results, highlights] = await Promise.all([
     Promise.allSettled(tracked.map((b) => source.snapshot(b.repo!))),
@@ -817,8 +832,18 @@ export const getBuildLog = cache(async (): Promise<BuildLog & { asOf: string }> 
   // "Now" for anything that reads the calendar (the homepage strip's "this
   // month"): the fixture's capture time under BUILD_LOG_FIXTURE=1, so tests
   // don't drift as the months pass.
-  return { ...assembleLog(allBuilds, snapshots, highlights), asOf: (await source.now()).toISOString() }
-})
+  const now = await source.now()
+  const log = assembleLog(allBuilds, snapshots, highlights)
+  // The commit heatmap's window: the log's own (12 months back), whole days only.
+  let from = dayKey(historyCutoff(now))
+  if (log.incompleteBefore && shiftDay(log.incompleteBefore, 1) > from) from = shiftDay(log.incompleteBefore, 1)
+  const commits = {
+    ...commitActivity(snapshots, { from, to: dayKey(now.toISOString()), dayOf: dayKey }),
+    // Repos GitHub could not serve this time (a rate limit, say): their commits are not in the counts.
+    unread: tracked.length - snapshots.length,
+  }
+  return { ...log, commits, asOf: now.toISOString() }
+}
 
 /** One build's newest entries, for its page's "Recent activity". */
 export async function getRecentActivity(slug: string, limit = 5): Promise<LogEntry[]> {
