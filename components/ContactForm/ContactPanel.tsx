@@ -141,7 +141,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
       <div aria-hidden className="h-1 bg-linear-to-r from-cyan-400 via-blue-500 to-cyan-400" />
 
       {/* Who it goes to, and close, pinned while the panel scrolls. */}
-      <div data-panel-header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-white/8 bg-[#08152a]/95 px-5 py-3 backdrop-blur-sm sm:px-7">
+      <div data-panel-header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-white/8 bg-[#08152a]/95 px-5 py-2 backdrop-blur-sm sm:px-7 sm:py-3">
         <div className="relative h-10 w-10 shrink-0">
           <Image
             src="/hero/portrait.jpg"
@@ -165,17 +165,18 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
         </button>
       </div>
 
-      <div className="px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-7 sm:pt-6">
+      {/* A phone's sheet has to fit without scrolling (owner, 2026-12-17): the heading is smaller and the intro is left out there. */}
+      <div className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-7 sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <h2
           ref={heading}
           id="contact-panel-title"
           tabIndex={-1}
-          className="text-2xl font-extrabold tracking-tight text-slate-50 focus:outline-none sm:text-[1.75rem] sm:leading-tight"
+          className="text-xl leading-tight font-extrabold tracking-tight text-slate-50 focus:outline-none sm:text-[1.75rem]"
         >
           Want to work together or{' '}
           <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
         </h2>
-        <div className="mt-3 flex flex-col gap-1.5 text-[15px] leading-relaxed text-[#9cadc5]">
+        <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-[#9cadc5] sm:flex">
           {/* The form's foot carries the email address ("Prefer email?"). */}
           <p>Shoot me a message.</p>
           <p>
@@ -193,11 +194,11 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
           )}
         </div>
 
-        <div className="@container mt-5">
+        <div className="@container mt-3 sm:mt-5">
           <ContactFormErrorBoundary>
             <ContactForm preset={preset} />
           </ContactFormErrorBoundary>
-          <p className="mt-4 flex items-center justify-center gap-1 text-xs text-slate-450 select-none">
+          <p className="mt-2 flex sm:mt-4 items-center justify-center gap-1 text-xs text-slate-450 select-none">
             <span aria-hidden="true">🛡️</span>
             <span>Protected by Cloudflare Turnstile</span>
           </p>

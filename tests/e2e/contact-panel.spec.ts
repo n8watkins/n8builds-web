@@ -233,6 +233,33 @@ test.describe('on a phone', () => {
     // Focus is on the heading, not a field, so no keyboard pops up over the sheet.
     await expect(panel(page).getByRole('heading', { name: /Want to work together/ })).toBeFocused()
   })
+
+  // Owner, 2026-12-17: the whole sheet, heading to Send, fits without scrolling.
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+    [375, 667],
+  ]) {
+    test(`the whole sheet fits at ${width}x${height} with Send in view and no scrolling`, { tag: '@cross-browser' }, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await visit(page, '/#contact')
+      await expect(panel(page)).toBeVisible()
+      const send = panel(page).getByRole('button', { name: /Send Message/ })
+      await expect(send).toBeVisible()
+      // The sheet's content is no taller than the sheet: nothing to scroll.
+      await expect
+        .poll(() => panel(page).evaluate((el) => el.scrollHeight - el.clientHeight))
+        .toBeLessThanOrEqual(0)
+      const box = (await send.boundingBox())!
+      expect(box.y).toBeGreaterThanOrEqual(0)
+      expect(box.y + box.height).toBeLessThanOrEqual(height)
+      // Small touch targets stay 44px tall (the Send button is 48px).
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      for (const field of ['Name', 'Email', 'Topic']) {
+        expect((await panel(page).getByLabel(field).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      }
+    })
+  }
 })
 
 test.describe('motion', () => {
