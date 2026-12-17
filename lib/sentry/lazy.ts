@@ -49,36 +49,52 @@ export function loadSentry(): Promise<void> {
 }
 
 /**
- * How long a page change pushes the SDK's load back: long enough for the next
- * page to arrive and draw on a slow phone (2026-12-17: from the homepage, the
- * SDK's download competed with the next page's data and its start-up ran as a
- * 1-1.5 s task right as that page was meant to appear).
+ * How long the visitor must leave the page alone before the SDK loads.
+ *
+ * 2026-12-17: on a throttled phone the SDK (165 KB, then a 1-2.3 s start-up
+ * task) loaded on the old "idle, or 8 s at most" timer, which is about when a
+ * visitor who scrolled to N8's Notions taps a post: its download competed with
+ * the next page's, and its start-up held that page back until it finished.
+ * Once it starts downloading it cannot be stopped, so it waits for a quiet
+ * moment instead: no tap, key, scroll or wheel for this long, and no page change.
+ * Errors before then are queued, not lost.
  */
-export const SETTLE_AFTER_NAVIGATION_MS = 4_000
+export const QUIET_MS = 5_000
+const INPUTS = ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'] as const
 
 /**
- * Loads the SDK once the page is idle (at most `timeout` ms later), and never
- * in the middle of a page change: a navigation before it has started cancels
- * the wait and begins a new one once the next page has had time to settle.
+ * Loads the SDK once the visitor has left the page alone for QUIET_MS and the
+ * browser is idle. Any input starts the quiet wait again; a page change
+ * (captureRouterTransitionStart) does too.
  */
-export function scheduleSentry({ delay = 0, timeout = 8_000 }: { delay?: number; timeout?: number } = {}) {
+export function scheduleSentry() {
   if (sentry || loading) return
   pending?.cancel()
-  const wait = setTimeout(() => {
-    if (!('requestIdleCallback' in window)) {
-      // Safari has no idle callback: a fixed pause instead.
-      const later = setTimeout(() => void loadSentry(), 3_000)
-      pending = { cancel: () => clearTimeout(later) }
-      return
-    }
-    const idle = window.requestIdleCallback(() => void loadSentry(), { timeout })
-    pending = { cancel: () => window.cancelIdleCallback(idle) }
-  }, delay)
-  pending = { cancel: () => clearTimeout(wait) }
+  let idle: number | undefined
+  const armed = () => {
+    if ('requestIdleCallback' in window) idle = window.requestIdleCallback(() => void loadSentry(), { timeout: 2_000 })
+    else void loadSentry()
+  }
+  let quiet = setTimeout(armed, QUIET_MS)
+  const onInput = () => {
+    clearTimeout(quiet)
+    if (idle !== undefined) window.cancelIdleCallback(idle)
+    idle = undefined
+    quiet = setTimeout(armed, QUIET_MS)
+  }
+  const options = { capture: true, passive: true }
+  for (const type of INPUTS) window.addEventListener(type, onInput, options)
+  pending = {
+    cancel: () => {
+      clearTimeout(quiet)
+      if (idle !== undefined) window.cancelIdleCallback(idle)
+      for (const type of INPUTS) window.removeEventListener(type, onInput, options)
+    },
+  }
 }
 
-/** App Router navigations: traced once the SDK is up; before that, they push its load back. */
+/** App Router navigations: traced once the SDK is up; before that, they start its quiet wait again. */
 export function captureRouterTransitionStart(...args: Parameters<Sentry['captureRouterTransitionStart']>) {
   if (sentry) sentry.captureRouterTransitionStart(...args)
-  else if (pending) scheduleSentry({ delay: SETTLE_AFTER_NAVIGATION_MS })
+  else if (pending) scheduleSentry()
 }

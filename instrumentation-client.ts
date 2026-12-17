@@ -17,7 +17,7 @@ if (dsn && typeof window !== 'undefined') {
     window.removeEventListener('error', onError)
     window.removeEventListener('unhandledrejection', onRejection)
   })
-  // Idle, and never mid page change: a navigation pushes the load back (lib/sentry/lazy.ts).
+  // Once the visitor has left the page alone for a moment, never mid tap or page change (lib/sentry/lazy.ts).
   const start = () => scheduleSentry()
   if (document.readyState === 'complete') start()
   else window.addEventListener('load', start, { once: true })

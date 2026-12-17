@@ -397,7 +397,7 @@ const Navbar = () => {
         className={`fixed top-[68px] left-0 right-0 z-40 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain bg-darkBlue/96 backdrop-blur-2xl border-b border-white/[0.07] px-5 py-4 flex flex-col gap-1 transition-[opacity,translate,visibility] duration-180 motion-reduce:transition-none lg:hidden ${
           // Closed, its icons' loops (the flask, the part icons) hold still: invisible, they
           // still cost the main thread a style pass every frame on every page.
-          mobileOpen ? shown : `${hidden} -translate-y-2 [&_*]:[animation-play-state:paused]`
+          mobileOpen ? shown : `${hidden} -translate-y-2 [&_*]:[animation-play-state:paused]!`
         }`}
       >
         {/* Lab group */}
