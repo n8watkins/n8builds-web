@@ -179,6 +179,29 @@ describe('forCache', () => {
 
   it('leaves every other request as it came', () => {
     const page = request('/games', { headers: { accept: 'text/html,*/*' } })
-    expect(forCache(page)).toBe(page)
+    const keyed = forCache(page)
+    expect(keyed.url).toBe(page.url)
+    expect([...keyed.headers]).toEqual([...page.headers])
+  })
+
+  // Sentry's wrapper round ctx.exports keeps the browser's headers only for a
+  // request that is `instanceof Request`; OpenNext replaces the global Request
+  // with a subclass on an isolate's first request, after the Worker was handed
+  // its own (2026-12-17: every client navigation got the HTML page).
+  it('hands on a request of the current global Request, with every header, after OpenNext swaps it', () => {
+    const native = globalThis.Request
+    const incoming = request('/blog/a-post?_rsc=abc', {
+      headers: { rsc: '1', 'next-router-segment-prefetch': '/_tree', cookie: 'a=1', accept: '*/*' },
+    })
+    globalThis.Request = class extends native {}
+    try {
+      expect(incoming instanceof globalThis.Request).toBe(false)
+      const keyed = forCache(incoming)
+      expect(keyed instanceof globalThis.Request).toBe(true)
+      expect(Object.fromEntries(keyed.headers)).toEqual(Object.fromEntries(incoming.headers))
+      expect(keyed.url).toBe(incoming.url)
+    } finally {
+      globalThis.Request = native
+    }
   })
 })
