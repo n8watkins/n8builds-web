@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
-import { CONTACT_HASH, EARLY_TAP_ATTR, atContact, contactLink, dropInquiry, isOurs, writeEntry } from '@/lib/contactPanel'
+import { CONTACT_HASH, EARLY_TAP_ATTR, atContact, contactLink, dropInquiry, hashChangedToContact, isOurs, writeEntry } from '@/lib/contactPanel'
 import { isContactPresetId, type ContactPresetId } from '@/lib/contactPresets'
 import type { ContactPanelProps, ContactPreset } from './ContactPanel'
 
@@ -34,9 +34,12 @@ export default function ContactPanelLoader() {
   const [open, setOpen] = useState(false)
   const [preset, setPreset] = useState<ContactPreset | null>(null)
   const opener = useRef<HTMLElement | null>(null)
+  /** Counts the times the panel was asked to close (Back, its close button), so a slow chunk fetch does not open it after that. */
+  const closes = useRef(0)
 
   /** Fetch the panel if needed, then show it (if the address still asks for it). */
   const show = useCallback((inquiry?: string | null) => {
+    const asked = closes.current
     if (isContactPresetId(inquiry)) setPreset((p) => ({ id: inquiry as ContactPresetId, n: (p?.n ?? 0) + 1 }))
     loadPanel().then(
       (component) => {
@@ -44,7 +47,13 @@ export default function ContactPanelLoader() {
           sessionStorage.removeItem(RELOADED)
         } catch {}
         setPanel(() => component)
-        if (atContact()) setOpen(true)
+        // Asked for when called, so not left to the address: Next's router can write its own
+        // address (without `#contact`) back while the chunk loads, e.g. when it finishes hydrating
+        // after a hash arrival under load. Only a close since then cancels it.
+        if (closes.current !== asked) return
+        // Put the hash back if the router took it, so closing and Back behave as for any open panel.
+        if (!atContact()) writeEntry('replace', true)
+        setOpen(true)
       },
       () => {
         try {
@@ -59,6 +68,7 @@ export default function ContactPanelLoader() {
   }, [])
 
   const close = useCallback(() => {
+    closes.current++
     setOpen(false)
     if (!atContact()) return
     if (isOurs()) window.history.back()
@@ -89,14 +99,21 @@ export default function ContactPanelLoader() {
         if (!isOurs()) writeEntry('replace', true)
         show()
       } else {
+        closes.current++
         setOpen(false)
       }
     }
     window.addEventListener('click', onClick, true)
     window.addEventListener('pointerover', onIntent, { capture: true, passive: true })
     window.addEventListener('focusin', onIntent, true)
+    // A hash change to `#contact` counts even if the router wrote the old address back before
+    // this ran (hashchange is delivered late; hydrating under load can undo the hash first).
+    const onHashChange = (e: HashChangeEvent) => {
+      if (hashChangedToContact(e) && !atContact()) writeEntry('replace', true)
+      sync()
+    }
     window.addEventListener('popstate', sync)
-    window.addEventListener('hashchange', sync)
+    window.addEventListener('hashchange', onHashChange)
     // Listening: a click from here on opens the panel in place (the tests wait for it).
     document.documentElement.dataset.contactReady = ''
 
@@ -137,7 +154,7 @@ export default function ContactPanelLoader() {
       window.removeEventListener('pointerover', onIntent, true)
       window.removeEventListener('focusin', onIntent, true)
       window.removeEventListener('popstate', sync)
-      window.removeEventListener('hashchange', sync)
+      window.removeEventListener('hashchange', onHashChange)
       delete document.documentElement.dataset.contactReady
     }
   }, [show])

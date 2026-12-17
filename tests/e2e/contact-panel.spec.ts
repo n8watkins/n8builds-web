@@ -118,6 +118,18 @@ test('what was typed is still there after closing and opening it again', { tag: 
 })
 
 test.describe('links from outside', () => {
+  // The CI flake (tech-for-pros.spec.ts, 2026-12-17): hashchange is delivered late, and Next's router
+  // hydrating can write the old address back before it is, so `location.hash` is already gone when
+  // the listeners run. Done here on purpose: set the hash, undo it in the same task.
+  test('a #contact hash the router undid before hashchange arrived still opens it', { tag: '@cross-browser' }, async ({ page }) => {
+    await visit(page, '/blog')
+    await page.evaluate(() => {
+      window.location.hash = '#contact'
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    })
+    await expect(panel(page)).toBeVisible({ timeout: 15_000 })
+  })
+
   test('/#contact opens it on arrival; Back closes it and stays on the page', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
     await visit(page, '/blog')
     await visit(page, '/#contact')
