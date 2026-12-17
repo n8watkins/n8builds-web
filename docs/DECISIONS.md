@@ -1427,6 +1427,10 @@ Where these conflict with an older entry above, these win; the older entries are
   Fixed in pull request perf/blog-speed, with the before and after numbers in its body.
 - **Newsletter band (taste, preview only):** the redesign is at the unlisted `/preview/notions`; `/` keeps the live band until the owner picks.
   The newsletter itself (Kit, double opt-in, one email per new post) is already live since 2026-12-03 and is reused as it is.
+- **Leaving the homepage (a fix, 2026-12-17):** on a throttled phone a tap from `/` took 3-6 s to show the next page, against about 0.6 s from `/blog`.
+  The cause was the main thread: looping animations (most of them SVG, off screen or in the closed mobile menu) restyled the long page every frame, and Sentry's SDK downloaded and started up right as the visitor tapped.
+  Rules from now on: a looping animation holds still when it is off screen, in the closed menu, or once a link to another page is tapped (`lib/offscreenAnimations.ts`); Sentry loads only after 5 s without input (`lib/sentry/lazy.ts`); a page-specific font is not preloaded on a shared dynamic route.
+  The before and after numbers are in the pull request perf/home-leave-quick, and `tests/e2e/home-leave.spec.ts` guards the animation rules.
 
 ## The Loadout on a phone, round 2 (owner, 2026-12-17; /preview/tight, pending his look)
 
