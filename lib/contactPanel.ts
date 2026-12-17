@@ -31,7 +31,12 @@ export const atContact = () => window.location.hash === CONTACT_HASH
  * read; once the loader listens (`data-contact-ready`) it does nothing.
  */
 export const EARLY_TAP_ATTR = 'data-contact-tap'
-export const EARLY_TAP_SCRIPT = `addEventListener('hashchange',function(){var d=document.documentElement;if(location.hash==='${CONTACT_HASH}'&&!d.hasAttribute('data-contact-ready'))d.setAttribute('${EARLY_TAP_ATTR}','')})`
+// The event's own new address, not `location`: hashchange is queued, and the router hydrating
+// can write the old address back before it is delivered, so `location.hash` may already be gone.
+export const EARLY_TAP_SCRIPT = `addEventListener('hashchange',function(e){var d=document.documentElement;if(e.newURL.split('#')[1]==='${CONTACT_HASH.slice(1)}'&&!d.hasAttribute('data-contact-ready'))d.setAttribute('${EARLY_TAP_ATTR}','')})`
+
+/** A hashchange that went to `#contact`, judged by the event's own address (see EARLY_TAP_SCRIPT). */
+export const hashChangedToContact = (e: HashChangeEvent) => e.newURL.split('#')[1] === CONTACT_HASH.slice(1)
 
 export const isOurs = () => !!(window.history.state as Record<string, unknown> | null)?.[OURS]
 
