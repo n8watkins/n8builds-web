@@ -384,7 +384,7 @@ test.describe('Loadout tools and people', () => {
     const card = page.locator('#kun-chen')
     await expect(card).not.toContainText('nix-darwin')
     await expect(card).toContainText('for more on his setup.')
-    await expect(card.getByRole('link', { name: 'Check out how he works (a video, opens in a new tab)' })).toHaveAttribute('href', 'https://youtu.be/iQyg-KypKAA')
+    await expect(card.getByRole('link', { name: 'Check out how he works (a video, opens in a new tab)' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=qAfbI1Y8hzk')
     // Its YouTube mark is YouTube's red too (owner, 2026-11-11), not the link's cyan.
     await expect(card.getByRole('link', { name: /^Check out how he works/ }).locator('[data-brand="youtube"] svg')).toHaveCSS('color', 'rgb(255, 0, 0)')
   })

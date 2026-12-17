@@ -112,6 +112,36 @@ function GameChip({ game, decor, index }: { game: (typeof PLAYABLE)[number]; dec
   )
 }
 
+/**
+ * The n8games badge, for the tight phone page only (owner, 2026-12-17: "an n8games logo in its top
+ * left corner like the one on the n8games site", with "some of the game's character assets"
+ * overlaying it). The badge is the n8games site's title plate (n8-games site/index.html `h1.plate`,
+ * styled in site/site.css: Baloo 2, the plate's rust red, "games" in yellow, its cream edge and
+ * tilt), rendered to media/games/n8games/page/n8games-badge.webp from n8-games 664884b. The pawn,
+ * ghost and slime are the room's own (n8-games site/art/fl-*.webp, already in media/).
+ */
+const CLIMBERS = [
+  // A pawn on the badge's top edge, the ghost peeking round its foot, the slime at its end.
+  { src: 'fl-pawn.webp', at: '-top-5 right-0 size-7 rotate-6' },
+  { src: 'fl-ghost.webp', at: '-bottom-3 -left-3.5 size-7 -rotate-6' },
+  { src: 'fl-slime.webp', at: '-right-3 -bottom-1.5 size-5' },
+]
+
+function TightBadge() {
+  return (
+    // Lazy, so a page where it stays hidden (every page but the tight one, and 640px up) never loads it.
+    <span className="pointer-events-none absolute top-5 left-4 hidden w-32 tight:block" data-games-badge>
+      {/* Plain <img>s: small, and already sized. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={media(`${PROPS}/n8games-badge.webp`)} alt="n8games" width={398} height={120} loading="lazy" decoding="async" className="relative block h-auto w-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)]" />
+      {CLIMBERS.map((c) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={c.src} src={media(`${PROPS}/${c.src}`)} alt="" width={180} height={180} loading="lazy" decoding="async" className={`absolute drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)] ${c.at}`} />
+      ))}
+    </span>
+  )
+}
+
 export default function GamesBandV2({
   id = 'n8games-band',
   decor = false,
@@ -147,7 +177,10 @@ export default function GamesBandV2({
             className="absolute inset-0 h-full w-full"
           />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_70px_rgba(4,7,14,0.6)]" />
-          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#070b14]/75 px-2.5 py-1 text-[0.72rem] font-semibold text-slate-100 backdrop-blur-sm">
+          {/* On the tight phone page (owner, 2026-12-17): the n8games badge in the top left corner,
+              with some of the room's characters climbing on it. */}
+          <TightBadge />
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#070b14]/75 px-2.5 py-1 text-[0.72rem] font-semibold text-slate-100 backdrop-blur-sm tight:right-2.5 tight:left-auto tight:top-2.5">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#5fd38a] shadow-[0_0_6px_rgba(95,211,138,0.9)]" />
             The real room
           </span>

@@ -54,9 +54,13 @@ function Row({ project: p }: { project: UpcomingProject }) {
           <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-slate-450 transition-all group-hover/row:text-orange-200 hover:translate-x-0.5 hover:-translate-y-0.5" />
           <span className="sr-only"> landing page (opens in a new tab)</span>
         </a>
-        <p className="mt-0.5 truncate text-[0.84rem] leading-snug text-[#9cadc5]" title={p.short} data-upcoming-short>
+        <p className="mt-0.5 truncate text-[0.84rem] leading-snug text-[#9cadc5] tight:hidden" title={p.short} data-upcoming-short>
           {p.short}
         </p>
+        {/* On the tight phone page, a few words that fit in full instead (owner, 2026-12-17: "just a subtitle each"). */}
+        <span className="hidden text-[13px] leading-snug text-[#9cadc5] tight:block" data-upcoming-subtitle>
+          {p.subtitle}
+        </span>
       </div>
       {p.repo && (
         <a
