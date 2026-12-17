@@ -39,36 +39,6 @@ test('"What I\'m working on" advertises Tech for Pros for service businesses', a
 })
 
 test('the Work with me section is gone, and the contact panel offers Tech for Pros to any business', async ({ page }) => {
-  // TEMP-TRACE: the address over time, to find what drops #contact in CI.
-  await page.addInitScript(() => {
-    const log: string[] = ((window as unknown as { __log: string[] }).__log = [])
-    const t0 = performance.now()
-    const d = document.documentElement
-    const stamp = (s: string) => log.push(`${Math.round(performance.now() - t0)}ms ${s} ready=${d.hasAttribute('data-contact-ready')} tap=${d.hasAttribute('data-contact-tap')}`)
-    stamp('start')
-    let last = ''
-    setInterval(() => {
-      const now = location.pathname + location.hash
-      if (now !== last) stamp(`address ${now}`)
-      last = now
-    }, 5)
-    addEventListener('hashchange', () => stamp(`hashchange ${location.hash}`))
-    addEventListener('popstate', () => stamp(`popstate ${location.hash}`))
-    addEventListener('pageshow', () => stamp('pageshow'))
-    addEventListener('error', (e) => stamp(`error ${e.message}`))
-  })
-  page.on('console', (m) => console.log('CONSOLE', m.type(), m.text().slice(0, 200)))
-  page.on('framenavigated', (f) => f === page.mainFrame() && console.log('NAV', f.url()))
-  test.info().annotations.push({ type: 'temp-trace', description: 'on' })
-  try {
-    await runContactCheck(page)
-  } finally {
-    const log = await page.evaluate(() => (window as unknown as { __log?: string[] }).__log ?? ['no log'])
-    console.log('TRACE ' + page.url() + '\n' + log.join('\n'))
-  }
-})
-
-async function runContactCheck(page: import('@playwright/test').Page) {
   await page.goto('/')
   await expect(page.locator('#work-with-me')).toHaveCount(0)
   await expect(page.getByText('Two ways to put me to work')).toHaveCount(0)
@@ -79,7 +49,7 @@ async function runContactCheck(page: import('@playwright/test').Page) {
   await expect(intro).not.toContainText(/consulting|service business/i)
   await expect(intro).toContainText(/Tech for Pros( \(opens in a new tab\))? can help\./)
   await expect(intro.getByRole('link', { name: /Tech for Pros/ })).toHaveAttribute('href', '/techforpros?from=footer')
-}
+})
 
 test('the footer has a sitemap and the public contact address', { tag: '@smoke' }, async ({ page }) => {
   await page.goto('/')
