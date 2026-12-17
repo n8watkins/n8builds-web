@@ -201,6 +201,8 @@ test.describe('the card app (/card/show)', () => {
     await expect(frame).toHaveAttribute('data-card-link', 'https://techforpros.com/card')
     await expect(page.getByRole('img', { name: 'QR code: my Tech for Pros card' })).toBeVisible()
     await expect(page.getByRole('link', { name: /Open the card/ })).toHaveAttribute('href', 'https://techforpros.com/card')
+    // The Tech for Pros mark sits in the code's hole, not the n8 mark.
+    await expect(frame.locator('svg image')).toHaveAttribute('href', '/brands/techforpros.webp')
 
     // No refresh for it: not on the five-minute timer, not when the app comes back on screen.
     await page.clock.fastForward(11 * 60 * 1000)
@@ -217,6 +219,7 @@ test.describe('the card app (/card/show)', () => {
       await expect(frame).toHaveAttribute('data-card-kind', 'business', { timeout: 1000 })
     }).toPass()
     expect(await frame.getAttribute('data-card-link')).toMatch(/\/card\?k=[\w-]+\.[\w-]+$/)
+    expect(await frame.locator('svg image').getAttribute('href')).not.toBe('/brands/techforpros.webp')
     expect(asked).toContain('POST')
   })
 

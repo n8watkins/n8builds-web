@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { FiArrowUpRight, FiCheck, FiCopy, FiUser } from 'react-icons/fi'
 import CardBackdrop, { PortraitRing } from '@/components/card/CardBackdrop'
 import QrCode from '@/components/card/QrCode'
+import { TECH_FOR_PROS } from '@/lib/techForPros'
 import TechForProsMark from '@/components/ui/TechForProsMark'
 import type { CardBrand } from '@/lib/card'
 import type { CardKind } from '@/lib/card-token'
@@ -228,7 +229,7 @@ export default function CardApp({
             )}
           >
             <div className="overflow-hidden rounded-[calc(1.75rem-3px)] bg-white">
-              <QrCode qr={shown.qr} brand={brand} label={codeLabel} />
+              <QrCode qr={shown.qr} brand={brand} label={codeLabel} logo={shown.kind === 'techforpros' ? { src: TECH_FOR_PROS.icon, width: 256, height: 256 } : undefined} />
             </div>
           </div>
           <h2 className="mt-4 text-center text-xl font-extrabold tracking-tight text-slate-50">Scan to open my card</h2>
