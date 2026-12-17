@@ -1,0 +1,281 @@
+'use client'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { FiSearch, FiX } from 'react-icons/fi'
+import { setFilter, useFilterListener } from '@/components/log/LogFeed'
+import { useLogDayFocus } from '@/components/log/LogDayFocus'
+import type { LogEntry } from '@/lib/build-log'
+import { LOG_KINDS, type LogKind } from '@/lib/build-meta'
+import { searchEntries } from '@/lib/log-search'
+
+// The build log as one short list (owner, 2026-12-17: "Browse by latest activity" and "Activity by
+// month" merged into one, with "a search bar", the chips as "these little shortcuts", most recent
+// first, about six minimal entries, then "Show more"). Each entry is one line: the build, what
+// changed in a few words, the day. The search matches every word anywhere in an entry
+// (lib/log-search.ts). The chips filter by kind and by build, in the URL as on /builds
+// (`?kind=`, `?build=`), and a day picked on the build log card above shows that day's entries.
+
+/** Entries shown at first. */
+export const FIRST = 6
+/** Entries added by each "Show more". */
+export const MORE = 10
+
+type Build = { slug: string; name: string; href: string; kind: LogKind; icon?: string }
+
+type Props = {
+  entries: LogEntry[]
+  /** Builds in latest-activity order: the build chips follow it. */
+  builds: Build[]
+  /** `YYYY-MM` to "December 2026", so a month's name finds its entries. */
+  months: Record<string, string>
+}
+
+const longDay = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+const count = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'entry' : 'entries'}`
+
+export default function LogList({ entries, builds, months }: Props) {
+  const [query, setQuery] = useState('')
+  const [kind, setKind] = useState<LogKind | null>(null)
+  const [build, setBuild] = useState<string | null>(null)
+  const [day, setDay] = useState<string | null>(null)
+  const [limit, setLimit] = useState(FIRST)
+  const searchId = useId()
+  const top = useRef<HTMLDivElement>(null)
+  const bySlug = useMemo(() => Object.fromEntries(builds.map((b) => [b.slug, b])), [builds])
+  const withEntries = useMemo(() => builds.filter((b) => entries.some((e) => e.build === b.slug)), [builds, entries])
+  const kinds = useMemo(() => LOG_KINDS.filter((k) => withEntries.some((b) => b.kind === k.id)), [withEntries])
+
+  // The URL's filter, as /builds reads it, so build pages' links (`?build=scribe`) land filtered.
+  const fromUrl = (b: string | null, k: string | null) => {
+    const slug = b && Object.hasOwn(bySlug, b) ? b : null
+    const kindId = LOG_KINDS.find((x) => x.id === k)?.id ?? null
+    setBuild(slug)
+    setKind(slug && kindId && bySlug[slug].kind !== kindId ? null : kindId)
+    setLimit(FIRST)
+  }
+  useFilterListener(fromUrl)
+
+  // A day picked on the card: its entries, every other filter let go.
+  const { listen, preview } = useLogDayFocus()
+  useEffect(
+    () =>
+      listen((d) => {
+        setDay(d)
+        setQuery('')
+        setFilter({})
+        setLimit(FIRST)
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        top.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' })
+      }),
+    [listen],
+  )
+
+  const filtered = useMemo(() => {
+    let list = entries
+    if (day) list = list.filter((e) => e.day === day)
+    else if (build) list = list.filter((e) => e.build === build)
+    else if (kind) list = list.filter((e) => bySlug[e.build]?.kind === kind)
+    return searchEntries(list, query, (e) => bySlug[e.build]?.name ?? e.build, (e) => months[e.month] ?? '')
+  }, [entries, day, build, kind, query, bySlug, months])
+  const shown = filtered.slice(0, limit)
+  const left = filtered.length - shown.length
+
+  const buildChips = kind ? withEntries.filter((b) => b.kind === kind) : withEntries
+  const kindCount = (k: LogKind) => entries.filter((e) => bySlug[e.build]?.kind === k).length
+  const buildCount = (slug: string) => entries.filter((e) => e.build === slug).length
+  const pickKind = (k: LogKind | null) => {
+    setDay(null)
+    setFilter(k && !build && kind === k ? {} : { kind: k })
+  }
+  const pickBuild = (slug: string) => {
+    setDay(null)
+    setFilter({ kind, build: build === slug ? null : slug })
+  }
+
+  return (
+    <div ref={top} className="scroll-mt-24" data-log-list>
+      <UrlFilter onChange={fromUrl} />
+      <div className="relative mt-5">
+        <label htmlFor={searchId} className="sr-only">
+          Search the build log
+        </label>
+        <FiSearch aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          id={searchId}
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            setLimit(FIRST)
+          }}
+          placeholder="Search builds and changes"
+          autoComplete="off"
+          enterKeyHint="search"
+          className="h-11 w-full rounded-xl border border-white/10 bg-white/3 pl-10 pr-10 text-[16px] text-slate-100 placeholder:text-slate-450 focus:border-cyan-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/40 sm:text-[15px] [&::-webkit-search-cancel-button]:hidden"
+          data-log-search
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-white/8 hover:text-slate-200"
+          >
+            <FiX className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">Clear the search</span>
+          </button>
+        )}
+      </div>
+
+      {/* The shortcuts: one row each, sideways on a phone. */}
+      {withEntries.length > 1 && (
+        <div className="mt-3 flex flex-col gap-2">
+          <div className={ROW} role="group" aria-label="Filter by kind">
+            <button type="button" aria-pressed={!kind && !build && !day} onClick={() => pickKind(null)} className={chip(!kind && !build && !day)}>
+              All<Count n={entries.length} />
+            </button>
+            {kinds.length > 1 &&
+              kinds.map((k) => (
+                <button key={k.id} type="button" aria-pressed={!build && !day && kind === k.id} onClick={() => pickKind(k.id)} className={chip(!build && !day && kind === k.id)}>
+                  {k.label}
+                  <Count n={kindCount(k.id)} />
+                </button>
+              ))}
+          </div>
+          <div className={ROW} role="group" aria-label="Filter by build, most recently active first">
+            {buildChips.map((b) => (
+              <button
+                key={b.slug}
+                type="button"
+                aria-pressed={!day && build === b.slug}
+                onClick={() => pickBuild(b.slug)}
+                className={`${chip(!day && build === b.slug, true)} inline-flex items-center gap-1.5`}
+                data-build-chip={b.slug}
+              >
+                {b.icon && (
+                  <Image src={b.icon} alt="" width={16} height={16} unoptimized={b.icon.endsWith('.svg')} className="h-4 w-4 rounded-[4px]" />
+                )}
+                {b.name}
+                <Count n={buildCount(b.slug)} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 flex min-h-6 items-center justify-between gap-3 text-xs text-slate-400">
+        <p aria-live="polite" data-log-count>
+          {day ? `${count(filtered.length)} on ${longDay(day)}` : query || kind || build ? `${count(filtered.length)} found` : `${count(entries.length)}, newest first`}
+        </p>
+        {day && (
+          <button type="button" onClick={() => setDay(null)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-slate-300 hover:bg-white/8 hover:text-cyan-200">
+            <FiX className="h-3.5 w-3.5" aria-hidden="true" />
+            Every day
+          </button>
+        )}
+      </div>
+
+      {shown.length > 0 ? (
+        <ul className="mt-2 divide-y divide-white/6 border-y border-white/6" aria-label="Build log entries">
+          {shown.map((entry) => {
+            const b = bySlug[entry.build]
+            const version = entry.kind === 'release' ? /^Shipped (v\S+)$/.exec(entry.title)?.[1] : undefined
+            return (
+              <li
+                key={entry.id}
+                data-entry={entry.id}
+                data-day={entry.day}
+                data-previewed={preview === entry.day ? '' : undefined}
+                className="transition-colors data-previewed:bg-cyan-400/6"
+              >
+                <Link
+                  href={b?.href ?? '/builds'}
+                  className="group flex min-h-11 items-center gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-400"
+                >
+                  {b?.icon ? (
+                    <Image src={b.icon} alt="" width={20} height={20} unoptimized={b.icon.endsWith('.svg')} className="h-5 w-5 shrink-0 rounded-[5px]" />
+                  ) : (
+                    <span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-[5px] bg-white/8" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate text-[0.94rem] leading-snug">
+                    <span className="font-semibold text-slate-100">{b?.name ?? entry.build}</span>
+                    <span aria-hidden="true" className="px-1.5 text-slate-500">
+                      ·
+                    </span>
+                    <span className="sr-only">: </span>
+                    <span className="text-slate-300 group-hover:text-slate-100">
+                      {version ? (
+                        <>
+                          Shipped <span className="font-mono text-[0.9em] text-cyan-300">{version}</span>
+                        </>
+                      ) : (
+                        entry.title
+                      )}
+                    </span>
+                  </span>
+                  <time dateTime={entry.day} className="shrink-0 font-mono text-xs text-slate-400" title={longDay(entry.day)}>
+                    {entry.dayLabel}
+                  </time>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="mt-3 rounded-xl border border-white/8 px-4 py-6 text-center text-sm text-slate-400" data-log-empty>
+          Nothing in the log matches{query ? ` "${query}"` : ' that'}.{' '}
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('')
+              setDay(null)
+              setFilter({})
+            }}
+            className="font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 hover:text-cyan-200"
+          >
+            Show everything
+          </button>
+        </p>
+      )}
+
+      {left > 0 && (
+        <button
+          type="button"
+          onClick={() => setLimit((n) => n + MORE)}
+          className="mt-4 inline-flex items-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/30 hover:bg-white/10"
+          data-log-more
+        >
+          Show more<span className="ml-1.5 text-xs font-normal text-slate-400">{Math.min(MORE, left)} of {left.toLocaleString('en-US')}</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Reads the URL's `?build=` and `?kind=` once, on arrival; later changes come through setFilter. */
+function UrlFilter({ onChange }: { onChange: (build: string | null, kind: string | null) => void }) {
+  const first = useRef(onChange)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('build') || q.get('kind')) first.current(q.get('build'), q.get('kind'))
+  }, [])
+  return null
+}
+
+const ROW ='flex items-center gap-1.5 max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-0.5 max-sm:[scrollbar-width:none] sm:flex-wrap'
+
+function Count({ n }: { n: number }) {
+  return (
+    <span className="ml-1.5 rounded-full bg-white/10 px-1.5 py-px font-mono text-[0.66rem] font-semibold tabular-nums">
+      {n}
+      <span className="sr-only"> {n === 1 ? 'entry' : 'entries'}</span>
+    </span>
+  )
+}
+
+function chip(active: boolean, withIcon = false): string {
+  return `relative shrink-0 whitespace-nowrap rounded-full border ${withIcon ? 'py-1 pl-1.5 pr-2.5' : 'px-2.5 py-1'} text-[0.8rem] font-semibold transition-colors ${
+    active ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-300' : 'border-white/10 bg-white/3 text-slate-400 hover:bg-white/6 hover:text-slate-200'
+  }`
+}
