@@ -38,7 +38,9 @@ test('"What I\'m working on" advertises Tech for Pros for service businesses', a
   await expect(page.getByRole('link', { name: 'Check out the lab' })).toHaveCount(0)
 })
 
-test('the Work with me section is gone, and the contact panel offers Tech for Pros to any business', async ({ page }) => {
+test('the Work with me section is gone, and the contact panel offers Tech for Pros to any business', async ({ page, isMobile }) => {
+  // A phone's sheet leaves the intro out so it fits without scrolling (owner, 2026-12-17).
+  test.skip(isMobile, 'the phone sheet has no intro')
   await page.goto('/')
   await expect(page.locator('#work-with-me')).toHaveCount(0)
   await expect(page.getByText('Two ways to put me to work')).toHaveCount(0)
@@ -79,7 +81,7 @@ test('the contact form labels and placeholders do not repeat each other', async 
   await expect(form).toBeVisible({ timeout: 15_000 })
   for (const [label, placeholder] of [
     ['Name', 'Jane Smith'],
-    ['Email', 'jane@company.com'],
+    ['Email', 'jane@acme.com'],
     ['Message', 'What are you building, and where can I help?'],
   ]) {
     await expect(form.getByLabel(label)).toHaveAttribute('placeholder', placeholder)
