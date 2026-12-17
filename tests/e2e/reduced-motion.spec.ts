@@ -66,14 +66,22 @@ test.describe('motion allowed', () => {
     // Check the marquee tracks themselves, not just "some infinite animation":
     // pulses elsewhere kept a page-wide count passing while every marquee had
     // an invalid animation (animation-name: none) and stood still.
-    const tracks = await page.locator('.animate-marquee').evaluateAll((els) =>
-      els.map((el) => ({
-        name: getComputedStyle(el).animationName,
-        running: el.getAnimations().some((a) => a.playState === 'running'),
-      }))
-    )
-    expect(tracks.length).toBeGreaterThan(0)
-    for (const track of tracks) expect(track).toEqual({ name: 'marquee', running: true })
+    // In view: loops off screen hold still on purpose (lib/offscreenAnimations.ts).
+    await page.locator('[data-dino-panel]').first().scrollIntoViewIfNeeded()
+    const tracks = () =>
+      page.locator('.animate-marquee').evaluateAll((els) =>
+        els
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.bottom > 0 && r.top < window.innerHeight && r.width > 0
+          })
+          .map((el) => ({
+            name: getComputedStyle(el).animationName,
+            running: el.getAnimations().some((a) => a.playState === 'running'),
+          }))
+      )
+    await expect.poll(async () => (await tracks()).length).toBeGreaterThan(0)
+    await expect.poll(tracks).toEqual((await tracks()).map(() => ({ name: 'marquee', running: true })))
   })
 })
 

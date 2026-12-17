@@ -46,6 +46,9 @@ export default function PartIconClock() {
         if (!(animation instanceof CSSAnimation) || !animation.animationName.startsWith('part-')) continue
         if (name && animation.animationName !== name) continue
         if (animation.effect?.getTiming().iterations !== Infinity) continue
+        // Held off screen (lib/offscreenAnimations.ts): setting a start time would play it
+        // again; it rejoins the clock itself when it comes back into view.
+        if (animation.playState === 'paused') continue
         animation.startTime = 0
       }
     }

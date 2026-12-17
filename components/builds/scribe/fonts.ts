@@ -15,5 +15,9 @@ export const newsreader = localFont({
   ],
   variable: '--font-scribe-serif',
   display: 'swap',
+  // Not preloaded: every page of the builds/[slug] route would preload it (280 KB), and
+  // so would each prefetch of one (the homepage prefetches /builds/n8games), competing
+  // with the page a visitor just tapped (2026-12-17). Scribe's page loads it as it draws.
+  preload: false,
   fallback: ['Georgia', 'Times New Roman', 'serif'],
 })

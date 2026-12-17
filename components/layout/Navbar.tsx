@@ -151,6 +151,11 @@ const Navbar = () => {
 
   // Top-level items besides the Lab dropdown: links that scroll to their
   // homepage section.
+  // On the homepage a "/#part" link only scrolls (goToSection), so none of them
+  // prefetches the homepage itself: that was 55 KB, fetched while the visitor
+  // might be tapping their way to another page.
+  const samePagePrefetch = (href: string) => (pathname === '/' && (href === '/' || href.startsWith('/#')) ? false : undefined)
+
   const navLinks = [
     { label: 'Notions', href: '/#notions' },
     { label: 'Loadout', href: '/#loadout' },
@@ -184,7 +189,8 @@ const Navbar = () => {
       >
         <div className="max-w-site mx-auto px-5 sm:px-8 h-[68px] flex items-center justify-between gap-6">
           {/* Brand */}
-          <Link href="/" onClick={goHome} aria-label="n8builds.dev home" className="flex items-center gap-2.5 shrink-0 group">
+          {/* On the homepage the logo only scrolls to the top (goHome), so it fetches nothing ahead. */}
+          <Link href="/" prefetch={samePagePrefetch('/')} onClick={goHome} aria-label="n8builds.dev home" className="flex items-center gap-2.5 shrink-0 group">
             {/* The brand mark on its own (the tab icon puts it on a tile). */}
             <Image
               src="/brand/n8-mark.png"
@@ -222,6 +228,7 @@ const Navbar = () => {
             >
               <Link
                 href="/#lab"
+                prefetch={samePagePrefetch('/#lab')}
                 onClick={(e) => goToSection(e, '/#lab')}
                 onFocus={() => {
                   if (!skipFocusOpen.current) setLabOpen(true)
@@ -246,6 +253,7 @@ const Navbar = () => {
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={samePagePrefetch(item.href)}
                       onClick={(e) => goToSection(e, item.href, item.fallback)}
                       className="group/item grid grid-cols-[1rem_1fr] items-center gap-x-2.5 gap-y-0.5 px-3 py-2 rounded-lg hover:bg-white/6 transition-colors"
                     >
@@ -267,6 +275,7 @@ const Navbar = () => {
               <Link
                 key={l.label}
                 href={l.href}
+                prefetch={samePagePrefetch(l.href)}
                 onClick={(e) => goToSection(e, l.href)}
                 aria-current={pathname === l.href ? 'page' : undefined}
                 className="px-3 py-2 text-sm text-slate-400 hover:text-slate-100 aria-[current=page]:text-slate-100 rounded-lg hover:bg-white/5 transition-all duration-150"
@@ -386,7 +395,9 @@ const Navbar = () => {
       <div
         id="mobile-menu"
         className={`fixed top-[68px] left-0 right-0 z-40 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain bg-darkBlue/96 backdrop-blur-2xl border-b border-white/[0.07] px-5 py-4 flex flex-col gap-1 transition-[opacity,translate,visibility] duration-180 motion-reduce:transition-none lg:hidden ${
-          mobileOpen ? shown : `${hidden} -translate-y-2`
+          // Closed, its icons' loops (the flask, the part icons) hold still: invisible, they
+          // still cost the main thread a style pass every frame on every page.
+          mobileOpen ? shown : `${hidden} -translate-y-2 [&_*]:[animation-play-state:paused]!`
         }`}
       >
         {/* Lab group */}
@@ -398,6 +409,7 @@ const Navbar = () => {
           <Link
             key={item.href}
             href={item.href}
+            prefetch={samePagePrefetch(item.href)}
             onClick={(e) => goToSection(e, item.href, item.fallback)}
             className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-slate-300 hover:text-slate-100 rounded-lg hover:bg-white/5 transition-colors"
           >
@@ -412,6 +424,7 @@ const Navbar = () => {
           <Link
             key={l.label}
             href={l.href}
+            prefetch={samePagePrefetch(l.href)}
             onClick={(e) => goToSection(e, l.href)}
             aria-current={pathname === l.href ? 'page' : undefined}
             className="px-3 py-2.5 text-sm text-slate-300 hover:text-slate-100 aria-[current=page]:text-cyan-300 rounded-lg hover:bg-white/5 transition-colors"
