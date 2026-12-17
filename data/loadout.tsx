@@ -474,7 +474,8 @@ export const people: Person[] = [
     role: 'Former L8 principal engineer at Meta, Microsoft and\u00a0Atlassian.',
     // A non-breaking hyphen (U+2011) keeps "no-mistakes" from splitting across lines.
     note: 'Building agent tools in the open: no\u2011mistakes, gnhf and treehouse.',
-    howTheyWork: { href: 'https://youtu.be/iQyg-KypKAA' },
+    // The owner's pick (2026-12-17).
+    howTheyWork: { href: 'https://www.youtube.com/watch?v=qAfbI1Y8hzk' },
     links: [
       { kind: 'youtube', href: 'https://www.youtube.com/@kunchenguid' },
       { kind: 'x', href: 'https://x.com/kunchenguid' },

@@ -1392,6 +1392,19 @@ Where these conflict with an older entry above, these win; the older entries are
 - Under reduced motion the wires, icons and dots are still and no light runs.
 - This is a preview, at unlisted addresses: `/` is unchanged until the owner approves it.
 
+## A much tighter home page on phones (owner, 2026-12-16; preview at /preview/tight, pending his look)
+
+- **Owner, 2026-12-16**, after johnrush.me: "I like a little bit of a tighter experience for mobile", the home page "dramatically tighter" on phones.
+  So `/preview/tight` is the live home page with a `tight:` variant (`app/globals.css`) that applies under 640px only on that page: smaller headings and gaps, card stacks as sideways rails, rows instead of cards (pull request 371).
+  From 640px up it is the live page exactly.
+- **Round 2, the owner's phone notes (2026-12-17):**
+  - The "What I'm working on" Tech for Pros card was clipped on the right at 360px ("become a", "Tech for Pros ta", the Roofing chip, "Get my quote"): "This was better before". The card is back to the live page's phone layout (chips two by two, the form stacked); only the section's heading stays tighter.
+  - He likes the Featured rail and the Chrome extensions rows. Each extension row is tighter: a bigger name, and a few words under the whole row instead of the cut-off tagline and the long blurb. His words: VoiceDock "Read any page aloud", TubeVault "Local YouTube downloader", TL;DW "YouTube summaries".
+  - What's cookin': one line per app, just a subtitle each (`subtitle` in `data/upcoming.ts`): Feelium "Mood and habit tracker", Pivot "Help when an urge hits", Cutely Ask Me "Cute date invites", Tend "Stay in touch on Signal", KeysReady "Auto shop repair status". Read as each app's name over its subtitle, which fits in full on a 360px phone; the name and subtitle side by side did not fit.
+  - The games card wears the n8games site's badge (its title plate, rust red with "n8" in cream and "games" in yellow) in its top left corner, with a pawn, the ghost and the slime climbing on it; "The real room" moves to the top right.
+  - People I follow: each person's links on one line as icons alone, all one size (Nick Saraev's YouTube button was wider than the rest), their names still read out; The Pull Request Post's card much smaller (the name, its one line and the buttons).
+  - Kun Chen's "Check out how he works" goes to https://www.youtube.com/watch?v=qAfbI1Y8hzk, on the live page too.
+
 ## N8's Notions: posts open fast, and the band becomes a newsletter (owner, 2026-12-17)
 
 - **Owner, 2026-12-17**, on the homepage's N8's Notions band and the blog: "we can't see how many articles we have, it doesn't feel like a true upsell. I want it to be a newsletter people can be engaged with. 'Read all notes' makes it feel not like a blog. I want to be able to go to the blog instances much quicker; assess if they are loading quickly, they seem to not be."
