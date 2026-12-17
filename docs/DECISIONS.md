@@ -7,6 +7,8 @@ When the owner decides something new, add it here (with the date) in the same ch
 
 ## Brand and content
 
+- **Component preview is a browsable workbench** (owner, 2026-12-17): take the one-live-example pattern from Manaburn rather than asking visitors to scroll past every demo. Keep the site's own components, source links and attribution on the unlisted `/preview/components` route. Use a component index on desktop and a compact picker on phones.
+
 - Blue/cyan accents, **no purple** (except the Twitch brand hover in the navbar).
   Indigo (between blue and violet) is allowed and stays: the Loadout "indigo" group and the Chrome extensions part's wash and bar.
 - The site is a **build-in-public workshop, not a portfolio**.
