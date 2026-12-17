@@ -65,7 +65,21 @@ export function mayUseEdgeCache(request, site) {
 }
 
 /**
- * The request as the cached entrypoint should see it. The image optimizer
+ * The request as the cached entrypoint should see it.
+ *
+ * Always a new Request made with the global Request of the moment, never the
+ * one the Worker was given. Sentry wraps `ctx.exports` (withSentry in
+ * worker/index.js) and adds its trace headers to every `fetch` through it;
+ * when the request is not `instanceof Request`, it sends the trace headers
+ * alone and every header the browser sent is dropped. OpenNext swaps the
+ * global Request for a subclass on the first request an isolate serves
+ * (.open-next/cloudflare/init.js), so from the second request on the Worker's
+ * own request failed that test: Next never saw RSC, Next-Router-*, Accept,
+ * Accept-Encoding or Cookie, answered every client navigation and prefetch
+ * with the full HTML page, and the browser fell back to loading each post as
+ * a whole new page (owner, 2026-12-17: posts seemed slow to open).
+ *
+ * The image optimizer
  * (/_next/image) answers in the first of IMAGE_FORMATS the browser's Accept
  * lists, with `Vary: Accept`, and the edge cache keeps one copy per Accept
  * value, compared verbatim (https://developers.cloudflare.com/workers/cache/configuration/).
@@ -75,9 +89,9 @@ export function mayUseEdgeCache(request, site) {
  * @param {Request} request
  */
 export function forCache(request) {
-  if (new URL(request.url).pathname !== '/_next/image') return request
-  const accept = request.headers.get('accept') ?? ''
   const keyed = new Request(request)
+  if (new URL(request.url).pathname !== '/_next/image') return keyed
+  const accept = request.headers.get('accept') ?? ''
   keyed.headers.set('accept', IMAGE_FORMATS.find((format) => accept.includes(format)) ?? '*/*')
   return keyed
 }

@@ -1405,3 +1405,12 @@ Where these conflict with an older entry above, these win; the older entries are
   A day picked on the build log card shows that day's entries in the list.
 - Desktop apps and the release-kit ad follow the list, using the shared tighter phone layout (`data-tight`).
 - At 390px the page is about 3,400px tall with the footer, against about 15,500px for the live `/builds`.
+
+## N8's Notions: posts open fast, and the band becomes a newsletter (owner, 2026-12-17)
+
+- **Owner, 2026-12-17**, on the homepage's N8's Notions band and the blog: "we can't see how many articles we have, it doesn't feel like a true upsell. I want it to be a newsletter people can be engaged with. 'Read all notes' makes it feel not like a blog. I want to be able to go to the blog instances much quicker; assess if they are loading quickly, they seem to not be."
+- **Speed (a fix):** opening a post from `/` or `/blog` reloaded the whole page on most taps.
+  Sentry's wrapper round the Worker's cached entrypoint dropped every browser header once OpenNext had swapped the global `Request`, so Next answered client navigations and prefetches with full HTML (`worker/edge-cache.js`, `forCache`).
+  Fixed in pull request perf/blog-speed, with the before and after numbers in its body.
+- **Newsletter band (taste, preview only):** the redesign is at the unlisted `/preview/notions`; `/` keeps the live band until the owner picks.
+  The newsletter itself (Kit, double opt-in, one email per new post) is already live since 2026-12-03 and is reused as it is.
