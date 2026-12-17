@@ -80,6 +80,23 @@ describe('pauseOffscreenAnimations', () => {
     expect([a.playState, b.playState]).toEqual(['running', 'running'])
   })
 
+  it("keeps a frame's copies of one loop on one clock, even a copy that joins while held", () => {
+    const row = new FakeElement()
+    const first = Object.assign(new FakeElement(), { parentElement: row })
+    const late = Object.assign(new FakeElement(), { parentElement: row })
+    const a = Object.assign(new FakeCSSAnimation(first, 'marquee'), { currentTime: 1234 })
+    const b = Object.assign(new FakeCSSAnimation(late, 'marquee'), { currentTime: 0 })
+    const { root, start } = page([a, b])
+    pauseOffscreenAnimations(root)
+    observerCallback([{ target: row, isIntersecting: false }])
+    // The copy hydration adds starts at 0 and is held with its twin's time.
+    start(late)
+    expect(b.playState).toBe('paused')
+    expect(b.currentTime).toBe(1234)
+    observerCallback([{ target: row, isIntersecting: true }])
+    expect(b.startTime).toBe(a.startTime)
+  })
+
   it('pauses an off-screen loop, plays it again on screen, and leaves finite animations alone', () => {
     const marquee = new FakeElement()
     const reveal = new FakeElement()

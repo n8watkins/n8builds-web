@@ -62,6 +62,38 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
     }
   }
 
+  /**
+   * Loops of one name in one frame share a clock: a marquee's copies, or a flask's
+   * bubbles, started together (their delays live in the keyframe timing). Held and
+   * resumed one by one, a copy that joined later (the marquee's after hydration) or was
+   * held a moment after the others would run out of step and slide over its twins.
+   * So after each hold or resume, every one takes the first one's time.
+   */
+  const align = (frame: Element) => {
+    const lead = new Map<string, Animation>()
+    for (const el of members.get(frame) ?? []) {
+      for (const a of loops(el)) {
+        const name = typeof CSSAnimation !== 'undefined' && a instanceof CSSAnimation ? a.animationName : ''
+        if (!name) continue
+        const first = lead.get(name)
+        if (!first) {
+          lead.set(name, a)
+          continue
+        }
+        if (first.playState === 'paused' && a.playState === 'paused') a.currentTime = first.currentTime
+        else if (first.playState === 'running' && a.playState === 'running' && first.startTime !== null)
+          a.startTime = first.startTime
+      }
+    }
+  }
+  const settle = (frame: Element) => {
+    for (const el of members.get(frame) ?? []) {
+      if (visible.get(frame) === false || leaving) hold(el)
+      else resume(el)
+    }
+    align(frame)
+  }
+
   const observer = new IntersectionObserver(
     (entries) => {
       // The last entry per target is its current state (lib/intersection.ts).
@@ -69,10 +101,7 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
       for (const entry of entries) latest.set(entry.target, entry.isIntersecting)
       for (const [frame, isVisible] of latest) {
         visible.set(frame, isVisible)
-        for (const el of members.get(frame) ?? []) {
-          if (!isVisible || leaving) hold(el)
-          else resume(el)
-        }
+        settle(frame)
       }
     },
     { rootMargin: '25% 0px' }
@@ -80,18 +109,15 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
 
   const watch = (el: Element) => {
     const frame = el.parentElement ?? el
-    if (watched.has(el)) {
-      // A new loop on an element already known to be off screen, or while leaving.
-      if (visible.get(frame) === false || leaving) hold(el)
+    const group = members.get(frame)
+    if (group) {
+      watched.add(el)
+      group.add(el)
+      // A new loop in a frame already known to be off screen, or while leaving.
+      if (visible.get(frame) === false || leaving) settle(frame)
       return
     }
     watched.add(el)
-    const group = members.get(frame)
-    if (group) {
-      group.add(el)
-      if (visible.get(frame) === false || leaving) hold(el)
-      return
-    }
     members.set(frame, new Set([el]))
     observer.observe(frame)
   }
@@ -108,11 +134,11 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
   const onClick = (event: MouseEvent) => {
     if (!leavesPage(event)) return
     clearTimeout(leaving)
-    for (const el of watched) hold(el)
     leaving = setTimeout(() => {
       leaving = undefined
-      for (const el of watched) if (visible.get(el.parentElement ?? el)) resume(el)
+      for (const frame of members.keys()) settle(frame)
     }, LEAVE_GRACE_MS)
+    for (const frame of members.keys()) settle(frame)
   }
   root.addEventListener('click', onClick)
 
