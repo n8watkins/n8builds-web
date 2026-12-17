@@ -1,18 +1,48 @@
 import { expect, test } from '@playwright/test'
 
-// The site's own components as cards, each running (owner, 2026-12-16), and the same effects on the homepage preview.
+const route = '/preview/components'
+const names = ['Build loop', 'Section heading', 'Live dots', 'Tabs that play', 'Lit button', 'Tool card', 'Working icons']
+
 test.describe('components preview', () => {
-  test('is unlisted and runs every component', async ({ page }) => {
+  test('is unlisted and switches one live demo at a time without scrolling', async ({ page }) => {
     const errors: string[] = []
-    page.on('pageerror', (e) => errors.push(e.message))
-    await page.goto('/preview/components')
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(route)
+    const index = page.getByRole('navigation', { name: 'Component examples' })
+    const title = page.locator('#example-title')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    await expect(page.locator('[data-component] > div > div > h2')).toHaveText(['Build loop', 'Section heading', 'Live dots', 'Tabs that play', 'Lit button', 'Tool card', 'Working icons'])
+    await expect(index.getByRole('link')).toHaveText(names)
+    await expect(title).toHaveText('Live dots')
+    await expect(page.locator('[data-component]')).toHaveCount(1)
+    const y = await page.evaluate(() => scrollY)
+    await index.getByRole('link', { name: 'Lit button', exact: true }).click()
+    await expect(title).toHaveText('Lit button')
+    await expect(page).toHaveURL(/#lit-button$/)
+    await expect(page.locator('[data-live-dots]')).toHaveCount(0)
+    expect(await page.evaluate(() => scrollY)).toBe(y)
+    await page.getByRole('link', { name: 'Next example' }).click()
+    await expect(title).toHaveText('Tool card')
+    await page.goBack()
+    await expect(title).toHaveText('Lit button')
+    await page.reload()
+    await expect(title).toHaveText('Lit button')
     expect(errors).toEqual([])
   })
 
+  test('a direct link opens the same example on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${route}#section-heading`)
+    const picker = page.getByRole('combobox', { name: 'Browse components' })
+    await expect(picker).toHaveValue('section-heading')
+    await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible()
+    await picker.selectOption('working-icons')
+    await expect(page.locator('#example-title')).toHaveText('Working icons')
+    await expect(page).toHaveURL(/#working-icons$/)
+  })
+
   test("a picked tab takes the frame and plays its icon; pressing it again plays it again", async ({ page }) => {
-    await page.goto('/preview/components')
+    await page.goto(`${route}#tabs-that-play`)
     const tabs = page.locator('[data-play-tabs]')
     const roof = tabs.getByRole('button', { name: 'Roofing' })
     await expect(tabs.locator('[data-frame]')).toHaveCount(1)
@@ -31,7 +61,7 @@ test.describe('components preview', () => {
   })
 
   test("a tool card's light goes round, and its icon answers", async ({ page, isMobile }) => {
-    await page.goto('/preview/components')
+    await page.goto(`${route}#tool-card`)
     const card = page.locator('article#release-kit')
     await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     if (!isMobile) await card.hover()
@@ -66,6 +96,7 @@ test.describe('components preview', () => {
     const first = await shot()
     await page.waitForTimeout(400)
     expect(await shot()).toBe(first)
+    await page.goto(`${route}#tabs-that-play`)
     const roof = page.locator('[data-play-tabs]').getByRole('button', { name: 'Roofing' })
     await roof.click()
     expect(await roof.locator('svg').evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
@@ -78,11 +109,13 @@ test.describe('components preview', () => {
   ]) {
     test(`nothing runs off the side at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
-      await page.goto('/preview/components')
-      await expect(page.locator('h1')).toBeVisible()
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
-      const cut = await page.locator('[data-component]').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.id))
-      expect(cut).toEqual([])
+      for (const id of ['build-loop', 'section-heading', 'live-dots', 'tabs-that-play', 'lit-button', 'tool-card', 'working-icons']) {
+        await page.goto(`${route}#${id}`)
+        const stage = page.locator(`[data-component="${id}"]`)
+        await expect(stage).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0)
+        expect(await stage.evaluate((el) => el.scrollWidth - el.clientWidth), id).toBeLessThanOrEqual(1)
+      }
     })
   }
 })
