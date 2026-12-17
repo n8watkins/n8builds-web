@@ -4,8 +4,7 @@ import { getBuild } from '../../data/builds'
 import { E2E_PROJECTS, FEATURES, SPEED, SPEED_MORE, WORKFLOW } from '../../components/builds/n8builds/content'
 
 /**
- * The case study for this site (/builds/n8builds), its CSS animations, and the
- * footer's template offer ("Use mine as a template") that links to it.
+ * The case study for this site (/builds/n8builds) and its CSS animations.
  */
 
 const PATH = '/builds/n8builds'
@@ -138,15 +137,11 @@ test.describe('with reduced motion', () => {
     expect(reached.size).toBe(linkCount)
   })
 
-  test('the homepage points to the case study from the footer template offer, not a featured row', async ({ page }) => {
+  test('the homepage has no featured row for the case study, and the footer no longer offers templates', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#featured').locator(`a[href="${PATH}"]`)).toHaveCount(0)
-    // Moved from the Lab's template part to the footer on 2026-12-12.
-    const link = page.locator('[data-template-offer]').getByRole('link', { name: 'How the site is built' })
-    await link.scrollIntoViewIfNeeded()
-    await link.click()
-    await expect(page).toHaveURL(new RegExp(`${PATH}$`))
-    await expect(page.locator('h1')).toHaveText('n8builds.dev')
+    // The footer's template offer was removed on 2026-12-17 (docs/DECISIONS.md).
+    await expect(page.locator('[data-template-offer]')).toHaveCount(0)
   })
 })
 

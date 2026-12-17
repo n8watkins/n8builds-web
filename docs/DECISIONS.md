@@ -1443,3 +1443,15 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Under 640px on `/preview/tight` only:** the AI kit is two rows (AI agents and tools, then the dev stack) with 92px over the top row, room for the dino's highest hop under the scoreboards.
   The Loadout parts' lines are shorter, the tech stacks show names only, Scribe is one line with an icon-only download, Pulse and Traybay show a picture of their window and "Try it out" (their page, where the live demo runs), and the dotfiles card lists what it does as three checked points.
 - **Still to do:** a clip of Pulse and of Traybay at work, like Scribe's tour; until then their cards show a still of the real window.
+
+## The contact sheet fits a phone, and the template offer is gone (owner, 2026-12-17)
+
+- **Owner, 2026-12-17**, on the contact panel: "I like the pop up on the contact button, but on mobile it should fit the full height without me having to scroll to send it, so take away some of the filler text or make it smaller so that it fits."
+- On a phone (under 640px) the sheet, from its heading to Send, fits without scrolling, with the keyboard down, at 390x844, 360x740 and 375x667.
+  To get there the intro lines (the Tech for Pros and streaming links) are left out on a phone, the heading is smaller, the message box is shorter, and the spacing is tighter.
+  Text stays at 14px or more and every field and button at 44px or more.
+  The wide panel is unchanged.
+- **Owner, 2026-12-17:** "honestly I kinda want to just remove that; if they want it they can find it, it's open source."
+  The footer's template offer ("Don't have a site? Use mine as a template", with Personal site, Developer portfolio and "How the site is built") is removed from every page.
+  This replaces the 2026-12-12 decision that moved it from the Lab to the footer.
+  The footer's "Source on GitHub" and "Developer portfolio" links stay.

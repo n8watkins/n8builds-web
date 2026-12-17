@@ -59,7 +59,7 @@ export function ContactFormFields({
         if (hydrated && !isBusy) onSubmit()
       }}
       id="contact-form"
-      className="space-y-4 min-h-[330px]"
+      className="space-y-3 sm:min-h-[330px] sm:space-y-4"
     >
       {/* Security: Honeypot field - hidden from users */}
       <div className="hidden">
@@ -75,7 +75,7 @@ export function ContactFormFields({
       {/* The fields fade up in a stagger, in CSS (FadeIn), so the form
           needs no animation library. */}
       {/* Name and Email side by side when the panel is wide enough (a container query: the panel, not the screen). */}
-      <FadeIn delay={0.1} className="grid grid-cols-1 gap-4 @sm:grid-cols-2 @sm:gap-3">
+      <FadeIn delay={0.1} className="grid grid-cols-2 gap-3">
         <FadeIn delay={0.2}>
           <ContactInput
             {...register('name')}
@@ -96,7 +96,7 @@ export function ContactFormFields({
             id="email"
             type="email"
             label="Email"
-            placeholder="jane@company.com"
+            placeholder="jane@acme.com"
             error={errors.email?.message}
             onFocus={() => handleFieldFocus('email')}
             autoComplete="email"
@@ -131,6 +131,8 @@ export function ContactFormFields({
           label="Message"
           placeholder="What are you building, and where can I help?"
           rows={4}
+          // Shorter on a phone, so the sheet fits without scrolling; still resizable.
+          className="max-sm:h-24 max-sm:min-h-0"
           maxChars={1000}
           charCount={charCount}
           error={errors.message?.message}
@@ -150,7 +152,7 @@ export function ContactFormFields({
         </div>
       )}
 
-      <FadeIn delay={0.45} className="flex flex-col items-center gap-3 pt-1">
+      <FadeIn delay={0.45} className="flex flex-col items-center gap-2 pt-1 sm:gap-3">
         {/* Invisible Cloudflare Turnstile: mounted and run on the first focus or
             input in the form; a Send before its token is ready waits for it. */}
         {turnstileWidget}
@@ -171,7 +173,7 @@ export function ContactFormFields({
           Prefer email?{' '}
           <a
             href="mailto:contact@n8builds.dev"
-            className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+            className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
           >
             contact@n8builds.dev
           </a>
