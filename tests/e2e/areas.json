@@ -135,11 +135,13 @@
         "tests/e2e/build-log-strip.spec.ts",
         "tests/e2e/build-log-card.spec.ts",
         "tests/e2e/build-log-stats-preview.spec.ts",
+        "tests/e2e/build-log-compact-preview.spec.ts",
         "tests/e2e/api/build-log.spec.ts"
       ],
       "sources": [
         "app/builds/page.tsx",
         "app/preview/build-log-stats/**",
+        "app/preview/build-log/**",
         "app/builds/og.png/**",
         "app/builds/months.json/**",
         "app/api/build-log/**",

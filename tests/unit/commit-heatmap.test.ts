@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fixture from '@/tests/fixtures/build-log-github.json'
 import { dayKey, getBuildLogSample, type RepoSnapshot, type SnapshotCommit } from '@/lib/build-log'
 import {
+  boardViews,
   commitActivity,
   commitStats,
   heatGrid,
@@ -107,5 +108,48 @@ describe('the recorded log', () => {
     expect(Object.values(commits.perDay).reduce((a, b) => a + b, 0)).toBeGreaterThan(100)
     // Followed repos the fixture has no snapshot for are counted as unread, not silently dropped.
     expect(commits.unread).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('boardViews', () => {
+  const stats = {
+    total: 1284,
+    activeDays: 213,
+    span: 365,
+    currentStreak: 1,
+    longestStreak: 19,
+    longestStreakFrom: '2026-03-02',
+    busiest: { day: '2026-12-03', count: 42 },
+    repos: 14,
+  }
+
+  it('gives two short upper-case phrases per view, in the owner order', () => {
+    const { views } = boardViews(stats, { builds: 12, changes: 340, releases: 1 })
+    expect(views).toEqual([
+      ['1,284 COMMITS', 'ON 213 DAYS'],
+      ['1-DAY STREAK', 'BEST 19 DAYS'],
+      ['PEAK DEC 3', '42 COMMITS'],
+      ['14 REPOS', '12 BUILDS'],
+      ['340 CHANGES', '1 RELEASE'],
+    ])
+    // Short enough for a 360px phone: the board pads every phrase to the longest.
+    expect(Math.max(...views.flat().map((s) => s.length))).toBeLessThanOrEqual(13)
+  })
+
+  it('says every figure in full for screen readers', () => {
+    const { spoken } = boardViews(stats)
+    expect(spoken).toEqual([
+      '1,284 commits in the last 365 days',
+      '213 days with a commit, of 365',
+      'Current streak: 1 day',
+      'Longest streak: 19 days, from Mar 2',
+      'Busiest day: 42 commits on Dec 3',
+      '14 public repos active',
+    ])
+  })
+
+  it('leaves the peak day out of the board before the first commit', () => {
+    const { views } = boardViews({ ...stats, total: 0, activeDays: 0, busiest: null })
+    expect(views.some(([a]) => a.startsWith('PEAK'))).toBe(false)
   })
 })

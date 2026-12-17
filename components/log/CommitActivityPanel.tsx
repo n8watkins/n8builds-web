@@ -7,6 +7,33 @@ const shortDay = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const n = (v: number) => v.toLocaleString('en-US')
 
+/** The heatmap's text version: commits and active days per month, for screen readers. */
+export function CommitMonthTable({ months }: { months: ReturnType<typeof monthTotals> }) {
+  return (
+    <div className="sr-only">
+      <table>
+        <caption>Commits per month</caption>
+        <thead>
+          <tr>
+            <th scope="col">Month</th>
+            <th scope="col">Commits</th>
+            <th scope="col">Days with a commit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {months.map((m) => (
+            <tr key={m.month}>
+              <th scope="row">{monthName(m.month)}</th>
+              <td>{m.commits}</td>
+              <td>{m.days}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 /**
  * The build log's commit heatmap and the figures beside it (owner, 2026-12-17: "I want to see some
  * other GitHub stats like commits, like a heatmap, on the build log"). Numbers only: no repo is named.
@@ -70,27 +97,7 @@ export default function CommitActivityPanel({ activity, sample = false }: { acti
       <figure className="mt-3 rounded-2xl border border-white/8 bg-[#0a1526]/70 p-3.5 sm:p-5">
         <CommitHeatmap weeks={grid.weeks} thresholds={grid.thresholds} />
         <figcaption className="sr-only">{summary}</figcaption>
-        <div className="sr-only">
-        <table>
-          <caption>Commits per month</caption>
-          <thead>
-            <tr>
-              <th scope="col">Month</th>
-              <th scope="col">Commits</th>
-              <th scope="col">Days with a commit</th>
-            </tr>
-          </thead>
-          <tbody>
-            {months.map((m) => (
-              <tr key={m.month}>
-                <th scope="row">{monthName(m.month)}</th>
-                <td>{m.commits}</td>
-                <td>{m.days}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
+        <CommitMonthTable months={months} />
       </figure>
       <p className="mt-2 text-xs text-slate-400">
         My commits to the main branch of the public repos this log follows, merge commits left out. Days are Los
