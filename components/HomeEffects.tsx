@@ -5,12 +5,13 @@ import { MY_TOOLS_HASH, MY_TOOLS_TARGET } from '@/lib/movedAnchors'
 import { useSectionTracking } from '@/hooks/useSectionTracking'
 import { useScrollTracking } from '@/hooks/useScrollTracking'
 import { useHydrated } from '@/hooks/useHydrated'
+import { pauseOffscreenAnimations } from '@/lib/offscreenAnimations'
 import styles from './HomeEffects.module.css'
 
 /**
  * The homepage's script that belongs to no one section: section and scroll
- * analytics, the ambient color glows behind the page, and sending an old
- * /#my-tools link on to /loadout.
+ * analytics, the ambient color glows behind the page, holding off-screen
+ * animations still, and sending an old /#my-tools link on to /loadout.
  */
 export default function HomeEffects({
   ambient = false,
@@ -22,6 +23,10 @@ export default function HomeEffects({
   useScrollTracking()
   const hydrated = useHydrated()
   const router = useRouter()
+
+  // Looping animations off screen hold still, so the long page leaves the main
+  // thread free for the visitor's next tap (lib/offscreenAnimations.ts).
+  useEffect(() => pauseOffscreenAnimations(), [])
 
   // A client-side arrival at /#my-tools (the root layout's script handles a full load).
   useEffect(() => {

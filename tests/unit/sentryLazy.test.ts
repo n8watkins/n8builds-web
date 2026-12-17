@@ -61,4 +61,59 @@ describe('lazy Sentry', () => {
     forward('/blog', 'push')
     expect(captureRouterTransitionStart).toHaveBeenCalledWith('/blog', 'push')
   })
+
+  describe('scheduled load', () => {
+    // A browser-like window with a controllable idle callback.
+    let idle: Map<number, () => void>
+    beforeEach(() => {
+      vi.useFakeTimers()
+      idle = new Map()
+      let next = 1
+      vi.stubGlobal('window', {
+        requestIdleCallback: (cb: () => void) => {
+          idle.set(next, cb)
+          return next++
+        },
+        cancelIdleCallback: (id: number) => idle.delete(id),
+      })
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    })
+    const runIdle = () => {
+      const cbs = [...idle.values()]
+      idle.clear()
+      cbs.forEach((cb) => cb())
+    }
+
+    it('loads once the page is idle', async () => {
+      const { scheduleSentry, sentryLoaded } = await freshModule()
+      scheduleSentry()
+      vi.advanceTimersByTime(0)
+      expect(idle.size).toBe(1)
+      runIdle()
+      await sentryLoaded
+    })
+
+    it('a page change before the load pushes it back until the next page has settled', async () => {
+      const lazy = await freshModule()
+      lazy.scheduleSentry()
+      vi.advanceTimersByTime(0)
+      expect(idle.size).toBe(1)
+
+      // The visitor taps a link: the waiting load is cancelled ...
+      lazy.captureRouterTransitionStart('/blog/post', 'push')
+      expect(idle.size).toBe(0)
+      vi.advanceTimersByTime(lazy.SETTLE_AFTER_NAVIGATION_MS - 1)
+      expect(idle.size).toBe(0)
+      // ... and waits for idle again once the new page has had time to draw.
+      vi.advanceTimersByTime(1)
+      expect(idle.size).toBe(1)
+      runIdle()
+      await lazy.sentryLoaded
+      lazy.captureRouterTransitionStart('/builds', 'push')
+      expect(captureRouterTransitionStart).toHaveBeenCalledWith('/builds', 'push')
+    })
+  })
 })
