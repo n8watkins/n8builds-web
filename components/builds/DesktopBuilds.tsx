@@ -53,7 +53,8 @@ export function DesktopAppCard({
 }) {
   const icon = BUILD_ICONS[app.slug]
   const tour = tight ? APP_TOURS[app.slug] : undefined
-  const still = tight && !tour ? app.demo?.still : undefined
+  // In the page's dark look where the app has one (Pulse's demo still is its light panel).
+  const still = tight && !tour ? (app.images.find((i) => i.src.endsWith('-dark.webp') && i.src.includes('panel')) ?? app.demo?.still) : undefined
   return (
     <li
       data-desktop-build={app.slug}
