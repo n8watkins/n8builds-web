@@ -22,14 +22,23 @@
  * resumed, they are put back on the document's clock instead of carrying on
  * from where they stopped.
  *
+ * Leaving: a tap on a link to another page holds every loop, on screen too,
+ * while the next page loads (even one SVG loop in view, the build log's
+ * scroll icon, kept a throttled phone's main thread about 60% busy). If the
+ * page is still here LEAVE_GRACE_MS later (a failed or cancelled navigation),
+ * the ones in view play again.
+ *
  * Returns a function that stops watching and plays everything it paused.
  */
+export const LEAVE_GRACE_MS = 10_000
+
 export function pauseOffscreenAnimations(root: Document = document): () => void {
   if (typeof IntersectionObserver === 'undefined' || typeof root.getAnimations !== 'function') return () => {}
 
   const visible = new WeakMap<Element, boolean>()
   const watched = new Set<Element>()
   const paused = new Set<Animation>()
+  let leaving: ReturnType<typeof setTimeout> | undefined
 
   const loops = (el: Element) =>
     el.getAnimations({ subtree: true }).filter((a) => (a.effect as KeyframeEffect | null)?.target === el && isLoop(a))
@@ -56,8 +65,8 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
       for (const entry of entries) latest.set(entry.target, entry.isIntersecting)
       for (const [el, isVisible] of latest) {
         visible.set(el, isVisible)
-        if (isVisible) resume(el)
-        else hold(el)
+        if (!isVisible || leaving) hold(el)
+        else resume(el)
       }
     },
     { rootMargin: '25% 0px' }
@@ -65,8 +74,8 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
 
   const watch = (el: Element) => {
     if (watched.has(el)) {
-      // A new loop on an element already known to be off screen.
-      if (visible.get(el) === false) hold(el)
+      // A new loop on an element already known to be off screen, or while leaving.
+      if (visible.get(el) === false || leaving) hold(el)
       return
     }
     watched.add(el)
@@ -82,8 +91,21 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
   }
   root.addEventListener('animationstart', onStart, true)
 
+  const onClick = (event: MouseEvent) => {
+    if (!leavesPage(event)) return
+    clearTimeout(leaving)
+    for (const el of watched) hold(el)
+    leaving = setTimeout(() => {
+      leaving = undefined
+      for (const el of watched) if (visible.get(el)) resume(el)
+    }, LEAVE_GRACE_MS)
+  }
+  root.addEventListener('click', onClick)
+
   return () => {
+    clearTimeout(leaving)
     root.removeEventListener('animationstart', onStart, true)
+    root.removeEventListener('click', onClick)
     observer.disconnect()
     for (const a of paused) {
       if (isPartIcon(a)) a.startTime = 0
@@ -92,6 +114,16 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
     paused.clear()
     watched.clear()
   }
+}
+
+/** A plain click on a same-site link to another page (not a #part of this one, a new tab or a download). */
+export function leavesPage(event: MouseEvent): boolean {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false
+  const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+  if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download')) return false
+  if (link.target && link.target !== '_self') return false
+  const to = new URL(link.href, location.href)
+  return to.origin === location.origin && to.pathname !== location.pathname
 }
 
 function isLoop(a: Animation): boolean {

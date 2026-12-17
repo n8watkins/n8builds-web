@@ -124,6 +124,67 @@ describe('pauseOffscreenAnimations', () => {
     expect(second.playState).toBe('paused')
   })
 
+  describe('leaving', () => {
+    class FakeAnchor extends FakeElement {
+      target = ''
+      constructor(
+        public href: string,
+        private attrs: Record<string, string> = {}
+      ) {
+        super()
+      }
+      hasAttribute(name: string) {
+        return name in this.attrs
+      }
+      closest() {
+        return this
+      }
+    }
+    beforeEach(() => {
+      vi.useFakeTimers()
+      vi.stubGlobal('HTMLAnchorElement', FakeAnchor)
+      vi.stubGlobal('location', { href: 'https://n8builds.dev/', origin: 'https://n8builds.dev', pathname: '/' })
+    })
+    afterEach(() => vi.useRealTimers())
+    const click = (target: unknown, extra: Partial<MouseEvent> = {}) => ({ button: 0, target, ...extra }) as unknown as MouseEvent
+
+    it('knows a tap that leaves the page from one that stays or opens elsewhere', async () => {
+      const { leavesPage } = await import('@/lib/offscreenAnimations')
+      expect(leavesPage(click(new FakeAnchor('/blog/beyond-prompting')))).toBe(true)
+      expect(leavesPage(click(new FakeAnchor('/#notions')))).toBe(false)
+      expect(leavesPage(click(new FakeAnchor('https://github.com/n8watkins')))).toBe(false)
+      expect(leavesPage(click(new FakeAnchor('/builds'), { metaKey: true }))).toBe(false)
+      expect(leavesPage(click(new FakeAnchor('/card.pdf', { download: '' })))).toBe(false)
+      const newTab = new FakeAnchor('/builds')
+      newTab.target = '_blank'
+      expect(leavesPage(click(newTab))).toBe(false)
+    })
+
+    it('holds loops in view on a tap to another page, and plays them again if the page stays', () => {
+      const el = new FakeElement()
+      const loop = new FakeCSSAnimation(el, 'part-scroll-rewrite')
+      const listeners = new Map<string, (e: unknown) => void>()
+      ;(el as unknown as { getAnimations: () => FakeCSSAnimation[] }).getAnimations = () => [loop]
+      const root = {
+        getAnimations: () => [loop],
+        addEventListener: (type: string, fn: (e: unknown) => void) => listeners.set(type, fn),
+        removeEventListener: () => {},
+      } as unknown as Document
+      pauseOffscreenAnimations(root)
+      observerCallback([{ target: el, isIntersecting: true }])
+      expect(loop.playState).toBe('running')
+
+      listeners.get('click')!(click(new FakeAnchor('/builds')))
+      expect(loop.playState).toBe('paused')
+      // An intersection change while leaving keeps it held.
+      observerCallback([{ target: el, isIntersecting: true }])
+      expect(loop.playState).toBe('paused')
+
+      vi.advanceTimersByTime(10_000)
+      expect(loop.startTime).toBe(0)
+    })
+  })
+
   it('plays everything it paused when it stops', () => {
     const el = new FakeElement()
     const loop = new FakeCSSAnimation(el, 'marquee')
