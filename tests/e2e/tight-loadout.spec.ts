@@ -89,7 +89,26 @@ test.describe('tight Loadout at 390px', () => {
       await expect(tryIt).toBeVisible()
       await expect(tryIt.getByRole('link', { name: /Try it out/ })).toHaveAttribute('href', `/builds/${slug}`)
       await expect(tryIt).toContainText('Preview before you download')
-      await expect(page.locator(`[data-app-still="${slug}"]`)).toBeVisible()
+      // Each shows its own tour clip above its name (demo-kit's recording of the app's demo), not a still.
+      const tour = page.locator(`[data-app-tour="${slug}"]`)
+      await expect(tour).toBeVisible()
+      await expect(page.locator(`[data-app-still="${slug}"]`)).toHaveCount(0)
+      await expect(tour.locator('img[data-tour-poster]')).toHaveAttribute('src', new RegExp(`${slug}%2Ftour-poster\\.webp|${slug}/tour-poster\\.webp`))
+      await expect(tour.locator('video')).toHaveAttribute('aria-label', new RegExp(`^A tour of ${slug === 'pulse' ? "Pulse's" : "Traybay's"} `))
+    }
+  })
+
+  test("Pulse's and Traybay's tour files and posters are served", async ({ request }) => {
+    for (const slug of ['pulse', 'traybay']) {
+      for (const [file, type] of [
+        ['tour.webm', 'video/webm'],
+        ['tour.mp4', 'video/mp4'],
+        ['tour-poster.webp', 'image/webp'],
+      ]) {
+        const response = await request.get(`/builds/${slug}/${file}`)
+        expect(response.status(), `${slug}/${file}`).toBe(200)
+        expect(response.headers()['content-type'], `${slug}/${file}`).toContain(type)
+      }
     }
   })
 

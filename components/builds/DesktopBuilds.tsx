@@ -25,7 +25,23 @@ const OSES: { key: 'windows' | 'mac' | 'linux'; name: string; icon: IconType }[]
  * A desktop app's clip of itself at work, recorded from its real window (demo-kit), the
  * way Scribe's tour shows Scribe. An app without one shows its demo's still instead.
  */
-const APP_TOURS: Record<string, ProjectTourVideo> = {}
+const APP_TOURS: Record<string, ProjectTourVideo> = {
+  // Each is Pulse's and Traybay's own web demo pack (demos.n8builds.dev) played scene by scene with the
+  // feature list, recorded offline with demo-kit (storyboards/pulse.ts, traybay.ts): 1280x800, about 29 s,
+  // like Scribe's tour, and silent. The card shows its middle 2:1.
+  pulse: {
+    webm: '/builds/pulse/tour.webm',
+    mp4: '/builds/pulse/tour.mp4',
+    poster: '/builds/pulse/tour-poster.webp',
+    alt: "A tour of Pulse's tray panel, recorded as it plays on sample data: the live tiles, a tile's history, the WSL card, the alerts on the title row, pinned drives, the update and the compact view, each beside its feature in a list",
+  },
+  traybay: {
+    webm: '/builds/traybay/tour.webm',
+    mp4: '/builds/traybay/tour.mp4',
+    poster: '/builds/traybay/tour-poster.webp',
+    alt: "A tour of Traybay's hub, recorded as it plays on sample data: the hub of local apps, one app's memory and CPU, its status details and resource history, a memory warning, an app that failed and an update, each beside its feature in a list",
+  },
+}
 
 const status = (support: OsSupport) => (support.works ? 'text-emerald-300' : 'text-slate-400')
 
