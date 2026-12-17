@@ -24,6 +24,20 @@ const SOCIALS = [
   { href: 'https://x.com/n8watkins', label: 'X', icon: <FaXTwitter className="h-[1.4rem] w-[1.4rem]" /> },
 ]
 
+/** The real hero background, also run by itself in the motion library. */
+export function HeroBackdrop() {
+  return (
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className={styles.glow} />
+        <div data-hero-field="" className={styles.grid} style={{ ...heroFieldStyle, ['--cell' as string]: `${CELL}px` }}>
+          <div className={styles.lines} />
+          {/* Subdued, and behind everything (owner on the card, 2026-12-09); only inside the fade. */}
+          <CardLights dim={0.62} most={5} field={HERO_FIELD} />
+        </div>
+      </div>
+  )
+}
+
 /**
  * The home page hero (owner, 2026-12-12: "dramatically change how the hero
  * looks", keep the copy and the prompt -> build -> ship -> repeat chain, and
@@ -53,14 +67,7 @@ export default function HeroV2() {
       className="relative isolate flex flex-col items-center justify-center overflow-hidden select-none md:min-h-[min(calc(100svh-250px),1000px)]"
     >
       {/* The backdrop: a still pool of light, and the card's grid with its lights. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className={styles.glow} />
-        <div data-hero-field="" className={styles.grid} style={{ ...heroFieldStyle, ['--cell' as string]: `${CELL}px` }}>
-          <div className={styles.lines} />
-          {/* Subdued, and behind everything (owner on the card, 2026-12-09); only inside the fade. */}
-          <CardLights dim={0.62} most={5} field={HERO_FIELD} />
-        </div>
-      </div>
+      <HeroBackdrop />
 
       <div className="relative mx-auto flex w-full max-w-site flex-col items-center px-5 pt-24 pb-16 text-center sm:px-8 md:pt-[5.5rem] md:pb-10 tight:pt-[5.25rem] tight:pb-5">
         {/* The nameplate: the portrait in its turning ring, beside the name from md up, above it on phones. */}

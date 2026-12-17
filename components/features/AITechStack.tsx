@@ -43,12 +43,12 @@ const tile = (tech: AIStackItem) => (
  * but lazily loaded files (lib/stackIcons.ts). Marquee and StackTile stay
  * client components and take the tiles as children.
  */
-export function AITechStack({ dino = false }: { dino?: boolean }) {
+export function AITechStack({ dino = false, trackDino = true }: { dino?: boolean; trackDino?: boolean }) {
   return (
     <div
       data-dino-panel={dino || undefined}
       // The dino game sends its rounds here (app/api/game): counts only, no cookies.
-      data-dino-stats={dino ? '/api/game' : undefined}
+      data-dino-stats={dino && trackDino ? '/api/game' : undefined}
       // With the dino, the music toggle sits in the top right corner: under
       // reduced motion (no dino, but the music still plays) the grid starts
       // below it.

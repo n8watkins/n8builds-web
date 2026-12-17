@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { MdRadioButtonChecked } from 'react-icons/md'
 import {
   LuBackpack,
@@ -98,8 +98,9 @@ const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:tran
  * parts too) that opens over the page on hover or keyboard focus. Below that
  * it is a "Sections" button, bottom left, that opens the same list as a sheet.
  */
-export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
+export default function HomeSidebar({ counts, previewRoot }: { counts: SidebarCounts; previewRoot?: RefObject<HTMLDivElement | null> }) {
   const list = sections(counts)
+  const embedded = Boolean(previewRoot)
   const [present, setPresent] = useState<Set<string> | null>(null)
   const [current, setCurrent] = useState('')
   const [pastHero, setPastHero] = useState(false)
@@ -108,35 +109,41 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
 
   useEffect(() => {
     const ids = list.flatMap((s) => [s.id, ...(s.parts ?? []).map((p) => p.id)])
-    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el)
-    const found = new Set(els.map((el) => el.id))
+    const root = previewRoot?.current
+    const els = ids.map((id) => root
+      ? root.querySelector<HTMLElement>(`[data-demo-section="${id}"]`)
+      : document.getElementById(id)).filter((el): el is HTMLElement => !!el)
+    const found = new Set(els.map((el) => el.dataset.demoSection ?? el.id))
     let frame = 0
     const update = () => {
       frame = 0
       setPresent(found)
+      const top = root?.getBoundingClientRect().top ?? 0
+      const height = root?.clientHeight ?? window.innerHeight
       // Past the hero: the first section has come into the top two thirds of the window.
-      const first = els[0]?.getBoundingClientRect().top ?? 0
-      setPastHero(first < window.innerHeight * 0.66)
+      const first = (els[0]?.getBoundingClientRect().top ?? top) - top
+      setPastHero(first < height * 0.66)
       // The last section or part whose top has passed 40% of the window is the current one.
-      const line = window.innerHeight * 0.4
+      const line = top + height * 0.4
       let now = ''
-      for (const el of els) if (el.getBoundingClientRect().top <= line) now = el.id
+      for (const el of els) if (el.getBoundingClientRect().top <= line) now = el.dataset.demoSection ?? el.id
       setCurrent(now)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
     onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const scrollTarget = root ?? window
+    scrollTarget.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', onScroll)
+      scrollTarget.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
     // The list's ids never change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [previewRoot])
 
   useEffect(() => {
     if (!open) return
@@ -159,12 +166,17 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
   const partIndex = currentSection?.parts?.findIndex((p) => p.id === current) ?? -1
 
   const go = (id: string) => (event: React.MouseEvent) => {
-    const el = document.getElementById(id)
+    const root = previewRoot?.current
+    const el = root ? root.querySelector<HTMLElement>(`[data-demo-section="${id}"]`) : document.getElementById(id)
     if (!el) return
     event.preventDefault()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-    history.replaceState(null, '', `#${id}`)
+    if (root) {
+      root.scrollTo({ top: root.scrollTop + el.getBoundingClientRect().top - root.getBoundingClientRect().top, behavior: reduce ? 'instant' : 'smooth' })
+    } else {
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      history.replaceState(null, '', `#${id}`)
+    }
     setOpen(false)
   }
 
@@ -227,7 +239,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
           return (
             <li key={s.id} className="relative">
               <a
-                href={s.href ?? `#${s.id}`}
+                href={embedded ? `#demo-${s.id}` : s.href ?? `#${s.id}`}
                 // A row with its own href (Contact) opens the contact panel instead of scrolling.
                 onClick={s.href ? () => setOpen(false) : go(s.id)}
                 aria-current={on ? 'location' : undefined}
@@ -272,7 +284,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                       return (
                         <li key={p.id}>
                           <a
-                            href={`#${p.id}`}
+                            href={`#${embedded ? 'demo-' : ''}${p.id}`}
                             onClick={go(p.id)}
                             aria-current={lit ? 'location' : undefined}
                             aria-label={p.label}
@@ -317,9 +329,9 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
         data-icons-by-current=""
         data-ready={present ? '' : undefined}
         style={{ '--rows': visible.length } as CSSProperties}
-        className={`group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none`}
+        className={embedded ? 'group/side hidden overflow-y-auto border-r border-white/10 p-2 sm:block' : `group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none`}
       >
-        {rows(true)}
+        {rows(!embedded)}
       </nav>
 
       {/* Phones and tablets: a button, bottom left, that opens the list as a sheet. It waits
@@ -331,7 +343,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         data-testid="home-sidebar-button"
-        className={`fixed bottom-6 left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#0a1122] px-4 text-sm font-semibold text-slate-100 shadow-lg shadow-black/50 transition-opacity duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-cyan-300 xl:hidden motion-reduce:transition-none ${
+        className={`${embedded ? 'absolute bottom-3 left-3 z-10 sm:hidden' : 'fixed bottom-6 left-4 z-40 xl:hidden'} inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#0a1122] px-4 text-sm font-semibold text-slate-100 shadow-lg shadow-black/50 transition-opacity duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
           pastHero ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
@@ -339,9 +351,9 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
         Sections
       </button>
       {open ? (
-        <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" aria-label="Page sections" data-icons-by-current="">
+        <div className={embedded ? 'absolute inset-0 z-20 sm:hidden' : 'fixed inset-0 z-[60] xl:hidden'} role="dialog" aria-modal="true" aria-label="Page sections" data-icons-by-current="">
           <button type="button" aria-label="Close the sections list" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/60" />
-          <div className="absolute inset-x-0 bottom-0 max-h-[80svh] overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#070c1a] px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className={`absolute inset-x-0 bottom-0 ${embedded ? 'max-h-[85%]' : 'max-h-[80svh]'} overflow-y-auto rounded-t-3xl border-t border-white/10 bg-[#070c1a] px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]`}>
             <div className="mb-2 flex items-center justify-between">
               <p className="px-2 font-mono text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">On this page</p>
               <button

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 const route = '/preview/components'
-const names = ['Build loop', 'Section heading', 'Live dots', 'Tabs that play', 'Lit button', 'Tool card', 'Working icons']
+const motionNames = ['Build loop', 'Section heading', 'Live dots', 'Tabs that play', 'Lit button', 'Tool card', 'Working icons']
 
 test.describe('components preview', () => {
   test('is unlisted and switches one live demo at a time without scrolling', async ({ page }) => {
@@ -12,10 +12,11 @@ test.describe('components preview', () => {
     const index = page.getByRole('navigation', { name: 'Component examples' })
     const title = page.locator('#example-title')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    await expect(index.getByRole('link')).toHaveText(names)
-    await expect(title).toHaveText('Live dots')
+    await expect(index.getByRole('link')).toHaveText(['Tag pill', 'Text input', 'Text area', 'Section heading', 'Tabs that play', 'Lit button', 'Tool card', 'Working icons'])
+    await expect(title).toHaveText('Tag pill')
     await expect(page.locator('[data-component]')).toHaveCount(1)
     const y = await page.evaluate(() => scrollY)
+    await expect(page.locator('[data-tag-pill]')).toHaveCount(2)
     await index.getByRole('link', { name: 'Lit button', exact: true }).click()
     await expect(title).toHaveText('Lit button')
     await expect(page).toHaveURL(/#lit-button$/)
@@ -28,6 +29,104 @@ test.describe('components preview', () => {
     await page.reload()
     await expect(title).toHaveText('Lit button')
     expect(errors).toEqual([])
+  })
+
+  test('Motion opens Build Loop and keeps navigation in the Motion view', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(route)
+    const views = page.getByRole('navigation', { name: 'Library views' })
+    await views.getByRole('link', { name: 'Motion' }).click()
+    await expect(page).toHaveURL(/#motion-build-loop$/)
+    await expect(views.getByRole('link', { name: 'Motion' })).toHaveAttribute('aria-current', 'true')
+    await expect(page.getByRole('navigation', { name: 'Motion examples' }).getByRole('link')).toHaveText([
+      ...motionNames, 'Hero grid', 'AI Kit dino', 'Build log card', 'Scroll reveal', 'Section navigation',
+    ])
+    await page.getByRole('link', { name: 'Next example' }).click()
+    await expect(page).toHaveURL(/#motion-section-heading$/)
+    await page.reload()
+    await expect(page.locator('#example-title')).toHaveText('Section heading')
+    await views.getByRole('link', { name: 'Components' }).click()
+    await expect(page).toHaveURL(/#tag-pill$/)
+  })
+
+  test('the kit index can find a simple component', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(route)
+    const search = page.getByRole('searchbox', { name: 'Find an example' })
+    await search.fill('text input')
+    const index = page.getByRole('navigation', { name: 'Component examples' })
+    await expect(index.getByRole('link')).toHaveText(['Text input'])
+    await index.getByRole('link', { name: 'Text input' }).click()
+    await page.getByRole('textbox', { name: 'Email', exact: true }).fill('hello@example.com')
+    await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveValue('hello@example.com')
+  })
+
+  test('editable Build Loop plays and copies the actual edited sequence', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Clipboard permissions are exercised in Chromium')
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.goto(`${route}#motion-build-loop`)
+    await expect(page.getByRole('combobox', { name: 'Browse motion' })).toHaveValue('build-loop')
+    const frame = page.frameLocator('iframe[title="Animated Build Loop"]')
+    const chips = frame.locator('.chip')
+    await expect(chips).toHaveText(['prompt', 'build', 'ship', 'repeat'])
+    expect(await chips.first().evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'Add step' }).click()
+    await page.getByRole('textbox', { name: 'Step 5' }).fill('Review <QA>')
+    await page.getByRole('button', { name: 'Move step 5 up' }).click()
+    await page.getByRole('button', { name: 'Remove step 1' }).click()
+    await expect(chips).toHaveText(['build', 'ship', 'Review <QA>', 'repeat'])
+    await page.getByRole('button', { name: 'Copy HTML' }).click()
+    await expect(page.getByText('Copied to clipboard.')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await page.locator('iframe[title="Animated Build Loop"]').getAttribute('srcdoc')
+    )
+    const oldFrame = await page.locator('iframe[title="Animated Build Loop"]').elementHandle()
+    await page.getByRole('button', { name: 'Replay', exact: true }).click()
+    await expect.poll(() => oldFrame!.evaluate((node) => node.isConnected)).toBe(false)
+    await expect(chips).toHaveText(['build', 'ship', 'Review <QA>', 'repeat'])
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect.poll(() => chips.first().evaluate((el) => el.getAnimations().length)).toBe(0)
+    await page.getByRole('button', { name: 'Reset steps' }).click()
+    await expect(chips).toHaveText(['prompt', 'build', 'ship', 'repeat'])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  })
+
+  test('the scroll reveal and mobile navigation run in their stages', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(`${route}#motion-scroll-reveal`)
+    const reveal = page.getByRole('region', { name: 'Scroll reveal playground' })
+    await reveal.evaluate((el) => { el.scrollTop = 275 })
+    await expect(reveal.getByText('A section enters')).toHaveAttribute('data-revealed', '')
+    await page.goto(`${route}#motion-section-nav`)
+    const stage = page.locator('[data-component="section-nav"]')
+    const sample = stage.getByRole('region', { name: 'Sample page' })
+    await stage.getByRole('navigation').getByRole('link', { name: 'Build log', exact: true }).click()
+    await expect(stage.getByRole('navigation').getByRole('link', { name: 'Build log', exact: true })).toHaveAttribute('aria-current', 'location')
+    expect(await sample.evaluate((el) => el.scrollTop)).toBeGreaterThan(100)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await stage.getByRole('button', { name: 'Sections' }).click()
+    await expect(stage.getByRole('dialog', { name: 'Page sections' })).toBeVisible()
+    await stage.getByRole('dialog').getByRole('link', { name: 'The Lab', exact: true }).click()
+    await expect(stage.getByRole('dialog')).toHaveCount(0)
+    await expect.poll(() => sample.evaluate((el) => el.scrollTop)).toBeGreaterThan(300)
+    await expect(page).toHaveURL(/#motion-section-nav$/)
+  })
+
+  test('the Motion gallery mounts the actual hero grid, AI Kit and build log', async ({ page }) => {
+    await page.goto(`${route}#motion-hero-grid`)
+    await expect(page.locator('[data-hero-field] canvas[data-card-lights]')).toBeVisible()
+    await page.goto(`${route}#motion-ai-kit-dino`)
+    await expect(page.locator('[data-dino-panel] [data-marquee-row]')).toHaveCount(3)
+    await expect(page.locator('[data-dino-stats]')).toHaveCount(0)
+    await page.goto(`${route}#motion-build-log-card`)
+    const date = page.getByRole('button', { name: /December 4: 4 changes/ })
+    await date.focus()
+    const readout = page.locator('[data-build-log-readout]')
+    await expect(readout).toHaveText('Changes for 2026-12-04: 4')
+    await date.press('Enter')
+    await expect(readout).toBeFocused()
+    await expect(readout).toHaveText('Changes for 2026-12-04: 4')
   })
 
   test('a direct link opens the same example on a phone', async ({ page }) => {
@@ -71,7 +170,7 @@ test.describe('components preview', () => {
   })
 
   test('who is in the dots can be changed, and Manaburn is credited', async ({ page }) => {
-    await page.goto('/preview/components')
+    await page.goto(`${route}#motion-live-dots`)
     const dots = page.locator('[data-live-dots]')
     await expect(dots).toHaveAttribute('data-live-dots', 'dino')
     const painted = () =>
@@ -88,7 +187,7 @@ test.describe('components preview', () => {
 
   test('under reduced motion nothing plays, and the dots still show who is there', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/preview/components')
+    await page.goto(`${route}#motion-live-dots`)
     const canvas = page.locator('[data-live-dots] canvas').last()
     const shot = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
     await canvas.scrollIntoViewIfNeeded()
