@@ -1404,3 +1404,12 @@ Where these conflict with an older entry above, these win; the older entries are
   - The games card wears the n8games site's badge (its title plate, rust red with "n8" in cream and "games" in yellow) in its top left corner, with a pawn, the ghost and the slime climbing on it; "The real room" moves to the top right.
   - People I follow: each person's links on one line as icons alone, all one size (Nick Saraev's YouTube button was wider than the rest), their names still read out; The Pull Request Post's card much smaller (the name, its one line and the buttons).
   - Kun Chen's "Check out how he works" goes to https://www.youtube.com/watch?v=qAfbI1Y8hzk, on the live page too.
+
+## N8's Notions: posts open fast, and the band becomes a newsletter (owner, 2026-12-17)
+
+- **Owner, 2026-12-17**, on the homepage's N8's Notions band and the blog: "we can't see how many articles we have, it doesn't feel like a true upsell. I want it to be a newsletter people can be engaged with. 'Read all notes' makes it feel not like a blog. I want to be able to go to the blog instances much quicker; assess if they are loading quickly, they seem to not be."
+- **Speed (a fix):** opening a post from `/` or `/blog` reloaded the whole page on most taps.
+  Sentry's wrapper round the Worker's cached entrypoint dropped every browser header once OpenNext had swapped the global `Request`, so Next answered client navigations and prefetches with full HTML (`worker/edge-cache.js`, `forCache`).
+  Fixed in pull request perf/blog-speed, with the before and after numbers in its body.
+- **Newsletter band (taste, preview only):** the redesign is at the unlisted `/preview/notions`; `/` keeps the live band until the owner picks.
+  The newsletter itself (Kit, double opt-in, one email per new post) is already live since 2026-12-03 and is reused as it is.

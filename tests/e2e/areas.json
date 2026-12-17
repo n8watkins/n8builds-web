@@ -107,7 +107,8 @@
         "tests/e2e/navigation-scroll.spec.ts",
         "tests/e2e/header-hovers.spec.ts",
         "tests/e2e/socials.spec.ts",
-        "tests/e2e/template-offer.spec.ts"
+        "tests/e2e/template-offer.spec.ts",
+        "tests/e2e/footer-clear-of-buttons.spec.ts"
       ],
       "sources": ["components/layout/**", "data/socials.ts", "public/brand/**", "public/footer-grid.svg"]
     },
@@ -134,10 +135,12 @@
         "tests/e2e/build-log.spec.ts",
         "tests/e2e/build-log-strip.spec.ts",
         "tests/e2e/build-log-card.spec.ts",
+        "tests/e2e/build-log-stats-preview.spec.ts",
         "tests/e2e/api/build-log.spec.ts"
       ],
       "sources": [
         "app/builds/page.tsx",
+        "app/preview/build-log-stats/**",
         "app/builds/og.png/**",
         "app/builds/months.json/**",
         "app/api/build-log/**",
@@ -318,6 +321,7 @@
         "tests/e2e/blog-newsletter.spec.ts",
         "tests/e2e/share.spec.ts",
         "tests/e2e/notions-strip.spec.ts",
+        "tests/e2e/notions-preview.spec.ts",
         "tests/e2e/api/feed.spec.ts",
         "tests/e2e/api/draft-preview.spec.ts",
         "tests/e2e/api/sanity-revalidate.spec.ts"
@@ -328,7 +332,8 @@
         "app/api/sanity/**",
         "app/notions-cover/**",
         "components/blog/**",
-        "components/sections/NotionsStrip.tsx"
+        "components/sections/NotionsStrip.tsx",
+        "app/preview/notions/**"
       ]
     },
     "card": {

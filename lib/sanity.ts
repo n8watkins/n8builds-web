@@ -114,6 +114,16 @@ export const getAllPosts = () =>
 export const getRecentPosts = (limit = 3) =>
   sanityFetch<Post[]>('post', `*[_type == "post"] | order(publishedAt desc)[0...${limit}]{ ${POST_CARD} }`)
 
+/** How many notes there are, and the newest few, in one query (the home page's newsletter band). */
+export const getNotionsTeaser = (limit = 4) =>
+  sanityFetch<{ total: number; recent: Post[] }>(
+    'post',
+    `{
+      "total": count(*[_type == "post"]),
+      "recent": *[_type == "post"] | order(publishedAt desc)[0...${limit}]{ ${POST_CARD} }
+    }`
+  )
+
 // cache(): generateMetadata and the page both ask for the post in one request;
 // @sanity/client doesn't go through Next's fetch dedupe, so this keeps it to one
 // Sanity query (an unknown slug costs one, not two).
