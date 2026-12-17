@@ -215,7 +215,8 @@
         "tests/e2e/loadout-hover.spec.ts",
         "tests/e2e/loadout-setup-picker.spec.ts",
         "tests/e2e/scribe-tour.spec.ts",
-        "tests/e2e/desktop-apps-even.spec.ts"
+        "tests/e2e/desktop-apps-even.spec.ts",
+        "tests/e2e/tight-loadout.spec.ts"
       ],
       "sources": [
         "app/loadout/**",

@@ -43,16 +43,22 @@ const tile = (tech: AIStackItem) => (
  * but lazily loaded files (lib/stackIcons.ts). Marquee and StackTile stay
  * client components and take the tiles as children.
  */
-export function AITechStack({ dino = false }: { dino?: boolean }) {
+export function AITechStack({ dino = false, tight = false }: { dino?: boolean; tight?: boolean }) {
+  // The three rows; on the tight phone page (`tight`, owner 2026-12-17: "only 2 cells high") they
+  // give way under 640px to two, the agents and AI tools in one and the dev stack in the other,
+  // so the panel is shorter and the dino has room overhead to jump. From 640px up it is the three.
+  const three = tight ? 'tight:hidden' : ''
   return (
     <div
       data-dino-panel={dino || undefined}
+      data-kit-rows={tight ? 'tight' : undefined}
       // The dino game sends its rounds here (app/api/game): counts only, no cookies.
       data-dino-stats={dino ? '/api/game' : undefined}
-      // With the dino, the music toggle sits in the top right corner: under
+      // With the dino, the sound toggle sits in the top right corner: under
       // reduced motion (no dino, but the music still plays) the grid starts
-      // below it.
-      className={`relative flex w-full flex-col items-center justify-center overflow-hidden select-none [-webkit-tap-highlight-color:transparent] motion-safe:gap-6 rounded-3xl border border-white/6 bg-linear-to-br from-[#081427] via-[#0a1a33] to-[#081427] py-8 motion-safe:pt-24 motion-safe:pb-12 tight:rounded-2xl tight:motion-safe:gap-4 tight:motion-safe:pt-14 tight:motion-safe:pb-4 ${dino ? 'motion-reduce:pt-12' : ''}`}
+      // below it. The top padding is the dino's room over the top row: the
+      // scoreboards' band, the dino's height and its hop (physics.ts).
+      className={`@container/kit relative flex w-full flex-col items-center justify-center overflow-hidden select-none [-webkit-tap-highlight-color:transparent] motion-safe:gap-6 rounded-3xl border border-white/6 bg-linear-to-br from-[#081427] via-[#0a1a33] to-[#081427] py-8 motion-safe:pt-24 motion-safe:pb-12 tight:rounded-2xl tight:motion-safe:gap-4 tight:motion-safe:pt-[5.75rem] tight:motion-safe:pb-4 ${dino ? 'motion-reduce:pt-12' : ''}`}
     >
       <Marquee
         label="AI agents"
@@ -60,7 +66,7 @@ export function AITechStack({ dino = false }: { dino?: boolean }) {
         pauseOnHover
         data-marquee-row
         style={{ '--duration': rowDuration(ai_agents.length) } as CSSProperties}
-        className="motion-safe:[--gap:2.5rem]"
+        className={`motion-safe:[--gap:2.5rem] ${three}`}
       >
         {ai_agents.map(tile)}
       </Marquee>
@@ -69,7 +75,7 @@ export function AITechStack({ dino = false }: { dino?: boolean }) {
         pauseOnHover
         data-marquee-row
         style={{ '--duration': rowDuration(ai_tools.length) } as CSSProperties}
-        className="motion-safe:[--gap:2.5rem]"
+        className={`motion-safe:[--gap:2.5rem] ${three}`}
       >
         {ai_tools.map(tile)}
       </Marquee>
@@ -79,10 +85,35 @@ export function AITechStack({ dino = false }: { dino?: boolean }) {
         pauseOnHover
         data-marquee-row
         style={{ '--duration': rowDuration(dev_stack.length) } as CSSProperties}
-        className="motion-safe:[--gap:2.5rem]"
+        className={`motion-safe:[--gap:2.5rem] ${three}`}
       >
         {dev_stack.map(tile)}
       </Marquee>
+      {tight && (
+        <>
+          <Marquee
+            label="AI agents and tools"
+            reverse
+            pauseOnHover
+            data-marquee-row
+            data-kit-tight-row
+            style={{ '--duration': rowDuration(ai_agents.length + ai_tools.length) } as CSSProperties}
+            className="hidden motion-safe:[--gap:2.5rem] tight:flex"
+          >
+            {[...ai_agents, ...ai_tools].map(tile)}
+          </Marquee>
+          <Marquee
+            label="Dev stack"
+            pauseOnHover
+            data-marquee-row
+            data-kit-tight-row
+            style={{ '--duration': rowDuration(dev_stack.length) } as CSSProperties}
+            className="hidden motion-safe:[--gap:2.5rem] tight:flex"
+          >
+            {dev_stack.map(tile)}
+          </Marquee>
+        </>
+      )}
       {dino && <DinoEasterEgg />}
       <div className="pointer-events-none absolute left-0 h-full w-1/4 bg-linear-to-r from-[#081427] to-transparent motion-reduce:hidden" />
       <div className="pointer-events-none absolute right-0 h-full w-1/4 bg-linear-to-l from-[#081427] to-transparent motion-reduce:hidden" />

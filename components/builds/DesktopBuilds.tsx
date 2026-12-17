@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowUpRight } from 'react-icons/fi'
+import { FiArrowUpRight, FiPlay } from 'react-icons/fi'
+import { ProjectTour, type ProjectTourVideo } from '@/components/sections/FeaturedProjectIslands'
 import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
 import { builds, isWindowsOnly, type Build, type OsSupport } from '@/data/builds'
@@ -20,6 +21,28 @@ const OSES: { key: 'windows' | 'mac' | 'linux'; name: string; icon: IconType }[]
   { key: 'linux', name: 'Linux', icon: FaLinux },
 ]
 
+/**
+ * A desktop app's clip of itself at work, recorded from its real window (demo-kit), the
+ * way Scribe's tour shows Scribe. An app without one shows its demo's still instead.
+ */
+const APP_TOURS: Record<string, ProjectTourVideo> = {
+  // Each is Pulse's and Traybay's own web demo pack (demos.n8builds.dev) played scene by scene with the
+  // feature list, recorded offline with demo-kit (storyboards/pulse.ts, traybay.ts): 1280x800, about 29 s,
+  // like Scribe's tour, and silent. The card shows its middle 2:1.
+  pulse: {
+    webm: '/builds/pulse/tour.webm',
+    mp4: '/builds/pulse/tour.mp4',
+    poster: '/builds/pulse/tour-poster.webp',
+    alt: "A tour of Pulse's tray panel, recorded as it plays on sample data: the live tiles, a tile's history, the WSL card, the alerts on the title row, pinned drives, the update and the compact view, each beside its feature in a list",
+  },
+  traybay: {
+    webm: '/builds/traybay/tour.webm',
+    mp4: '/builds/traybay/tour.mp4',
+    poster: '/builds/traybay/tour-poster.webp',
+    alt: "A tour of Traybay's hub, recorded as it plays on sample data: the hub of local apps, one app's memory and CPU, its status details and resource history, a memory warning, an app that failed and an update, each beside its feature in a list",
+  },
+}
+
 const status = (support: OsSupport) => (support.works ? 'text-emerald-300' : 'text-slate-400')
 
 /** The desktop apps, in data/builds.tsx's order (Scribe, Pulse, Traybay). */
@@ -30,13 +53,40 @@ export const desktopApps = () => builds.filter((b) => b.category === 'Desktop ap
  * card), its tagline, and a row per system saying whether it runs there.
  * `heading` is the name's level: h3 on /builds, lower inside a page's part.
  */
-export function DesktopAppCard({ app, heading: Heading = 'h3' }: { app: Build; heading?: 'h3' | 'h4' | 'h5' }) {
+export function DesktopAppCard({
+  app,
+  heading: Heading = 'h3',
+  tight = false,
+}: {
+  app: Build
+  heading?: 'h3' | 'h4' | 'h5'
+  /**
+   * The tight phone page (owner, 2026-12-17: Pulse and Traybay get what Scribe has): the app at
+   * work above its name, and "Try it out", its live demo on its page, under its tagline. Shown
+   * under 640px only (`tight:`), so wider screens keep the card as it is.
+   */
+  tight?: boolean
+}) {
   const icon = BUILD_ICONS[app.slug]
+  const tour = tight ? APP_TOURS[app.slug] : undefined
+  // In the page's dark look where the app has one (Pulse's demo still is its light panel).
+  const still = tight && !tour ? (app.images.find((i) => i.src.endsWith('-dark.webp') && i.src.includes('panel')) ?? app.demo?.still) : undefined
   return (
     <li
       data-desktop-build={app.slug}
       className="relative flex flex-col rounded-2xl border border-white/8 bg-white/2 p-5 transition-colors hover:border-cyan-400/45 hover:bg-white/5 tight:p-3.5"
     >
+      {tour && (
+        // Above the card's link, so its pause button takes its own taps.
+        <div className="relative z-10 mb-2.5 hidden tight:block" data-app-tour={app.slug}>
+          <ProjectTour title={app.name} tour={tour} className="w-full" frameClassName="rounded-xl border border-white/8" aspect="aspect-[2/1]" sizes="90vw" />
+        </div>
+      )}
+      {still && (
+        <div className="relative mb-2.5 hidden aspect-[2/1] overflow-hidden rounded-xl border border-white/8 bg-[#0a1428] tight:block" data-app-still={app.slug}>
+          <Image src={still.src} alt={still.alt} fill sizes="90vw" className="object-cover object-top" />
+        </div>
+      )}
       {/* `tight:` classes: the tight phone home page's (/preview/tight, app/globals.css); elsewhere they do nothing. */}
       <Heading className="flex items-center gap-3 text-lg font-bold leading-tight text-slate-50 tight:gap-2.5">
         {icon && (
@@ -52,6 +102,21 @@ export function DesktopAppCard({ app, heading: Heading = 'h3' }: { app: Build; h
         </Link>
       </Heading>
       <p className="mt-1.5 text-[0.95rem] leading-snug text-slate-300 tight:mt-1 tight:text-[13px]">{app.tagline}</p>
+      {tight && app.demo && (
+        // Its real window, running in the browser on its page: try it before downloading.
+        <p className="relative z-10 mt-2 hidden items-center gap-2 tight:flex" data-try-it={app.slug}>
+          <Link
+            // Its page opens on the live demo (on a phone, a tap on it starts it).
+            href={`/builds/${app.slug}`}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg whitespace-nowrap bg-linear-to-r from-cyan-500 to-blue-600 px-3 text-[13px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          >
+            <FiPlay aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
+            Try it out
+            <span className="sr-only">: {app.name} in your browser</span>
+          </Link>
+          <span className="text-xs leading-tight text-slate-400">Preview before you download</span>
+        </p>
+      )}
       {isWindowsOnly(app.availableOn!) ? (
         // One line for a Windows-only app (owner, 2026-12-10: "just say windows only").
         <p className="mt-4 flex items-center gap-2 border-t border-white/6 pt-2.5 text-sm text-slate-200 tight:mt-2.5 tight:pt-2 tight:text-[13px]" data-windows-only>

@@ -921,11 +921,21 @@ export const devSetupVideo = {
  * browse and its default branch as a .zip to download. Scribe's download sits
  * beside them (components/sections/DevSetupShare.tsx).
  */
-export const setupShares: { id: string; name: string; by?: string; what: string; repo: string; branch: string }[] = [
+export const setupShares: {
+  id: string
+  name: string
+  by?: string
+  what: string
+  /** The tight phone page's shorter line (owner, 2026-12-17: "Take it with you" tighter). */
+  short: string
+  repo: string
+  branch: string
+}[] = [
   {
     id: 'my-dotfiles',
     name: 'My dotfiles',
     what: 'How my coding agents are set up: rules, playbooks, hooks and settings.',
+    short: 'My agents’ rules, hooks and settings.',
     repo: 'n8watkins/dotfiles',
     branch: 'main',
   },
@@ -934,6 +944,7 @@ export const setupShares: { id: string; name: string; by?: string; what: string;
     name: 'Kun Chen’s dotfiles',
     by: 'kun-chen',
     what: 'His public dotfiles for agentic engineering.',
+    short: 'His agentic engineering setup.',
     repo: 'kunchenguid/dotfiles',
     branch: 'main',
   },
