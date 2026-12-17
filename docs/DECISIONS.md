@@ -1392,6 +1392,20 @@ Where these conflict with an older entry above, these win; the older entries are
 - Under reduced motion the wires, icons and dots are still and no light runs.
 - This is a preview, at unlisted addresses: `/` is unchanged until the owner approves it.
 
+## The build log, made short (owner, 2026-12-17; preview, pending his look)
+
+- **Owner, 2026-12-17**, after the heatmap preview at `/preview/build-log-stats`: "the build log is too long for a normal visit"; it needs to be "vertically truncated dramatically".
+- He asked for four changes, previewed at `/preview/build-log` (unlisted, `noindex`, linked from nowhere) on the real data and parts.
+  `/builds` and `/preview/build-log-stats` are unchanged.
+- The build log card's chart and the commit heatmap sit side by side, half and half, from 1024px, and stack below it.
+- The stat tiles are gone: one pill under the heading cycles through the figures with a split-flap (departure board) animation, two figures a view.
+  It holds still on hover, on focus, in a background tab, off screen and after its pause button; under reduced motion the views cross-fade; screen readers get every figure as a list.
+  The live page's three figures (builds tracked, changes and releases in 12 months) joined the pill, so the tile row under the heading is gone too.
+- "Builds by latest activity" and "Activity by month" are one list: a search, the kind and build chips as shortcuts (one sideways row each on a phone, builds in latest-activity order), six one-line entries newest first (build, what changed, day), and "Show more" adding ten at a time.
+  A day picked on the build log card shows that day's entries in the list.
+- Desktop apps and the release-kit ad follow the list, using the shared tighter phone layout (`data-tight`).
+- At 390px the page is about 3,400px tall with the footer, against about 15,500px for the live `/builds`.
+
 ## N8's Notions: posts open fast, and the band becomes a newsletter (owner, 2026-12-17)
 
 - **Owner, 2026-12-17**, on the homepage's N8's Notions band and the blog: "we can't see how many articles we have, it doesn't feel like a true upsell. I want it to be a newsletter people can be engaged with. 'Read all notes' makes it feel not like a blog. I want to be able to go to the blog instances much quicker; assess if they are loading quickly, they seem to not be."
