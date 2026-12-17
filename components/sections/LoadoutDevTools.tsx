@@ -687,8 +687,10 @@ export const PersonCard = ({ person }: { person: Person }) => (
         top to bottom (YouTube over X, then nateherk.com over AI Automation
         Society), each column as wide as its longest link. In a narrow card a
         long name wraps inside its button, and the buttons in a row share its height. */}
+    {/* On the tight phone page (owner, 2026-12-17), every link on one line as its mark alone, in
+        buttons of one size: the name or handle is still read out (sr-only). */}
     <ul
-      className="@container mt-auto grid auto-cols-[minmax(min-content,max-content)] grid-flow-col grid-rows-[auto_auto] justify-start gap-1.5 sm:gap-2"
+      className="@container mt-auto grid auto-cols-[minmax(min-content,max-content)] grid-flow-col grid-rows-[auto_auto] justify-start gap-1.5 sm:gap-2 tight:flex tight:gap-2"
       aria-label={`${person.name} online`}
     >
       {person.links.map((link) => {
@@ -702,7 +704,7 @@ export const PersonCard = ({ person }: { person: Person }) => (
               target="_blank"
               rel="noopener noreferrer"
               title={handle ?? undefined}
-              className={personLink}
+              className={`${personLink} tight:size-9 tight:justify-center tight:px-0 tight:py-0`}
               data-person-link
             >
               <span aria-hidden="true" className="shrink-0">
@@ -712,13 +714,13 @@ export const PersonCard = ({ person }: { person: Person }) => (
                 // Where the card is too narrow for two handles side by side (under 17rem: a
                 // 320px phone), the icon alone, centred in its button; the handle is still
                 // read out, and shows on hover. A 360px phone (17.4rem) shows the handles.
-                <span className="min-w-0 whitespace-nowrap @max-[17rem]:sr-only" data-person-handle>
+                <span className="min-w-0 whitespace-nowrap @max-[17rem]:sr-only tight:sr-only" data-person-handle>
                   {/* The icon says which platform; a screen reader hears it said. */}
                   <span className="sr-only">{label} </span>
                   {handle}
                 </span>
               ) : (
-                <span className="min-w-0 text-balance">{link.label ?? label}</span>
+                <span className="min-w-0 text-balance tight:sr-only">{link.label ?? label}</span>
               )}
               <span className="sr-only"> ({person.name}, opens in a new tab)</span>
             </a>
@@ -779,7 +781,9 @@ export const PrPostCard = () => (
       <p className="text-lg leading-snug font-semibold text-slate-100 tight:text-[15px]">
         The public GitHub activity of the developers I follow, printed as a newspaper.
       </p>
-      <p className="text-[15px] leading-relaxed text-[#9cadc5] tight:text-[13px] tight:leading-snug">
+      {/* Much smaller on the tight phone page (owner, 2026-12-17): the name, the one line and the
+          buttons; this paragraph and the live page's window are left out (Live demo opens it). */}
+      <p className="text-[15px] leading-relaxed text-[#9cadc5] tight:hidden">
         Their merged pull requests, releases and new repos become a front page, with back issues to browse. The engine is{' '}
         <span className="whitespace-nowrap">pr-post</span>: give it your own list of builders, and GitHub Actions prints a new edition twice a week.
       </p>
@@ -798,7 +802,7 @@ export const PrPostCard = () => (
     {/* The live page in a browser window (the Live demo button opens it). */}
     <div
       data-pr-post-window
-      className="relative overflow-hidden rounded-xl border border-white/12 bg-[#0b1424] shadow-2xl shadow-black/50 ring-1 ring-black/40"
+      className="relative overflow-hidden rounded-xl border border-white/12 bg-[#0b1424] shadow-2xl shadow-black/50 ring-1 ring-black/40 tight:hidden"
     >
       <span aria-hidden="true" className="flex h-7 items-center gap-1.5 border-b border-white/8 bg-[#0e192c] px-3">
         <span className="h-2 w-2 rounded-full bg-white/15" />
@@ -813,8 +817,6 @@ export const PrPostCard = () => (
         title="Pull Request Post"
         className="w-full"
         frameClassName=""
-        // A shorter window on the tight phone page: the masthead and the lead story.
-        aspect="aspect-16/10 tight:aspect-[2/1]"
         sizes="(min-width: 1024px) 50vw, 100vw"
         tour={{
           webm: '/projects/pr-post-tour.webm',

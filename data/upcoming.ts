@@ -61,6 +61,12 @@ export type UpcomingProject = {
   tagline: string
   /** A few words for the homepage's compact list: what it is, at a glance. */
   short: string
+  /**
+   * Two to four words, the subtitle of its one-line row on the tight phone page
+   * (owner, 2026-12-17: "one line per app, just a subtitle each"), in the style
+   * of the Chrome extensions' ("Read any page aloud", "YouTube summaries").
+   */
+  subtitle: string
   group: UpcomingGroup
   /**
    * What it does for whom, in plain words: one or two short sentences under
@@ -104,6 +110,7 @@ export const UPCOMING: UpcomingProject[] = [
     name: 'Feelium',
     tagline: 'Find out what actually makes your days better.',
     short: 'See which habits go with how you feel',
+    subtitle: 'Mood and habit tracker',
     group: 'habits',
     summary:
       'Tap what you did, rate how you felt, and see what goes with your good days.',
@@ -128,6 +135,7 @@ export const UPCOMING: UpcomingProject[] = [
     name: 'Pivot',
     tagline: "Who you were isn't who you are now.",
     short: 'One small next step when an urge hits',
+    subtitle: 'Help when an urge hits',
     group: 'habits',
     summary:
       "When an old habit pulls, Pivot gives you one small step that belongs to the person you're becoming.",
@@ -153,6 +161,7 @@ export const UPCOMING: UpcomingProject[] = [
     name: 'Cutely Ask Me',
     tagline: "Finding a date is hard enough. Asking shouldn't be.",
     short: 'Ask someone out with a cute invite',
+    subtitle: 'Cute date invites',
     group: 'two',
     summary:
       'Send a cute invite; they pick the vibe, you plan the night.',
@@ -177,6 +186,7 @@ export const UPCOMING: UpcomingProject[] = [
     name: 'Tend',
     tagline: 'Stay close to the people you love.',
     short: 'Thoughtful messages you send on Signal',
+    subtitle: 'Stay in touch on Signal',
     group: 'people',
     summary:
       'Tend picks a Bible passage or a quote that fits each person, reminds you when it’s time, and opens the Signal chat. You send it yourself.',
@@ -201,6 +211,7 @@ export const UPCOMING: UpcomingProject[] = [
     name: 'KeysReady',
     tagline: 'Stop wondering when your car is ready.',
     short: 'Booking and live repair status for auto shops',
+    subtitle: 'Auto shop repair status',
     group: 'business',
     summary:
       "You get told the moment it's done, and you agree to the work and the price before anyone picks up a wrench. No more haggling at the counter. They always know where their car is, so you can stay under the hood instead of on the phone.",

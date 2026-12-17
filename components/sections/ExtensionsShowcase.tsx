@@ -23,6 +23,11 @@ interface Ext {
   clip?: ProjectTourVideo
   oss: boolean
   blurb: string
+  /**
+   * A few words on one line, the subtitle of its row on the tight phone page
+   * (owner's wording, 2026-12-17), in place of the tagline and the blurb.
+   */
+  short: string
 }
 
 // The 3 extensions to push (open source - ask for stars). Details derive from builds.tsx.
@@ -40,6 +45,7 @@ const exts: Ext[] = [
     },
     oss: true,
     blurb: 'Highlight text on any page and hear it read aloud by Piper or Kokoro voices running on your own machine. No cloud, no keys.',
+    short: 'Read any page aloud',
   },
   {
     slug: 'tubevault',
@@ -47,6 +53,7 @@ const exts: Ext[] = [
     shot: '/builds/tubevault/tubevault-popup.png',
     oss: true,
     blurb: 'Save YouTube videos, playlists and channels to your own disk, with thumbnails and metadata. No remote servers.',
+    short: 'Local YouTube downloader',
   },
   {
     slug: 'tldw',
@@ -61,6 +68,7 @@ const exts: Ext[] = [
     },
     oss: true,
     blurb: "Get a short summary of any YouTube video right on the page, from Gemini with your own free key, or open it in ChatGPT or Claude.",
+    short: 'YouTube summaries',
   },
 ]
 
@@ -211,9 +219,11 @@ const SlimRow = ({ ext }: { ext: Ext }) => {
 /**
  * One extension as a row of a list, for the tight phone page (owner,
  * 2026-12-16: "dramatically tighter"): its mark, its name (to its full story,
- * where the clip plays) over its tagline, Star | GitHub on the right, and its
- * blurb under the name. No clip or still: the row is a line of a list, as on
- * johnrush.me, and the picture is one tap away.
+ * where the clip plays) and Star | GitHub on the right, then its few words
+ * (`short`) under the whole line, from the row's left edge, so they never run
+ * into the buttons (owner, 2026-12-17: the tagline was cut off, "Read any page
+ * alou...", and the blurb left empty space under the mark). No clip or still:
+ * the row is a line of a list, as on johnrush.me, and the picture is one tap away.
  */
 const TightRow = ({ ext }: { ext: Ext }) => {
   const build = getBuild(ext.slug)
@@ -223,20 +233,19 @@ const TightRow = ({ ext }: { ext: Ext }) => {
       <article
         aria-labelledby={`ext-tight-${ext.slug}`}
         data-ext-tight-row={ext.slug}
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 px-3 py-2.5"
       >
         <Image src={ext.icon} alt="" width={32} height={32} unoptimized className="size-8 rounded-lg ring-1 ring-white/10" />
-        <div className="min-w-0">
-          <h4 id={`ext-tight-${ext.slug}`} className="text-[15px] leading-tight font-bold text-slate-50">
-            <Link href={`/builds/${build.slug}`} className="underline decoration-white/0 underline-offset-4 hover:decoration-white/40">
-              {build.name}
-              <span className="sr-only">: full story</span>
-            </Link>
-          </h4>
-          <p className="truncate text-xs text-slate-400">{build.tagline}</p>
-        </div>
+        <h4 id={`ext-tight-${ext.slug}`} className="min-w-0 text-lg leading-tight font-extrabold tracking-tight text-slate-50">
+          <Link href={`/builds/${build.slug}`} className="underline decoration-white/0 underline-offset-4 hover:decoration-white/40">
+            {build.name}
+            <span className="sr-only">: full story</span>
+          </Link>
+        </h4>
         {build.github ? <RepoButtons href={build.github} name={build.name} halfClassName="px-2 py-1 text-xs" labelClassName="sr-only" /> : <span />}
-        <p className="col-span-2 col-start-2 mt-1 text-[13px] leading-snug text-pretty text-[#9cadc5]">{ext.blurb}</p>
+        <p className="col-span-3 text-[13px] leading-snug text-[#9cadc5]" data-ext-short>
+          {ext.short}
+        </p>
       </article>
     </li>
   )

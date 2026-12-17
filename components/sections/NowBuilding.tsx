@@ -20,7 +20,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
   // foot, level with the foot of the picture beside it (its chips and "Don't
   // see yours?", round 4 of 2026-11-08); below lg the picture comes between
   // the copy and the form.
-  <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12 tight:gap-3">
+  <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12">
     <div className="flex flex-wrap items-center gap-3 lg:col-start-1 lg:row-start-1">
       {now.href ? (
         // The mark and name link the site, in a new tab (owner, round 3 of 2026-11-08).
@@ -30,8 +30,8 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
           rel="noopener noreferrer"
           className="group/site flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
         >
-          {now.mark && <span className="h-9 w-9 shrink-0 sm:h-10 sm:w-10 tight:size-7">{now.mark}</span>}
-          <h3 className="flex items-center gap-1.5 text-[1.25rem] font-extrabold tracking-tight text-slate-50 underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover/site:decoration-cyan-300/60 min-[360px]:text-[1.4rem] sm:text-2xl tight:text-lg">
+          {now.mark && <span className="h-9 w-9 shrink-0 sm:h-10 sm:w-10">{now.mark}</span>}
+          <h3 className="flex items-center gap-1.5 text-[1.25rem] font-extrabold tracking-tight text-slate-50 underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover/site:decoration-cyan-300/60 min-[360px]:text-[1.4rem] sm:text-2xl">
             {now.title ?? now.project}
             <FiArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover/site:text-cyan-200 sm:h-5 sm:w-5" aria-hidden />
           </h3>
@@ -48,19 +48,19 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
     </div>
 
     <div className="lg:col-start-1 lg:row-start-2">
-      <p className="text-balance text-3xl font-extrabold leading-[1.1] tracking-tight text-slate-50 sm:text-4xl lg:text-[2.6rem] tight:text-2xl">
+      <p className="text-balance text-3xl font-extrabold leading-[1.1] tracking-tight text-slate-50 sm:text-4xl lg:text-[2.6rem]">
         {now.headline.lead}{' '}
         {/* On its own line from 1024px, as the ad has always read there. */}
         <span className="bg-linear-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent lg:block">
           {now.headline.accent}
         </span>
       </p>
-      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-[#9cadc5] md:text-lg tight:mt-1.5 tight:text-sm tight:leading-snug">
+      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-[#9cadc5] md:text-lg">
         {now.pitch}
       </p>
     </div>
 
-    <div className="my-2 tight:my-0 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:my-0 lg:self-end">
+    <div className="my-2 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:my-0 lg:self-end">
       <TemplateCarousel slides={now.templates} phone={now.phone} lively={lively} />
     </div>
 
