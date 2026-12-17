@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
-import { CONTACT_HASH, atContact, contactLink, dropInquiry, isOurs, writeEntry } from '@/lib/contactPanel'
+import { CONTACT_HASH, EARLY_TAP_ATTR, atContact, contactLink, dropInquiry, isOurs, writeEntry } from '@/lib/contactPanel'
 import { isContactPresetId, type ContactPresetId } from '@/lib/contactPresets'
 import type { ContactPanelProps, ContactPreset } from './ContactPanel'
 
@@ -102,9 +102,13 @@ export default function ContactPanelLoader() {
 
     // Arrival: `#contact`, or a preset link (`?inquiry=<id>`, with or without the hash).
     const inquiry = new URLSearchParams(window.location.search).get('inquiry')
-    if (atContact() || isContactPresetId(inquiry)) {
+    // A tap before hydration, noted by the head script (EARLY_TAP_SCRIPT): read once.
+    const root = document.documentElement
+    const early = root.hasAttribute(EARLY_TAP_ATTR)
+    root.removeAttribute(EARLY_TAP_ATTR)
+    if (atContact() || early || isContactPresetId(inquiry)) {
       dropInquiry()
-      // A preset link without the hash (`/?inquiry=<id>`) opens the panel too.
+      // A preset link without the hash (`/?inquiry=<id>`), or a tap the router's hydration undid, opens the panel too.
       if (!atContact()) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + CONTACT_HASH)
       // Read once on arrival, from the address bar: setting state here is the point.
       // eslint-disable-next-line react-hooks/set-state-in-effect

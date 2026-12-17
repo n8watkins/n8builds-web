@@ -136,6 +136,18 @@ test.describe('links from outside', () => {
     await expect(page).toHaveURL(/\/blog$/)
   })
 
+  test('a contact link tapped while a slow phone is still loading the page opens it', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'slowing the CPU needs Chromium')
+    // The address turns to #contact before the page hydrates; Next's router then writes
+    // back the address it started from, so the tap has to be remembered to count.
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 })
+    await page.goto('/')
+    await page.goto('/#contact')
+    await expect(panel(page)).toBeVisible({ timeout: 30_000 })
+    await expect(page).toHaveURL(/\/#contact$/)
+  })
+
   test('/?inquiry=techforpros-quote#contact opens it with the quote message started', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
     await visit(page, '/?inquiry=techforpros-quote#contact')
     await expect(panel(page)).toBeVisible()

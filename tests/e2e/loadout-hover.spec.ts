@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { ai_agents, ai_tools } from '../../data/stack'
 import { loadout } from '../../data/loadout'
 
@@ -33,12 +33,34 @@ async function layoutOf(page: Page, selector: string) {
   }, selector)
 }
 
+/**
+ * Scrolls an item into view and waits for the scroll to stop. The site scrolls
+ * smoothly (globals.css), so a hover sent mid-glide landed on whatever slid under
+ * the pointer: in CI the first chip's test hovered the fourth one.
+ */
+async function scrollToRest(locator: Locator) {
+  await locator.scrollIntoViewIfNeeded()
+  const page = locator.page()
+  let last = Number.NaN
+  await expect
+    .poll(
+      async () => {
+        const y = await page.evaluate(() => window.scrollY)
+        const still = y === last
+        last = y
+        return still
+      },
+      { intervals: [100] }
+    )
+    .toBe(true)
+}
+
 test.describe('hover on the tech stack items', () => {
   test('home: hovering a stack item lifts the whole item, glows and takes the accent, with no layout shift', async ({ page, isMobile }) => {
     test.skip(isMobile, 'touch screens have no hover')
     await page.goto('/')
     const item = page.locator('#default-stack [data-default-tool]').first()
-    await item.scrollIntoViewIfNeeded()
+    await scrollToRest(item)
     const before = await layoutOf(page, '#default-stack [data-default-tool]')
     const tileBorder = await item.locator('span').first().evaluate((el) => getComputedStyle(el).borderTopColor)
     await item.hover()
@@ -59,7 +81,7 @@ test.describe('hover on the tech stack items', () => {
     test.skip(isMobile, 'touch screens have no hover')
     await page.goto('/loadout')
     const chip = page.locator('[data-lift-tile]').first()
-    await chip.scrollIntoViewIfNeeded()
+    await scrollToRest(chip)
     const before = await layoutOf(page, '[data-lift-tile]')
     await chip.hover()
     await expect.poll(async () => (await glow(page, '[data-lift-tile]')).opacity).toBe(1)
