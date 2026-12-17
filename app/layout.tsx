@@ -11,6 +11,7 @@ import SiteFooter from '@/components/layout/SiteFooter'
 import { DEFAULT_PREVIEW, SITE_NAME, SITE_URL } from '@/lib/seo'
 import { consentBootstrapScript } from '@/lib/consent'
 import { MY_TOOLS_MOVED } from '@/lib/movedAnchors'
+import { EARLY_TAP_SCRIPT } from '@/lib/contactPanel'
 import { PLATFORM_SCRIPT } from '@/lib/platform'
 import ConsentLoader from '@/components/consent/ConsentLoader'
 import { WebAnalytics } from '@/components/WebAnalytics'
@@ -95,6 +96,10 @@ export default function RootLayout({
             desktop app's download says the right system on its first paint (2026-11-29).
             <html> already has suppressHydrationWarning for the attribute this adds. */}
         <script id="visitor-os" dangerouslySetInnerHTML={{ __html: PLATFORM_SCRIPT }} />
+
+        {/* A contact link tapped before the page hydrates (a slow phone) is noted here,
+            because hydration drops the #contact it put in the address (lib/contactPanel.ts). */}
+        <script id="contact-early-tap" dangerouslySetInnerHTML={{ __html: EARLY_TAP_SCRIPT }} />
 
         {/* Google Analytics with Consent Mode v2 (lib/consent.ts): the
             defaults are set before gtag.js can load, European visitors are
