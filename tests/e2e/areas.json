@@ -107,7 +107,8 @@
         "tests/e2e/navigation-scroll.spec.ts",
         "tests/e2e/header-hovers.spec.ts",
         "tests/e2e/socials.spec.ts",
-        "tests/e2e/template-offer.spec.ts"
+        "tests/e2e/template-offer.spec.ts",
+        "tests/e2e/footer-clear-of-buttons.spec.ts"
       ],
       "sources": ["components/layout/**", "data/socials.ts", "public/brand/**", "public/footer-grid.svg"]
     },

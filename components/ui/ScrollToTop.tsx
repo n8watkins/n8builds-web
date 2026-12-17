@@ -72,7 +72,7 @@ const ScrollToTop = () => {
       aria-hidden={state === 'aside' || undefined}
       tabIndex={state === 'aside' ? -1 : undefined}
       data-state={state}
-      className="fixed bottom-[calc(1.5rem+max(var(--live-dock-br,0px),var(--consent-banner-h,0px)))] right-6 z-50 p-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 data-[state=aside]:pointer-events-none data-[state=aside]:scale-75 data-[state=aside]:opacity-0 motion-reduce:transition-none"
+      className="fixed bottom-[calc(1.5rem+max(var(--live-dock-br,0px),var(--consent-banner-h,0px)))] right-6 z-50 p-3.5 border border-white/12 bg-[#0a1122] text-cyan-300 hover:border-cyan-300/35 hover:bg-[#0d1830] hover:text-cyan-200 rounded-full shadow-lg shadow-black/50 transition-all duration-300 hover:scale-110 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1122] data-[state=aside]:pointer-events-none data-[state=aside]:scale-75 data-[state=aside]:opacity-0 motion-reduce:transition-none"
     >
       <FaArrowUp className="w-4 h-4" aria-hidden="true" />
     </button>
