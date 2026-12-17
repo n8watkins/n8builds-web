@@ -10,6 +10,7 @@ import LabSubheader from '@/components/sections/LabSubheader'
 import { StarIcon } from '@/components/ui/PartIcons'
 import { scribeDownload } from '@/lib/downloads'
 import ScribeActions from '@/components/sections/ScribeActions'
+import { TIGHT_RAIL } from '@/components/sections/tight'
 
 /**
  * Each row's main action takes its product's colour, so the rows don't read as
@@ -265,7 +266,7 @@ const FeaturedCard = ({ project, slot }: { project: FeaturedProject; slot: numbe
   const clip = project.tour ?? build?.clip
   return (
     <ClipSlot slot={slot} className="h-full">
-      <Reveal className="relative flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-[#081120]/80 p-2.5 shadow-2xl shadow-black/30 transition-colors duration-300 hover:border-[rgb(var(--lab-from)/0.4)] sm:p-3">
+      <Reveal className="relative flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-[#081120]/80 p-2.5 shadow-2xl shadow-black/30 transition-colors duration-300 hover:border-[rgb(var(--lab-from)/0.4)] sm:p-3 tight:rounded-2xl tight:p-2">
         {/* Its colour, a soft glow behind the card. */}
         <span
           aria-hidden="true"
@@ -287,25 +288,25 @@ const FeaturedCard = ({ project, slot }: { project: FeaturedProject; slot: numbe
             imageClassName={`object-cover ${project.imagePosition ?? 'object-top'}`}
           />
         )}
-        <div data-featured-text className="flex flex-1 flex-col gap-5 px-2 pt-4 pb-2 sm:px-3 sm:pt-5">
+        <div data-featured-text className="flex flex-1 flex-col gap-5 px-2 pt-4 pb-2 sm:px-3 sm:pt-5 tight:gap-3 tight:px-1 tight:pt-2.5 tight:pb-1">
           <div className="min-w-0">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 tight:gap-2.5">
               <Image
                 src={project.icon}
                 alt=""
                 width={44}
                 height={44}
                 unoptimized={project.icon.endsWith('.svg')}
-                className="h-10 w-10 shrink-0 rounded-xl ring-1 ring-white/10 sm:h-11 sm:w-11"
+                className="h-10 w-10 shrink-0 rounded-xl ring-1 ring-white/10 sm:h-11 sm:w-11 tight:size-8 tight:rounded-lg"
               />
               <div className="min-w-0">
-                <h3 id={`${slugOf(project)}-title`} className="text-2xl leading-tight font-bold tracking-tight text-slate-50 sm:text-[1.75rem]">
+                <h3 id={`${slugOf(project)}-title`} className="text-2xl leading-tight font-bold tracking-tight text-slate-50 sm:text-[1.75rem] tight:text-lg">
                   {project.title}
                 </h3>
-                <p className="text-sm font-semibold text-balance text-[rgb(var(--lab-from))]">{project.subtitle}</p>
+                <p className="text-sm font-semibold text-balance text-[rgb(var(--lab-from))] tight:text-xs">{project.subtitle}</p>
               </div>
             </div>
-            <p className="mt-3 text-[0.95rem] leading-relaxed text-pretty text-[#9cadc5]">{project.description}</p>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-pretty text-[#9cadc5] tight:mt-1.5 tight:text-[13px] tight:leading-snug">{project.description}</p>
           </div>
           {/* The same buttons as every row: one line where they fit, else the primary over the other two. */}
           <div className="@container/lab-actions mt-auto w-full">
@@ -367,8 +368,8 @@ const Rows = ({ group, bleed = true }: { group: FeaturedProject['group']; bleed?
 /** The Lab's featured builds, the first part under its intro. */
 const FeaturedProjects = () => {
   return (
-    <section id="featured" aria-label="Featured" className="lab-accent-featured py-10">
-      <Reveal className={`${container} pb-4`}>
+    <section id="featured" aria-label="Featured" className="lab-accent-featured py-10 tight:pt-5 tight:pb-4">
+      <Reveal className={`${container} pb-4 tight:pb-0`}>
         {/* "Featured" (owner, 2026-11-09; "Featured builds" before), with no blurb: the
             open-source checks sit once under "The Lab" now (components/HomePage.tsx). */}
         <LabSubheader title="Featured" icon={<StarIcon />} />
@@ -377,7 +378,8 @@ const FeaturedProjects = () => {
           their clips take turns. Two cards since 2026-11-11; an odd one out, should a
           third join, sits centred under the pair at the same width. */}
       <ClipTurns count={featured.filter((p) => p.group === 'featured').length}>
-        <div className={`${container} grid gap-5 py-3 lg:grid-cols-2 lg:gap-6`}>
+        {/* A sideways rail on the tight phone page (TIGHT_RAIL): the two cards side by side, swiped. */}
+        <div className={`${container} grid gap-5 py-3 lg:grid-cols-2 lg:gap-6 ${TIGHT_RAIL} tight:py-1`}>
           {featured
             .filter((p) => p.group === 'featured')
             .map((p, i) => (

@@ -24,7 +24,7 @@ const NotionsStrip = ({ posts, cta = false, lively = false }: { posts: Post[]; c
   const [featured, ...rest] = posts
 
   return (
-    <section id="notions" aria-label="N8's Notions" className="py-10 sm:py-12">
+    <section id="notions" aria-label="N8's Notions" className="py-10 sm:py-12 tight:py-3">
       <SectionMark
         icon={<LuNotebookPen aria-hidden="true" />}
         title={<>N8&apos;s Notions</>}
@@ -45,9 +45,10 @@ const NotionsStrip = ({ posts, cta = false, lively = false }: { posts: Post[]; c
         Notes, essays, and lessons from building in public.
       </SectionMark>
 
-      <ul className="flex flex-col gap-2.5 sm:hidden">
+      {/* On the tight phone page, one panel of rows with a hairline between them. */}
+      <ul className="flex flex-col gap-2.5 sm:hidden tight:gap-0 tight:overflow-hidden tight:rounded-2xl tight:border tight:border-white/8 tight:bg-white/2">
         {posts.map((p) => (
-          <li key={p._id}>
+          <li key={p._id} className="tight:border-t tight:border-white/6 tight:first:border-t-0">
             <PostRow post={p} />
           </li>
         ))}

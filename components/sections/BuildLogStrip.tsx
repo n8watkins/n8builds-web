@@ -38,11 +38,11 @@ export default async function BuildLogStrip({ lively = false }: { /** The previe
       <section
         id="build-log"
         aria-labelledby="build-log-heading"
-        className="lab-accent-buildlog lab-part-wash relative z-10 pt-2 pb-12 md:pt-4"
+        className="lab-accent-buildlog lab-part-wash relative z-10 pt-2 pb-12 md:pt-4 tight:pb-4"
       >
         <div className="mx-auto max-w-site px-5 sm:px-8">
           <Reveal>
-            <div className="flex flex-wrap items-end justify-between gap-x-6">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 tight:flex-nowrap tight:items-center tight:gap-x-3">
               {/* "Build log" is the heading; the month is named once, on the card (round 4 of 2026-11-08). */}
               <LabSubheader id="build-log-heading" title="Build log" icon={<ScrollIcon />} />
               {lively ? (
@@ -52,7 +52,7 @@ export default async function BuildLogStrip({ lively = false }: { /** The previe
               ) : (
               <Link
                 href="/builds"
-                className="group mb-8 -mt-3 flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:border-cyan-400/40 hover:bg-white/8 hover:text-cyan-200 sm:mt-0"
+                className="group mb-8 -mt-3 flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:border-cyan-400/40 hover:bg-white/8 hover:text-cyan-200 sm:mt-0 tight:mt-0 tight:mb-3 tight:gap-1 tight:rounded-lg tight:px-2.5 tight:py-1.5 tight:text-xs"
               >
                 See the full build log
                 <FiArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

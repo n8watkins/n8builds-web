@@ -76,12 +76,13 @@ const SiteFooter = () => (
   // data-site-footer: the networking card's pages hide it (app/card/layout.tsx).
   <footer data-site-footer="" className="relative z-10 border-t border-white/8 bg-darkBlue">
     {/* Fades up as it scrolls into view, like the sections above it. */}
-    <Reveal className="mx-auto max-w-site px-5 pb-10 pt-12 sm:px-8">
+    {/* `tight:` classes: the tight phone home page's (/preview/tight, app/globals.css); elsewhere they do nothing. */}
+    <Reveal className="mx-auto max-w-site px-5 pb-10 pt-12 sm:px-8 tight:pt-6 tight:pb-7">
  
       <section
         aria-label="Use my sites as templates"
         data-template-offer=""
-        className="mb-10 flex flex-col gap-3 rounded-2xl border border-white/8 bg-white/[0.025] px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5 sm:px-5"
+        className="mb-10 flex flex-col gap-3 rounded-2xl border border-white/8 bg-white/[0.025] px-4 py-3.5 sm:flex-row sm:items-center sm:gap-5 sm:px-5 tight:mb-5 tight:gap-2 tight:px-3 tight:py-3"
       >
         <div className="flex items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-cyan-400/10 text-cyan-300 ring-1 ring-cyan-300/30">
@@ -117,11 +118,11 @@ const SiteFooter = () => (
         </ul>
       </section>
 
-      <nav aria-label="Sitemap" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+      <nav aria-label="Sitemap" className="grid grid-cols-2 gap-8 sm:grid-cols-4 tight:gap-x-4 tight:gap-y-5">
         {SITEMAP.map((group) => (
           <div key={group.heading}>
-            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-slate-450">{group.heading}</p>
-            <ul className="flex flex-col gap-2">
+            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-slate-450 tight:mb-1.5">{group.heading}</p>
+            <ul className="flex flex-col gap-2 tight:gap-1">
               {group.links.map((link) => (
                 <li key={link.href}>
                   {isOutbound(link.href) ? (
@@ -161,7 +162,7 @@ const SiteFooter = () => (
         ))}
       </nav>
 
-      <div className="mt-10 flex flex-col-reverse items-center justify-between gap-6 border-t border-white/8 pt-6 lg:flex-row">
+      <div className="mt-10 flex flex-col-reverse items-center justify-between gap-6 border-t border-white/8 pt-6 lg:flex-row tight:mt-5 tight:flex-row tight:flex-wrap tight:justify-center tight:gap-x-3 tight:gap-y-0 tight:pt-3">
         <div className="flex items-center gap-2.5">
           <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="27px" className="h-5 w-auto" />
           <span className="text-sm font-bold text-slate-200">n8builds</span>

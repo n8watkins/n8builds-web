@@ -10,13 +10,14 @@ import { PeopleGrid, PrPostCard } from '@/components/sections/LoadoutDevTools'
  */
 export default function HomePeople() {
   return (
-    <section id="people" aria-labelledby="people-title" className="scroll-mt-20 py-16">
+    <section id="people" aria-labelledby="people-title" className="scroll-mt-20 py-16 tight:py-3">
       <SectionMark id="people-title" icon={<LuUsers aria-hidden="true" />} title="People I follow">
         What each of them is working on in public.
       </SectionMark>
+      {/* On the tight phone page the cards are one sideways rail (TIGHT_RAIL). */}
       <PeopleGrid />
       {/* Set apart from the people (owner, 2026-12-12: "people I follow should be its own thing"). */}
-      <div className="mt-10 sm:mt-12">
+      <div className="mt-10 sm:mt-12 tight:mt-4">
         <PrPostCard />
       </div>
     </section>

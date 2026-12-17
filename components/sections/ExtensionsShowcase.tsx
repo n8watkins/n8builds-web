@@ -209,20 +209,56 @@ const SlimRow = ({ ext }: { ext: Ext }) => {
 }
 
 /**
+ * One extension as a row of a list, for the tight phone page (owner,
+ * 2026-12-16: "dramatically tighter"): its mark, its name (to its full story,
+ * where the clip plays) over its tagline, Star | GitHub on the right, and its
+ * blurb under the name. No clip or still: the row is a line of a list, as on
+ * johnrush.me, and the picture is one tap away.
+ */
+const TightRow = ({ ext }: { ext: Ext }) => {
+  const build = getBuild(ext.slug)
+  if (!build) return null
+  return (
+    <li>
+      <article
+        aria-labelledby={`ext-tight-${ext.slug}`}
+        data-ext-tight-row={ext.slug}
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2.5"
+      >
+        <Image src={ext.icon} alt="" width={32} height={32} unoptimized className="size-8 rounded-lg ring-1 ring-white/10" />
+        <div className="min-w-0">
+          <h4 id={`ext-tight-${ext.slug}`} className="text-[15px] leading-tight font-bold text-slate-50">
+            <Link href={`/builds/${build.slug}`} className="underline decoration-white/0 underline-offset-4 hover:decoration-white/40">
+              {build.name}
+              <span className="sr-only">: full story</span>
+            </Link>
+          </h4>
+          <p className="truncate text-xs text-slate-400">{build.tagline}</p>
+        </div>
+        {build.github ? <RepoButtons href={build.github} name={build.name} halfClassName="px-2 py-1 text-xs" labelClassName="sr-only" /> : <span />}
+        <p className="col-span-2 col-start-2 mt-1 text-[13px] leading-snug text-pretty text-[#9cadc5]">{ext.blurb}</p>
+      </article>
+    </li>
+  )
+}
+
+/**
  * The Lab's Chrome extensions, rendered on the server. On desktop the three
  * cards and the detail panel cycle in a client island (ExtensionsCarousel),
  * which gets each detail already rendered; on phones they simply stack, as the
  * full card or, with `slimPhone` (the preview's, 2026-12-13), as SlimRow.
  * `slimPhone` also puts every Star | GitHub on the right of its name's line, the
  * desktop tabs' and the detail panel's included (owner, 2026-12-13).
+ * `tightPhone` (the tight preview's, 2026-12-16): under 640px, one list of
+ * TightRow instead; 640px and up are unchanged.
  */
-const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }) => (
+const ExtensionsShowcase = async ({ slimPhone = false, tightPhone = false }: { slimPhone?: boolean; tightPhone?: boolean }) => (
   // A full-bleed part of the Lab in its own indigo wash (`.lab-part-wash` in app/globals.css).
   <section
     id="extensions"
     aria-label="Chrome Extensions"
     data-ext-slim={slimPhone || undefined}
-    className={`lab-accent-extensions lab-part-wash ${slimPhone ? 'py-10 md:py-12' : 'py-12'}`}
+    className={`lab-accent-extensions lab-part-wash ${slimPhone ? 'py-10 md:py-12' : 'py-12'} tight:py-4`}
   >
     <div className="mx-auto max-w-site px-5 sm:px-8">
     <LabSubheader title="Chrome Extensions" icon={<PuzzleIcon />} />
@@ -253,6 +289,15 @@ const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }
       starsTop={slimPhone}
     />
 
+    {/* ===== Tight phone page: one list of rows under 640px ===== */}
+    {tightPhone && (
+      <ul className="divide-y divide-white/6 rounded-2xl border border-white/8 bg-white/2 sm:hidden" aria-label="Chrome extensions">
+        {exts.map((ext) => (
+          <TightRow key={ext.slug} ext={ext} />
+        ))}
+      </ul>
+    )}
+
     {/* ===== Mobile: stacked, each with its detail (no hover/cycle), or slim ===== */}
     {slimPhone ? (
       <div className="flex flex-col gap-3 md:hidden">
@@ -261,7 +306,7 @@ const ExtensionsShowcase = async ({ slimPhone = false }: { slimPhone?: boolean }
         ))}
       </div>
     ) : (
-      <div className="flex flex-col gap-5 md:hidden">
+      <div className={`flex flex-col gap-5 md:hidden ${tightPhone ? 'max-sm:hidden' : ''}`}>
         {exts.map((ext) => (
           <div key={ext.slug} className="rounded-2xl border border-white/8 bg-white/2 p-5">
             <Detail ext={ext} />

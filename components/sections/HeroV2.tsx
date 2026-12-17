@@ -62,10 +62,10 @@ export default function HeroV2() {
         </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-site flex-col items-center px-5 pt-24 pb-16 text-center sm:px-8 md:pt-[5.5rem] md:pb-10">
+      <div className="relative mx-auto flex w-full max-w-site flex-col items-center px-5 pt-24 pb-16 text-center sm:px-8 md:pt-[5.5rem] md:pb-10 tight:pt-[5.25rem] tight:pb-5">
         {/* The nameplate: the portrait in its turning ring, beside the name from md up, above it on phones. */}
-        <div data-card-block="" className="flex flex-col items-center gap-5 md:flex-row md:gap-9">
-          <div className="hero-portrait-in relative size-44 shrink-0 min-[360px]:size-[196px] md:size-36 lg:size-40">
+        <div data-card-block="" className="flex flex-col items-center gap-5 md:flex-row md:gap-9 tight:gap-3">
+          <div className="hero-portrait-in relative size-44 shrink-0 min-[360px]:size-[196px] md:size-36 lg:size-40 tight:size-32">
             <PortraitRing />
             <div className="absolute inset-0 rounded-full bg-darkBlue p-[3px]">
               <HeroPortraitPhoto sizes={PORTRAIT_SIZES} />
@@ -92,7 +92,7 @@ export default function HeroV2() {
 
         {/* whoami, without the terminal window (the portfolio's hero has that window):
             its title, then its two lines typing themselves out (whoami-type, app/globals.css). */}
-        <div data-card-block="" className="mt-9 md:mt-11">
+        <div data-card-block="" className="mt-9 md:mt-11 tight:mt-5">
           <FadeIn delay={0.1} data-terminal="" className="font-mono">
             <p data-terminal-title="" className="text-[0.7rem] tracking-wide text-slate-400 min-[360px]:text-[0.75rem] sm:text-[0.8rem]">
               <span className="text-cyan-400/80">{whoamiTitle.path}</span>
@@ -126,7 +126,7 @@ export default function HeroV2() {
         {/* The build loop: a comet traces each chip, then
             runs the loop-back wire from repeat back into prompt. Its styles are
             .n8-cnode and friends in app/globals.css. */}
-        <div data-card-block="" className="mt-8 md:mt-9">
+        <div data-card-block="" className="mt-8 md:mt-9 tight:mt-4">
           <FadeIn
             effect="in"
             delay={0.45}
@@ -137,7 +137,7 @@ export default function HeroV2() {
         </div>
 
         {/* For someone hiring, the portfolio, in the card's running light; then the profiles. */}
-        <div data-card-block="" className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:gap-5 md:mt-10">
+        <div data-card-block="" className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:gap-5 md:mt-10 tight:mt-5 tight:gap-1">
           <FadeIn as="p" effect="in" delay={0.55} className="flex items-center gap-3 text-sm text-slate-400">
             <span>Hiring?</span>
             {/* Counted and in a new tab, like every Portfolio link (2026-11-08). */}
@@ -163,7 +163,7 @@ export default function HeroV2() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${s.label} (opens in a new tab)`}
-                className="flex h-12 w-12 items-center justify-center rounded-lg text-slate-400 transition-all duration-150 hover:bg-white/8 hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="flex h-12 w-12 tight:size-10 items-center justify-center rounded-lg text-slate-400 transition-all duration-150 hover:bg-white/8 hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
                 {s.icon}
               </a>

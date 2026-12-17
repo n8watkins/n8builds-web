@@ -16,7 +16,7 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
  */
 export default function HomeToolsIBuilt({ appsEven = false }: { appsEven?: boolean }) {
   return (
-    <section id="tools-i-built" aria-labelledby="tools-i-built-title" className="mt-14">
+    <section id="tools-i-built" aria-labelledby="tools-i-built-title" className="mt-14 tight:mt-7">
       <LoadoutPartHeading
         id="tools-i-built-title"
         icon={<HammerIcon />}
@@ -24,7 +24,7 @@ export default function HomeToolsIBuilt({ appsEven = false }: { appsEven?: boole
         blurb={TOOLS_I_BUILT_BLURB}
         accent={HOME_PART_ACCENTS.tools}
       />
-      <div className="mt-6">
+      <div className="mt-6 tight:mt-3">
         {/* The preview's three equal desktop app cards (owner, 2026-12-13), else Scribe's row over Pulse and Traybay. */}
         {appsEven ? (
           <BuiltToolsGrid heading="h4" apps={<DesktopAppsEven heading="h5" />} />

@@ -18,6 +18,19 @@
   }
 }
 
+/* The tighter phone home page (owner, 2026-12-16: "dramatically tighter" on
+   phones, at /preview/tight): `tight:` classes apply under 640px on a page
+   with a [data-tight] element (HomePage's `tight` prop puts it on <main>), the
+   footer included. Without one they do nothing, so the live page and desktop
+   are unchanged; turning the tight page on for everyone is that one attribute. */
+@custom-variant tight {
+  @media (width < 40rem) {
+    body:has([data-tight]) & {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --breakpoint-1sm: 320px;
   /* Big monitors (1920px and 2400px and up), for the wider post layout. */

@@ -27,25 +27,26 @@ export default async function DevSetupShare({ className = '' }: { className?: st
         {setupShares.map((share) => {
           const url = `https://github.com/${share.repo}`
           return (
-            <li key={share.id} data-share={share.id} className="flex flex-col gap-2.5 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-              <div className="flex min-w-0 items-center gap-3">
+            // On the tight phone page (`tight:`), the actions sit on the right as icons, their words read out only.
+            <li key={share.id} data-share={share.id} className="flex flex-col gap-2.5 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6 tight:flex-row tight:items-center tight:justify-between tight:gap-2 tight:px-3 tight:py-2.5">
+              <div className="flex min-w-0 items-center gap-3 tight:gap-2.5">
                 <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0a1428] text-slate-200 [&_svg]:size-4">
                   <FiGithub />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-slate-100">
-                    {share.name} <span className="font-mono text-xs font-normal text-slate-400">{share.repo}</span>
+                    {share.name} <span className="font-mono text-xs font-normal text-slate-400 tight:hidden">{share.repo}</span>
                   </span>
-                  <span className="block text-[13px] leading-snug text-[#9cadc5]">{share.what}</span>
+                  <span className="block text-[13px] leading-snug text-[#9cadc5] tight:text-xs">{share.what}</span>
                 </span>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0">
-                <a href={url} target="_blank" rel="noopener noreferrer" className={action}>
+              <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
+                <a href={url} target="_blank" rel="noopener noreferrer" className={`${action} tight:w-8 tight:px-0`}>
                   <FiGithub aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                  Browse
+                  <span className="tight:sr-only">Browse</span>
                   <span className="sr-only"> {share.name} on GitHub (opens in a new tab)</span>
                 </a>
-                <a href={`${url}/archive/refs/heads/${share.branch}.zip`} className={action}>
+                <a href={`${url}/archive/refs/heads/${share.branch}.zip`} className={`${action} tight:px-2`}>
                   <FiDownload aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   .zip
                   <span className="sr-only"> download of {share.name}</span>
@@ -54,17 +55,18 @@ export default async function DevSetupShare({ className = '' }: { className?: st
             </li>
           )
         })}
-        <li data-share="scribe" className="flex flex-col gap-2.5 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <li data-share="scribe" className="flex flex-col gap-2.5 px-3.5 py-3 tight:gap-2 tight:px-3 tight:py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <div className="flex min-w-0 items-center gap-3 tight:gap-2.5">
             <Image src="/builds/scribe/app-icon.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg ring-1 ring-white/10" />
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-slate-100">Scribe</span>
-              <span className="block text-[13px] leading-snug text-[#9cadc5]">Local dictation I use every day: your audio never leaves your PC.</span>
+              <span className="block text-[13px] leading-snug text-[#9cadc5] tight:text-xs">Local dictation I use every day: your audio never leaves your PC.</span>
             </span>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0">
-            <ScribeDownloadButton download={download} />
-            <Link href="/builds/scribe" className={action}>
+          {/* On the tight phone page, slimmer and from the row's left edge, so both fit on one line at 390px. */}
+          <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0 tight:gap-1.5 tight:pl-0">
+            <ScribeDownloadButton download={download} className="tight:px-2.5" />
+            <Link href="/builds/scribe" className={`${action} tight:px-2.5`}>
               <FiFileText aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               Its page
               <span className="sr-only"> (Scribe)</span>

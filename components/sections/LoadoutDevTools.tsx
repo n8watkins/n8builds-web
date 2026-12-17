@@ -29,6 +29,7 @@ import { ProjectTour } from '@/components/sections/FeaturedProjectIslands'
 import Reveal from '@/components/ui/Reveal'
 import SetupTilesMotion from '@/components/sections/SetupTilesMotion'
 import personStyles from '@/components/sections/PersonCard.module.css'
+import { TIGHT_BLEED, TIGHT_RAIL } from '@/components/sections/tight'
 
 /**
  * The dev-tool parts of /loadout (2026-11-01): my dev setup, the tool
@@ -120,7 +121,7 @@ const iconChip =
  * "descriptions much tighter"): one short line each, less padding.
  */
 const toolCard =
-  'group flex h-full scroll-mt-24 rounded-2xl border border-white/8 bg-white/[0.02] p-4 transition-colors duration-200 target:border-cyan-300/40 hover:border-cyan-300/30 hover:bg-white/[0.04]'
+  'group flex h-full scroll-mt-24 rounded-2xl border border-white/8 bg-white/[0.02] p-4 transition-colors duration-200 target:border-cyan-300/40 hover:border-cyan-300/30 hover:bg-white/[0.04] tight:p-3'
 const toolMark = `${iconChip} h-10 w-10 p-2.5 [&_svg]:h-full [&_svg]:w-full`
 /** An inset tile inside a tool card: a part of my dotfiles, or a fork's credit. */
 const partTile = 'rounded-xl border border-white/8 bg-white/[0.025] px-3 py-2.5'
@@ -138,18 +139,18 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
     data-tool-card=""
     className={`${toolCard} flex-col`}
   >
-    <div className="flex items-start gap-3.5">
-      <span aria-hidden="true" data-tool-mark="" className={toolMark}>
+    <div className="flex items-start gap-3.5 tight:gap-2.5">
+      <span aria-hidden="true" data-tool-mark="" className={`${toolMark} tight:size-8 tight:p-2`}>
         {tool.icon}
       </span>
       <div className="min-w-0 flex-1">
-        <Heading id={`${tool.id}-title`} className="text-[15px]">
+        <Heading id={`${tool.id}-title`} className="text-[15px] tight:text-sm">
           <a href={tool.github} target="_blank" rel="noopener noreferrer" className={builtName}>
             {tool.name}
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </Heading>
-        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5]">{tool.pitch}</p>
+        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5] tight:text-[13px]">{tool.pitch}</p>
       </div>
     </div>
     {/* A fork's credit, in an inset tile like a card's parts below (2026-12-13), so
@@ -157,7 +158,7 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
         tile takes up any height the row adds, so its foot lines up with the parts'
         and no empty band opens above the buttons. */}
     {tool.credit && (
-      <p className={`mt-3 flex-1 ${partTile} text-[0.8rem] leading-snug text-pretty text-slate-400`} data-credit>
+      <p className={`mt-3 flex-1 ${partTile} tight:mt-2 text-[0.8rem] leading-snug text-pretty text-slate-400`} data-credit>
         Created by <External link={tool.credit.author} />
         {tool.credit.org && (
           <>
@@ -171,14 +172,15 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
     {/* The smaller tools inside this repo (my dotfiles), side by side from 640px;
         like the credit tile, they take up any height the row adds. */}
     {tool.parts && (
-      <ul className="mt-3 grid flex-1 gap-2 sm:grid-cols-3" data-tool-parts>
+      // Two to a row on the tight phone page (`tight:`).
+      <ul className="mt-3 grid flex-1 gap-2 sm:grid-cols-3 tight:mt-2 tight:grid-cols-2 tight:gap-1.5" data-tool-parts>
         {tool.parts.map((part) => (
-          <li key={part.name} className={partTile}>
-            <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm`}>
+          <li key={part.name} className={`${partTile} tight:px-2.5 tight:py-2`}>
+            <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm tight:text-[13px]`}>
               {part.name}
               <span className="sr-only"> in {tool.name} on GitHub (opens in a new tab)</span>
             </a>
-            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-[#9cadc5]">{part.text}</p>
+            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-[#9cadc5] tight:text-xs">{part.text}</p>
           </li>
         ))}
       </ul>
@@ -214,7 +216,7 @@ const BUILT_GROUPS: { id: 'apps' | BuiltTool['group']; title: string }[] = [
   { id: 'other', title: 'Other things I built' },
 ]
 
-const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase'
+const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase tight:mb-2 tight:text-[0.65rem]'
 
 /**
  * "Apps and tools I've built", in its groups, each under a small subheading.
@@ -247,7 +249,7 @@ export const BuiltToolsGrid = ({
   // Scribe leads as its row; the other desktop apps follow as cards.
   const apps = desktopApps().filter((app) => app.slug !== 'scribe')
   return (
-    <div className="space-y-14 md:space-y-16">
+    <div className="space-y-14 md:space-y-16 tight:space-y-6">
       {BUILT_GROUPS.map((group) => {
         const tools = toolsIBuilt.filter((tool) => tool.group === group.id)
         // A group with nothing in it (Other things I built, since PR Post has its own card) is left out, heading and all.
@@ -272,9 +274,10 @@ export const BuiltToolsGrid = ({
               <div className={column}>{appsOverride}</div>
             ) : group.id === 'apps' ? (
               <>
-                {lead && <div className="mb-8 md:mb-10">{lead}</div>}
+                {lead && <div className="mb-8 md:mb-10 tight:mb-3">{lead}</div>}
                 <div className={column}>
-                  <ul className="grid gap-4 sm:grid-cols-2" aria-label="More desktop apps">
+                  {/* One sideways rail on the tight phone page (TIGHT_RAIL). */}
+                  <ul className={`grid gap-4 sm:grid-cols-2 ${TIGHT_RAIL} ${TIGHT_BLEED}`} aria-label="More desktop apps">
                     {apps.map((app) => (
                       <DesktopAppCard key={app.slug} app={app} heading={card} />
                     ))}
@@ -286,12 +289,14 @@ export const BuiltToolsGrid = ({
                 {group.id === 'dev' && (
                   <p
                     data-philosophy
-                    className="mb-6 max-w-[760px] border-l-2 border-amber-300/50 pl-4 text-[0.95rem] leading-relaxed text-pretty text-slate-300 md:text-base"
+                    className="mb-6 max-w-[760px] border-l-2 border-amber-300/50 pl-4 text-[0.95rem] leading-relaxed text-pretty text-slate-300 md:text-base tight:mb-3 tight:pl-3 tight:text-[13px] tight:leading-snug"
                   >
                     {buildPhilosophy}
                   </p>
                 )}
-                <ul className="grid gap-4 lg:grid-cols-3">
+                {/* One sideways rail on the tight phone page (TIGHT_RAIL), each card its own
+                    height: the dotfiles card's parts would otherwise stretch the rest. */}
+                <ul className={`grid gap-4 lg:grid-cols-3 ${TIGHT_RAIL} ${TIGHT_BLEED} tight:items-start`}>
                   {tools.map((tool) => (
                     <li key={tool.id} className={tool.parts ? 'lg:col-span-2' : undefined}>
                       <BuiltToolCard tool={tool} heading={card} />
@@ -630,12 +635,12 @@ export const PersonCard = ({ person }: { person: Person }) => (
     id={person.id}
     aria-labelledby={`${person.id}-name`}
     // Lights up on hover and keyboard focus (PersonCard.module.css).
-    className={`${personStyles.card} flex h-full scroll-mt-24 flex-col gap-4 rounded-3xl border border-white/8 bg-linear-to-b from-white/[0.045] to-white/[0.01] p-4 target:border-cyan-300/40 min-[400px]:p-5 sm:p-6 lg:p-5 xl:p-6`}
+    className={`${personStyles.card} flex h-full scroll-mt-24 flex-col gap-4 rounded-3xl border border-white/8 bg-linear-to-b from-white/[0.045] to-white/[0.01] p-4 target:border-cyan-300/40 min-[400px]:p-5 sm:p-6 lg:p-5 xl:p-6 tight:gap-2.5 tight:rounded-2xl tight:p-3.5`}
   >
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4 tight:gap-3">
       {/* The photo sits over the initials: if it fails to load, its alt text
            is hidden (transparent, no size) and the initials show through. */}
-      <span className={`${personStyles.avatar} relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-cyan-400/25 to-blue-600/25 font-mono text-lg font-bold text-cyan-100 ring-1 ring-cyan-300/30`}>
+      <span className={`${personStyles.avatar} relative flex h-14 w-14 tight:size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-cyan-400/25 to-blue-600/25 font-mono text-lg font-bold text-cyan-100 ring-1 ring-cyan-300/30`}>
         <span aria-hidden="true">{person.initials}</span>
         {person.avatar && (
           <Image
@@ -649,24 +654,24 @@ export const PersonCard = ({ person }: { person: Person }) => (
         )}
       </span>
       <div className="min-w-0">
-        <h3 id={`${person.id}-name`} className={`${personStyles.name} text-xl font-extrabold tracking-tight text-slate-50`}>
+        <h3 id={`${person.id}-name`} className={`${personStyles.name} text-xl font-extrabold tracking-tight text-slate-50 tight:text-lg tight:leading-tight`}>
           {person.name}
         </h3>
-        <p className="mt-0.5 text-sm leading-snug text-slate-300">{person.role}</p>
+        <p className="mt-0.5 text-sm leading-snug text-slate-300 tight:text-[13px]">{person.role}</p>
       </div>
     </div>
     {/* The same shape on every card (round 8 of 2026-11-09): a short note, then a
         second short paragraph a line apart, four or five lines in all with the role. */}
-    <p className="text-[15px] leading-relaxed text-pretty text-[#9cadc5]" data-person-note>
+    <p className="text-[15px] leading-relaxed text-pretty text-[#9cadc5] tight:text-[13px] tight:leading-snug" data-person-note>
       {person.note}
     </p>
     {person.more && (
-      <p className="-mt-1 text-sm leading-relaxed text-pretty text-slate-400" data-person-more>
+      <p className="-mt-1 text-sm leading-relaxed text-pretty text-slate-400 tight:mt-0 tight:text-[13px] tight:leading-snug" data-person-more>
         {person.more}
       </p>
     )}
     {person.howTheyWork && (
-      <p className="-mt-1 text-sm leading-relaxed text-slate-400" data-person-more>
+      <p className="-mt-1 text-sm leading-relaxed text-slate-400 tight:mt-0 tight:text-[13px] tight:leading-snug" data-person-more>
         <a href={person.howTheyWork.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold whitespace-nowrap text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 hover:text-cyan-200">
           <span aria-hidden="true" className="[&_svg]:h-3.5 [&_svg]:w-3.5">
             {youtubeMark}
@@ -726,7 +731,8 @@ export const PersonCard = ({ person }: { person: Person }) => (
 
 /** The people I follow, as cards (the homepage's People I follow, components/sections/HomePeople.tsx). */
 export const PeopleGrid = () => (
-  <ul className="grid gap-5 md:grid-cols-2">
+  // One sideways rail on the tight phone page (TIGHT_RAIL).
+  <ul className={`grid gap-5 md:grid-cols-2 ${TIGHT_RAIL} ${TIGHT_BLEED}`}>
     {people.map((person) => (
       <li key={person.id}>
         <PersonCard person={person} />
@@ -750,19 +756,19 @@ export const PrPostCard = () => (
   <article
     id="pr-post-edition"
     aria-labelledby="pr-post-edition-title"
-    className="group relative grid scroll-mt-24 items-center gap-6 overflow-hidden rounded-3xl border border-white/8 bg-linear-to-b from-white/[0.045] to-white/[0.01] p-6 transition-[border-color] duration-300 hover:border-cyan-300/30 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:p-8"
+    className="group relative grid scroll-mt-24 items-center gap-6 overflow-hidden rounded-3xl border border-white/8 bg-linear-to-b from-white/[0.045] to-white/[0.01] p-6 transition-[border-color] duration-300 hover:border-cyan-300/30 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:p-8 tight:gap-3 tight:rounded-2xl tight:p-3.5"
   >
     <div
       aria-hidden="true"
       className="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-cyan-400 opacity-[0.05] blur-3xl transition-opacity duration-300 group-hover:opacity-[0.12]"
     />
-    <div className="relative flex flex-col gap-4">
-      <div className="flex items-center gap-4">
-        <span aria-hidden="true" className={`${iconChip} h-12 w-12 p-3 [&_svg]:h-full [&_svg]:w-full`}>
+    <div className="relative flex flex-col gap-4 tight:gap-2">
+      <div className="flex items-center gap-4 tight:gap-3">
+        <span aria-hidden="true" className={`${iconChip} h-12 w-12 p-3 [&_svg]:h-full [&_svg]:w-full tight:size-10 tight:p-2.5`}>
           {prPost.icon}
         </span>
         <div className="min-w-0">
-          <h3 id="pr-post-edition-title" className="text-xl font-extrabold tracking-tight text-slate-50 sm:text-2xl">
+          <h3 id="pr-post-edition-title" className="text-xl font-extrabold tracking-tight text-slate-50 sm:text-2xl tight:text-lg tight:leading-tight">
             The Pull Request Post
           </h3>
           <p className="mt-0.5 font-mono text-xs text-slate-450">
@@ -770,22 +776,23 @@ export const PrPostCard = () => (
           </p>
         </div>
       </div>
-      <p className="text-lg leading-snug font-semibold text-slate-100">
+      <p className="text-lg leading-snug font-semibold text-slate-100 tight:text-[15px]">
         The public GitHub activity of the developers I follow, printed as a newspaper.
       </p>
-      <p className="text-[15px] leading-relaxed text-[#9cadc5]">
+      <p className="text-[15px] leading-relaxed text-[#9cadc5] tight:text-[13px] tight:leading-snug">
         Their merged pull requests, releases and new repos become a front page, with back issues to browse. The engine is{' '}
         <span className="whitespace-nowrap">pr-post</span>: give it your own list of builders, and GitHub Actions prints a new edition twice a week.
       </p>
-      <div className="mt-1 flex flex-wrap gap-2">
-        <a href={prPost.demo} target="_blank" rel="noopener noreferrer" className={`${linkButton} w-full justify-center sm:w-auto`}>
+      {/* Side by side on the tight phone page, each half the row. */}
+      <div className="mt-1 flex flex-wrap gap-2 tight:flex-nowrap tight:*:flex-1">
+        <a href={prPost.demo} target="_blank" rel="noopener noreferrer" className={`${linkButton} w-full justify-center sm:w-auto tight:w-auto tight:py-1.5`}>
           <span aria-hidden="true">
             <LuExternalLink />
           </span>
           Live demo
           <span className="sr-only"> of The Pull Request Post (opens in a new tab)</span>
         </a>
-        <RepoButtons href={prPost.github} name="pr-post" className="w-full sm:w-auto" />
+        <RepoButtons href={prPost.github} name="pr-post" className="w-full sm:w-auto tight:w-auto" />
       </div>
     </div>
     {/* The live page in a browser window (the Live demo button opens it). */}
@@ -806,6 +813,8 @@ export const PrPostCard = () => (
         title="Pull Request Post"
         className="w-full"
         frameClassName=""
+        // A shorter window on the tight phone page: the masthead and the lead story.
+        aspect="aspect-16/10 tight:aspect-[2/1]"
         sizes="(min-width: 1024px) 50vw, 100vw"
         tour={{
           webm: '/projects/pr-post-tour.webm',
