@@ -76,8 +76,10 @@ const SiteFooter = () => (
   // data-site-footer: the networking card's pages hide it (app/card/layout.tsx).
   <footer data-site-footer="" className="relative z-10 border-t border-white/8 bg-darkBlue">
     {/* Fades up as it scrolls into view, like the sections above it. */}
+    {/* Bottom padding clears the floating buttons (back to top, and the homepage's Sections button):
+        24px from the edge plus 44px tall, plus room to breathe, plus the phone's safe area. */}
     {/* `tight:` classes: the tight phone home page's (/preview/tight, app/globals.css); elsewhere they do nothing. */}
-    <Reveal className="mx-auto max-w-site px-5 pb-10 pt-12 sm:px-8 tight:pt-6 tight:pb-7">
+    <Reveal className="mx-auto max-w-site px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-12 sm:px-8 tight:pt-6 tight:pb-[calc(6rem+env(safe-area-inset-bottom))]">
  
       <section
         aria-label="Use my sites as templates"
