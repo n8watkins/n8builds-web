@@ -2,8 +2,24 @@ import type { CardBrand } from '@/lib/card'
 import type { QrSvg } from '@/lib/qr'
 
 /** The brand's mark on a tile in the ink, filling a code's hole but for half a module of white round it. */
-function QrLogo({ at, size, mark, ink }: { at: number; size: number; mark: CardBrand['mark']; ink: string }) {
+function QrLogo({ at, size, mark, ink, picture }: { at: number; size: number; mark: CardBrand['mark']; ink: string; picture: boolean }) {
   const tile = size - 1
+  // A picture with its own background (the Tech for Pros icon) is a rounded square inside the ink tile, not a mark on it.
+  if (picture) {
+    const side = tile * 0.8
+    const x = at + 0.5 + (tile - side) / 2
+    const y = x
+    const clip = `qr-logo-clip-${at}`
+    return (
+      <g>
+        <rect x={at + 0.5} y={at + 0.5} width={tile} height={tile} rx={tile * 0.24} fill={ink} />
+        <clipPath id={clip}>
+          <rect x={x} y={y} width={side} height={side} rx={side * 0.2} />
+        </clipPath>
+        <image href={mark.src} x={x} y={y} width={side} height={side} clipPath={`url(#${clip})`} />
+      </g>
+    )
+  }
   const width = tile * 0.68
   const height = (width * mark.height) / mark.width
   return (
@@ -20,7 +36,18 @@ function QrLogo({ at, size, mark, ink }: { at: number; size: number; mark: CardB
  * rounded corner eyes and the brand's mark in the hole lib/qr.ts leaves for it.
  * No colored or inverted modules: those are what make phone cameras fail.
  */
-export default function QrCode({ qr, label, brand }: { qr: QrSvg; label: string; brand: Pick<CardBrand, 'mark' | 'app'> }) {
+export default function QrCode({
+  qr,
+  label,
+  brand,
+  logo,
+}: {
+  qr: QrSvg
+  label: string
+  brand: Pick<CardBrand, 'mark' | 'app'>
+  /** Another picture for the hole (a square with its own background) instead of the brand's mark. */
+  logo?: CardBrand['mark']
+}) {
   const ink = brand.app.themeColor
   return (
     <svg viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label={label} className="block h-auto w-full">
@@ -33,7 +60,7 @@ export default function QrCode({ qr, label, brand }: { qr: QrSvg; label: string;
           <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.9} fill={ink} />
         </g>
       ))}
-      {qr.hole && <QrLogo at={qr.hole.at} size={qr.hole.size} mark={brand.mark} ink={ink} />}
+      {qr.hole && <QrLogo at={qr.hole.at} size={qr.hole.size} mark={logo ?? brand.mark} ink={ink} picture={!!logo} />}
     </svg>
   )
 }
