@@ -566,7 +566,8 @@ export const builds: Build[] = [
       { icon: 'file', title: 'Open contract', detail: 'A small manifest and a status report', scene: 'trouble' },
       { icon: 'shield', title: 'Supervised', detail: 'Windows Job Objects; installs nothing unasked', scene: 'warning' },
       { icon: 'eye', title: 'Accessible hub', detail: 'Keyboard, screen reader and High Contrast' },
-      { icon: 'refresh', title: 'Updates itself', detail: 'Nothing installs without a click', scene: 'update' },
+      // Since 0.11.0 (2026-12-17): downloaded in the background, installed silently at the next start, never while running; Ask me and Off are options.
+      { icon: 'refresh', title: 'Updates itself', detail: 'Installs quietly the next time it starts, never while it runs; or choose Ask me or Off', scene: 'update' },
     ],
     color: 'from-slate-500/20 to-cyan-600/20',
     problem:
