@@ -35,11 +35,12 @@ export function DesktopAppCard({ app, heading: Heading = 'h3' }: { app: Build; h
   return (
     <li
       data-desktop-build={app.slug}
-      className="relative flex flex-col rounded-2xl border border-white/8 bg-white/2 p-5 transition-colors hover:border-cyan-400/45 hover:bg-white/5"
+      className="relative flex flex-col rounded-2xl border border-white/8 bg-white/2 p-5 transition-colors hover:border-cyan-400/45 hover:bg-white/5 tight:p-3.5"
     >
-      <Heading className="flex items-center gap-3 text-lg font-bold leading-tight text-slate-50">
+      {/* `tight:` classes: the tight phone home page's (/preview/tight, app/globals.css); elsewhere they do nothing. */}
+      <Heading className="flex items-center gap-3 text-lg font-bold leading-tight text-slate-50 tight:gap-2.5">
         {icon && (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0a1428] ring-1 ring-white/10">
+          <span className="flex h-10 w-10 tight:size-8 tight:rounded-lg tight:*:size-6 shrink-0 items-center justify-center rounded-xl bg-[#0a1428] ring-1 ring-white/10">
             <Image src={icon} alt="" width={28} height={28} unoptimized={icon.endsWith('.svg')} className="h-7 w-7 rounded-lg" />
           </span>
         )}
@@ -50,10 +51,10 @@ export function DesktopAppCard({ app, heading: Heading = 'h3' }: { app: Build; h
           {app.name}
         </Link>
       </Heading>
-      <p className="mt-1.5 text-[0.95rem] leading-snug text-slate-300">{app.tagline}</p>
+      <p className="mt-1.5 text-[0.95rem] leading-snug text-slate-300 tight:mt-1 tight:text-[13px]">{app.tagline}</p>
       {isWindowsOnly(app.availableOn!) ? (
         // One line for a Windows-only app (owner, 2026-12-10: "just say windows only").
-        <p className="mt-4 flex items-center gap-2 border-t border-white/6 pt-2.5 text-sm text-slate-200" data-windows-only>
+        <p className="mt-4 flex items-center gap-2 border-t border-white/6 pt-2.5 text-sm text-slate-200 tight:mt-2.5 tight:pt-2 tight:text-[13px]" data-windows-only>
           <FaWindows aria-hidden className="h-3.5 w-3.5" />
           Windows only
         </p>
@@ -73,7 +74,7 @@ export function DesktopAppCard({ app, heading: Heading = 'h3' }: { app: Build; h
           })}
         </dl>
       )}
-      <span className="mt-auto flex items-center gap-1 pt-4 font-mono text-xs text-slate-400">
+      <span className="mt-auto flex items-center gap-1 pt-4 font-mono text-xs text-slate-400 tight:pt-2">
         Full story
         <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="sr-only"> of {app.name}</span>

@@ -90,15 +90,15 @@ export default function StackTile({
     <figure
       tabIndex={isCopy ? -1 : 0}
       className={cn(
-        'group/tile relative flex h-28 w-52 shrink-0 items-center justify-center overflow-hidden rounded-xl border px-2',
+        'group/tile relative flex h-28 w-52 shrink-0 items-center justify-center overflow-hidden rounded-xl border px-2 tight:h-20 tight:w-44',
         'border-white/8 bg-white/4 transition-all duration-300 ease-in-out outline-none',
         'focus-visible:ring-2 focus-visible:ring-cyan-400',
         'hover:border-cyan-400/30 hover:bg-white/8 hover:shadow-lg hover:shadow-cyan-500/5',
         'focus-within:border-cyan-400/30 focus-within:bg-white/8 focus-within:shadow-lg focus-within:shadow-cyan-500/5'
       )}
     >
-      <figcaption className="flex w-48 flex-col items-center font-medium text-white">
-        <div className="flex items-center gap-2 text-xl transition-[font-size,line-height] duration-300 ease-in-out group-hover/tile:text-base group-focus-within/tile:text-base">
+      <figcaption className="flex w-48 flex-col items-center font-medium text-white tight:w-40">
+        <div className="flex items-center gap-2 text-xl tight:text-base transition-[font-size,line-height] duration-300 ease-in-out group-hover/tile:text-base group-focus-within/tile:text-base">
           {/* The name says it: the mark is for the eye only. (The AI kit renders its tiles on the
               server, outside the app's IconContext that hides react-icons from assistive tech.) */}
           <span

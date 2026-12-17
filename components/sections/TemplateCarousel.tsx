@@ -234,7 +234,7 @@ export default function TemplateCarousel({
       {/* The picker (owner, 2026-11-08): one labelled chip per trade, so each
           one is clear, then the caption, under the window: on its right from
           640px, two by two on phones, where one row doesn't fit. */}
-      <div className="relative mt-3">
+      <div className="relative mt-3 tight:mt-2">
         {lively ? (
           <PlayTabs
             className="mx-auto grid max-w-xs grid-cols-2 gap-1.5 sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-end sm:gap-2 lg:gap-1"
@@ -243,7 +243,7 @@ export default function TemplateCarousel({
             onPick={pick}
           />
         ) : (
-        <div className="mx-auto grid max-w-xs grid-cols-2 gap-1.5 sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-end sm:gap-2 lg:gap-1">
+        <div className="mx-auto grid max-w-xs grid-cols-2 gap-1.5 sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-end sm:gap-2 lg:gap-1 tight:flex tight:max-w-none tight:justify-center tight:gap-1">
           {slides.map((slide, i) => {
             const Icon = ICONS[slide.kind]
             const current = i === index
@@ -254,7 +254,7 @@ export default function TemplateCarousel({
                 aria-label={`Show the ${slide.label}`}
                 aria-current={current}
                 onClick={() => pick(i)}
-                className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-300 sm:px-3 sm:text-[13px] lg:h-7 lg:gap-1 lg:px-2 lg:text-xs ${
+                className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-300 sm:px-3 sm:text-[13px] lg:h-7 lg:gap-1 lg:px-2 lg:text-xs tight:h-7 tight:gap-1 tight:px-2 tight:text-[11px] ${
                   current
                     ? 'border-cyan-300/45 bg-cyan-400/15 text-cyan-100'
                     : 'border-white/12 bg-white/4 text-slate-300 hover:border-white/20 hover:bg-white/8 hover:text-slate-100'
@@ -269,12 +269,12 @@ export default function TemplateCarousel({
         )}
         {/* A small ad of its own (owner, round 3 of 2026-11-08): Tech for Pros' templates,
             through the counted short link, in a new tab (round 4). */}
-        <p className="mt-3 text-center sm:text-right">
+        <p className="mt-3 text-center sm:text-right tight:mt-2">
           <a
             href={refHref('techforpros', 'hero', 'templates')}
             target="_blank"
             rel="noopener noreferrer"
-            className="group/cta inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-cyan-200 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:text-[15px]"
+            className="group/cta inline-flex items-center gap-1.5 rounded-md text-sm font-bold tight:text-[13px] text-cyan-200 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:text-[15px]"
           >
             Don&apos;t see yours? We&apos;ll build it.
             <FiArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5 motion-reduce:transition-none" />

@@ -52,8 +52,11 @@ export default function ScribeActions({
   return (
     <div data-scribe-platform={platform} className="@container">
       {/* Side by side where the column has room (a container query), stacked where it hasn't. */}
-      <div className="grid gap-2 @md:grid-cols-2">{onWindows ? [downloadLink, storyLink] : [storyLink, downloadLink]}</div>
-      <p id="scribe-download-note" className="mt-1.5 min-h-8 text-xs leading-4 text-pretty text-slate-400">
+      {/* On the tight phone page (`tight:`, app/globals.css) always side by side, the first as wide as its words. */}
+      <div className="grid gap-2 @md:grid-cols-2 tight:grid-cols-[auto_minmax(0,1fr)] tight:gap-1.5 tight:*:px-3 tight:*:text-[13px]">
+        {onWindows ? [downloadLink, storyLink] : [storyLink, downloadLink]}
+      </div>
+      <p id="scribe-download-note" className="mt-1.5 min-h-8 text-xs leading-4 text-pretty text-slate-400 tight:mt-1">
         {onWindows ? download.facts : 'Scribe is a desktop app for Windows.'}
       </p>
     </div>

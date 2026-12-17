@@ -36,21 +36,21 @@ export default function LoadoutPartHeading({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3" style={{ '--part': accent } as CSSProperties} data-part-heading>
-      <div className="flex min-w-0 items-start gap-3">
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 tight:gap-y-1" style={{ '--part': accent } as CSSProperties} data-part-heading>
+      <div className="flex min-w-0 items-start gap-3 tight:gap-2.5">
         {/* data-part-icon: the side rail lights this part as this icon passes the middle of the window. */}
         <span
           aria-hidden="true"
           data-part-icon
-          className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--part)/0.1)] text-[rgb(var(--part))] ring-1 ring-[rgb(var(--part)/0.3)] sm:size-10 [&_svg]:size-5 sm:[&_svg]:size-[1.375rem]"
+          className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--part)/0.1)] text-[rgb(var(--part))] ring-1 ring-[rgb(var(--part)/0.3)] sm:size-10 [&_svg]:size-5 sm:[&_svg]:size-[1.375rem] tight:size-7 tight:rounded-lg tight:[&_svg]:size-4"
         >
           {icon}
         </span>
         <div className="min-w-0">
-          <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50">
+          <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 tight:text-lg tight:leading-snug">
             {title}
           </h3>
-          {blurb && <p className="mt-0.5 text-sm font-semibold text-blue-300">{blurb}</p>}
+          {blurb && <p className="mt-0.5 text-sm font-semibold text-blue-300 tight:mt-0 tight:text-xs tight:leading-snug">{blurb}</p>}
         </div>
       </div>
       {action}

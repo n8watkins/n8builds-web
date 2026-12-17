@@ -24,36 +24,38 @@ export default async function ScribeToolRow() {
   const download = await scribeDownload()
   return (
     <article aria-labelledby="scribe-title" className="group/scribe">
-      <Reveal className="flex flex-col items-center gap-6 md:flex-row md:gap-12">
+      <Reveal className="flex flex-col items-center gap-6 md:flex-row md:gap-12 tight:gap-3">
         <ProjectTour
           title="Scribe"
           tour={TOUR}
           frameClassName="rounded-2xl border border-white/8 transition-colors duration-200 group-hover/scribe:border-sky-300/30"
+          // A shorter window on the tight phone page.
+          aspect="aspect-16/10 tight:aspect-[2/1]"
         />
         <div className="flex w-full flex-col md:w-1/2">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 tight:gap-2.5">
             <Image
               src="/builds/scribe/app-icon.png"
               alt=""
               width={44}
               height={44}
-              className="h-10 w-10 shrink-0 rounded-xl ring-1 ring-white/10 sm:h-11 sm:w-11"
+              className="h-10 w-10 shrink-0 rounded-xl ring-1 ring-white/10 sm:h-11 sm:w-11 tight:size-8 tight:rounded-lg"
             />
             <div className="min-w-0">
-              <h5 id="scribe-title" className="text-2xl font-bold tracking-tight text-slate-50 transition-colors duration-200 group-hover/scribe:text-sky-100 sm:text-3xl">
+              <h5 id="scribe-title" className="text-2xl font-bold tracking-tight text-slate-50 transition-colors duration-200 group-hover/scribe:text-sky-100 sm:text-3xl tight:text-lg tight:leading-tight">
                 Scribe
               </h5>
-              <p className="text-sm font-semibold text-blue-300">Speech-to-text for Windows</p>
+              <p className="text-sm font-semibold text-blue-300 tight:text-xs">Speech-to-text for Windows</p>
             </div>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-pretty text-[#9cadc5] sm:text-[0.95rem]">
+          <p className="mt-3 text-sm leading-relaxed text-pretty text-[#9cadc5] sm:text-[0.95rem] tight:mt-1.5 tight:text-[13px] tight:leading-snug">
             I dictate with Scribe every day: hold a hotkey, talk and let go, and your words land at the cursor. Your audio
             never leaves your PC.
           </p>
-          <div className="mt-5">
+          <div className="mt-5 tight:mt-2.5">
             <ScribeActions download={download} story="/builds/scribe" />
           </div>
-          <div className="mt-3">
+          <div className="mt-3 tight:mt-1">
             <RepoButtons href="https://github.com/n8watkins/scribe" name="Scribe" className="w-full" halfClassName="h-10" />
           </div>
         </div>

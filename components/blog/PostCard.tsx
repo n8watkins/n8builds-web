@@ -141,7 +141,8 @@ export function PostRow({ post }: { post: Post }) {
   return (
     <Link
       href={`/blog/${post.slug.current}`}
-      className="group flex items-start gap-3 rounded-xl border border-white/8 bg-white/2 p-2.5 transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4 motion-reduce:hover:translate-y-0"
+      // On the tight phone page (`tight:`, app/globals.css), a line of one list with a smaller picture, not a card.
+      className="group flex items-start gap-3 rounded-xl border border-white/8 bg-white/2 p-2.5 transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4 motion-reduce:hover:translate-y-0 tight:rounded-none tight:border-0 tight:bg-transparent tight:px-3 tight:py-2.5"
     >
       <CoverBanner
         coverUrl={post.coverUrl}
@@ -150,7 +151,7 @@ export function PostRow({ post }: { post: Post }) {
         topic={post.topics?.[0]}
         bare
         sizes="96px"
-        className="aspect-[4/3] w-24 shrink-0 rounded-lg ring-1 ring-white/8"
+        className="aspect-[4/3] w-24 shrink-0 rounded-lg ring-1 ring-white/8 tight:w-16 tight:rounded-md"
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-slate-450">
@@ -159,8 +160,8 @@ export function PostRow({ post }: { post: Post }) {
           </time>
           <ReadingTime post={post} />
         </div>
-        <h3 className="mt-0.5 line-clamp-2 font-bold leading-snug text-balance text-slate-50 group-hover:text-cyan-100">{post.title}</h3>
-        {post.excerpt && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#9cadc5]">{post.excerpt}</p>}
+        <h3 className="mt-0.5 line-clamp-2 font-bold leading-snug text-balance text-slate-50 group-hover:text-cyan-100 tight:text-[15px] tight:leading-tight">{post.title}</h3>
+        {post.excerpt && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#9cadc5] tight:mt-0.5 tight:line-clamp-1">{post.excerpt}</p>}
       </div>
     </Link>
   )

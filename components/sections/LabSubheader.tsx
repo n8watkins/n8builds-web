@@ -28,22 +28,22 @@ export default function LabSubheader({
   blurb?: React.ReactNode
 }) {
   return (
-    <div className="relative mb-8 pl-4">
+    <div className="relative mb-8 pl-4 tight:mb-3 tight:min-w-0 tight:pl-3">
       <span aria-hidden="true" className="lab-sub-bar absolute inset-y-0.5 left-0 w-[3px] rounded-full" />
-      {eyebrow && <p className={`mb-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] ${eyebrowClass ?? ''}`}>{eyebrow}</p>}
+      {eyebrow && <p className={`mb-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] tight:hidden ${eyebrowClass ?? ''}`}>{eyebrow}</p>}
       {icon ? (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 tight:gap-2">
           {/* data-part-icon: the side rail lights this part as this icon passes the middle of the window. */}
-          <span data-part-icon className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--lab-from,34_211_238)/0.1)] text-[rgb(var(--lab-from,34_211_238))] ring-1 ring-[rgb(var(--lab-from,34_211_238)/0.3)] sm:size-10 [&_svg]:size-5 sm:[&_svg]:size-[1.375rem]">
+          <span data-part-icon className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--lab-from,34_211_238)/0.1)] text-[rgb(var(--lab-from,34_211_238))] ring-1 ring-[rgb(var(--lab-from,34_211_238)/0.3)] sm:size-10 [&_svg]:size-5 sm:[&_svg]:size-[1.375rem] tight:size-7 tight:rounded-lg tight:[&_svg]:size-4">
             {icon}
           </span>
-          <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem]">{title}</h3>
+          <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem] tight:text-lg tight:whitespace-nowrap">{title}</h3>
         </div>
       ) : (
-        <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem]">{title}</h3>
+        <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem] tight:text-lg">{title}</h3>
       )}
       {kicker && <p className="mt-0.5 text-base font-semibold sm:text-lg">{kicker}</p>}
-      {blurb && <p className="mt-1.5 max-w-[560px] text-pretty text-[#9cadc5]">{blurb}</p>}
+      {blurb && <p className="mt-1.5 max-w-[560px] text-pretty text-[#9cadc5] tight:mt-0.5 tight:text-[13px] tight:leading-snug">{blurb}</p>}
     </div>
   )
 }

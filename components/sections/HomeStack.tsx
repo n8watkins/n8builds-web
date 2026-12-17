@@ -13,6 +13,7 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
 import DevSetupShare from '@/components/sections/DevSetupShare'
 import { hoverLift, hoverLiftName, hoverLiftTile } from '@/components/ui/hoverLift'
 import DevSetupPicker, { type SetupPick } from '@/components/sections/DevSetupPicker'
+import { TIGHT_BLEED, TIGHT_RAIL } from '@/components/sections/tight'
 
 
 // Homepage "stack" section, the homepage's Loadout, in the owner's order
@@ -173,25 +174,25 @@ function TechStack({ stack }: { stack: BuildStack }) {
   return (
     <article
       aria-labelledby={`default-${stack.id}-title`}
-      className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-linear-to-b from-white/[0.04] to-white/[0.01] p-5 sm:p-6"
+      className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/8 bg-linear-to-b from-white/[0.04] to-white/[0.01] p-5 sm:p-6 tight:p-3.5"
       style={{ '--accent': ACCENT[stack.accent] } as CSSProperties}
     >
       {/* Its colour along the top edge, as on /loadout's stack cards. */}
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-(--accent)/0 via-(--accent)/70 to-(--accent)/0" />
-      <h4 id={`default-${stack.id}-title`} className="text-xl font-bold tracking-tight whitespace-nowrap text-slate-50">
+      <h4 id={`default-${stack.id}-title`} className="text-xl font-bold tracking-tight whitespace-nowrap text-slate-50 tight:text-lg">
         {stack.name}
       </h4>
-      <p className="mt-0.5 text-sm font-semibold text-(--accent)">{stack.tagline}</p>
-      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-5" aria-label={`${stack.name}: the code`}>
+      <p className="mt-0.5 text-sm font-semibold text-(--accent) tight:text-xs">{stack.tagline}</p>
+      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-5 tight:mt-3 tight:gap-y-2" aria-label={`${stack.name}: the code`}>
         {stack.tools.map((tool) => (
           <StackPiece key={tool} name={tool} role={stack.roles?.[tool] ?? stackRoles[tool]} icon={stackToolIcons[tool]} />
         ))}
       </ul>
       {/* What runs it, under its provider's name (round 12 of 2026-11-09). */}
-      <h5 className="mt-5 border-t border-white/8 pt-3 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-(--accent) uppercase" data-stack-host>
+      <h5 className="mt-5 border-t border-white/8 pt-3 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-(--accent) uppercase tight:mt-3 tight:pt-2" data-stack-host>
         {stack.host ?? 'Runs on'}
       </h5>
-      <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-5" aria-label={`${stack.name}: ${stack.host ?? 'where it runs'}`}>
+      <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-5 tight:mt-2 tight:gap-y-2" aria-label={`${stack.name}: ${stack.host ?? 'where it runs'}`}>
         {stack.hosting.map((tool) => (
           <StackPiece key={tool} name={tool} role={stack.roles?.[tool] ?? stackRoles[tool]} icon={stackToolIcons[tool]} />
         ))}
@@ -202,7 +203,7 @@ function TechStack({ stack }: { stack: BuildStack }) {
 
 export default function HomeStack({ setupPicker = false, appsEven = false }: { setupPicker?: boolean; appsEven?: boolean }) {
   return (
-    <section id="loadout" aria-label="My stack" className="py-16">
+    <section id="loadout" aria-label="My stack" className="py-16 tight:py-3">
       <SectionMark
         icon={<LuBackpack aria-hidden="true" />}
         title="My Loadout"
@@ -228,13 +229,13 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
           blurb="The agents, models and tools I build with, in daily use."
           accent={HOME_PART_ACCENTS.aiKit}
         />
-        <div className="mt-6">
+        <div className="mt-6 tight:mt-3">
           <AITechStack dino />
         </div>
       </div>
 
       {/* My two tech stacks (round 8 of 2026-11-09; "My tech stacks" since round 9): what each piece does in it. */}
-      <div id="default-stack" role="group" aria-labelledby="default-stack-title" className="mt-14">
+      <div id="default-stack" role="group" aria-labelledby="default-stack-title" className="mt-14 tight:mt-7">
         <LoadoutPartHeading
           id="default-stack-title"
           icon={<LuServer />}
@@ -242,7 +243,8 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
           blurb="One to get something up fast, and the one my live apps run on."
           accent={HOME_PART_ACCENTS.stacks}
         />
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        {/* One sideways rail on the tight phone page (TIGHT_RAIL). */}
+        <div className={`mt-6 grid gap-4 md:grid-cols-2 tight:mt-3 ${TIGHT_RAIL} ${TIGHT_BLEED}`}>
           {defaults.map((stack) => (
             <TechStack key={stack.id} stack={stack} />
           ))}
@@ -252,7 +254,7 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}
-      <div id="my-setup" role="group" aria-labelledby="my-setup-title" data-setup-teaser className="mt-14">
+      <div id="my-setup" role="group" aria-labelledby="my-setup-title" data-setup-teaser className="mt-14 tight:mt-7">
         <LoadoutPartHeading
           id="my-setup-title"
           icon={<LuSquareTerminal />}
@@ -269,14 +271,14 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
             </Link>
           }
         />
-        <div className="mt-6 rounded-2xl border border-white/8 bg-white/[0.02] p-4 sm:p-5">
+        <div className="mt-6 rounded-2xl border border-white/8 bg-white/[0.02] p-4 sm:p-5 tight:mt-3 tight:p-3">
         {/* The preview's picker (owner, 2026-12-13: "a little more interactive"); / keeps the chips. */}
         {setupPicker ? <DevSetupPicker picks={SETUP_PICKS} /> : (
-        <ul className="flex flex-wrap gap-2" aria-label="My dev setup at a glance">
+        <ul className="flex flex-wrap gap-2 tight:gap-1.5" aria-label="My dev setup at a glance">
           {atAGlance.map((item) => (
             <li
               key={item.name}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-sm font-semibold text-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-sm font-semibold text-slate-100 tight:gap-1 tight:px-2 tight:py-0.5 tight:text-xs"
             >
               <span aria-hidden="true" className="flex h-5 min-w-4 items-center justify-center text-slate-300 [&_img]:size-4 [&_img]:rounded-[3px] [&_svg]:size-4">
                 {item.icon}
@@ -287,7 +289,7 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
         </ul>
         )}
         {/* The video I recommend for setting up your own (round 8 of 2026-11-09), also under /loadout's setup. */}
-        <p className="mt-4 border-t border-white/6 pt-3 text-sm text-[#9cadc5]">
+        <p className="mt-4 border-t border-white/6 pt-3 text-sm text-[#9cadc5] tight:mt-3 tight:pt-2 tight:text-[13px]">
           Setting up your own?{' '}
           <a
             href={devSetupVideo.href}
@@ -301,7 +303,7 @@ export default function HomeStack({ setupPicker = false, appsEven = false }: { s
           </a>
         </p>
         {/* Sharing (round 9 of 2026-11-09): the dotfiles to take home, and Scribe's download. */}
-        <DevSetupShare className="mt-4 border-t border-white/6 pt-4" />
+        <DevSetupShare className="mt-4 border-t border-white/6 pt-4 tight:mt-3 tight:pt-2.5" />
         </div>
       </div>
     </section>
