@@ -170,7 +170,8 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
           )}
           ; {tool.credit.note}
         </span>
-        <span className="hidden tight:inline">; this is my fork.</span>
+        {/* Drawn by CSS, so the credit's text stays the full one in the page. */}
+        <span className="tight:after:content-[';_this_is_my_fork.']" />
       </p>
     )}
     {/* On the tight phone page, what the smaller tools do for you, as short points (owner,
