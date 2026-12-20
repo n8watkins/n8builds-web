@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import { useDemoScene } from '@/components/builds/demos/scene'
 import type { SceneFeature } from '@/components/builds/FeatureScenes'
 import { HIGHLIGHT_ICONS } from '@/lib/highlight-icons'
-import { serifHeading } from './paper'
+import { serifHeading } from './theme'
 
 /**
  * "What Scribe does" beside its live demo, on the preview page (owner,
@@ -21,9 +21,9 @@ export default function HoverFeatures({ name, features }: { name: string; featur
   return (
     <section id="features" aria-labelledby="features-heading" className="scroll-mt-28">
       <h2 id="features-heading" className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
-        What {name} <em className="text-[#2747C9]">does.</em>
+        What {name} <em className="text-[#8EA2FF]">does.</em>
       </h2>
-      <p className="mt-4 text-[0.95rem] text-[#6B675E]">
+      <p className="mt-4 text-[0.95rem] text-[#9C988E]">
         <span className="hidden [@media(hover:hover)]:inline">Point at a feature to see it in the window.</span>
         <span className="[@media(hover:hover)]:hidden">Tap a feature to see it in the window.</span>
       </p>
@@ -34,10 +34,10 @@ export default function HoverFeatures({ name, features }: { name: string; featur
           const on = scene !== undefined && selected === scene
           const body = (
             <>
-              <Icon aria-hidden className={`mt-[3px] h-4 w-4 shrink-0 ${on ? 'text-[#2747C9]' : 'text-[#18191D]/70'}`} />
+              <Icon aria-hidden className={`mt-[3px] h-4 w-4 shrink-0 ${on ? 'text-[#8EA2FF]' : 'text-[#ECE8DE]/70'}`} />
               <span className="min-w-0">
-                <span className="block text-[0.95rem] leading-snug font-semibold text-[#18191D]">{feature.title}</span>
-                {feature.detail ? <span className="mt-1 block text-sm leading-snug text-[#5E5A52]">{feature.detail}</span> : null}
+                <span className="block text-[0.95rem] leading-snug font-semibold text-[#ECE8DE]">{feature.title}</span>
+                {feature.detail ? <span className="mt-1 block text-sm leading-snug text-[#B0ACA2]">{feature.detail}</span> : null}
               </span>
             </>
           )
@@ -74,8 +74,8 @@ export default function HoverFeatures({ name, features }: { name: string; featur
                   const touch = e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType !== 'mouse' && e.nativeEvent.pointerType !== ''
                   play(scene, { reveal: touch })
                 }}
-                className={`${row} cursor-default transition-colors [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[#2747C9] motion-reduce:transition-none ${
-                  on ? 'bg-[#18191D]/[0.06]' : 'hover:bg-[#18191D]/[0.03]'
+                className={`${row} cursor-default transition-colors [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[#8EA2FF] motion-reduce:transition-none ${
+                  on ? 'bg-[#ECE8DE]/[0.07]' : 'hover:bg-[#ECE8DE]/[0.035]'
                 }`}
               >
                 {body}
