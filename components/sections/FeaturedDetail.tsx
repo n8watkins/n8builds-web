@@ -6,6 +6,7 @@ import { useHydrated } from '@/hooks/useHydrated'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { ProjectTour, useClipTurns, type ProjectTourVideo } from '@/components/sections/FeaturedProjectIslands'
 import { HIGHLIGHT_ICONS, type HighlightIcon } from '@/lib/highlight-icons'
+import { lockPageScroll } from '@/lib/pageScrollLock'
 
 /**
  * The slim Featured's detail view (owner, 2026-12-13: "a detailed modal view of
@@ -22,8 +23,7 @@ import { HIGHLIGHT_ICONS, type HighlightIcon } from '@/lib/highlight-icons'
  *
  * The native dialog keeps focus inside, closes on Escape, its close buttons and
  * a click on the backdrop, and makes the page behind inert; the page does not
- * scroll (`html.modal-open`, whose `scrollbar-gutter: stable` keeps the page
- * from shifting). Focus goes back to the card's Details button.
+ * scroll (lib/pageScrollLock.ts, which keeps the page from shifting sideways). Focus goes back to the card's Details button.
  *
  * History: opening pushes one entry at `#featured-<slug>`, so Back (the button
  * or a phone's gesture) closes it; closing it any other way steps back off that
@@ -171,7 +171,7 @@ export function FeaturedDetails({
     const isOpen = openSlug !== null
     if (isOpen && !dialog.open) dialog.showModal()
     if (!isOpen && dialog.open) dialog.close()
-    document.documentElement.classList.toggle('modal-open', isOpen)
+    lockPageScroll(isOpen)
     const was = shown.current
     shown.current = openSlug
     if (isOpen) {
@@ -184,7 +184,7 @@ export function FeaturedDetails({
       requestAnimationFrame(() => back?.focus())
     }
   }, [openSlug, items, turns])
-  useEffect(() => () => document.documentElement.classList.remove('modal-open'), [])
+  useEffect(() => () => lockPageScroll(false), [])
 
   // While a detail is open, no card's clip has the turn.
   useEffect(() => {

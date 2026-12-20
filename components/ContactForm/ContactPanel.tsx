@@ -7,6 +7,7 @@ import ContactForm from '@/components/ContactForm'
 import { ContactFormErrorBoundary } from '@/components/ContactFormErrorBoundary'
 import { SOCIALS, type Social } from '@/data/socials'
 import type { ContactPresetId } from '@/lib/contactPresets'
+import { lockPageScroll } from '@/lib/pageScrollLock'
 import { refHref } from '@/lib/referrals'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
 import styles from './ContactPanel.module.css'
@@ -73,7 +74,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
       ;(touch || !name ? heading.current : name)?.focus({ preventScroll: true })
     }
     if (!open && dialog.open) dialog.close()
-    document.documentElement.classList.toggle('modal-open', open)
+    lockPageScroll(open)
     if (!open && wasOpen.current) {
       const back = opener.current
       // After the dialog has closed and the page is no longer inert.
@@ -83,7 +84,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
     }
     wasOpen.current = open
   }, [open, opener])
-  useEffect(() => () => document.documentElement.classList.remove('modal-open'), [])
+  useEffect(() => () => lockPageScroll(false), [])
 
   // On a phone, the sheet rides on top of the on-screen keyboard: the visual
   // viewport says how much of the screen the keyboard covers.
