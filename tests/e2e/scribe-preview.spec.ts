@@ -35,14 +35,56 @@ test.describe('Scribe preview', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   })
 
-  test('shows what you said and what Scribe pastes, with a labelled sample voice', async ({ page }) => {
+  test('has the live page’s facts at a glance, right under the promise', async ({ page }) => {
+    const glance = page.getByRole('region', { name: 'Scribe at a glance' })
+    await expect(glance).toBeVisible()
+    await expect(glance).toContainText('Desktop app')
+    // The license is GitHub's (MIT on the live site); the test server's recorded repo facts have none, so it is left out.
+    // The version and date of the release the Download fetches (the test fixture's), as the live page's sidebar.
+    await expect(glance).toContainText('v0.8.0')
+    await expect(glance).toContainText('last shipped')
+    await expect(glance.getByRole('link', { name: /n8watkins\/scribe/ })).toHaveAttribute('href', 'https://github.com/n8watkins/scribe')
+    // Slint's mark leads the stack's marks.
+    const marks = glance.getByRole('list', { name: "Scribe's stack" }).getByRole('listitem')
+    await expect(marks.first()).toHaveAttribute('title', 'Slint')
+    expect(await marks.count()).toBeGreaterThanOrEqual(5)
+    // Close to the hero: before the sample and the live window.
+    const [hero, strip, said] = await Promise.all(
+      ['[data-scribe-hero]', '[data-at-a-glance]', '[data-said-pasted]'].map((s) => page.locator(s).boundingBox()),
+    )
+    expect(strip!.y).toBeGreaterThan(hero!.y)
+    expect(strip!.y).toBeLessThan(said!.y)
+  })
+
+  test('the sample is played with: the words land in a message box when it ends', async ({ page }) => {
     const block = page.locator('[data-said-pasted]')
     await expect(block.getByRole('heading', { name: 'What you said' })).toBeVisible()
     await expect(block.getByRole('heading', { name: 'What Scribe pastes' })).toBeVisible()
     await expect(block.locator('[data-said-words]')).toContainText('Okay, um, note for tomorrow.')
-    await expect(block.locator('[data-pasted]')).toHaveText('Okay, note for tomorrow. Email the landlord about the heater and pick up the package before six.')
-    await expect(block).toContainText('A sample voice, made with a text-to-speech service: not a real person.')
+    await expect(block).toContainText('Sample voice, made by a computer.')
     await expect(block.locator('audio')).toHaveAttribute('src', '/builds/scribe/sample-note.mp3')
+    // Nothing has landed before the sample plays.
+    const box = block.locator('[data-pasted]')
+    await expect(box).toContainText('Press play')
+    await expect(box).not.toContainText('landlord')
+    // The clip ending (fired here, so the test does not wait on audio) lands the clean text.
+    await block.locator('audio').evaluate((a) => a.dispatchEvent(new Event('ended')))
+    await expect(box).toHaveText('Okay, note for tomorrow. Email the landlord about the heater and pick up the package before six.')
+    await expect(block.locator('[data-message-box]')).toContainText('Pasted by Scribe')
+    await expect(block.getByRole('button', { name: 'Play the sample again' })).toBeVisible()
+  })
+
+  test('says how it runs: Windows first, Mac and Linux honestly less tested', async ({ page }) => {
+    const runs = page.getByRole('region', { name: 'How it runs.' })
+    const rows = runs.locator('[data-runs] > li')
+    await expect(rows).toHaveCount(2)
+    await expect(rows.nth(0)).toHaveAttribute('data-runs-on', 'main')
+    await expect(rows.nth(0)).toContainText('Windows')
+    await expect(rows.nth(0)).toContainText('Main build')
+    await expect(rows.nth(1)).toContainText('Mac and Linux')
+    await expect(rows.nth(1)).toContainText('Less tested')
+    await expect(rows.nth(1).getByRole('link', { name: /\.dmg, \.deb and AppImage/ })).toHaveAttribute('href', 'https://github.com/n8watkins/scribe/releases/latest')
+    await expect(page.getByRole('region', { name: 'Where it runs.' })).toHaveCount(0)
   })
 
   test('drives the live window from the feature list: hover or focus on a desktop, a tap on a phone', async ({ page }) => {
@@ -128,15 +170,14 @@ test.describe('Scribe preview', () => {
     await expect(coming.getByRole('button')).toHaveCount(0)
   })
 
-  test('says what ships, has no screenshots section, and closes with one call to action', async ({ page }) => {
+  test('has no screenshots section, shows how it is built with Slint’s badge, and closes with one call to action', async ({ page }) => {
     // The screenshots section is gone (owner, 2026-12-20): the live window shows the app.
     await expect(page.getByRole('region', { name: 'Inside the app' })).toHaveCount(0)
 
-    const platforms = page.locator('[data-platforms] > li')
-    await expect(platforms).toHaveCount(3)
-    await expect(platforms.nth(0)).toHaveAttribute('data-platform', 'Ships')
-    await expect(platforms.nth(1)).toHaveAttribute('data-platform', 'Coming')
-    await expect(platforms.nth(2)).toHaveAttribute('data-platform', 'Paused')
+    // Built with: Slint's own badge, under How it's built.
+    const badge = page.locator('#built [data-built-with]')
+    await expect(badge.getByRole('img', { name: 'Made with Slint' })).toBeVisible()
+    await expect(badge.getByRole('link')).toHaveAttribute('href', 'https://slint.dev')
 
     await expect(page.locator('[data-privacy]')).toContainText('Your voice is turned into text on your PC, and the audio never leaves it.')
     const closing = page.locator('[data-closing]')
@@ -215,13 +256,23 @@ test.describe('Scribe preview', () => {
     }
   })
 
-  test('keeps the build log short, with a link to the rest', async ({ page }) => {
-    const log = page.locator('[data-paper-log]')
+  test('keeps the site’s own build log, short, with a link to the rest', async ({ page }) => {
+    const log = page.locator('#log section[aria-labelledby="build-log-heading"]')
     await log.scrollIntoViewIfNeeded()
     await expect(log.getByRole('heading', { name: 'Build log.' })).toBeVisible()
-    const rows = log.locator('ol > li')
+    const rows = log.locator('ul > li')
     expect(await rows.count()).toBeGreaterThan(0)
-    expect(await rows.count()).toBeLessThanOrEqual(5)
+    expect(await rows.count()).toBeLessThanOrEqual(4)
     await expect(log.getByRole('link', { name: /^See all/ })).toHaveAttribute('href', '/builds?build=scribe#activity')
+  })
+
+  test('suggests Scribe’s sibling desktop apps first, each with why to open it', async ({ page }) => {
+    const more = page.locator('[data-more-builds]')
+    const cards = more.locator('[data-more-build]')
+    await expect(cards).toHaveCount(3)
+    await expect(cards.nth(0)).toHaveAttribute('data-more-build', 'pulse')
+    await expect(cards.nth(1)).toHaveAttribute('data-more-build', 'traybay')
+    await expect(cards.nth(0)).toHaveAttribute('href', '/builds/pulse')
+    for (const card of await cards.all()) expect((await card.innerText()).length).toBeGreaterThan(60)
   })
 })
