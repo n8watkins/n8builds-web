@@ -87,7 +87,10 @@ export default async function HomePage({
   appsEven = false,
   lively = false,
   tight = false,
+  headings = false,
 }: {
+  /** The preview's section headings (/preview/headings): the four odd ones take the shared size and weight (SectionMark). */
+  headings?: boolean
   /**
    * The preview's tighter phone page (owner, 2026-12-16: "dramatically tighter" on phones, /preview/tight):
    * marks <main> with data-tight, which turns on every `tight:` class (app/globals.css) under 640px,
@@ -133,7 +136,7 @@ export default async function HomePage({
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
           <SectionErrorBoundary sectionName="Currently Building">
-            <NowBuilding lively={lively} />
+            <NowBuilding lively={lively} unifiedHeading={headings} />
           </SectionErrorBoundary>
         </Band>
 
@@ -248,7 +251,11 @@ export default async function HomePage({
         <Band id="get-in-touch" as="section">
           {/* data-scroll-top-avoid: the scroll-to-top button steps aside while it would cover the button or the email. */}
           <div data-scroll-top-avoid className="flex flex-col items-center gap-5 py-8 text-center sm:py-12 tight:gap-3 tight:py-4">
-            <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight text-balance text-slate-50 md:text-4xl tight:text-2xl">
+            <h2
+              className={`max-w-2xl tracking-tight text-balance text-slate-50 tight:text-2xl ${
+                headings ? 'text-4xl font-bold sm:text-5xl' : 'text-3xl font-extrabold md:text-4xl'
+              }`}
+            >
               Want to work together or{' '}
               <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
             </h2>
