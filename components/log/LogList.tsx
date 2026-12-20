@@ -11,8 +11,9 @@ import { searchEntries } from '@/lib/log-search'
 
 // The build log as one short list (owner, 2026-12-17: "Browse by latest activity" and "Activity by
 // month" merged into one, with "a search bar", the chips as "these little shortcuts", most recent
-// first, about six minimal entries, then "Show more"). Each entry is one line: the build, what
-// changed in a few words, the day. The search matches every word anywhere in an entry
+// first, about six minimal entries, then "Show more"). Each entry: the build and the day on one line,
+// what changed in up to two lines, and a line more of what happened (owner, 2026-12-20: the one-line
+// entries were "truncated"; "maybe giving you a little more information"). The search matches every word anywhere in an entry
 // (lib/log-search.ts). The chips filter by kind and by build, in the URL as on /builds
 // (`?kind=`, `?build=`), and a day picked on the build log card above shows that day's entries.
 
@@ -34,6 +35,17 @@ type Props = {
 const longDay = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 const count = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'entry' : 'entries'}`
+
+/**
+ * The lines under an entry's title: its own note, else a release's first patch note, else the site's
+ * aside; else the day's next strongest changes ("Also: ..."). And how many changes are left unnamed.
+ */
+const summaryOf = (entry: LogEntry): { text?: string; left: number } => {
+  const note = entry.detail ?? entry.notes?.[0]?.text ?? entry.aside
+  if (note && note.trim() !== entry.title.trim()) return { text: note, left: entry.more }
+  const also = entry.also ?? []
+  return also.length ? { text: `Also: ${also.join('; ')}`, left: Math.max(entry.more - also.length, 0) } : { left: entry.more }
+}
 
 export default function LogList({ entries, builds, months }: Props) {
   const [query, setQuery] = useState('')
@@ -97,7 +109,7 @@ export default function LogList({ entries, builds, months }: Props) {
   return (
     <div ref={top} className="scroll-mt-24" data-log-list>
       <UrlFilter onChange={fromUrl} />
-      <div className="relative mt-5">
+      <div className="relative mt-5 max-w-2xl">
         <label htmlFor={searchId} className="sr-only">
           Search the build log
         </label>
@@ -177,34 +189,46 @@ export default function LogList({ entries, builds, months }: Props) {
       </div>
 
       {shown.length > 0 ? (
-        <ul className="mt-2 divide-y divide-white/6 border-y border-white/6" aria-label="Build log entries">
+        // One column on phones and tablets; two from 1024px, so the list uses the page's width
+        // (owner, 2026-12-20: "it could be wider ... giving you a little more information").
+        <ul className="mt-2 grid border-b border-white/6 lg:grid-cols-2 lg:gap-x-8" aria-label="Build log entries">
           {shown.map((entry) => {
             const b = bySlug[entry.build]
             const version = entry.kind === 'release' ? /^Shipped (v\S+)$/.exec(entry.title)?.[1] : undefined
+            const more = summaryOf(entry)
             return (
               <li
                 key={entry.id}
                 data-entry={entry.id}
                 data-day={entry.day}
                 data-previewed={preview === entry.day ? '' : undefined}
-                className="transition-colors data-previewed:bg-cyan-400/6"
+                className="border-t border-white/6 transition-colors data-previewed:bg-cyan-400/6"
               >
                 <Link
                   href={b?.href ?? '/builds'}
-                  className="group flex min-h-11 items-center gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-400"
+                  className="group flex gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:px-2"
                 >
                   {b?.icon ? (
-                    <Image src={b.icon} alt="" width={20} height={20} unoptimized={b.icon.endsWith('.svg')} className="h-5 w-5 shrink-0 rounded-[5px]" />
+                    <Image src={b.icon} alt="" width={24} height={24} unoptimized={b.icon.endsWith('.svg')} className="mt-px h-6 w-6 shrink-0 rounded-[6px]" />
                   ) : (
-                    <span aria-hidden="true" className="h-5 w-5 shrink-0 rounded-[5px] bg-white/8" />
+                    <span aria-hidden="true" className="mt-px h-6 w-6 shrink-0 rounded-[6px] bg-white/8" />
                   )}
-                  <span className="min-w-0 flex-1 truncate text-[0.94rem] leading-snug">
-                    <span className="font-semibold text-slate-100">{b?.name ?? entry.build}</span>
-                    <span aria-hidden="true" className="px-1.5 text-slate-500">
-                      ·
+                  <span className="min-w-0 flex-1">
+                    {/* The build and the day on one line, the day at its end. */}
+                    <span className="flex items-baseline gap-2 leading-6">
+                      <span className="truncate text-[0.85rem] font-semibold text-slate-300">{b?.name ?? entry.build}</span>
+                      {entry.kind === 'release' && (
+                        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-cyan-400/8 px-1.5 font-mono text-[0.6rem] font-bold uppercase leading-4 tracking-wider text-cyan-300">
+                          Release
+                        </span>
+                      )}
+                      <span className="sr-only">: </span>
+                      <time dateTime={entry.day} className="ml-auto shrink-0 font-mono text-xs text-slate-400" title={longDay(entry.day)}>
+                        {entry.dayLabel}
+                      </time>
                     </span>
-                    <span className="sr-only">: </span>
-                    <span className="text-slate-300 group-hover:text-slate-100">
+                    {/* What changed: two lines at most. */}
+                    <span className="mt-0.5 line-clamp-2 text-[0.95rem] font-medium leading-snug text-slate-100 group-hover:text-cyan-50" data-entry-title>
                       {version ? (
                         <>
                           Shipped <span className="font-mono text-[0.9em] text-cyan-300">{version}</span>
@@ -213,10 +237,18 @@ export default function LogList({ entries, builds, months }: Props) {
                         entry.title
                       )}
                     </span>
+                    {/* More of what happened: a release's lead note or a day's strongest change, and how many more. */}
+                    {more.text && (
+                      <span className="mt-1 line-clamp-2 text-sm leading-snug text-[#9cadc5]" data-entry-more>
+                        {more.text}
+                      </span>
+                    )}
+                    {more.left > 0 && (
+                      <span className="mt-1 block font-mono text-[0.7rem] text-slate-450">
+                        and {more.left} more {more.left === 1 ? 'change' : 'changes'}
+                      </span>
+                    )}
                   </span>
-                  <time dateTime={entry.day} className="shrink-0 font-mono text-xs text-slate-400" title={longDay(entry.day)}>
-                    {entry.dayLabel}
-                  </time>
                 </Link>
               </li>
             )

@@ -99,7 +99,7 @@ export default async function BuildLogCompactPreview() {
               {log.commits && <CommitHeatmapCard activity={log.commits} sample={sample} />}
             </div>
 
-            <section id="activity" className="mt-12 max-w-3xl scroll-mt-6 md:mt-14" aria-labelledby="activity-heading">
+            <section id="activity" className="mt-12 scroll-mt-6 md:mt-14" aria-labelledby="activity-heading">
               <h2 id="activity-heading" className="text-2xl font-bold tracking-tight">
                 Latest{' '}
                 <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">activity</span>

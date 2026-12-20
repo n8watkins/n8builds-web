@@ -1,8 +1,8 @@
 import type { LogEntry } from '@/lib/build-log'
 
 // The build log's search (owner, 2026-12-17: one list with "a search bar"): plain words matched
-// anywhere in an entry's build name, title, note, release notes or date, every word required, in
-// any order, case and accents ignored. Client-safe: no fetchers are imported (types only).
+// anywhere in an entry's build name, title, note, release notes, the other changes it names (`also`) or
+// date, every word required, in any order, case and accents ignored. Client-safe: no fetchers are imported (types only).
 
 const fold = (s: string) =>
   s
@@ -16,7 +16,7 @@ export const queryWords = (query: string) => fold(query).split(/\s+/).filter(Boo
 /** Everything an entry can be found by, folded. */
 export function entryText(entry: LogEntry, buildName: string, monthName = ''): string {
   return fold(
-    [buildName, entry.title, entry.detail, entry.aside, entry.dayLabel, monthName, ...(entry.notes ?? []).map((n) => n.text)]
+    [buildName, entry.title, entry.detail, entry.aside, entry.dayLabel, monthName, ...(entry.notes ?? []).map((n) => n.text), ...(entry.also ?? [])]
       .filter(Boolean)
       .join(' '),
   )

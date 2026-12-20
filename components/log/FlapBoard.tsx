@@ -8,6 +8,8 @@ import './flapboard.css'
 // The build log's figures as one pill under its heading (owner, 2026-12-17: "one pill ... that
 // cycles through the stats", with a "train station" split-flap animation). Each view is two
 // phrases; every letter is a flap that riffles through a few others before it lands, left to right.
+// One character is one tile, big enough to read on a phone (two rows there), and a settled tile is
+// seamless: the split between its flaps shows only while it flips (owner, 2026-12-20).
 //
 // Every view is padded to the longest phrase, so the pill never changes width. It holds still while
 // hovered or focused, in a background tab, off screen, or after its pause button (WCAG 2.2.2). Under
@@ -122,7 +124,7 @@ export default function FlapBoard({ views, spoken, label }: Props) {
   return (
     <div
       ref={root}
-      className="mt-6 inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-[#0a1526]/80 py-1.5 pl-3.5 pr-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+      className="mt-6 inline-flex max-w-full items-center gap-3 rounded-2xl border border-white/10 bg-[#0a1526]/80 py-2 pl-3 pr-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:rounded-full sm:py-1.5 sm:pl-3.5 sm:pr-1.5"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -137,20 +139,25 @@ export default function FlapBoard({ views, spoken, label }: Props) {
           <li key={s}>{s}</li>
         ))}
       </ul>
+      {/* Two rows on a phone, so each tile can be big enough to read; one row from 640px. */}
       <span
         aria-hidden="true"
         data-flapboard-text={target.replace(/\s+/g, ' ').trim()}
-        className={`flapboard flex items-center gap-[0.55em] font-mono text-[11px] font-bold text-slate-100 min-[400px]:text-[12px] sm:text-[14px] ${still ? 'flapboard-still' : ''}`}
+        className={`flapboard flex flex-col gap-[3px] font-mono text-[17px] font-bold text-slate-50 min-[400px]:text-[18px] sm:flex-row sm:items-center sm:gap-[0.45em] sm:text-[15px] md:text-[18px] lg:text-[20px] ${still ? 'flapboard-still' : ''}`}
       >
-        <span key={still ? `a${index}` : 'a'} className="flex">{half(0)}</span>
-        <span className="h-1 w-1 shrink-0 rounded-full bg-cyan-400/80" />
-        <span key={still ? `b${index}` : 'b'} className="flex">{half(width)}</span>
+        <span key={still ? `a${index}` : 'a'} className="flex gap-[2px]" data-flapboard-half>
+          {half(0)}
+        </span>
+        <span className="hidden h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400/80 sm:block" />
+        <span key={still ? `b${index}` : 'b'} className="flex gap-[2px]" data-flapboard-half>
+          {half(width)}
+        </span>
       </span>
       <button
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-pressed={paused}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/8 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-400"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/8 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-400"
         data-flapboard-pause
       >
         {paused ? <FiPlay className="h-3.5 w-3.5" aria-hidden="true" /> : <FiPause className="h-3.5 w-3.5" aria-hidden="true" />}
