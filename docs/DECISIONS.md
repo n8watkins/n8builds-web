@@ -1423,7 +1423,7 @@ Where these conflict with an older entry above, these win; the older entries are
 
 - **The list:** "we truncated the build log entries. I think it could be wider or centered or something, maybe giving you a little more information about what happened in there."
   Each entry now has the build and day on one line, what changed in up to two lines, and one more line of what happened: the release's note or first patch note, else the day's next strongest changes ("Also: ..."), then how many are left.
-  The list spans the page and is two columns from 1024px, still six entries and "Show more".
+  The list is one centered column about 800px wide (heading, search, chips and entries share its left edge), still six entries and "Show more"; a two-column version was dropped for the ragged gaps beside short entries.
   The day's next changes come from the build log itself (`LogEntry.also`, at most two), never for unlisted projects.
 - **The split-flap pill:** "the tiles are too small. I want a tile to represent a character ... once it's all there, it's just seamless."
   One character is one bigger tile; on a phone the two figures sit on two rows so the tiles stay readable.

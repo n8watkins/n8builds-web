@@ -66,12 +66,30 @@ test.describe('compact build log preview', () => {
     await expect(rows).toHaveCount(26)
   })
 
+  test('on a wide screen the list is one centered column, its search, chips and entries lined up', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(URL)
+    const rows = page.locator('[data-log-list] li[data-entry]')
+    await expect(rows).toHaveCount(6)
+    const lefts = await rows.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))
+    expect(new Set(lefts).size).toBe(1)
+    const list = (await page.locator('#activity').boundingBox())!
+    expect(list.width).toBeLessThanOrEqual(820)
+    expect(Math.abs(list.x + list.width / 2 - 640)).toBeLessThan(10)
+    const search = (await page.locator('[data-log-search]').boundingBox())!
+    const chip = (await page.locator('[data-build-chip]').first().boundingBox())!
+    expect(Math.round(search.x)).toBe(lefts[0])
+    expect(Math.round(chip.x)).toBe(lefts[0])
+  })
+
   test('the search filters as you type, and a build chip filters to that build', async ({ page }) => {
     await page.goto(URL)
     const rows = page.locator('[data-log-list] li[data-entry]')
     const search = page.locator('[data-log-search]')
-    // Typed again until React has hydrated the field: a fill before that is reset (seen on WebKit).
+    // Typed again until React has hydrated the field: a fill before that is lost (seen on WebKit). Cleared
+    // first, so the retry is a real change React hears even when the field already shows the word.
     await expect(async () => {
+      await search.fill('')
       await search.fill('shipped')
       await expect(page.locator('[data-log-count]')).toContainText('found', { timeout: 1000 })
     }).toPass()

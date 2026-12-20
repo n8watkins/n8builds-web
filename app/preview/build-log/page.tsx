@@ -20,7 +20,8 @@ import { releasesIn, weight } from '@/lib/log-stats'
 // for a normal visit", it needs to be "vertically truncated dramatically"). The same data and parts as
 // /builds, with four changes: the figures are one split-flap pill under the heading; the build log
 // card's chart and the commit heatmap sit side by side; and "Builds by latest activity" and "Activity
-// by month" are one short list with a search and the chips, six entries and "Show more".
+// by month" are one short list with a search and the chips, six entries and "Show more", in one
+// centered column (round 3, 2026-12-20).
 // Unlisted: no link leads here and search engines are told to skip it. /builds is unchanged.
 export const metadata: Metadata = {
   title: 'Build log preview | n8builds',
@@ -99,7 +100,7 @@ export default async function BuildLogCompactPreview() {
               {log.commits && <CommitHeatmapCard activity={log.commits} sample={sample} />}
             </div>
 
-            <section id="activity" className="mt-12 scroll-mt-6 md:mt-14" aria-labelledby="activity-heading">
+            <section id="activity" className="mx-auto mt-12 max-w-[800px] scroll-mt-6 md:mt-14" aria-labelledby="activity-heading">
               <h2 id="activity-heading" className="text-2xl font-bold tracking-tight">
                 Latest{' '}
                 <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">activity</span>

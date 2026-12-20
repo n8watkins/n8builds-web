@@ -109,7 +109,7 @@ export default function LogList({ entries, builds, months }: Props) {
   return (
     <div ref={top} className="scroll-mt-24" data-log-list>
       <UrlFilter onChange={fromUrl} />
-      <div className="relative mt-5 max-w-2xl">
+      <div className="relative mt-5">
         <label htmlFor={searchId} className="sr-only">
           Search the build log
         </label>
@@ -189,9 +189,10 @@ export default function LogList({ entries, builds, months }: Props) {
       </div>
 
       {shown.length > 0 ? (
-        // One column on phones and tablets; two from 1024px, so the list uses the page's width
+        // One column at a comfortable reading width, centered by the page (owner, 2026-12-20: "wider or
+        // centered"; two columns left ragged gaps beside short entries).
         // (owner, 2026-12-20: "it could be wider ... giving you a little more information").
-        <ul className="mt-2 grid border-b border-white/6 lg:grid-cols-2 lg:gap-x-8" aria-label="Build log entries">
+        <ul className="mt-2 border-b border-white/6" aria-label="Build log entries">
           {shown.map((entry) => {
             const b = bySlug[entry.build]
             const version = entry.kind === 'release' ? /^Shipped (v\S+)$/.exec(entry.title)?.[1] : undefined
