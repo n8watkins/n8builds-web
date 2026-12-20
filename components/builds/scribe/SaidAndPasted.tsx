@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FiCheck, FiCopy, FiPause, FiPlay } from 'react-icons/fi'
 import { SCRIBE_SAMPLE } from '@/data/scribe-page'
-import { serifHeading } from './paper'
+import { serifHeading } from './theme'
 
 /** The hero's Play sample asks this block to play (PlaySampleButton). */
 export const PLAY_SAMPLE_EVENT = 'scribe:play-sample'
@@ -102,14 +102,14 @@ export default function SaidAndPasted() {
         {/* What you said */}
         <div>
           <h2 className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
-            What you <em className="text-[#2747C9]">said.</em>
+            What you <em className="text-[#8EA2FF]">said.</em>
           </h2>
           <div className="mt-7 flex items-center gap-4">
             <button
               type="button"
               onClick={toggle}
               aria-label={playing ? 'Pause the sample' : 'Play the sample'}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#18191D] text-[#F6F3EC] transition-colors hover:bg-[#2747C9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2747C9]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#ECE8DE] text-[#0A0D14] transition-colors hover:bg-[#8EA2FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8EA2FF]"
               data-sample-toggle
             >
               {playing ? <FiPause aria-hidden className="h-4 w-4" /> : <FiPlay aria-hidden className="ml-0.5 h-4 w-4" />}
@@ -118,23 +118,23 @@ export default function SaidAndPasted() {
               {WAVE.map((h, i) => (
                 <span
                   key={i}
-                  className={`w-full rounded-full ${i / BARS < progress ? 'bg-[#2747C9]' : 'bg-[#18191D]/70'}`}
+                  className={`w-full rounded-full ${i / BARS < progress ? 'bg-[#8EA2FF]' : 'bg-[#ECE8DE]/55'}`}
                   style={{ height: `${Math.round(h * 100)}%` }}
                 />
               ))}
             </div>
-            <p className="shrink-0 font-mono text-xs text-[#6B675E] tabular-nums">
+            <p className="shrink-0 font-mono text-xs text-[#9C988E] tabular-nums">
               {time(at)} / {time(SCRIBE_SAMPLE.seconds)}
             </p>
           </div>
           <audio ref={audio} src={SCRIBE_SAMPLE.src} preload="none" />
-          <blockquote className="mt-7 text-xl leading-[1.55] text-pretty text-[#18191D] sm:text-[1.4rem]" data-said-words>
+          <blockquote className="mt-7 text-xl leading-[1.55] text-pretty text-[#ECE8DE] sm:text-[1.4rem]" data-said-words>
             “
             {SCRIBE_SAMPLE.said.map((w, i) => {
               const lit = !heard || at >= w.start
               return (
                 <span key={i}>
-                  <span className={`transition-colors duration-150 motion-reduce:transition-none ${w.filler ? 'text-[#2747C9]/70' : lit ? 'text-[#18191D]' : 'text-[#18191D]/35'}`}>
+                  <span className={`transition-colors duration-150 motion-reduce:transition-none ${w.filler ? 'text-[#8EA2FF]/80' : lit ? 'text-[#ECE8DE]' : 'text-[#ECE8DE]/40'}`}>
                     {i === SCRIBE_SAMPLE.said.length - 1 ? `${w.text}”` : w.text}
                   </span>
                   {i < SCRIBE_SAMPLE.said.length - 1 ? ' ' : ''}
@@ -142,16 +142,16 @@ export default function SaidAndPasted() {
               )
             })}
           </blockquote>
-          <p className="mt-6 text-sm text-[#6B675E]">{SCRIBE_SAMPLE.label}</p>
+          <p className="mt-6 text-sm text-[#9C988E]">{SCRIBE_SAMPLE.label}</p>
         </div>
 
         {/* What Scribe pastes */}
         <div>
           <h2 className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
-            What Scribe <em className="text-[#2747C9]">pastes.</em>
+            What Scribe <em className="text-[#8EA2FF]">pastes.</em>
           </h2>
           <p
-            className={`mt-7 text-xl leading-[1.55] text-pretty text-[#18191D] transition-opacity duration-300 motion-reduce:transition-none sm:text-[1.4rem] md:mt-[5.5rem] ${done ? 'opacity-100' : 'opacity-25'}`}
+            className={`mt-7 text-xl leading-[1.55] text-pretty text-[#ECE8DE] transition-opacity duration-300 motion-reduce:transition-none sm:text-[1.4rem] md:mt-[5.5rem] ${done ? 'opacity-100' : 'opacity-25'}`}
             aria-live="polite"
             data-pasted
           >
@@ -160,12 +160,12 @@ export default function SaidAndPasted() {
           <button
             type="button"
             onClick={copy}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full py-1 text-sm font-semibold text-[#18191D] transition-colors hover:text-[#2747C9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2747C9]"
+            className="mt-5 inline-flex items-center gap-1.5 rounded-full py-1 text-sm font-semibold text-[#ECE8DE] transition-colors hover:text-[#8EA2FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8EA2FF]"
           >
             {copied ? <FiCheck aria-hidden className="h-3.5 w-3.5" /> : <FiCopy aria-hidden className="h-3.5 w-3.5" />}
             {copied ? 'Copied' : 'Copy text'}
           </button>
-          <p className="mt-6 text-sm text-[#6B675E]">{SCRIBE_SAMPLE.how}</p>
+          <p className="mt-6 text-sm text-[#9C988E]">{SCRIBE_SAMPLE.how}</p>
         </div>
       </div>
     </section>

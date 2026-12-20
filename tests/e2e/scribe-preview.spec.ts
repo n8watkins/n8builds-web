@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test'
  * sample, what you said and what Scribe pastes, the live window beside what it
  * does (hover, focus or tap a feature to play it), captioned screens, what
  * ships where, one privacy sentence, a short build log and one closing call to
- * action. /builds/scribe stays as it is.
+ * action, all on dark (owner, 2026-12-20). /builds/scribe stays as it is.
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024
@@ -106,11 +106,45 @@ test.describe('Scribe preview', () => {
     for (const gone of ['Tauri', 'React', 'WebView2']) await expect(built).not.toContainText(gone)
   })
 
-  test('sets its headings in the serif, on paper', async ({ page }) => {
+  test('sets its headings in the serif, on dark, with text that passes AA', async ({ page }) => {
     const hero = page.locator('[data-headline]')
     expect(await hero.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Newsreader|scribe/i)
-    const paper = await page.locator('[data-scribe-hero]').evaluate((el) => getComputedStyle(el.closest('main > div')!).backgroundColor)
-    expect(paper).toBe('rgb(238, 234, 224)')
+    // Dark from the top (owner, 2026-12-20): the page runs up under the site's bar, with no light band anywhere.
+    const colors = await page.evaluate(() => {
+      const bg = (el: Element | null) => getComputedStyle(el!).backgroundColor
+      const fg = (el: Element | null) => getComputedStyle(el!).color
+      return {
+        main: bg(document.querySelector('main')),
+        page: bg(document.querySelector('[data-scribe-hero]')!.closest('main > div')),
+        band: bg(document.querySelector('[data-scribe-band]')),
+        panel: bg(document.querySelector('[data-demo-panel]')),
+        headline: fg(document.querySelector('[data-headline]')),
+        accent: fg(document.querySelector('[data-headline] em')),
+        body: fg(document.querySelector('[data-scribe-hero] p:not([data-headline])')),
+        quiet: fg(document.getElementById('scribe-download-facts')),
+      }
+    })
+    expect(colors.main).toBe('rgb(10, 13, 20)')
+    expect(colors.page).toBe('rgb(10, 13, 20)')
+    // The live window's panel stands apart from its band.
+    expect(colors.panel).not.toBe(colors.band)
+    expect(colors.accent).toBe('rgb(142, 162, 255)')
+
+    const rgb = (c: string) => c.match(/\d+/g)!.slice(0, 3).map(Number)
+    const lum = (c: string) => {
+      const [r, g, b] = rgb(c).map((v) => {
+        const s = v / 255
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+      return (hi + 0.05) / (lo + 0.05)
+    }
+    for (const name of ['headline', 'accent', 'body', 'quiet'] as const) {
+      for (const ground of [colors.page, colors.band]) expect(ratio(colors[name], ground), `${name} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+    }
   })
 
   test('keeps the build log short, with a link to the rest', async ({ page }) => {
