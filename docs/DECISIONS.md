@@ -1053,6 +1053,17 @@ Where these conflict with an older entry above, these win; the older entries are
   See "Headroom under the phone LCP budget on the home page" above.
 - This replaces the contact card parts of "Homepage trim" (the card's copy and its `overflow: clip`), the contact card socials in "Brand and content", and "in place, without a reload, on the homepage" for the Tech for Pros preset, which now opens in place on any page.
 
+## The site's own design kit (owner, 2026-12-20)
+
+- **The owner chose "my own kit in Manaburn's shape".**
+  His earlier words on design work: "you've been way too opinionated" and "reverse engineer a style from what we already had on n8builds".
+  So the kit is taken from what the site already does, in the shape of Manaburn's `DESIGN.md` and `tokens.json` (front matter, numbered principles, laws for color, type, spacing, radius, motion and components), and uses none of its values, words, marks or fonts.
+- **Where it lives:** `docs/design/DESIGN.md` (the rules, each with the file that shows it), `docs/design/tokens.json` (the same values as data) and `docs/design/FINDINGS.md` (where the site breaks its own rules, with counts, biggest first).
+  The hero (`components/sections/HeroV2.tsx`, `components/ui/BuildLoop.tsx`) is the reference: where a rule and the hero disagree, the rule gets fixed.
+- **It cannot drift quietly:** `tests/unit/design-tokens.test.ts` checks every color and font token against `app/globals.css`, Tailwind's `theme.css` and `app/layout.tsx`, or against a count in the code.
+  A change to the theme means changing `tokens.json` in the same pull request.
+- **No page changed with it.** The findings are a list of fixes to choose from, not applied.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
