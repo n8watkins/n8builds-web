@@ -189,7 +189,7 @@ export default function Library({ examples, slots, codeBase }: { examples: reado
   )
 
   return (
-    <div className={styles.library}>
+    <div className={styles.library} data-kit-ready={loaded || undefined}>
       <aside className={styles.shelf} aria-label="Library">
         <div className={styles.shelfInner}>
           <p className="text-sm font-bold text-slate-50">Component library</p>

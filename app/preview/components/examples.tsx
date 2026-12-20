@@ -82,12 +82,18 @@ function ToolStage({ values, run, slots }: StageProps) {
   useEffect(() => {
     const card = box.current?.querySelector<HTMLElement>('article[data-tool-card]')
     if (!card) return
-    card.removeAttribute('data-lit')
-    void card.offsetWidth
-    card.setAttribute('data-lit', '')
+    // A frame later, once ToolCardLights (mounted with the card) has settled in.
+    const frame = requestAnimationFrame(() => {
+      card.removeAttribute('data-lit')
+      void card.offsetWidth
+      card.setAttribute('data-lit', '')
+    })
     const settle = (e: AnimationEvent) => e.animationName === 'card-light' && !card.parentElement?.matches(':hover') && card.removeAttribute('data-lit')
     card.addEventListener('animationend', settle)
-    return () => card.removeEventListener('animationend', settle)
+    return () => {
+      cancelAnimationFrame(frame)
+      card.removeEventListener('animationend', settle)
+    }
   }, [tool, run])
   return (
     <div ref={box} className="w-full max-w-md">
