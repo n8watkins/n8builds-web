@@ -64,6 +64,14 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != '' && vars.D1_MIGRATE == '1'
         run: npm run db:migrate
 
+      # Pages loaded before this deploy keep working after it: the earlier
+      # builds' /_next/static files go up with this one, for a week after the
+      # last build that used them (scripts/carry-static-assets.mjs). Reads the
+      # live site; if it can't, the deploy goes ahead without them, with a warning.
+      - name: Keep the earlier builds' files
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/carry-static-assets.mjs
+
       - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npx opennextjs-cloudflare deploy
