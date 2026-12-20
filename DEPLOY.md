@@ -13,6 +13,11 @@ The site runs on Cloudflare Workers as the `n8builds-web` Worker in the owner's 
   `npm run check:deploy` (CI) fails if the bundle calls `__name(` again, and the deploy workflow then loads the live home page and fails on any console error.
 - Files in `public/` and `/_next/static` are served straight from Workers static assets, without the worker.
   `public/_headers` gives them HSTS and the basic security headers, and makes `/_next/static` immutable.
+- Each Worker version serves only the static files uploaded with it, so a page loaded before a deploy would get a 404 for its own scripts and stylesheets after it (version skew).
+  Before every deploy, `scripts/carry-static-assets.mjs` reads the live site's list of files (`/_next/deployed-assets.json`, written by the previous deploy), downloads the earlier builds' `/_next/static` files this build no longer has and adds them to `.open-next/assets`, so they go up with it; each file stays for 7 days after the last build that used it was replaced.
+  Uploading them again costs nothing (Workers Static Assets skip content they already have).
+  If the live site can't be read, the deploy goes ahead without them, with a warning in the run, and the list starts again from that build.
+  OpenNext's own skew protection needs preview URLs, which Cloudflare doesn't make for a Worker with Durable Objects (`docs/DECISIONS.md`, 2026-12-20).
   Pages and API routes get the full set (CSP included) from `lib/security/headers.mjs`.
 - `next/image` resizes through the Cloudflare Images binding (`IMAGES`).
   OpenNext marks a resized picture cacheable (`public, max-age=315360000, immutable`) only when its source is under `/_next/static/media/`; a `public/` source gets no Cache-Control, so the edge and the browser make and fetch it again on every visit.
@@ -81,7 +86,8 @@ The secret is set (docs/OWNER_TODO.md, "Keys"); without it the workflow builds a
 ## Deploy by hand
 
 Log in once with `npx wrangler login` (check with `npx wrangler whoami`).
-Export the build-time values, then run `npm run deploy`, which builds and runs `opennextjs-cloudflare deploy` (it uploads the prerendered pages to R2, then runs `wrangler deploy`).
+Export the build-time values, then run `npm run deploy`, which builds, keeps the earlier builds' files (`scripts/carry-static-assets.mjs`), and runs `opennextjs-cloudflare deploy` (it uploads the prerendered pages to R2, then runs `wrangler deploy`).
+Never run `opennextjs-cloudflare deploy` straight after a build without that step: the deploy would drop the earlier builds' files, and pages open in browsers would lose their scripts and stylesheets.
 To check the Worker locally first, run `npm run preview` and open http://localhost:8787.
 CI runs `npm run check:deploy` (`wrangler deploy --dry-run`) after an OpenNext build.
 

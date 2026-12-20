@@ -18,6 +18,28 @@ async function stubGiscus(page: Page): Promise<string[]> {
   return urls
 }
 
+/**
+ * A stand-in for giscus's client.js that does what the real one does to the page:
+ * a div.giscus after the script, holding an iframe with the class
+ * giscus-frame--loading (and opacity 0) until the frame has loaded. The test says
+ * when it has loaded, with window.__giscusLoaded().
+ */
+const FAKE_GISCUS = `(() => {
+  const script = document.currentScript
+  const box = document.createElement('div')
+  box.className = 'giscus'
+  const frame = document.createElement('iframe')
+  frame.className = 'giscus-frame giscus-frame--loading'
+  frame.title = 'Comments'
+  frame.style.cssText = 'width:100%;min-height:150px;border:none;opacity:0'
+  box.appendChild(frame)
+  script.insertAdjacentElement('afterend', box)
+  window.__giscusLoaded = () => {
+    frame.style.removeProperty('opacity')
+    frame.classList.remove('giscus-frame--loading')
+  }
+})()`
+
 test('every post has the comments section', async ({ page }) => {
   await stubGiscus(page)
   for (const path of [WITH_COMMENTS, ANOTHER_POST]) {
@@ -55,4 +77,42 @@ test('the comments section reserves its height and does not overflow a phone', a
   expect((await host.boundingBox())!.height).toBeGreaterThanOrEqual(before)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow, "no horizontal overflow").toBeLessThanOrEqual(0)
+})
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 900 },
+]) {
+  test(`a placeholder fills the space until giscus has loaded, and nothing moves (${viewport.width}px)`, async ({ page }) => {
+    await page.route('https://giscus.app/**', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_GISCUS }))
+    await page.setViewportSize(viewport)
+    await page.goto(WITH_COMMENTS)
+    const host = page.locator('#comments [data-comments]')
+    const placeholder = host.locator('[data-comments-placeholder="loading"]')
+    await expect(placeholder).toBeVisible()
+    await expect(placeholder.getByText('Loading comments…', { exact: true }).last()).toBeVisible()
+    const placeholderBox = (await placeholder.boundingBox())!
+    const hostBox = (await host.boundingBox())!
+    expect(placeholderBox.height, 'the placeholder fits the reserved space').toBeLessThanOrEqual(hostBox.height)
+    expect(placeholderBox.x + placeholderBox.width).toBeLessThanOrEqual(hostBox.x + hostBox.width + 0.5)
+
+    // The frame is on the page but still loading: the placeholder stays.
+    await page.locator('#comments').scrollIntoViewIfNeeded()
+    await expect(host.locator('iframe.giscus-frame--loading')).toHaveCount(1)
+    await expect(placeholder).toBeVisible()
+    const nextTop = () => page.locator('#comments').evaluate((el) => (el.nextElementSibling ?? el.parentElement!.nextElementSibling)?.getBoundingClientRect().top ?? 0)
+    const before = { host: (await host.boundingBox())!.height, next: await nextTop() }
+
+    await page.evaluate(() => (window as unknown as { __giscusLoaded: () => void }).__giscusLoaded())
+    await expect(placeholder).toBeHidden()
+    expect((await host.boundingBox())!.height, 'the reserved space keeps its height').toBe(before.host)
+    expect(await nextTop(), 'what follows the comments does not move').toBe(before.next)
+  })
+}
+
+test('says so when giscus cannot load', async ({ page }) => {
+  await page.route('https://giscus.app/**', (route) => route.abort())
+  await page.goto(WITH_COMMENTS)
+  await page.locator('#comments').scrollIntoViewIfNeeded()
+  await expect(page.locator('#comments [data-comments-placeholder="failed"]')).toHaveText("Comments couldn't load right now. Try again later.")
 })

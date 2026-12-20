@@ -1254,6 +1254,13 @@ Where these conflict with an older entry above, these win; the older entries are
   giscus's script and frame load only when the comments are near the viewport (no third-party request on page load); `https://giscus.app` is allowed in `script-src` and `frame-src` only.
   Comments are on every post (owner, 2026-12-01: "turn on comments for all posts").
   The giscus GitHub app must be installed on the comments repo, or the widget shows giscus's own "not installed" message.
+  Until giscus's frame has loaded, the reserved space shows a quiet placeholder in the shape of giscus's own layout (reactions, the comment box with "Loading comments…", the count), laid over the space so nothing moves (owner, 2026-12-20); if giscus's script can't load, it says comments couldn't load.
+
+- **Pages loaded before a deploy keep working after it** (owner, 2026-12-20).
+  On 2026-12-17 a reader on a post during a deploy got "Refused to apply style": the page's own scripts asked for its build's stylesheet, and the new Worker version no longer had it (each version serves only its own static files).
+  Every deploy now carries the earlier builds' `/_next/static` files, for a week after the last build that used them (`scripts/carry-static-assets.mjs`, `DEPLOY.md`), as Cloudflare advises for version skew.
+  OpenNext's own skew protection was the first choice and was turned down: it sends old pages to old versions through preview URLs, which Cloudflare does not make for a Worker with Durable Objects (this one has three), so it would need the Durable Objects moved to a second Worker, preview URLs switched on, the Worker run before every static file, and a new API token; it is also marked experimental.
+  It is worth another look if the Durable Objects ever move out or Cloudflare offers preview URLs for Workers that have them.
 
 - **Desktop apps and dev tools I built; Tend cooking; no VibeLog, Strollz or Scribe sites** (owner, 2026-12-02: "add tend to the list on n8builds.dev for whats cooking and i want to add pulse and the traybay to n8builds also and have scribe be not just tools i build but desktop applications ive built and then the other tools that ive built, my dev environment tools ive built that i rely on daily ... and then maybe some articulation of what my philosophy on coding is with these tools ... i dont want to host vibelog on n8builds neither scribe with scribe.n8builds we can keep the builds page for scribe and i dont want to see a strollz page").
   These supersede round 9's "Tools I've built everywhere" where they differ.
