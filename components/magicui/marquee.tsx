@@ -59,29 +59,42 @@ export default function Marquee({
 
   // The first copy started animating at first paint; the loop's copies join
   // after hydration. Line them up with it, or they run out of step and the
-  // copies drift over each other.
+  // copies drift over each other. Again whenever the row pauses or plays.
   useEffect(() => {
-    const tracks = rowRef.current ? [...rowRef.current.children] : []
-    const animations = tracks.map((track) => track.getAnimations()[0]).filter(Boolean)
-    const lead = animations[0]
-    if (!lead || animations.length < 2) return
+    const row = rowRef.current
+    if (!row) return
     let cancelled = false
-    // Once every copy has started, give them the lead's clock.
-    Promise.all(animations.map((animation) => animation.ready))
-      .then(() => {
-        if (cancelled) return
-        for (const animation of animations.slice(1)) {
-          if (lead.startTime !== null && animation.startTime !== null)
-            animation.startTime = lead.startTime
-          else animation.currentTime = lead.currentTime
+    const tracks = () => [...row.children].map((track) => track.getAnimations()[0]).filter(Boolean)
+    // Only once no play or pause is still pending: until it lands (the next
+    // frame, later behind a long task such as hydration) a pausing lead's clock
+    // keeps moving, and copying its time early leaves the copies stopped behind
+    // it. Something else may pause them meanwhile (off screen they are held:
+    // lib/offscreenAnimations.ts), so look again after each wait.
+    const sync = async () => {
+      for (;;) {
+        const animations = tracks()
+        if (animations.length < 2) return
+        const pending = animations.filter((animation) => animation.pending)
+        if (!pending.length) {
+          const [lead, ...others] = animations
+          for (const animation of others) {
+            if (lead.playState === 'paused' && animation.playState === 'paused')
+              animation.currentTime = lead.currentTime
+            else if (lead.playState === 'running' && animation.playState === 'running')
+              animation.startTime = lead.startTime
+          }
+          return
         }
-      })
-      // A copy replaced or cancelled mid-way has nothing left to sync.
-      .catch(() => {})
+        // A copy replaced or cancelled mid-way rejects; look at what is left.
+        await Promise.all(pending.map((animation) => animation.ready)).catch(() => {})
+        if (cancelled) return
+      }
+    }
+    void sync()
     return () => {
       cancelled = true
     }
-  }, [copies])
+  }, [copies, isPaused])
 
   // Reduced motion: show every item once instead of a frozen track that clips
   // items at the edges. Small screens get a row the visitor swipes themselves;

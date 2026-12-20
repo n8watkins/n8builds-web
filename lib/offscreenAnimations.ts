@@ -68,9 +68,16 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
    * resumed one by one, a copy that joined later (the marquee's after hydration) or was
    * held a moment after the others would run out of step and slide over its twins.
    * So after each hold or resume, every one takes the first one's time.
+   *
+   * Not while the first one's own pause or play is still pending: a pause lands at the
+   * next frame (later still behind a long task, such as hydration), and until then its
+   * clock keeps moving, so copying its time early left the copies stopped a frame or
+   * hundreds of ms behind it (Firefox, 2026-12-20). Wait for it to land, then align.
    */
+  const realigning = new Set<Element>()
   const align = (frame: Element) => {
     const lead = new Map<string, Animation>()
+    const landing: Promise<Animation>[] = []
     for (const el of members.get(frame) ?? []) {
       for (const a of loops(el)) {
         const name = typeof CSSAnimation !== 'undefined' && a instanceof CSSAnimation ? a.animationName : ''
@@ -78,13 +85,24 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
         const first = lead.get(name)
         if (!first) {
           lead.set(name, a)
+          if (a.pending) landing.push(a.ready)
           continue
         }
+        if (first.pending) continue
         if (first.playState === 'paused' && a.playState === 'paused') a.currentTime = first.currentTime
         else if (first.playState === 'running' && a.playState === 'running' && first.startTime !== null)
           a.startTime = first.startTime
       }
     }
+    if (!landing.length || realigning.has(frame)) return
+    realigning.add(frame)
+    const again = () => {
+      realigning.delete(frame)
+      align(frame)
+    }
+    // A rejected ready promise is a cancelled animation (the element went away):
+    // align what is left.
+    Promise.all(landing).then(again, again)
   }
   const settle = (frame: Element) => {
     for (const el of members.get(frame) ?? []) {

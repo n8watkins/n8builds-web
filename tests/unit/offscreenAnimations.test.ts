@@ -97,6 +97,30 @@ describe('pauseOffscreenAnimations', () => {
     expect(b.startTime).toBe(a.startTime)
   })
 
+  it('waits for a pausing lead to stop before giving its copies its time', async () => {
+    const row = new FakeElement()
+    const first = Object.assign(new FakeElement(), { parentElement: row })
+    const late = Object.assign(new FakeElement(), { parentElement: row })
+    let land = () => {}
+    // Held but not stopped yet: its pause lands at the next frame, its clock moving until then.
+    const a = Object.assign(new FakeCSSAnimation(first, 'marquee'), {
+      currentTime: 784,
+      pending: true,
+      ready: new Promise<void>((resolve) => (land = resolve)),
+    })
+    const b = Object.assign(new FakeCSSAnimation(late, 'marquee'), { currentTime: 0 })
+    const { root, start } = page([a, b])
+    pauseOffscreenAnimations(root)
+    observerCallback([{ target: row, isIntersecting: false }])
+    start(late)
+    expect(b.playState).toBe('paused')
+    // Not the time the lead is passing on its way to stopping.
+    expect(b.currentTime).toBe(0)
+    Object.assign(a, { currentTime: 1217, pending: false })
+    land()
+    await vi.waitFor(() => expect(b.currentTime).toBe(1217))
+  })
+
   it('pauses an off-screen loop, plays it again on screen, and leaves finite animations alone', () => {
     const marquee = new FakeElement()
     const reveal = new FakeElement()
