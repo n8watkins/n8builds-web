@@ -1372,6 +1372,14 @@ Where these conflict with an older entry above, these win; the older entries are
   The page is a cool near-black (#0A0D14) that runs up under the site's bar, the live window's section a shade lighter (#10141C), and the closing band the site's own darker blue with a hairline above it.
   Text is warm off-white (#ECE8DE), body #BDB9AF, small print #9C988E, and the accent a periwinkle (#8EA2FF); all pass WCAG AA on both grounds (the lowest, small print on the band, is 6.4:1). Buttons are light pills; the live window sits in a panel darker than its band with a hairline edge and a faint accent glow.
   The colors live in `components/builds/scribe/theme.ts`.
+- **Owner's review of the dark preview, 2026-12-20:**
+  - No other background around the live demo: the section and panel colors are gone, and the window sits on the page's color, set apart by its own hairline edge, deep shadow and faint accent glow (`--sd-shadow` on the demo).
+  - "What Scribe does" fits on one line from 1024px.
+  - The "Inside the app" screenshots section is removed.
+  - The demo says it is usable: a small "Try it: this is Scribe, click around." line over it, and the first time it comes into view the window points at its Start button (no focus taken).
+  - Every feature row is hands-on: resting the mouse on it (or keyboard focus) still previews it, and a click, tap or Enter sets it up for the visitor to do, with a short prompt beside the control to use and the focus moved there (`components/builds/demos/scribe/coach.ts`). Dictations wait for the visitor's own Start. On a phone the prompt shows in the line over the window, which is scaled down to watch. Export (GitHub backup, Markdown, CSV, JSON) is not hands-on, since the demo writes no files and reaches no service; Notes and export opens Notes.
+  - "How it's built" shows each part's mark: Slint and Rust, Rust, whisper.cpp, NVIDIA, SQLite, GitHub Actions (`lib/tech-icons.tsx`, which gains Slint).
+  - Voice paste (add Shift to send your voice as an audio file into AI chats and terminals) is listed under "What Scribe does" as "Coming soon", with nothing to try and no demo (`SCRIBE_COMING` in `data/scribe-page.ts`).
 - No "Voice" tab in the sample block until voice paste ships. `/builds/scribe` is unchanged until he approves the preview.
 
 ## Case studies for some builds, Scribe's first, as a preview (owner, 2026-12-16; pending his look)

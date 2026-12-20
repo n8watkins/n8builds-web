@@ -7,6 +7,7 @@
  * Every fact here comes from Scribe's README and CHANGELOG (origin/main,
  * 2026-12-16) or from the sample below; nothing is copied from Cantrip.
  */
+import type { HighlightIcon } from '@/lib/highlight-icons'
 
 /**
  * The promise under the name, with the phrase set in italic. The first is
@@ -95,13 +96,20 @@ export const SCRIBE_PLATFORMS: PlatformStatus[] = [
   },
 ]
 
-/** A caption for every screenshot, by its file. */
-export const SCRIBE_CAPTIONS: Record<string, string> = {
-  '/builds/scribe/app-home.webp': 'Home: ready to dictate, with today’s numbers and your last transcript.',
-  '/builds/scribe/app-history.webp': 'History: search every dictation, play it back or copy it.',
-  '/builds/scribe/app-models-language.webp': 'Models: pick a Whisper model, and run it on your graphics card or the processor.',
-  '/builds/scribe/app-appearance-emerald.webp': 'Appearance: seven themes, here Emerald.',
-}
+export type ComingFeature = { icon: HighlightIcon; title: string; detail: string }
+
+/**
+ * Features still to ship, listed under "What Scribe does" as "Coming soon",
+ * with nothing to try in the demo (owner, 2026-12-20: the page should account
+ * for voice paste, which is not shipped).
+ */
+export const SCRIBE_COMING: ComingFeature[] = [
+  {
+    icon: 'volume',
+    title: 'Voice paste',
+    detail: 'Add Shift to send your voice itself, as an audio file, into AI chats and terminals.',
+  },
+]
 
 /** The closing call to action, with its italic phrase. */
 export const SCRIBE_CLOSING = { lead: 'Stop typing what', accent: 'you can say.' } as const

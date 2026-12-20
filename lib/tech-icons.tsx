@@ -22,6 +22,7 @@ import {
   SiRust,
   SiSanity,
   SiSentry,
+  SiSlint,
   SiSqlite,
   SiStripe,
   SiTailwindcss,
@@ -90,6 +91,8 @@ export const TECH = {
   sentry: { label: 'Sentry', Icon: SiSentry, color: '#A78BFA' },
   upstash: { label: 'Upstash', Icon: SiUpstash, color: '#00E9A3' },
   lighthouse: { label: 'Lighthouse', Icon: SiLighthouse, color: '#F44B21' },
+  // Scribe's native window (Slint's blue, as the blog's link icons use it: lib/source-icons.ts).
+  slint: { label: 'Slint', Icon: SiSlint, color: '#3D8BFF' },
   // Scribe's second speech engine, NVIDIA's Parakeet v3.
   nvidia: { label: 'NVIDIA Parakeet', Icon: SiNvidia, color: '#76B900' },
 } satisfies Record<string, TechMark>

@@ -116,7 +116,7 @@ export type SceneId = (typeof SCENES)[number]
 export type Action =
   | { type: 'page'; page: PageId }
   | { type: 'historyTab'; tab: DemoState['historyTab'] }
-  | { type: 'scene'; scene: SceneId }
+  | { type: 'scene'; scene: SceneId; hands?: boolean }
   | { type: 'start' }
   | { type: 'stop' }
   | { type: 'discard' }
@@ -240,7 +240,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
     case 'historyTab':
       return { ...s, historyTab: a.tab }
     case 'scene':
-      return sceneState(s, a.scene)
+      return sceneState(s, a.scene, a.hands)
     case 'start': {
       // One at a time: Start is a Stop while a dictation runs, and waits while one finishes.
       if (s.dictation.phase === 'recording' || s.dictation.phase === 'transcribing') return s
@@ -315,8 +315,10 @@ export function reducer(s: DemoState, a: Action): DemoState {
  * changes the look: Seven themes opens Appearance on the themes, in the
  * visitor's own theme.
  */
-export function sceneState(from: DemoState, scene: SceneId): DemoState {
+export function sceneState(from: DemoState, scene: SceneId, hands = false): DemoState {
   const s: DemoState = { ...initialState(), theme: from.theme, custom: from.custom, pill: from.pill }
+  // Hands-on (the preview page's click on a feature): the dictation is the visitor's to start.
+  if (hands && (scene === 'dictate' || scene === 'live')) return s
   switch (scene) {
     case 'home':
       return s

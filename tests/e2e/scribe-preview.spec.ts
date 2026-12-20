@@ -83,10 +83,54 @@ test.describe('Scribe preview', () => {
     }
   })
 
-  test('captions every screenshot, says what ships, and closes with one call to action', async ({ page }) => {
-    const screens = page.getByRole('region', { name: 'Inside the app' })
-    await expect(screens.locator('figure')).toHaveCount(4)
-    for (const caption of await screens.locator('figcaption').allInnerTexts()) expect(caption.length).toBeGreaterThan(10)
+  test('hands each feature to the visitor: a click sets it up in the window and points at what to use', async ({ page }) => {
+    const features = page.getByRole('region', { name: 'What Scribe does' })
+    const themes = features.getByRole('button', { name: /^Seven themes/ })
+    const app = page.getByRole('group', { name: 'Scribe window' })
+    await features.scrollIntoViewIfNeeded()
+    // The window says it can be used.
+    await expect(page.locator('[data-try-cue]')).toContainText('Try it:')
+    if (isPhone(page)) {
+      // Scaled down to watch on a phone: the line over the window carries the prompt.
+      await themes.tap()
+      await expect(app.getByRole('heading', { level: 1, name: 'Appearance' })).toBeVisible()
+      await expect(page.locator('[data-try-cue]')).toContainText('Click through the themes')
+      return
+    }
+    await themes.click()
+    await expect(app.getByRole('heading', { level: 1, name: 'Appearance' })).toBeVisible()
+    await expect(app.locator('[data-coach="themes"]')).toContainText('Click through the themes')
+    await expect(app.locator('.themes[data-try-on]')).toHaveCount(1)
+    // The focus is in the themes, so the keyboard works at once too.
+    await expect(app.getByRole('radiogroup', { name: 'Color theme' }).getByRole('radio', { checked: true })).toBeFocused()
+    // The visitor drives it: each theme changes the window, and the prompt steps aside.
+    const before = await app.getAttribute('data-theme-name')
+    await app.locator('[data-theme-card]:not([aria-checked="true"])').nth(2).click()
+    await expect(app).not.toHaveAttribute('data-theme-name', before!)
+    await expect(app.locator('[data-coach]')).toHaveCount(0)
+
+    // A dictation is the visitor's to start: nothing plays until they press Start.
+    await page.mouse.move(2, 2)
+    await features.getByRole('button', { name: /^Works in any app/ }).click()
+    await expect(app.locator('[data-coach="dictate"]')).toBeVisible()
+    await expect(app.locator('[data-start]')).toBeFocused()
+    await expect(app.getByRole('button', { name: 'Stop' })).toHaveCount(0)
+    await app.locator('[data-start]').click()
+    // Recording: Stop in the window's bar and on the pill.
+    await expect(app.getByRole('button', { name: 'Stop' }).first()).toBeVisible()
+  })
+
+  test('lists voice paste as coming, with nothing to try', async ({ page }) => {
+    const coming = page.locator('[data-hover-features] [data-coming]')
+    await expect(coming).toHaveCount(1)
+    await expect(coming).toContainText('Voice paste')
+    await expect(coming).toContainText('Coming soon')
+    await expect(coming.getByRole('button')).toHaveCount(0)
+  })
+
+  test('says what ships, has no screenshots section, and closes with one call to action', async ({ page }) => {
+    // The screenshots section is gone (owner, 2026-12-20): the live window shows the app.
+    await expect(page.getByRole('region', { name: 'Inside the app' })).toHaveCount(0)
 
     const platforms = page.locator('[data-platforms] > li')
     await expect(platforms).toHaveCount(3)
@@ -104,6 +148,26 @@ test.describe('Scribe preview', () => {
     const built = page.locator('#built dl')
     await expect(built).toContainText('Slint 1.19 · Rust')
     for (const gone of ['Tauri', 'React', 'WebView2']) await expect(built).not.toContainText(gone)
+    // Every part of the stack has its mark; the native window has Slint's and Rust's.
+    const rows = built.locator('[data-stack-row]')
+    expect(await rows.count()).toBeGreaterThanOrEqual(6)
+    for (const row of await rows.all()) expect(await row.locator('[data-stack-marks] > *').count()).toBeGreaterThan(0)
+    await expect(rows.first().locator('[data-stack-marks] > *')).toHaveCount(2)
+  })
+
+  test('keeps "What Scribe does" on one line on a desktop', async ({ page }) => {
+    test.skip(isPhone(page), 'a desktop check')
+    for (const width of [1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      const heading = page.locator('#features-heading')
+      const [height, line, fits] = await heading.evaluate((el) => [
+        el.getBoundingClientRect().height,
+        parseFloat(getComputedStyle(el).fontSize),
+        el.scrollWidth <= (el.parentElement as HTMLElement).clientWidth,
+      ])
+      expect(height, `${width}px`).toBeLessThan(line * 1.5)
+      expect(fits, `${width}px`).toBe(true)
+    }
   })
 
   test('sets its headings in the serif, on dark, with text that passes AA', async ({ page }) => {
@@ -118,6 +182,7 @@ test.describe('Scribe preview', () => {
         page: bg(document.querySelector('[data-scribe-hero]')!.closest('main > div')),
         band: bg(document.querySelector('[data-scribe-band]')),
         panel: bg(document.querySelector('[data-demo-panel]')),
+        shadow: getComputedStyle(document.querySelector('[data-demo-panel]')!).getPropertyValue('--sd-shadow'),
         headline: fg(document.querySelector('[data-headline]')),
         accent: fg(document.querySelector('[data-headline] em')),
         body: fg(document.querySelector('[data-scribe-hero] p:not([data-headline])')),
@@ -126,8 +191,11 @@ test.describe('Scribe preview', () => {
     })
     expect(colors.main).toBe('rgb(10, 13, 20)')
     expect(colors.page).toBe('rgb(10, 13, 20)')
-    // The live window's panel stands apart from its band.
-    expect(colors.panel).not.toBe(colors.band)
+    // The live window sits on the page's own color (owner, 2026-12-20): no band or panel of its own,
+    // only a shadow on the window itself.
+    expect(colors.band).toBe('rgba(0, 0, 0, 0)')
+    expect(colors.panel).toBe('rgba(0, 0, 0, 0)')
+    expect(colors.shadow.toLowerCase()).toContain('#8ea2ff')
     expect(colors.accent).toBe('rgb(142, 162, 255)')
 
     const rgb = (c: string) => c.match(/\d+/g)!.slice(0, 3).map(Number)
@@ -143,7 +211,7 @@ test.describe('Scribe preview', () => {
       return (hi + 0.05) / (lo + 0.05)
     }
     for (const name of ['headline', 'accent', 'body', 'quiet'] as const) {
-      for (const ground of [colors.page, colors.band]) expect(ratio(colors[name], ground), `${name} on ${ground}`).toBeGreaterThanOrEqual(4.5)
+      expect(ratio(colors[name], colors.page), name).toBeGreaterThanOrEqual(4.5)
     }
   })
 

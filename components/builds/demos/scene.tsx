@@ -17,13 +17,20 @@ export interface SceneRequest {
   n: number
   /** The frame should bring the demo into view (a tap, where the demo may be off screen). */
   reveal: boolean
+  /**
+   * Hands-on, for a demo that supports it (Scribe's preview page): instead of
+   * playing the scene for the visitor, the demo sets it up for them to do it
+   * and points at the control to use. 'try' also moves the focus there (a
+   * click on a feature); 'hint' only points (a first look at the demo).
+   */
+  hands?: 'hint' | 'try'
 }
 
 interface SceneApi {
   scene: SceneRequest | null
   /** The scene the visitor last chose, for the list's selected state. */
   selected: string | null
-  play: (id: string, options?: { reveal?: boolean }) => void
+  play: (id: string, options?: { reveal?: boolean; hands?: SceneRequest['hands'] }) => void
   /** Back to how the demo started (its Reset, or the pointer leaving a scene that is only a preview). */
   clear: () => void
 }
@@ -34,9 +41,9 @@ const Scenes = createContext<SceneApi>(none)
 export function DemoSceneProvider({ children }: { children: ReactNode }) {
   const [scene, setScene] = useState<SceneRequest | null>(null)
   const count = useRef(0)
-  const play = useCallback((id: string, options?: { reveal?: boolean }) => {
+  const play = useCallback((id: string, options?: { reveal?: boolean; hands?: SceneRequest['hands'] }) => {
     count.current += 1
-    setScene({ id, n: count.current, reveal: options?.reveal ?? false })
+    setScene({ id, n: count.current, reveal: options?.reveal ?? false, hands: options?.hands })
   }, [])
   const clear = useCallback(() => setScene(null), [])
   const value = useMemo(() => ({ scene, selected: scene?.id ?? null, play, clear }), [scene, play, clear])

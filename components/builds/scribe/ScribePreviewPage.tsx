@@ -10,10 +10,10 @@ import MoreBuilds from '@/components/builds/MoreBuilds'
 import BuiltWith from '@/components/builds/BuiltWith'
 import AppDemoFrame from '@/components/builds/demos/AppDemoFrame'
 import { DemoSceneProvider } from '@/components/builds/demos/scene'
-import { LightboxGallery, LightboxThumb } from '@/components/builds/Lightbox'
 import StickyAppBar from '@/components/builds/desktop/StickyAppBar'
 import SaidAndPasted, { PlaySampleButton } from '@/components/builds/scribe/SaidAndPasted'
 import HoverFeatures from '@/components/builds/scribe/HoverFeatures'
+import TryCue from '@/components/builds/scribe/TryCue'
 import PaperLog from '@/components/builds/scribe/PaperLog'
 import { newsreader } from '@/components/builds/scribe/fonts'
 import { THEME, primaryButton, secondaryButton, serifHeading } from '@/components/builds/scribe/theme'
@@ -21,9 +21,10 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 import { getRecentActivity } from '@/lib/build-log'
 import { desktopDownloads } from '@/lib/downloads'
 import { repoFacts, repoFromUrl } from '@/lib/github-stars'
+import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import {
-  SCRIBE_CAPTIONS,
   SCRIBE_CLOSING,
+  SCRIBE_COMING,
   SCRIBE_HEADLINE,
   SCRIBE_PLATFORMS,
   SCRIBE_PRIVACY,
@@ -43,10 +44,15 @@ import {
  * headings with one italic phrase each, the site's sans for the rest,
  * hairlines instead of boxes, pill buttons, and room around one idea per
  * section: a promise and Download beside Play sample; what you said and what
- * Scribe pastes; the real window, live, beside what it does (hover drives it);
- * the screens with captions; what ships where; one privacy sentence; why and
- * how it is built; a short build log; one closing call to action, on a dark
- * band that runs into the site's footer.
+ * Scribe pastes; the real window, live, beside what it does (hover previews a
+ * feature, a click puts the visitor into the window doing it); what ships
+ * where; one privacy sentence; why and how it is built, each part of the stack
+ * with its mark; a short build log; one closing call to action, on a dark band
+ * that runs into the site's footer.
+ *
+ * Owner, 2026-12-20: the window sits on the page's own color with a shadow,
+ * not on a band of its own; a small "Try it" line says it is usable; no
+ * screenshots section; voice paste is listed as coming, with nothing to try.
  *
  * Wide on large screens (owner, 2026-12-16: "much wider"): up to 88rem at
  * 1280px and 104rem at 1536px, with prose held to a readable measure.
@@ -66,6 +72,12 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
   const wrap = 'mx-auto w-full max-w-6xl px-5 sm:px-8 xl:max-w-[88rem] 2xl:max-w-[104rem] 2xl:px-12'
   const gap = 'py-24 sm:py-32'
   const h2 = `${serifHeading} text-[2.6rem] leading-none sm:text-6xl`
+  // Each part of the stack with its marks: its own `tech`, and Slint's mark for the native window,
+  // which data/builds.tsx files under Rust for the live page's pills.
+  const marks = (item: Build['stack'][number]): TechKey[] => [
+    ...(item.name.startsWith('Slint') ? (['slint'] as const) : []),
+    ...(item.tech ?? []),
+  ]
 
   return (
     <>
@@ -128,32 +140,32 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
             </div>
           </div>
 
-          {/* 3. The real window, live, beside what it does: hover or focus a feature to play it. */}
-          <div className={THEME.band} data-scribe-band>
+          {/* 3. The real window, live, beside what it does: hover previews a feature, a click hands it to the visitor. */}
+          <div className={wrap} data-scribe-band>
             <Reveal>
               <DemoSceneProvider>
                 <div
-                  className={`${wrap} ${gap} lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-14 xl:grid-cols-[22rem_minmax(0,1fr)] xl:gap-20`}
+                  className={`border-t ${THEME.line} ${gap} lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[24rem_minmax(0,1fr)] xl:gap-20`}
                   data-build-hero="scribe"
                 >
                   {/* The demo first in the markup and on a phone; beside the list, sticky, from 1024px. */}
                   <figure className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 [&_[data-build-demo]]:scroll-mt-36" data-build-picture="">
-                    {/* A panel darker than its band, edged with a hairline and a faint glow of the accent, so the
-                        live window stands apart from the dark page around it. Below 640px the demo takes back the
-                        page's side padding to fill the screen (AppDemoFrame's bleed), so the panel runs edge to
-                        edge too, with that same padding inside it and hairlines above and below. */}
+                    <TryCue />
+                    {/* On the page's own color (owner, 2026-12-20: no band or panel around it): the window itself
+                        stands apart, with a hairline edge, a deep shadow and a faint glow of the accent
+                        (--sd-shadow, read by the demo's own stylesheet). */}
                     <div
-                      className="-mx-5 border-y border-[#ECE8DE]/10 bg-[#05070C] px-5 pt-3 pb-5 sm:mx-0 sm:rounded-[1.25rem] sm:border-y-0 sm:pt-4 sm:pb-6 sm:shadow-[0_0_0_1px_rgba(236,232,222,0.1),0_40px_120px_-40px_rgba(142,162,255,0.28)]"
+                      className="[--sd-shadow:0_0_0_1px_rgba(236,232,222,0.14),0_30px_80px_-20px_rgba(0,0,0,0.85),0_20px_110px_-30px_rgba(142,162,255,0.32)]"
                       data-demo-panel
                     >
                       <AppDemoFrame id={demo.id} name={build.name} width={demo.width} height={demo.height} still={demo.still} watch={demo.watch} />
                     </div>
                     <figcaption className={`mt-4 text-center text-sm ${THEME.quiet}`}>
-                      Scribe&apos;s window, working on sample data. Nothing you do here is recorded.
+                      Scribe&apos;s real window, working on sample data. Nothing you do here is recorded.
                     </figcaption>
                   </figure>
                   <div className="mt-16 lg:col-start-1 lg:row-start-1 lg:mt-0">
-                    <HoverFeatures name={build.name} features={build.highlights ?? []} />
+                    <HoverFeatures name={build.name} features={build.highlights ?? []} coming={SCRIBE_COMING} />
                   </div>
                 </div>
               </DemoSceneProvider>
@@ -161,36 +173,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
           </div>
 
           <div className={wrap}>
-            {/* 4. The screens, each with a caption */}
-            <Reveal>
-              <section className={gap} aria-labelledby="screens-heading">
-                <h2 id="screens-heading" className={h2}>
-                  Inside the <em className="text-[#8EA2FF]">app.</em>
-                </h2>
-                <LightboxGallery images={build.images} title={build.name}>
-                  {/* A phone swipes through them in one row; from 640px they sit in a grid. */}
-                  <ul
-                    className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-3 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-8 sm:gap-y-12 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4"
-                    data-screens
-                  >
-                    {build.images.map((img, i) => (
-                      <li key={img.src} className="w-[84%] shrink-0 snap-start sm:w-auto">
-                        <figure>
-                          <LightboxThumb index={i} label={img.alt} className="w-full rounded-2xl border border-[#ECE8DE]/10 bg-[#141922] p-2.5">
-                            <span className="relative block aspect-[8/5] overflow-hidden rounded-lg">
-                              <Image src={img.src} alt={img.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 84vw" className="object-cover" />
-                            </span>
-                          </LightboxThumb>
-                          <figcaption className={`mt-3.5 text-sm leading-snug text-pretty ${THEME.body}`}>{SCRIBE_CAPTIONS[img.src] ?? img.alt}</figcaption>
-                        </figure>
-                      </li>
-                    ))}
-                  </ul>
-                </LightboxGallery>
-              </section>
-            </Reveal>
-
-            {/* 5. What ships, plainly: one row each, between hairlines */}
+            {/* 4. What ships, plainly: one row each, between hairlines */}
             <Reveal>
               <section className={`border-t ${THEME.line} ${gap} lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-20`} aria-labelledby="ships-heading">
                 <div>
@@ -250,8 +233,16 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                   ) : null}
                   <dl className={`mt-7 border-t ${THEME.line}`}>
                     {build.stack.map((item) => (
-                      <div key={item.name} className={`grid gap-1 border-b ${THEME.line} py-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6`}>
-                        <dt className="text-sm font-semibold">{item.name}</dt>
+                      <div key={item.name} className={`grid gap-1.5 border-b ${THEME.line} py-4 sm:grid-cols-[14.5rem_minmax(0,1fr)] sm:gap-6`} data-stack-row>
+                        <dt className="flex items-start gap-2.5 text-sm font-semibold">
+                          {/* Each part's marks (lib/tech-icons.tsx), in a fixed slot so the names line up. */}
+                          <span className="mt-px flex w-9 shrink-0 items-center gap-1" data-stack-marks>
+                            {marks(item).map((t) => (
+                              <TechGlyph key={t} tech={t} className="h-4 w-4" />
+                            ))}
+                          </span>
+                          <span className="min-w-0">{item.name}</span>
+                        </dt>
                         <dd className={`text-sm leading-relaxed ${THEME.body}`}>{item.detail}</dd>
                       </div>
                     ))}

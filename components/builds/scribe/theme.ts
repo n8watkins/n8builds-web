@@ -7,15 +7,16 @@
  * hairlines instead of boxes, and light pill buttons. The colors and type are
  * this page's own; nothing is taken from Cantrip's brand.
  *
- * Contrast (WCAG 2.x), on the page / the band: ink 15.9 / 15.1, body 9.9 / 9.4,
- * quiet 6.8 / 6.4, accent 8.1 / 7.7; all AA, and AAA except quiet.
- * Every class is written out in full so Tailwind finds it.
+ * One page color throughout (owner, 2026-12-20: no other background around
+ * the live demo; the window stands apart by its own shadow).
+ *
+ * Contrast (WCAG 2.x) on the page: ink 15.9, body 9.9, quiet 6.8, accent 8.1;
+ * all AA, and AAA except quiet. Every class is written out in full so
+ * Tailwind finds it.
  */
 export const THEME = {
   /** The page, a shade lighter than the site's bar (#050812), so the bar sits on it as a band of its own. */
   bg: 'bg-[#0A0D14]',
-  /** A second band, a shade lighter again, to set the live window's section apart. */
-  band: 'bg-[#10141C]',
   ink: 'text-[#ECE8DE]',
   /** Body copy. */
   body: 'text-[#BDB9AF]',
