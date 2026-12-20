@@ -73,7 +73,7 @@ const SiteFooter = () => (
         {SITEMAP.map((group) => (
           <div key={group.heading}>
             <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-slate-450 tight:mb-1.5">{group.heading}</p>
-            <ul className="flex flex-col gap-2 tight:gap-1">
+            <ul className="flex flex-col gap-0 sm:gap-2">
               {group.links.map((link) => (
                 <li key={link.href}>
                   {isOutbound(link.href) ? (
@@ -81,7 +81,7 @@ const SiteFooter = () => (
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-6 w-fit items-center gap-1.5 text-sm text-slate-300 transition-colors hover:text-cyan-200"
+                      className="flex h-11 w-fit items-center gap-1.5 text-sm sm:h-6 text-slate-300 transition-colors hover:text-cyan-200"
                     >
                       {/* A 24px flex row, the height of the other links' lines, so an icon doesn't nudge the text off them. */}
                       {link.mark}
@@ -93,11 +93,11 @@ const SiteFooter = () => (
                       </span>
                     </a>
                   ) : link.href.startsWith('mailto:') ? (
-                    <a href={link.href} className="text-sm text-slate-300 transition-colors hover:text-cyan-200">
+                    <a href={link.href} className="flex min-h-11 w-fit items-center text-sm sm:inline sm:min-h-0 text-slate-300 transition-colors hover:text-cyan-200">
                       {link.label}
                     </a>
                   ) : (
-                    <Link href={link.href} className="text-sm text-slate-300 transition-colors hover:text-cyan-200">
+                    <Link href={link.href} className="flex min-h-11 w-fit items-center text-sm sm:inline sm:min-h-0 text-slate-300 transition-colors hover:text-cyan-200">
                       {link.label}
                     </Link>
                   )}
@@ -105,7 +105,7 @@ const SiteFooter = () => (
               ))}
               {group.cookieSettings && (
                 <li>
-                  <CookieSettingsButton className="cursor-pointer text-left text-sm text-slate-300 transition-colors hover:text-cyan-200" />
+                  <CookieSettingsButton className="flex min-h-11 w-fit cursor-pointer items-center text-left text-sm sm:inline-block sm:min-h-0 text-slate-300 transition-colors hover:text-cyan-200" />
                 </li>
               )}
             </ul>
