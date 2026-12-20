@@ -74,7 +74,7 @@ export default async function ReleaseKitAd() {
       </div>
 
       <div className="relative flex flex-col gap-2">
-        <p className="text-[13px] leading-snug text-[#9cadc5]">Set it up with one command:</p>
+        <p className="text-[13px] leading-snug text-muted-blue">Set it up with one command:</p>
         {/* The install itself, selectable as one line where it fits, broken at its spaces where it doesn't. */}
         <pre
           className="overflow-hidden rounded-lg border border-white/10 bg-[#07101d]/80 px-2.5 py-1.5 font-mono text-[0.7rem] leading-relaxed whitespace-pre-wrap text-slate-200"

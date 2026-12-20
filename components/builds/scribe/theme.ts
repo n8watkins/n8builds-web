@@ -17,21 +17,21 @@
 export const THEME = {
   /** The page, a shade lighter than the site's bar (#050812), so the bar sits on it as a band of its own. */
   bg: 'bg-[#0A0D14]',
-  ink: 'text-[#ECE8DE]',
+  ink: 'text-scribe-paper',
   /** Body copy. */
   body: 'text-[#BDB9AF]',
   /** Small print and labels. */
-  quiet: 'text-[#9C988E]',
-  accent: 'text-[#8EA2FF]',
-  line: 'border-[#ECE8DE]/12',
+  quiet: 'text-scribe-quiet',
+  accent: 'text-scribe-accent',
+  line: 'border-scribe-paper/12',
 } as const
 
 /** A heading in the serif, with room for one italic phrase in the accent (`<em className={THEME.accent}>`). */
-export const serifHeading = 'font-[family-name:var(--font-scribe-serif)] font-normal tracking-[-0.02em] text-[#ECE8DE]'
+export const serifHeading = 'font-[family-name:var(--font-scribe-serif)] font-normal tracking-[-0.02em] text-scribe-paper'
 
 /** The focus ring every control on the page shares. */
-export const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8EA2FF]'
+export const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-scribe-accent'
 
-export const primaryButton = `inline-flex items-center gap-2 rounded-full bg-[#ECE8DE] px-5 py-2.5 text-[0.95rem] font-semibold text-[#0A0D14] transition-colors hover:bg-[#8EA2FF] ${focusRing}`
+export const primaryButton = `inline-flex items-center gap-2 rounded-full bg-scribe-paper px-5 py-2.5 text-[0.95rem] font-semibold text-[#0A0D14] transition-colors hover:bg-scribe-accent ${focusRing}`
 
-export const secondaryButton = `inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[0.95rem] font-semibold text-[#ECE8DE] ring-1 ring-[#ECE8DE]/20 ring-inset transition-colors hover:bg-[#ECE8DE]/[0.06] ${focusRing}`
+export const secondaryButton = `inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[0.95rem] font-semibold text-scribe-paper ring-1 ring-scribe-paper/20 ring-inset transition-colors hover:bg-scribe-paper/[0.06] ${focusRing}`

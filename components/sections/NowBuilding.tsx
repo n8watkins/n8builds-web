@@ -55,7 +55,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
           {now.headline.accent}
         </span>
       </p>
-      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-[#9cadc5] md:text-lg">
+      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-muted-blue md:text-lg">
         {now.pitch}
       </p>
     </div>

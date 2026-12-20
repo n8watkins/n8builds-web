@@ -53,14 +53,14 @@ export default function MoreBuildCard({ name, slug, kind, why, still, clip }: Mo
           </video>
         ) : null}
         {/* The frame's edge, over the picture so it shows on dark windows. */}
-        <span className="absolute inset-0 rounded-2xl ring-1 ring-[#ECE8DE]/16 transition-shadow ring-inset group-hover:ring-[#8EA2FF]/70 motion-reduce:transition-none" />
+        <span className="absolute inset-0 rounded-2xl ring-1 ring-scribe-paper/16 transition-shadow ring-inset group-hover:ring-scribe-accent/70 motion-reduce:transition-none" />
       </span>
       <span className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <span className="inline-flex items-center gap-2 text-xl font-semibold text-[#ECE8DE] transition-colors group-hover:text-[#8EA2FF]">
+        <span className="inline-flex items-center gap-2 text-xl font-semibold text-scribe-paper transition-colors group-hover:text-scribe-accent">
           {name}
           <FiArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </span>
-        <span className="font-mono text-[0.7rem] tracking-wider text-[#9C988E] uppercase">{kind}</span>
+        <span className="font-mono text-[0.7rem] tracking-wider text-scribe-quiet uppercase">{kind}</span>
       </span>
       <span className="mt-2 block max-w-[26rem] text-[0.95rem] leading-relaxed text-pretty text-[#BDB9AF]">{why}</span>
     </Link>

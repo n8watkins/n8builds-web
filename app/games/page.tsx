@@ -157,7 +157,7 @@ export default function GamesPage() {
               Take a break,{' '}
               <span className="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">play something</span>
             </h1>
-            <p className="mt-4 max-w-[640px] text-base leading-relaxed text-[#9cadc5] sm:text-lg/7">
+            <p className="mt-4 max-w-[640px] text-base leading-relaxed text-muted-blue sm:text-lg/7">
               Small games I&rsquo;ve built, all free. Most run in your browser with no account; each one opens on its own site.
             </p>
           </FadeIn>

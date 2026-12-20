@@ -69,7 +69,7 @@ export default function LogListRow({ entry, build, fullDate }: Props) {
         </span>
       </span>
       {more && (
-        <span className="col-span-2 col-start-2 row-start-3 mt-1 grid min-w-0 gap-1 text-sm leading-5 text-[#9cadc5] sm:col-span-1 sm:col-start-3 sm:row-start-2 lg:col-start-4 lg:row-start-1 lg:mt-0.5">
+        <span className="col-span-2 col-start-2 row-start-3 mt-1 grid min-w-0 gap-1 text-sm leading-5 text-muted-blue sm:col-span-1 sm:col-start-3 sm:row-start-2 lg:col-start-4 lg:row-start-1 lg:mt-0.5">
           {lines.map((line) => (
             // More than one: each hangs from a dot, so where one ends and the next starts is plain.
             <span key={line} className={lines.length > 1 ? 'relative pl-3 before:absolute before:top-2 before:left-0 before:h-1 before:w-1 before:rounded-full before:bg-slate-475' : ''}>

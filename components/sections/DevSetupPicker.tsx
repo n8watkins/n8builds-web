@@ -124,11 +124,11 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
               <p className="text-[0.8125rem] leading-snug text-pretty text-[#b4c2d6] sm:text-sm">
                 <span className="mr-1.5 font-semibold text-slate-50 sm:mr-0 sm:block sm:text-base">
                   {p.name}
-                  {p.note && <span className="font-normal text-[#9cadc5]"> · {p.note}</span>}
+                  {p.note && <span className="font-normal text-muted-blue"> · {p.note}</span>}
                 </span>
                 {p.what}
                 {p.with && (
-                  <span className="text-[#9cadc5]">
+                  <span className="text-muted-blue">
                     {p.with.label}: <span className="text-slate-200">{p.with.items.join(', ')}</span>
                   </span>
                 )}{' '}
@@ -157,7 +157,7 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
           {picks[active].lists!.map((list) => (
             <div key={list.label} className="mt-2.5" data-setup-list={list.label}>
               <p className="mb-1 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-cyan-300 uppercase">
-                {list.label} <span className="text-[#9cadc5]">({list.items.length})</span>
+                {list.label} <span className="text-muted-blue">({list.items.length})</span>
               </p>
               <ul className="flex flex-wrap gap-1.5" aria-label={list.label}>
                 {list.items.map((item) => (
@@ -167,7 +167,7 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
                     className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[0.8125rem] font-semibold text-slate-100"
                   >
                     {item.name}
-                    {item.note && <span className="font-normal text-[#9cadc5]"> · {item.note}</span>}
+                    {item.note && <span className="font-normal text-muted-blue"> · {item.note}</span>}
                   </li>
                 ))}
               </ul>

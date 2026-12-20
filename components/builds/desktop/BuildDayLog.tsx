@@ -51,7 +51,7 @@ export default function BuildDayLog({ name, slug, log }: { name: string; slug: s
         <h2 id="build-log-heading" className="text-2xl font-bold tracking-tight md:text-[1.75rem]">
           Build <span className="bg-linear-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">log</span>
         </h2>
-        <p className="text-sm text-[#9cadc5]">
+        <p className="text-sm text-muted-blue">
           {plural(log.changes, 'change', 'changes')}
           {log.releases ? `, ${plural(log.releases, 'release', 'releases')}` : ''} on {plural(log.days.length, 'day', 'days')}, from GitHub
         </p>

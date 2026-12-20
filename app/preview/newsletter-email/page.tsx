@@ -65,7 +65,7 @@ export default async function NewsletterEmailPreview({ searchParams }: { searchP
           <header className="max-w-2xl">
             <p className="font-mono text-[0.7rem] font-bold uppercase tracking-[0.22em] text-cyan-400">Preview, nothing is sent</p>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-50 sm:text-4xl">The newsletter email</h1>
-            <p className="mt-3 text-base leading-relaxed text-[#9cadc5]">
+            <p className="mt-3 text-base leading-relaxed text-muted-blue">
               Each new N8&apos;s Notions post is emailed to the subscribers who picked posts. This is that email, built by
               the same code the site uses to hand it to Kit, which sends it at the next weekday 7:00 AM Pacific at least an
               hour after the post goes up.

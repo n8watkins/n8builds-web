@@ -103,7 +103,7 @@ export default function NewsletterSignup({
             <h2 id={`${id}-title`} className={cn('mt-2 font-bold tracking-tight text-slate-50', rail ? 'text-base' : strip ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl')}>
               {title}
             </h2>
-            <p className={cn('mt-2 leading-relaxed text-[#9cadc5]', rail || strip ? 'text-sm' : 'max-w-xl text-sm sm:text-base')}>
+            <p className={cn('mt-2 leading-relaxed text-muted-blue', rail || strip ? 'text-sm' : 'max-w-xl text-sm sm:text-base')}>
               {strip
                 ? 'Every new note in your inbox. One click to unsubscribe from any email.'
                 : 'Pick what you want to hear about. One click to unsubscribe from any email.'}

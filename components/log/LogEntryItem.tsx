@@ -133,7 +133,7 @@ export default function LogEntryItem({
       <p className="mt-1.5 text-[0.95rem] font-semibold leading-snug text-slate-100">
         <Title entry={entry} />
       </p>
-      {entry.detail && <p className="mt-1 text-sm leading-relaxed text-[#9cadc5]">{entry.detail}</p>}
+      {entry.detail && <p className="mt-1 text-sm leading-relaxed text-muted-blue">{entry.detail}</p>}
       {entry.notes && entry.notes.length > 0 && <PatchNotes entry={entry} />}
       {entry.more > 0 && (
         <p className="mt-1.5 font-mono text-[0.7rem] text-slate-450">

@@ -89,7 +89,7 @@ export const SectionHead = ({
           </h2>
         </div>
       </div>
-      {children && <p className="mt-4 max-w-[640px] leading-relaxed text-pretty text-[#9cadc5] md:mt-5 md:text-lg">{children}</p>}
+      {children && <p className="mt-4 max-w-[640px] leading-relaxed text-pretty text-muted-blue md:mt-5 md:text-lg">{children}</p>}
     </div>
   )
 }
@@ -150,7 +150,7 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </Heading>
-        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5] tight:text-[13px]">{tool.pitch}</p>
+        <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-blue tight:text-[13px]">{tool.pitch}</p>
       </div>
     </div>
     {/* A fork's credit, in an inset tile like a card's parts below (2026-12-13), so
@@ -196,7 +196,7 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
               {part.name}
               <span className="sr-only"> in {tool.name} on GitHub (opens in a new tab)</span>
             </a>
-            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-[#9cadc5]">{part.text}</p>
+            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-muted-blue">{part.text}</p>
           </li>
         ))}
       </ul>
@@ -397,7 +397,7 @@ const ToolItem = ({ tool }: { tool: UsedTool }) => {
             </>
           )}
         </h3>
-        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5]">{tool.whatFor}</p>
+        <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-blue">{tool.whatFor}</p>
         {/* Pinned to the card's foot, so the buttons line up across a row. */}
         <div className="mt-auto flex flex-wrap gap-2 pt-3">
           <RepoButtons href={tool.github} name={tool.name} className="w-full sm:w-auto" />
@@ -567,7 +567,7 @@ const SetupVideo = () => {
         <span className="mt-1.5 block text-lg leading-snug font-bold text-slate-50 group-hover:text-cyan-100">
           Watch {by.name} build his agentic dev environment from scratch
         </span>
-        <span className="mt-1.5 block text-sm leading-relaxed text-pretty text-[#9cadc5]">
+        <span className="mt-1.5 block text-sm leading-relaxed text-pretty text-muted-blue">
           The video I point people to: {devSetupVideo.covers.slice(0, -1).join(', ')} and {devSetupVideo.covers.at(-1)}, step by step, all reproducible.
         </span>
         <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 group-hover:text-cyan-200">
@@ -689,7 +689,7 @@ export const PersonCard = ({ person }: { person: Person }) => (
     </div>
     {/* The same shape on every card (round 8 of 2026-11-09): a short note, then a
         second short paragraph a line apart, four or five lines in all with the role. */}
-    <p className="text-[15px] leading-relaxed text-pretty text-[#9cadc5] tight:text-[13px] tight:leading-snug" data-person-note>
+    <p className="text-[15px] leading-relaxed text-pretty text-muted-blue tight:text-[13px] tight:leading-snug" data-person-note>
       {person.note}
     </p>
     {person.more && (
@@ -810,7 +810,7 @@ export const PrPostCard = () => (
       </p>
       {/* Much smaller on the tight phone page (owner, 2026-12-17): the name, the one line and the
           buttons; this paragraph and the live page's window are left out (Live demo opens it). */}
-      <p className="text-[15px] leading-relaxed text-[#9cadc5] tight:hidden">
+      <p className="text-[15px] leading-relaxed text-muted-blue tight:hidden">
         Their merged pull requests, releases and new repos become a front page, with back issues to browse. The engine is{' '}
         <span className="whitespace-nowrap">pr-post</span>: give it your own list of builders, and GitHub Actions prints a new edition twice a week.
       </p>

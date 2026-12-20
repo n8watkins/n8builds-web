@@ -324,7 +324,7 @@ export default function BuildLogMonths({
                 ))}
               </ul>
             ) : (
-              <p className="flex-1 px-2 pt-1 text-sm text-[#9cadc5]" data-day-empty={status ?? ''}>
+              <p className="flex-1 px-2 pt-1 text-sm text-muted-blue" data-day-empty={status ?? ''}>
                 {/* The month's rows still on their way, or failed: the list beside says so too. */}
                 {status === 'loading'
                   ? "Loading that day's entries…"

@@ -24,7 +24,7 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
       href={p.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#eff3f4] px-4 text-[15px] font-bold text-[#0f1419] transition-colors hover:bg-[#d7dbdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d9bf0] focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+      className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#eff3f4] px-4 text-[15px] font-bold text-[#0f1419] transition-colors hover:bg-[#d7dbdc] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tweet-blue focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
         row ? '' : ''
       }`}
     >
@@ -34,8 +34,8 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
     </a>
   )
   const stat = (n: number, label: string) => (
-    <span className="text-[15px] text-[#71767b]">
-      <strong className="font-bold text-[#e7e9ea]">{count.format(n)}</strong> {label}
+    <span className="text-[15px] text-tweet-gray">
+      <strong className="font-bold text-tweet-ink">{count.format(n)}</strong> {label}
     </span>
   )
   // One grid, three items: picture, button, text. Stacked (the rail, and a phone):
@@ -44,7 +44,7 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
     <section
       aria-label="Follow on X"
       // The soft light halo lifts the black card off the dark page.
-      className={`rounded-2xl border border-[#3a3f44] bg-black p-4 text-[#e7e9ea] shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_0_28px_rgba(231,233,234,0.14)] ${row ? 'sm:p-5' : ''} ${className}`}
+      className={`rounded-2xl border border-[#3a3f44] bg-black p-4 text-tweet-ink shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_0_28px_rgba(231,233,234,0.14)] ${row ? 'sm:p-5' : ''} ${className}`}
       style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}
     >
       <div className={`grid grid-cols-[minmax(4rem,1fr)_auto] items-start gap-x-3 gap-y-3 ${row ? 'sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-5' : ''}`}>
@@ -55,7 +55,7 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
           height={64}
           sizes="48px"
           data-x-avatar
-          className="aspect-square size-12 min-w-12 shrink-0 rounded-full bg-[#16181c] object-cover outline outline-1 outline-[#2f3336]"
+          className="aspect-square size-12 min-w-12 shrink-0 rounded-full bg-[#16181c] object-cover outline outline-1 outline-tweet-line"
         />
         <div className={`justify-self-end ${row ? 'sm:order-3' : ''}`}>{button}</div>
         <div className={`col-span-2 min-w-0 ${row ? 'sm:order-2 sm:col-span-1' : ''}`}>
@@ -63,14 +63,14 @@ export default function FollowOnX({ row = false, className = '' }: { row?: boole
             <span className="truncate">{p.name}</span>
             {p.verified && (
               <>
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 fill-current text-[#1d9bf0]">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 fill-current text-tweet-blue">
                   <path d={VERIFIED} />
                 </svg>
                 <span className="sr-only">Verified account</span>
               </>
             )}
           </p>
-          <p className="truncate text-[15px] leading-5 text-[#71767b]">@{p.handle}</p>
+          <p className="truncate text-[15px] leading-5 text-tweet-gray">@{p.handle}</p>
           <p className="mt-3 text-[15px] leading-5">{p.bio}</p>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
             {stat(p.followers, 'Followers')}

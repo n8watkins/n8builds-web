@@ -68,7 +68,7 @@ export default function CommitActivityPanel({ activity, sample = false }: { acti
         Commits{' '}
         <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">day by day</span>
       </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#9cadc5]" data-commit-summary>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-blue" data-commit-summary>
         {summary}
       </p>
 
@@ -87,7 +87,7 @@ export default function CommitActivityPanel({ activity, sample = false }: { acti
       <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" data-commit-tiles>
         {tiles.map((t) => (
           <div key={t.label} className="min-w-0 rounded-2xl border border-white/8 bg-linear-to-br from-emerald-500/[0.07] to-cyan-600/[0.03] px-3.5 py-3">
-            <dt className="text-xs leading-snug text-[#9cadc5]">{t.label}</dt>
+            <dt className="text-xs leading-snug text-muted-blue">{t.label}</dt>
             <dd className="mt-1 text-xl font-bold tabular-nums text-slate-50 sm:text-2xl">{t.value}</dd>
             {t.note && <dd className="mt-0.5 text-xs text-slate-400">{t.note}</dd>}
           </div>

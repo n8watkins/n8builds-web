@@ -279,7 +279,7 @@ export default function LogList({ entries, builds, months, wide = false }: Props
                       </span>
                       {/* More of what happened: a release's lead note or a day's strongest change, and how many more. */}
                       {more.text && (
-                        <span className="mt-1 line-clamp-2 text-sm leading-snug text-[#9cadc5]" data-entry-more>
+                        <span className="mt-1 line-clamp-2 text-sm leading-snug text-muted-blue" data-entry-more>
                           {more.text}
                         </span>
                       )}

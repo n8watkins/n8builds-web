@@ -43,7 +43,7 @@ export default function LabSubheader({
         <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem] tight:text-lg">{title}</h3>
       )}
       {kicker && <p className="mt-0.5 text-base font-semibold sm:text-lg">{kicker}</p>}
-      {blurb && <p className="mt-1.5 max-w-[560px] text-pretty text-[#9cadc5] tight:mt-0.5 tight:text-[13px] tight:leading-snug">{blurb}</p>}
+      {blurb && <p className="mt-1.5 max-w-[560px] text-pretty text-muted-blue tight:mt-0.5 tight:text-[13px] tight:leading-snug">{blurb}</p>}
     </div>
   )
 }

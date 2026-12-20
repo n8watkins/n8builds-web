@@ -49,6 +49,25 @@
   --color-slate-450: #8291a7;
   --color-slate-475: #768399;
 
+  /* Section intro copy under a heading (the blue-gray between slate-300 and
+     slate-400). Named from the literal it used to be: same value. */
+  --color-muted-blue: #9cadc5;
+
+  /* The Scribe build page's paper look (components/builds/scribe/). */
+  --color-scribe-paper: #ece8de;
+  --color-scribe-accent: #8ea2ff;
+  --color-scribe-quiet: #9c988e;
+
+  /* The n8games band's amber (components/sections/GamesBandV2.tsx, N8gamesAd.tsx). */
+  --color-games-amber: #f0a24b;
+
+  /* The X card's own dark-theme colors (components/blog/tweet-card.tsx,
+     FollowOnX.tsx), kept as X draws them on purpose. */
+  --color-tweet-blue: #1d9bf0;
+  --color-tweet-gray: #71767b;
+  --color-tweet-ink: #e7e9ea;
+  --color-tweet-line: #2f3336;
+
   --color-border: hsl(var(--border));
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));

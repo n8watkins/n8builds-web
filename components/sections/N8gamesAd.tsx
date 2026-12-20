@@ -40,7 +40,7 @@ export default function N8gamesAd({ id = 'n8games-ad', priority = false }: { id?
     <section
       id={id}
       aria-labelledby={headingId}
-      className="grid overflow-hidden rounded-2xl border border-[#f0a24b]/25 bg-linear-to-br from-[#f0a24b]/[0.07] to-[#0a1222]/80 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      className="grid overflow-hidden rounded-2xl border border-games-amber/25 bg-linear-to-br from-games-amber/[0.07] to-[#0a1222]/80 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
     >
       {/* From 1024px the words sit beside it, so it takes their row's height (at least 2:1's) and covers it. */}
       <div className="relative aspect-16/10 overflow-hidden bg-[#140d08] sm:aspect-2/1 lg:aspect-auto lg:min-h-[21rem]">
@@ -51,18 +51,18 @@ export default function N8gamesAd({ id = 'n8games-ad', priority = false }: { id?
         </picture>
       </div>
       <div className="flex flex-col justify-center p-6 sm:p-8">
-        <p className="font-mono text-[0.7rem] font-bold tracking-[0.16em] text-[#f0a24b] uppercase">{ad.eyebrow}</p>
+        <p className="font-mono text-[0.7rem] font-bold tracking-[0.16em] text-games-amber uppercase">{ad.eyebrow}</p>
         <h2 id={headingId} className="mt-2 text-[1.65rem] leading-tight font-bold tracking-tight text-pretty text-slate-50 sm:text-3xl">
           {ad.heading}
         </h2>
-        <p className="mt-3 leading-relaxed text-pretty text-[#9cadc5]">{ad.body}</p>
+        <p className="mt-3 leading-relaxed text-pretty text-muted-blue">{ad.body}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
             href={ad.play.href}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${ad.play.label} n8games (opens in a new tab)`}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#f0a24b] px-5 text-sm font-bold text-slate-950 transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0a24b]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-games-amber px-5 text-sm font-bold text-slate-950 transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-games-amber"
           >
             <FiPlay aria-hidden className="h-4 w-4 shrink-0" />
             {ad.play.label}
@@ -71,7 +71,7 @@ export default function N8gamesAd({ id = 'n8games-ad', priority = false }: { id?
           <Link
             href={ad.more.href}
             aria-label={`${ad.more.label} about n8games`}
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/12 bg-white/5 px-5 text-sm font-semibold text-slate-200 transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0a24b]"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/12 bg-white/5 px-5 text-sm font-semibold text-slate-200 transition-colors duration-150 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-games-amber"
           >
             {ad.more.label}
             <FiArrowRight aria-hidden className="h-4 w-4 shrink-0" />

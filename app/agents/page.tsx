@@ -40,7 +40,7 @@ export default function AgentsPage() {
             <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-balance text-slate-50 sm:text-5xl">
               Set up my tools with your coding agent
             </h1>
-            <p className="mt-5 max-w-[640px] leading-relaxed text-pretty text-[#9cadc5] sm:text-lg">
+            <p className="mt-5 max-w-[640px] leading-relaxed text-pretty text-muted-blue sm:text-lg">
               Each of my open-source dev tools has a short guide written for coding agents: what it is for, how to install it,
               how to check that it worked, and the rules the agent has to follow. Copy a prompt into Claude Code, Codex or
               whichever agent you use, and it reads the guide and sets the tool up with you.
@@ -82,7 +82,7 @@ export default function AgentsPage() {
                             <span className="sr-only"> repository of {guide.name} (opens in a new tab)</span>
                           </a>
                         </div>
-                        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5] sm:text-[0.95rem]">
+                        <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-blue sm:text-[0.95rem]">
                           {tool?.pitch ?? guide.summary}
                         </p>
                         {tool?.credit && (

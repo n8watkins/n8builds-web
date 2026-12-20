@@ -160,7 +160,7 @@ function StackPiece({ name, role, icon }: { name: string; role?: string; icon?: 
       <span className="min-w-0 leading-tight">
         <span className={`block font-semibold text-slate-100 ${hoverLiftName}`}>{name}</span>
         {/* The tight phone page shows the names only (owner, 2026-12-17: "less description"). */}
-        {role && <span className="block text-[0.8rem] text-[#9cadc5] tight:hidden">{role}</span>}
+        {role && <span className="block text-[0.8rem] text-muted-blue tight:hidden">{role}</span>}
       </span>
     </li>
   )
@@ -304,7 +304,7 @@ export default function HomeStack({
         </ul>
         )}
         {/* The video I recommend for setting up your own (round 8 of 2026-11-09), also under /loadout's setup. */}
-        <p className="mt-4 border-t border-white/6 pt-3 text-sm text-[#9cadc5] tight:mt-3 tight:pt-2 tight:text-[13px]">
+        <p className="mt-4 border-t border-white/6 pt-3 text-sm text-muted-blue tight:mt-3 tight:pt-2 tight:text-[13px]">
           Setting up your own?{' '}
           <a
             href={devSetupVideo.href}

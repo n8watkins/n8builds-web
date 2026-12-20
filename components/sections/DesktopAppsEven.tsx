@@ -121,7 +121,7 @@ async function AppCard({ app, heading: Heading }: { app: Build; heading: 'h4' | 
               <p className="text-sm font-semibold text-blue-300">{app.tagline}</p>
             </div>
           </div>
-          <p className="px-2 pt-3 text-sm leading-relaxed text-pretty text-[#9cadc5] sm:px-3" data-app-row="line">
+          <p className="px-2 pt-3 text-sm leading-relaxed text-pretty text-muted-blue sm:px-3" data-app-row="line">
             {look.line}
           </p>
           <p className="flex items-center gap-1.5 self-start px-2 pt-2 text-xs font-semibold text-slate-300 sm:px-3" data-windows-only>

@@ -35,9 +35,9 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
     <section id="features" aria-labelledby="features-heading" className="scroll-mt-28">
       {/* One line from 1024px (owner, 2026-12-20). */}
       <h2 id="features-heading" className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl lg:text-[2.75rem] lg:whitespace-nowrap min-[90rem]:text-5xl`}>
-        What {name} <em className="text-[#8EA2FF]">does.</em>
+        What {name} <em className="text-scribe-accent">does.</em>
       </h2>
-      <p className="mt-4 text-[0.95rem] text-[#9C988E]">
+      <p className="mt-4 text-[0.95rem] text-scribe-quiet">
         <span className="hidden [@media(hover:hover)]:inline">Point at a feature to preview it. Click it to try it yourself.</span>
         <span className="[@media(hover:hover)]:hidden">Tap a feature to try it in the window.</span>
       </p>
@@ -55,9 +55,9 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
           const on = scene !== undefined && selected === scene
           const body = (
             <>
-              <Icon aria-hidden className={`mt-[3px] h-4 w-4 shrink-0 ${on ? 'text-[#8EA2FF]' : 'text-[#ECE8DE]/70'}`} />
+              <Icon aria-hidden className={`mt-[3px] h-4 w-4 shrink-0 ${on ? 'text-scribe-accent' : 'text-scribe-paper/70'}`} />
               <span className="min-w-0">
-                <span className="block text-[0.95rem] leading-snug font-semibold text-[#ECE8DE]">{feature.title}</span>
+                <span className="block text-[0.95rem] leading-snug font-semibold text-scribe-paper">{feature.title}</span>
                 {feature.detail ? <span className="mt-1 block text-sm leading-snug text-[#B0ACA2]">{feature.detail}</span> : null}
               </span>
             </>
@@ -102,8 +102,8 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
                   const touch = e.nativeEvent instanceof PointerEvent && e.nativeEvent.pointerType !== 'mouse' && e.nativeEvent.pointerType !== ''
                   play(scene, { reveal: touch, hands: 'try' })
                 }}
-                className={`${row} cursor-pointer transition-colors [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[#8EA2FF] motion-reduce:transition-none ${
-                  on ? 'bg-[#ECE8DE]/[0.07]' : 'hover:bg-[#ECE8DE]/[0.035]'
+                className={`${row} cursor-pointer transition-colors [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-scribe-accent motion-reduce:transition-none ${
+                  on ? 'bg-scribe-paper/[0.07]' : 'hover:bg-scribe-paper/[0.035]'
                 }`}
               >
                 {body}
@@ -116,11 +116,11 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
           const Icon = HIGHLIGHT_ICONS[feature.icon]
           return (
             <li key={feature.title} className="flex w-full items-start gap-3 rounded-xl px-3.5 py-3 text-left" data-coming>
-              <Icon aria-hidden className="mt-[3px] h-4 w-4 shrink-0 text-[#ECE8DE]/50" />
+              <Icon aria-hidden className="mt-[3px] h-4 w-4 shrink-0 text-scribe-paper/50" />
               <span className="min-w-0">
                 <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <span className="text-[0.95rem] leading-snug font-semibold text-[#ECE8DE]">{feature.title}</span>
-                  <span className="font-mono text-[0.7rem] tracking-wider text-[#8EA2FF] uppercase">Coming soon</span>
+                  <span className="text-[0.95rem] leading-snug font-semibold text-scribe-paper">{feature.title}</span>
+                  <span className="font-mono text-[0.7rem] tracking-wider text-scribe-accent uppercase">Coming soon</span>
                 </span>
                 <span className="mt-1 block text-sm leading-snug text-[#B0ACA2]">{feature.detail}</span>
               </span>

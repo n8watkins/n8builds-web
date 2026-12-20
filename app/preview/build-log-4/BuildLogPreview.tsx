@@ -56,7 +56,7 @@ export default async function BuildLogPreview({ look }: { look: StatPillLook }) 
               <h1 className="mt-3 text-[2.6rem] font-extrabold leading-[1.03] tracking-tight text-slate-50 sm:text-6xl/none">
                 <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">The build log</span>
               </h1>
-              <p className="mt-4 max-w-[640px] text-base leading-relaxed text-[#9cadc5] sm:text-lg/7">
+              <p className="mt-4 max-w-[640px] text-base leading-relaxed text-muted-blue sm:text-lg/7">
                 What shipped across every build, pulled from GitHub releases and commits a few times a day, plus the
                 occasional note from me.
               </p>

@@ -104,7 +104,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
       <main id="main-content" tabIndex={-1} className={`${newsreader.variable} relative min-h-screen ${THEME.bg} pt-[68px] focus:outline-none`} data-scribe-preview>
         <div className={`${THEME.bg} ${THEME.ink}`}>
           <div className={`${wrap} pt-6`}>
-            <Link href={shelf.href} className={`-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold ${THEME.quiet} transition-colors hover:text-[#8EA2FF]`}>
+            <Link href={shelf.href} className={`-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold ${THEME.quiet} transition-colors hover:text-scribe-accent`}>
               <FiArrowLeft className="h-4 w-4" />
               Back to {shelf.label}
             </Link>
@@ -121,7 +121,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                   className={`${serifHeading} mt-8 text-[3.4rem] leading-[0.95] text-balance sm:text-[5.5rem] lg:text-[7rem] 2xl:text-[8.5rem]`}
                   data-headline
                 >
-                  {SCRIBE_HEADLINE.lead} <em className="text-[#8EA2FF]">{SCRIBE_HEADLINE.accent}</em>
+                  {SCRIBE_HEADLINE.lead} <em className="text-scribe-accent">{SCRIBE_HEADLINE.accent}</em>
                 </p>
                 <p className={`mx-auto mt-8 max-w-[34rem] text-lg leading-relaxed text-pretty sm:text-xl ${THEME.body}`}>{SCRIBE_SUBLINE}</p>
                 <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -212,7 +212,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
             <Reveal>
               <section id="story" className={`scroll-mt-20 border-t ${THEME.line} ${gap} ${split}`} aria-labelledby="story-heading">
                 <h2 id="story-heading" className={h2}>
-                  Why I <em className="text-[#8EA2FF]">built it.</em>
+                  Why I <em className="text-scribe-accent">built it.</em>
                 </h2>
                 <p className={`mt-7 max-w-[38rem] text-lg leading-relaxed text-pretty sm:text-xl lg:mt-1 ${THEME.body}`}>{SCRIBE_WHY}</p>
               </section>
@@ -223,7 +223,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
               <section id="built" className={`scroll-mt-20 border-t ${THEME.line} ${gap} ${split}`} aria-labelledby="built-heading">
                 <div>
                   <h2 id="built-heading" className={h2}>
-                    How it&apos;s <em className="text-[#8EA2FF]">built.</em>
+                    How it&apos;s <em className="text-scribe-accent">built.</em>
                   </h2>
                   <p className={`mt-6 max-w-[28rem] text-[0.95rem] leading-relaxed ${THEME.body}`} data-stack-note>
                     {SCRIBE_BUILT.today}
@@ -241,7 +241,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                           href={SCRIBE_BUILT.otherSystems.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`rounded-sm font-semibold whitespace-nowrap text-[#8EA2FF] underline decoration-[#8EA2FF]/40 underline-offset-4 transition-colors hover:text-[#ECE8DE] ${focusRing}`}
+                          className={`rounded-sm font-semibold whitespace-nowrap text-scribe-accent underline decoration-scribe-accent/40 underline-offset-4 transition-colors hover:text-scribe-paper ${focusRing}`}
                         >
                           {SCRIBE_BUILT.otherSystems.link}
                           <span className="sr-only"> (opens in a new tab)</span>
@@ -262,7 +262,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                                 href={item.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="-m-1 block rounded-full p-1 transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-[#8EA2FF] motion-reduce:transition-none"
+                                className="-m-1 block rounded-full p-1 transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-scribe-accent motion-reduce:transition-none"
                               >
                                 <Image src={item.src} alt={item.alt} width={item.width} height={item.height} unoptimized className="h-10 w-auto" />
                                 <span className="sr-only"> (opens in a new tab)</span>
@@ -303,7 +303,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                 limit={4}
                 intro={`The latest shipped to ${build.name}, pulled from GitHub.`}
                 className="mx-auto max-w-4xl pt-24 sm:pt-32"
-                headingClassName={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl [&_em]:text-[#8EA2FF]`}
+                headingClassName={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl [&_em]:text-scribe-accent`}
               />
             </div>
           </div>

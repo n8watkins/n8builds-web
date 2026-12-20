@@ -140,7 +140,7 @@ const Detail = ({ ext, starsTop = false }: { ext: Ext; starsTop?: boolean }) => 
             </div>
           </div>
         )}
-        <p className="text-[#9cadc5] leading-relaxed">{ext.blurb}</p>
+        <p className="text-muted-blue leading-relaxed">{ext.blurb}</p>
         <div className="flex flex-wrap gap-1.5">
           {build.tags.map((t) => (
             <TagPill key={t} tag={t} />
@@ -202,7 +202,7 @@ const SlimRow = ({ ext }: { ext: Ext }) => {
         ) : null}
         <p className="col-span-2 mt-0.5 text-[0.8rem] leading-snug text-slate-400">{build.tagline}</p>
       </div>
-      <p className="px-1 text-sm leading-relaxed text-[#9cadc5] [grid-area:text]">{ext.blurb}</p>
+      <p className="px-1 text-sm leading-relaxed text-muted-blue [grid-area:text]">{ext.blurb}</p>
       <div className="grid self-center [grid-area:actions]">
         <Link
           href={`/builds/${build.slug}`}
@@ -243,7 +243,7 @@ const TightRow = ({ ext }: { ext: Ext }) => {
           </Link>
         </h4>
         {build.github ? <RepoButtons href={build.github} name={build.name} halfClassName="px-2 py-1 text-xs" labelClassName="sr-only" /> : <span />}
-        <p className="col-span-3 text-[13px] leading-snug text-[#9cadc5]" data-ext-short>
+        <p className="col-span-3 text-[13px] leading-snug text-muted-blue" data-ext-short>
           {ext.short}
         </p>
       </article>

@@ -61,7 +61,7 @@ function Latest({ post, number }: { post: Post; number: number }) {
           <Meta post={post} />
         </div>
         <h3 className="text-xl font-bold leading-tight tracking-tight text-balance text-slate-50 sm:text-2xl">{post.title}</h3>
-        {post.excerpt && <p className="text-pretty text-[15px] leading-relaxed text-[#9cadc5]">{post.excerpt}</p>}
+        {post.excerpt && <p className="text-pretty text-[15px] leading-relaxed text-muted-blue">{post.excerpt}</p>}
         <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 group-hover:text-cyan-200">
           Read it
           <FiArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -84,7 +84,7 @@ function Earlier({ post, number }: { post: Post; number: number }) {
       <span className="min-w-0">
         <Meta post={post} />
         <span className="mt-0.5 block font-bold leading-snug text-balance text-slate-50 group-hover:text-cyan-100">{post.title}</span>
-        {post.excerpt && <span className="mt-0.5 block truncate text-[13px] text-[#9cadc5]">{post.excerpt}</span>}
+        {post.excerpt && <span className="mt-0.5 block truncate text-[13px] text-muted-blue">{post.excerpt}</span>}
       </span>
       <CoverBanner
         coverUrl={post.coverUrl}
@@ -115,7 +115,7 @@ export default function NotionsNewsletter({ posts, total }: { posts: Post[]; tot
             N8&apos;s Notions
           </h2>
         </div>
-        <p className="mt-4 text-pretty text-[#9cadc5] sm:text-lg">
+        <p className="mt-4 text-pretty text-muted-blue sm:text-lg">
           A newsletter and blog on building software with AI: what I ship, what breaks, and what I&apos;d do again. Read it here, or get
           each new note by email.
         </p>

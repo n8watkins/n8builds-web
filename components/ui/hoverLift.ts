@@ -21,8 +21,8 @@
 const common = [
   'relative transition-transform duration-200 ease-out motion-reduce:transition-none',
   'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:opacity-0',
-  'after:bg-[color-mix(in_srgb,var(--accent,#22d3ee)_20%,transparent)]',
-  'after:shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent,#22d3ee)_80%,transparent),0_12px_28px_-6px_var(--accent,#22d3ee)]',
+  'after:bg-[color-mix(in_srgb,var(--accent,var(--color-wire))_20%,transparent)]',
+  'after:shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent,var(--color-wire))_80%,transparent),0_12px_28px_-6px_var(--accent,var(--color-wire))]',
   'after:transition-opacity after:duration-200 motion-reduce:after:transition-none',
 ]
 
@@ -36,9 +36,9 @@ export const hoverLiftFocusable = [
   'outline-none hover:-translate-y-[3px] focus-visible:-translate-y-[3px]',
   'motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0',
   'hover:after:opacity-100 focus-visible:after:opacity-100',
-  'focus-visible:ring-2 focus-visible:ring-[var(--accent,#22d3ee)]',
+  'focus-visible:ring-2 focus-visible:ring-[var(--accent,var(--color-wire))]',
 ].join(' ')
 
 /** Parts of a `group/lift` item that react with it: the icon tile's border, the name's color. */
-export const hoverLiftTile = 'transition-colors duration-200 group-hover/lift:border-[var(--accent,#22d3ee)]'
-export const hoverLiftName = 'transition-colors duration-200 group-hover/lift:text-[var(--accent,#22d3ee)]'
+export const hoverLiftTile = 'transition-colors duration-200 group-hover/lift:border-[var(--accent,var(--color-wire))]'
+export const hoverLiftName = 'transition-colors duration-200 group-hover/lift:text-[var(--accent,var(--color-wire))]'

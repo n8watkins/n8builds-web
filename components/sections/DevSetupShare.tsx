@@ -37,8 +37,8 @@ export default async function DevSetupShare({ className = '' }: { className?: st
                   <span className="block text-sm font-semibold text-slate-100">
                     {share.name} <span className="font-mono text-xs font-normal text-slate-400 tight:hidden">{share.repo}</span>
                   </span>
-                  <span className="block text-[13px] leading-snug text-[#9cadc5] tight:hidden">{share.what}</span>
-                  <span className="hidden text-xs leading-snug text-[#9cadc5] tight:block">{share.short}</span>
+                  <span className="block text-[13px] leading-snug text-muted-blue tight:hidden">{share.what}</span>
+                  <span className="hidden text-xs leading-snug text-muted-blue tight:block">{share.short}</span>
                 </span>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
@@ -61,8 +61,8 @@ export default async function DevSetupShare({ className = '' }: { className?: st
             <Image src="/builds/scribe/app-icon.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg ring-1 ring-white/10" />
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-slate-100">Scribe</span>
-              <span className="block text-[13px] leading-snug text-[#9cadc5] tight:hidden">Local dictation I use every day: your audio never leaves your PC.</span>
-              <span className="hidden text-xs leading-snug text-[#9cadc5] tight:block">Local dictation, for Windows.</span>
+              <span className="block text-[13px] leading-snug text-muted-blue tight:hidden">Local dictation I use every day: your audio never leaves your PC.</span>
+              <span className="hidden text-xs leading-snug text-muted-blue tight:block">Local dictation, for Windows.</span>
             </span>
           </div>
           {/* On the tight phone page, on the right as icons like the rows above, their words read out only. */}

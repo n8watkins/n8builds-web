@@ -177,7 +177,7 @@ export default async function PostPage({ params }: PostPageProps) {
                 </h1>
 
                 {post.excerpt && (
-                  <p className="mt-4 text-lg leading-relaxed text-[#9cadc5]">{post.excerpt}</p>
+                  <p className="mt-4 text-lg leading-relaxed text-muted-blue">{post.excerpt}</p>
                 )}
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[0.95rem] text-slate-300">
