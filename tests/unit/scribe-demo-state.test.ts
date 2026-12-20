@@ -4,6 +4,7 @@ import { builds } from '@/data/builds'
 import { DEMOS } from '@/components/builds/demos/registry'
 import { MODELS, SAMPLE_HISTORY, SCRIPTS, TIMING, applyReplacements, scriptEnd } from '@/components/builds/demos/scribe/data'
 import { SCENES, dictations, initialState, lastEntry, liveWords, notes, reducer, stats, type Action, type DemoState } from '@/components/builds/demos/scribe/state'
+import { COACH } from '@/components/builds/demos/scribe/coach'
 import { PRESETS, customPalette, luminance, paletteOf, themeVars } from '@/components/builds/demos/scribe/theme'
 
 /** The Scribe demo's state (components/builds/demos/scribe/state.ts), as the app behaves. */
@@ -132,6 +133,23 @@ describe('the Scribe demo', () => {
     expect(existsSync(`public${scribe.demo!.still.src}`)).toBe(true)
     // A phone watches it: the button under it plays a scene the demo knows.
     expect(SCENES).toContain(scribe.demo!.watch!.scene)
+  })
+
+  it('sets a hands-on scene up for the visitor: the dictation waits for their Start, the pages open as in a preview', () => {
+    // A preview plays the dictation; hands-on leaves it to the visitor.
+    expect(run({ type: 'scene', scene: 'dictate' }).dictation.phase).toBe('recording')
+    for (const scene of ['dictate', 'live'] as const) {
+      const s = run({ type: 'scene', scene, hands: true })
+      expect(s.dictation.phase).toBe('idle')
+      expect(s.page).toBe('home')
+      expect(reducer(s, { type: 'start' }).dictation.phase).toBe('recording')
+    }
+    expect(run({ type: 'scene', scene: 'themes', hands: true }).page).toBe('appearance')
+    expect(run({ type: 'scene', scene: 'models', hands: true }).page).toBe('models')
+    const notesScene = run({ type: 'scene', scene: 'notes', hands: true })
+    expect([notesScene.page, notesScene.historyTab]).toEqual(['history', 'notes'])
+    // Every scene has a hands-on prompt.
+    for (const scene of SCENES) expect(COACH[scene].text.length).toBeGreaterThan(10)
   })
 
   it('keeps its sample text invented and plain: no em dash anywhere', () => {

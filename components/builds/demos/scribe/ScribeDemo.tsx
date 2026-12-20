@@ -23,6 +23,7 @@ import { NAV, PAGES, pageInfo, type PageId } from './data'
 import { ElsewherePage, PAGE_VIEWS } from './pages'
 import { Pill } from './Pill'
 import { SCENES, initialState, reducer, type SceneId } from './state'
+import { COACH } from './coach'
 import { paletteOf, themeVars } from './theme'
 import type { Ui } from './ui'
 import type { DemoProps } from '../types'
@@ -75,13 +76,18 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
   // A scene the page's feature list asks for (components/builds/demos/scene.tsx). It puts the demo
   // in that state without taking the focus (the visitor is pointing at the list, not the window),
   // and a scene seen already is not replayed.
+  // A hands-on scene (Scribe's preview page) is set up for the visitor to do, with a prompt at the control to use (coach.ts).
   const sceneSeen = useRef(0)
   const landing = useRef(false)
+  // The prompt shows for the latest hands-on request until the visitor takes over (`dropped`).
+  const [dropped, setDropped] = useState(0)
+  const coach =
+    scene?.hands && scene.n !== dropped && SCENES.includes(scene.id as SceneId) ? { id: scene.id as SceneId, focus: scene.hands === 'try', n: scene.n } : null
   useEffect(() => {
     if (!scene || scene.n === sceneSeen.current) return
     sceneSeen.current = scene.n
     if (!SCENES.includes(scene.id as SceneId)) return
-    dispatch({ type: 'scene', scene: scene.id as SceneId })
+    dispatch({ type: 'scene', scene: scene.id as SceneId, hands: !!scene.hands })
     landing.current = true
   }, [scene])
 
@@ -96,6 +102,50 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
     const k = main.getBoundingClientRect().height / main.offsetHeight || 1
     main.scrollTo({ top: (spot.getBoundingClientRect().top - main.getBoundingClientRect().top) / k - 10 })
   }, [s])
+
+  // The hands-on prompt: mark the control to use, put the line beside it, and on a click move the focus there.
+  const coachEl = useRef<HTMLDivElement>(null)
+  const coachTarget = useRef<HTMLElement | null>(null)
+  const placeCoach = useCallback(() => {
+    const box = coachEl.current
+    const el = coachTarget.current
+    const root = rootRef.current
+    if (!box || !el || !root) return
+    const R = root.getBoundingClientRect()
+    const k = R.width / root.offsetWidth || 1
+    const r = el.getBoundingClientRect()
+    const W = root.offsetWidth
+    const H = root.offsetHeight
+    // Under the control's left edge when there is room, else above it.
+    const below = (r.bottom - R.top) / k + 10
+    const y = below + box.offsetHeight < H - 8 ? below : (r.top - R.top) / k - box.offsetHeight - 10
+    const x = Math.min(Math.max(8, (r.left - R.left) / k), W - box.offsetWidth - 8)
+    box.style.transform = `translate(${x}px, ${y}px)`
+  }, [])
+  const coachN = coach?.n ?? 0
+  useLayoutEffect(() => {
+    coachTarget.current?.removeAttribute('data-try-on')
+    coachTarget.current = null
+    const root = rootRef.current
+    if (!coach || !root) return
+    const el = root.querySelector<HTMLElement>(COACH[coach.id].target)
+    // The scene's page may not be drawn yet (it lands in the next render, which runs this again).
+    if (!el) return
+    coachTarget.current = el
+    el.setAttribute('data-try-on', '')
+    placeCoach()
+    if (coach.focus) {
+      const into = el.matches('button, input, select') ? el : el.querySelector<HTMLElement>('[tabindex="0"], input, button:not([tabindex="-1"]), select')
+      into?.focus({ preventScroll: true })
+    }
+    // A new prompt, or its scene's page arriving; the visitor's own changes drop the prompt first.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coachN, s.page, s.historyTab])
+  // Any press or key in the window means the visitor has taken over: the prompt goes.
+  const dropCoach = (e: React.PointerEvent | React.KeyboardEvent) => {
+    if ('key' in e && (e.key === 'Tab' || e.key === 'Shift')) return
+    setDropped(coachN)
+  }
 
   // The focus ring is for the keyboard: data-kbd from the last key (not a bare modifier) to the next press.
   useEffect(() => {
@@ -256,6 +306,8 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
       data-page={s.page}
       data-theme-name={s.theme}
       onKeyDown={onKeyDown}
+      onPointerDownCapture={coach ? dropCoach : undefined}
+      onKeyDownCapture={coach ? dropCoach : undefined}
       onPointerOver={(e) => {
         if (e.pointerType === 'touch') return
         const el = (e.target as Element).closest<HTMLElement>('[data-tip]')
@@ -273,6 +325,7 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
       }}
       onBlur={hideTip}
       onScrollCapture={() => {
+        if (coach) placeCoach()
         // A press can scroll its control into view just after: that scroll keeps the press's tip.
         if (performance.now() - pressedAt.current > 400) hideTip()
       }}
@@ -491,6 +544,12 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {coach && (
+        <div ref={coachEl} className="coach" role="status" data-coach={coach.id}>
+          {COACH[coach.id].text}
         </div>
       )}
 
