@@ -291,9 +291,10 @@
       "sources": ["app/games/page.tsx", "data/games.ts", "public/games/**", "media/games/**", "components/sections/N8gamesAd.tsx", "components/sections/GamesBandV2.tsx", "components/sections/GamesBandRoomClip.tsx", "components/sections/GamesBandDecorMotion.tsx", "components/sections/GamesBandDecor.module.css"]
     },
     "newsletter": {
-      "specs": ["tests/e2e/newsletter.spec.ts", "tests/e2e/api/newsletter.spec.ts"],
+      "specs": ["tests/e2e/newsletter.spec.ts", "tests/e2e/api/newsletter.spec.ts", "tests/e2e/newsletter-email-preview.spec.ts"],
       "sources": [
         "app/newsletter/**",
+        "app/preview/newsletter-email/**",
         "app/api/newsletter/**",
         "app/api/test/**",
         "components/blog/NewsletterSignup.tsx",
