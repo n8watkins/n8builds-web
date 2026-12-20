@@ -28,7 +28,7 @@ const OSES: { key: 'windows' | 'mac' | 'linux'; name: string; icon: IconType }[]
 const APP_TOURS: Record<string, ProjectTourVideo> = {
   // Each is Pulse's and Traybay's own web demo pack (demos.n8builds.dev) played scene by scene with the
   // feature list, recorded offline with demo-kit (storyboards/pulse.ts, traybay.ts): 1280x800, about 29 s,
-  // like Scribe's tour, and silent. The card shows its middle 2:1.
+  // like Scribe's tour, and silent. The card shows it whole (16:10), or its middle 2:1 on the tight phone page.
   pulse: {
     webm: '/builds/pulse/tour.webm',
     mp4: '/builds/pulse/tour.mp4',
@@ -57,6 +57,7 @@ export function DesktopAppCard({
   app,
   heading: Heading = 'h3',
   tight = false,
+  tours = false,
 }: {
   app: Build
   heading?: 'h3' | 'h4' | 'h5'
@@ -66,9 +67,15 @@ export function DesktopAppCard({
    * under 640px only (`tight:`), so wider screens keep the card as it is.
    */
   tight?: boolean
+  /**
+   * The app at work above its name at every width, the way Scribe's row shows Scribe (owner,
+   * 2026-12-20: "put pulse and traybay videos on the homepage", previewed at /preview/app-tours):
+   * its full 16:10 clip, cropped to 2:1 on the tight phone page.
+   */
+  tours?: boolean
 }) {
   const icon = BUILD_ICONS[app.slug]
-  const tour = tight ? APP_TOURS[app.slug] : undefined
+  const tour = tight || tours ? APP_TOURS[app.slug] : undefined
   // In the page's dark look where the app has one (Pulse's demo still is its light panel).
   const still = tight && !tour ? (app.images.find((i) => i.src.endsWith('-dark.webp') && i.src.includes('panel')) ?? app.demo?.still) : undefined
   return (
@@ -78,8 +85,15 @@ export function DesktopAppCard({
     >
       {tour && (
         // Above the card's link, so its pause button takes its own taps.
-        <div className="relative z-10 mb-2.5 hidden tight:block" data-app-tour={app.slug}>
-          <ProjectTour title={app.name} tour={tour} className="w-full" frameClassName="rounded-xl border border-white/8" aspect="aspect-[2/1]" sizes="90vw" />
+        <div className={`relative z-10 ${tours ? 'mb-4 block' : 'hidden'} tight:mb-2.5 tight:block`} data-app-tour={app.slug}>
+          <ProjectTour
+            title={app.name}
+            tour={tour}
+            className="w-full"
+            frameClassName="rounded-xl border border-white/8"
+            aspect={tours ? 'aspect-16/10 tight:aspect-[2/1]' : 'aspect-[2/1]'}
+            sizes={tours ? '(min-width: 1152px) 560px, (min-width: 640px) 50vw, 90vw' : '90vw'}
+          />
         </div>
       )}
       {still && (

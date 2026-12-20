@@ -87,7 +87,13 @@ export default async function HomePage({
   appsEven = false,
   lively = false,
   tight = false,
+  appTours = false,
 }: {
+  /**
+   * The preview's desktop app clips (owner, 2026-12-20, /preview/app-tours): Pulse and Traybay show
+   * their tour videos at every width, the way Scribe's row shows Scribe's. Turning it on for `/` is this prop.
+   */
+  appTours?: boolean
   /**
    * The preview's tighter phone page (owner, 2026-12-16: "dramatically tighter" on phones, /preview/tight):
    * marks <main> with data-tight, which turns on every `tight:` class (app/globals.css) under 640px,
@@ -239,7 +245,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={setupPicker} appsEven={appsEven} tight={tight} />
+            <HomeStack setupPicker={setupPicker} appsEven={appsEven} tight={tight} appTours={appTours} />
           </SectionErrorBoundary>
         </Band>
 

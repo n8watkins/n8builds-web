@@ -1489,3 +1489,9 @@ Where these conflict with an older entry above, these win; the older entries are
   The footer's template offer ("Don't have a site? Use mine as a template", with Personal site, Developer portfolio and "How the site is built") is removed from every page.
   This replaces the 2026-12-12 decision that moved it from the Lab to the footer.
   The footer's "Source on GitHub" and "Developer portfolio" links stay.
+
+## Pulse and Traybay show their tours on the homepage (owner, 2026-12-20; preview at /preview/app-tours, pending his look)
+
+- **Owner, 2026-12-20**, on the live homepage: "I see the video for Scribe, I don't see the video for Pulse and Traybay", then "yes put pulse and traybay videos on the homepage in a preview".
+- `/preview/app-tours` (unlisted, `noindex`) is the live homepage with Pulse's and Traybay's cards showing their tour clips above their names at every width, the way Scribe's row shows Scribe: the full 16:10 clip, muted, looping and inline, loading nothing but its poster until it is on screen, pausing off screen, with its pause button, and only the poster under reduced motion.
+  `/` is unchanged; making it live is HomePage's `appTours` prop on `app/page.tsx`.
