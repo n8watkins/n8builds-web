@@ -276,7 +276,7 @@ export default function HomeStack({
           action={
             <Link
               href="/loadout#dev-setup"
-              className="group inline-flex items-center gap-1 text-sm font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 transition-colors hover:text-cyan-200 sm:mt-2"
+              className="group inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-cyan-300 sm:min-h-0 underline decoration-cyan-300/30 underline-offset-4 transition-colors hover:text-cyan-200 sm:mt-2"
             >
               See my dev setup
               <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

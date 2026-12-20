@@ -113,7 +113,7 @@ export default function UpcomingStrip() {
             </WaitlistDialog>
             <Link
               href="/upcoming"
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-300 transition-colors hover:text-cyan-200"
+              className="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-slate-300 sm:min-h-0 transition-colors hover:text-cyan-200"
             >
               See all upcoming
               <FiArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
