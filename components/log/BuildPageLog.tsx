@@ -50,6 +50,7 @@ export default function BuildPageLog({
   slug,
   limit,
   className = 'mt-12',
+  headingClassName,
 }: {
   name: string
   entries: LogEntry[]
@@ -62,6 +63,8 @@ export default function BuildPageLog({
   limit?: number
   /** The section's spacing on its page. */
   className?: string
+  /** The heading's own look, for a page with its own type (Scribe's preview); the words stay "Build log". */
+  headingClassName?: string
 }) {
   if (entries.length === 0) return null
   const shown = limit ? [...entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit) : entries
@@ -73,9 +76,15 @@ export default function BuildPageLog({
     <Reveal>
       <section className={className} aria-labelledby="build-log-heading">
         <div className="text-center">
-          <h2 id="build-log-heading" className="text-3xl font-bold tracking-tight">
-            Build <span className="bg-linear-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">log</span>
-          </h2>
+          {headingClassName ? (
+            <h2 id="build-log-heading" className={headingClassName}>
+              Build <em>log.</em>
+            </h2>
+          ) : (
+            <h2 id="build-log-heading" className="text-3xl font-bold tracking-tight">
+              Build <span className="bg-linear-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">log</span>
+            </h2>
+          )}
           <p className="mt-1.5 text-sm text-[#9cadc5]">
             {limit ? `The latest shipped to ${name}, of ` : `Everything shipped to ${name}, month by month: `}
             {count(entries.length)}

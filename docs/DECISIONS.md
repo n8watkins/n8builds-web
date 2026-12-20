@@ -1380,6 +1380,14 @@ Where these conflict with an older entry above, these win; the older entries are
   - Every feature row is hands-on: resting the mouse on it (or keyboard focus) still previews it, and a click, tap or Enter sets it up for the visitor to do, with a short prompt beside the control to use and the focus moved there (`components/builds/demos/scribe/coach.ts`). Dictations wait for the visitor's own Start. On a phone the prompt shows in the line over the window, which is scaled down to watch. Export (GitHub backup, Markdown, CSV, JSON) is not hands-on, since the demo writes no files and reaches no service; Notes and export opens Notes.
   - "How it's built" shows each part's mark: Slint and Rust, Rust, whisper.cpp, NVIDIA, SQLite, GitHub Actions (`lib/tech-icons.tsx`, which gains Slint).
   - Voice paste (add Shift to send your voice as an audio file into AI chats and terminals) is listed under "What Scribe does" as "Coming soon", with nothing to try and no demo (`SCRIBE_COMING` in `data/scribe-page.ts`).
+- **Owner's third round, 2026-12-20:** the preview is to become the real page "eventually, it's still not there yet"; the live page stays as it is meanwhile.
+  - The headline stays "Talk in any app. *It types for you.*" until voice paste ships, as one constant (`SCRIBE_HEADLINE`); Scribe is moving beyond typing, but the page doesn't promise voice before it ships.
+  - The live page's facts are back, just under the hero, as one calm strip: what it is, the stack's marks (Slint's first), license, version and last shipped, source. They come from the live sidebar's own source, `lib/build-facts.ts`, so the two can't disagree.
+  - Built with: Slint's #MadeWithSlint badge, unchanged, under How it's built.
+  - More builds leads with Scribe's sibling desktop apps, Pulse and Traybay, then OpenPing, each card saying why you'd open it (`SCRIBE_MORE`).
+  - The build log is the site's own (`components/log/BuildPageLog.tsx`: month cards, the app icon, RELEASE, "Shipped v…"), the newest four, then "See all" on /builds; only published releases count as shipped.
+  - What you said / What Scribe pastes is to play with: press play, the words light up as spoken, and the clean text lands in a mock message box when the clip ends. The only text around it is the sample's label ("Sample voice, made by a computer.").
+  - "Where it runs" became "How it runs": Windows is the main build (the native app in Slint and Rust; today's download is the Tauri build until 0.22); Mac and Linux get the earlier Tauri build, which every release still ships (.dmg, .deb, AppImage), less tested and not the focus. GitHub notes backup gets no section of its own.
 - No "Voice" tab in the sample block until voice paste ships. `/builds/scribe` is unchanged until he approves the preview.
 
 ## Case studies for some builds, Scribe's first, as a preview (owner, 2026-12-16; pending his look)

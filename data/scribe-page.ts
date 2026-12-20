@@ -10,16 +10,12 @@
 import type { HighlightIcon } from '@/lib/highlight-icons'
 
 /**
- * The promise under the name, with the phrase set in italic. The first is
- * shown; the others wait on the owner's pick.
+ * The promise under the name, with the phrase set in italic: the one place to
+ * change it. It promises typing only until voice paste ships (owner,
+ * 2026-12-20: Scribe is moving beyond typing, but don't promise voice before
+ * it ships); then swap in a line that covers both.
  */
-export const SCRIBE_HEADLINES = [
-  { lead: 'Talk in any app.', accent: 'It types for you.' },
-  { lead: 'Your voice, typed', accent: 'on your own PC.' },
-  { lead: 'Dictation that never', accent: 'leaves your PC.' },
-] as const
-
-export const SCRIBE_HEADLINE = SCRIBE_HEADLINES[0]
+export const SCRIBE_HEADLINE = { lead: 'Talk in any app.', accent: 'It types for you.' } as const
 
 /** The line under the headline: how it works, in one breath. */
 export const SCRIBE_SUBLINE = 'Hold Ctrl + Win, talk, let go: the words land at your cursor. Speech becomes text on your own PC, with no account and no subscription.'
@@ -28,7 +24,9 @@ export const SCRIBE_SUBLINE = 'Hold Ctrl + Win, talk, let go: the words land at 
  * "What you said / What Scribe pastes": a synthetic sample voice (ElevenLabs,
  * the "River" voice, generated 2026-12-16), and the text Whisper small.en
  * (Scribe's default model family) made of that exact clip. The words carry the
- * clip's own timings, so they light up as it plays.
+ * clip's own timings, so they light up as it plays, and the text lands in a
+ * mock message box when it ends (owner, 2026-12-20: more to play with, less
+ * to read).
  */
 export type SampleWord = { text: string; start: number; end: number; filler?: boolean }
 
@@ -38,11 +36,10 @@ export const SCRIBE_SAMPLE: {
   label: string
   said: SampleWord[]
   pasted: string
-  how: string
 } = {
   src: '/builds/scribe/sample-note.mp3',
   seconds: 7.5,
-  label: 'A sample voice, made with a text-to-speech service: not a real person.',
+  label: 'Sample voice, made by a computer.',
   said: [
     { text: 'Okay,', start: 0, end: 0.64 },
     { text: 'um,', start: 0.72, end: 1.12, filler: true },
@@ -65,7 +62,6 @@ export const SCRIBE_SAMPLE: {
     { text: 'six.', start: 6.88, end: 7.52 },
   ],
   pasted: 'Okay, note for tomorrow. Email the landlord about the heater and pick up the package before six.',
-  how: "Whisper's small.en model on this exact clip. The ums are gone and the sentences are punctuated, with nothing sent anywhere.",
 }
 
 /** The one privacy sentence, and the one line that backs it (Scribe's README, Privacy). */
@@ -75,25 +71,40 @@ export const SCRIBE_PRIVACY = {
     'Scribe goes online only to download the speech models you pick and to check for updates. GitHub backup and the AI tools are off until you turn them on, and they send text, never audio.',
 }
 
-export type PlatformStatus = { name: string; state: 'Ships' | 'Coming' | 'Paused'; body: string }
+export type RunsOn = { name: string; tag: string; main: boolean; body: string; files?: string }
 
-/** What ships, plainly (owner, 2026-12-13: Windows only; the native app is coming). */
-export const SCRIBE_PLATFORMS: PlatformStatus[] = [
+/**
+ * How it runs, plainly (owner, 2026-12-20). Windows is the focus: the native
+ * app is the main build, and today's download is the Tauri build until 0.22.
+ * Mac and Linux get the earlier Tauri build, which every release still ships
+ * (v0.21.2's assets: Scribe_0.21.2_universal.dmg, Scribe_0.21.2_amd64.deb,
+ * Scribe_0.21.2_amd64.AppImage), less tested and not the focus.
+ */
+export const SCRIBE_RUNS: RunsOn[] = [
   {
     name: 'Windows',
-    state: 'Ships',
-    body: "Windows 10 and 11, 64-bit. Today's download is the earlier Tauri build, and it updates itself.",
-  },
-  {
-    name: 'Native Windows app',
-    state: 'Coming',
-    body: 'The same engine in a Slint window, with no web view. It replaces the Tauri build from 0.22, starting as a beta.',
+    tag: 'Main build',
+    main: true,
+    body: "The native app, drawn with Slint on Rust, is where the work goes. Today's download is still the earlier Tauri build; the native app takes over from 0.22, starting as a beta.",
   },
   {
     name: 'Mac and Linux',
-    state: 'Paused',
-    body: 'Some early releases had Linux parts. Those builds are paused, and there is no download.',
+    tag: 'Less tested',
+    main: false,
+    body: "The earlier Tauri build. Every release ships it, but it isn't the focus and gets less testing.",
+    files: '.dmg, .deb and AppImage',
   },
+]
+
+/**
+ * "More builds" under Scribe's preview (owner, 2026-12-20): its sibling
+ * desktop apps first, then the strongest other build, each with why you'd
+ * open it. Every claim is from that build's own page (data/builds.tsx).
+ */
+export const SCRIBE_MORE: { slug: string; kind: string; why: string }[] = [
+  { slug: 'pulse', kind: 'Desktop app', why: 'Processor, memory, graphics and drives as live tiles in your tray. Its panel runs live on its page.' },
+  { slug: 'traybay', kind: 'Desktop app', why: 'Your local apps in one tray hub, with the memory and CPU each one costs. Try the hub on its page.' },
+  { slug: 'openping', kind: 'Web tool', why: "Uptime checks and public status pages on Cloudflare's free plan, with alerts where you are." },
 ]
 
 export type ComingFeature = { icon: HighlightIcon; title: string; detail: string }
