@@ -101,7 +101,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
  * "What I'm working on", rendered on the server; the cards rotate in a small
  * client carousel (NowCarousel), which gets them already rendered.
  */
-const NowBuilding = ({ lively = false }: { lively?: boolean }) => {
+const NowBuilding = ({ lively = false, unifiedHeading = false }: { lively?: boolean; unifiedHeading?: boolean }) => {
   // As the contact form and the waitlist: no widget in development (the server lets it through there).
   const turnstileSiteKey =
     process.env.NODE_ENV === 'development' ? '' : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
@@ -113,7 +113,12 @@ const NowBuilding = ({ lively = false }: { lively?: boolean }) => {
             <MdRadioButtonChecked className="h-3 w-3 animate-pulse text-green-400" /> Currently
             building
           </p>
-          <h2 className="text-[2rem] font-extrabold tracking-tight text-balance text-slate-50 sm:text-[2.6rem]/tight tight:text-2xl">
+          {/* The preview's heading (/preview/headings): the shared section heading size and weight (SectionMark). */}
+          <h2
+            className={`tracking-tight text-balance text-slate-50 tight:text-2xl ${
+              unifiedHeading ? 'text-4xl font-bold sm:text-5xl' : 'text-[2rem] font-extrabold sm:text-[2.6rem]/tight'
+            }`}
+          >
             What I&apos;m working on
           </h2>
         </div>

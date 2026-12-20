@@ -1063,6 +1063,10 @@ Where these conflict with an older entry above, these win; the older entries are
 - **It cannot drift quietly:** `tests/unit/design-tokens.test.ts` checks every color and font token against `app/globals.css`, Tailwind's `theme.css` and `app/layout.tsx`, or against a count in the code.
   A change to the theme means changing `tokens.json` in the same pull request.
 - **No page changed with it.** The findings are a list of fixes to choose from, not applied.
+- **First two fixes approved (owner, 2026-12-20: "yes, add the footer links and headings").**
+  Footer tap heights (finding 11) are live: every footer link and the two stand-alone links are 44px tall under 640px.
+  The unified home headings (finding 6) are at the unlisted preview `/preview/headings`, pending the owner's look; `/` is unchanged.
+  Two of the four odd headings stay as they are because they are not section openers: the games card's and the waitlist dialog's.
 
 ## Operations
 
