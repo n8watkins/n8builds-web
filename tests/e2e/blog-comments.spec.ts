@@ -74,7 +74,8 @@ test('the comments section reserves its height and does not overflow a phone', a
   expect(before).toBeGreaterThanOrEqual(280)
   await page.locator('#comments').scrollIntoViewIfNeeded()
   await expect(page.locator('#comments script')).toHaveCount(1)
-  expect((await host.boundingBox())!.height).toBeGreaterThanOrEqual(before)
+  // Within half a pixel: Firefox lays the loaded frame out at 287.99997px in the 288px it reserved.
+  expect((await host.boundingBox())!.height).toBeGreaterThanOrEqual(before - 0.5)
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(overflow, "no horizontal overflow").toBeLessThanOrEqual(0)
 })

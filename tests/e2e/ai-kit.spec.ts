@@ -487,16 +487,33 @@ test.describe('dino easter egg (motion allowed)', () => {
       ;(window as unknown as { dinoMoves: typeof moves }).dinoMoves = moves
       // One sample per frame the game itself drew: taken the moment its frame
       // writes the dino's transform (a mutation observer runs right after the
-      // game's animation callback), and stamped with that frame's own time.
+      // game's animation callback), and stamped with that frame's own time. A
+      // style write between frames (rainbow mode's colour) carries the last
+      // frame's time, so it is dropped as that frame's repeat.
       // Sampled from a callback of ours instead, the dino can be one frame
       // old, whenever the game's callback runs after ours (it changes places
       // each time the game stops and starts its loop again, as when a resize
       // takes the panel off screen for a moment): a stalled frame's step (the
       // game caps its clock at 50ms) then lands on the next, short frame of
       // ours and looks like a teleport.
+      // The frame's time is the timestamp the game's own requestAnimationFrame
+      // callback gets, caught by wrapping requestAnimationFrame (the game asks
+      // for its next frame at the start of each one, so from the next frame on).
+      // Not document.timeline.currentTime: WebKit moves that on between frames,
+      // so a style write outside a frame (a click turning on rainbow mode) was
+      // stamped with the click's time, and the next frame then looked like a
+      // whole frame's move made in a couple of milliseconds.
+      const win = window as unknown as { dinoFrameT: number }
+      win.dinoFrameT = document.timeline.currentTime as number
+      const raf = window.requestAnimationFrame.bind(window)
+      window.requestAnimationFrame = (callback) =>
+        raf((now) => {
+          win.dinoFrameT = now
+          callback(now)
+        })
       let lastT = -1
       const sample = () => {
-        const t = document.timeline.currentTime as number
+        const t = win.dinoFrameT
         if (t === lastT) return
         lastT = t
         const m = new DOMMatrix(getComputedStyle(el).transform)
