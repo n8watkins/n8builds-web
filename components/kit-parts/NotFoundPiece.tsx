@@ -23,7 +23,7 @@ export default function NotFoundPiece({ zero = false, heading: Heading = 'h2' }:
         <span aria-hidden="true" className="flex items-end justify-center gap-6 border-b border-cyan-400/30 px-1 text-7xl leading-[0.8] font-extrabold @[18rem]:gap-7 @[18rem]:px-4 @[18rem]:text-8xl @[18rem]:leading-[0.8] @sm:text-9xl @sm:leading-[0.8]">
           {/* The digits stand on the line, not a hair above it. */}
           <span className="translate-y-[0.03em] text-cyan-400">4</span>
-          <LookingDino pixel={5} range={3} />
+          <LookingDino pixel={5} range={2} />
           <span className="translate-y-[0.03em] text-blue-500">4</span>
         </span>
       )}

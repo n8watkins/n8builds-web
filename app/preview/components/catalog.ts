@@ -83,7 +83,7 @@ export const EXAMPLES: readonly Example[] = [
     id: 'not-found',
     name: 'Not found',
     group: 'Components',
-    what: 'The 404 page as one piece. The zero is missing, and the dino is looking for it.',
+    what: 'The 404 page as one piece. The dino is looking for what is missing: the zero, or the page.',
     code: () => 'components/kit-parts/NotFoundPiece.tsx',
     controls: [choice('number', 'Number', 'Zero missing', 'Whole')],
   },
