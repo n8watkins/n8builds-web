@@ -13,7 +13,7 @@ const panel = (page: Page) => page.getByRole('dialog', { name: /Want to work tog
 const name = (page: Page) => panel(page).getByLabel('Name')
 const primaryNav = (page: Page) => page.locator('nav[aria-label="Primary"]')
 const endButton = (page: Page) =>
-  page.locator('#get-in-touch').getByRole('link', { name: 'Shoot me a message' })
+  page.locator('#get-in-touch').getByRole('link', { name: 'Send me a message' })
 
 /** Opens a page and waits until the panel's loader listens, so a click opens it in place. */
 async function visit(page: Page, url: string) {
@@ -246,9 +246,9 @@ test.describe('from every way in', () => {
     }
   )
 
-  test("the footer's Contact form link opens it", { tag: '@cross-browser' }, async ({ page }) => {
+  test("the footer's Send me a message link opens it", { tag: '@cross-browser' }, async ({ page }) => {
     await visit(page, '/blog')
-    await page.locator('footer').getByRole('link', { name: 'Contact form' }).click()
+    await page.locator('footer').getByRole('link', { name: 'Send me a message' }).click()
     await expect(panel(page)).toBeVisible()
     await expect(page).toHaveURL(/\/blog#contact$/)
   })
@@ -269,7 +269,7 @@ test.describe('from every way in', () => {
     const opened = context.waitForEvent('page')
     await page
       .locator('footer')
-      .getByRole('link', { name: 'Contact form' })
+      .getByRole('link', { name: 'Send me a message' })
       .click({ modifiers: ['ControlOrMeta'] })
     const tab = await opened
     await expect(panel(page)).toHaveCount(0)
@@ -356,7 +356,7 @@ test.describe('motion', () => {
     // and release, so the click landed on the section and nothing opened (WebKit; on main too).
     await endButton(page).scrollIntoViewIfNeeded()
     const reveal = page
-      .locator('#get-in-touch .reveal', { has: page.getByRole('link', { name: 'Shoot me a message' }) })
+      .locator('#get-in-touch .reveal', { has: page.getByRole('link', { name: 'Send me a message' }) })
       .last()
     await expect(reveal).toHaveAttribute('data-revealed', '')
     await expect.poll(() => reveal.evaluate((el) => el.getAnimations().length)).toBe(0)

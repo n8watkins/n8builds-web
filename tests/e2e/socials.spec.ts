@@ -45,7 +45,7 @@ test('the contact panel says it briefly: a message, Tech for Pros, and only the 
   const card = await openPanel(page)
   // Short since 2026-11-08: no "Hiring, have a project..." and no build log line. A phone's sheet
   // leaves the intro out so it fits without scrolling (owner, 2026-12-17, #389).
-  await expect(card.getByText('Shoot me a message.', { exact: true })).toBeVisible({ visible: !isMobile })
+  await expect(card.getByText('This goes straight to my inbox.', { exact: true })).toBeVisible({ visible: !isMobile })
   await expect(card).not.toContainText('Hiring, have a project')
   await expect(card).not.toContainText('Everything I ship lands in the')
   // The address stays in view, at the form's foot.

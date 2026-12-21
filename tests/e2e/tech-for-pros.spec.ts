@@ -64,13 +64,13 @@ test('the footer has a sitemap and the public contact address', { tag: '@smoke' 
     await expect(sitemap.getByRole('link', { name: new RegExp(name) }), name).toBeAttached()
   }
   await expect(sitemap.getByRole('link', { name: /Appturnity/ })).toHaveCount(0)
-  // Tech for Pros, with its icon, under Work with me (2026-11-01).
+  // Tech for Pros in words only, no icon in the text (owner, 2026-12-21).
   const tfp = sitemap.getByRole('link', { name: /^techforpros\.com/ })
   await expect(tfp).toHaveAttribute('href', '/techforpros?from=footer')
-  await expect(tfp.locator('img[src*="techforpros"]')).toBeAttached()
+  await expect(tfp.locator('img')).toHaveCount(0)
   await expect(footer.locator('a[href^="mailto:"]').first()).toHaveAttribute('href', 'mailto:contact@n8builds.dev')
   await expect(sitemap.getByRole('link', { name: 'contact@n8builds.dev' })).toHaveAttribute('href', 'mailto:contact@n8builds.dev')
-  await expect(sitemap.getByRole('link', { name: 'Contact form' })).toHaveAttribute('href', '/#contact')
+  await expect(sitemap.getByRole('link', { name: 'Send me a message' })).toHaveAttribute('href', '/#contact')
   await expect(footer.locator('a[href*="gmail"]')).toHaveCount(0)
   await expect(footer).toContainText('© 2026 n8builds.dev. All rights reserved.')
 })
