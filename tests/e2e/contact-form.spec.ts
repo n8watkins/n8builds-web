@@ -157,7 +157,7 @@ test('Turnstile runs only once the visitor starts on the form, not on page view 
     if (r.url().startsWith('https://challenges.cloudflare.com/')) challenge.push(r.url())
   })
   await page.goto('/')
-  const open = page.locator('#get-in-touch').getByRole('link', { name: 'Shoot me a message' })
+  const open = page.locator('#get-in-touch').getByRole('link', { name: 'Send me a message' })
   // A wheel turn; Playwright's mobile WebKit has no wheel (and no touch scrolling), so a phone scrolls the page itself.
   if (browserName === 'webkit' && isMobile) await page.evaluate(() => window.scrollBy(0, 400))
   else await page.mouse.wheel(0, 400)
@@ -204,7 +204,7 @@ test('on a slow connection, a contact link clicked before the page can handle it
 
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   // A plain link: before hydration it only sets the address to #contact.
-  await page.locator('#get-in-touch').getByRole('link', { name: 'Shoot me a message' }).click()
+  await page.locator('#get-in-touch').getByRole('link', { name: 'Send me a message' }).click()
   await expect(page).toHaveURL(/#contact$/)
   await expect(page.locator('#contact-panel')).toHaveCount(0)
 
@@ -450,7 +450,7 @@ test.describe('on a phone', () => {
         }
         shown++
         const b = button.getBoundingClientRect()
-        for (const [name, el] of [['email', email], ['Shoot me a message', send]] as const) {
+        for (const [name, el] of [['email', email], ['Send me a message', send]] as const) {
           const r = el.getBoundingClientRect()
           if (r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) hits.push(`${name} at scrollY ${y}`)
         }

@@ -178,8 +178,8 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
           <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
         </h2>
         <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-[#9cadc5] sm:flex">
-          {/* The form's foot carries the email address ("Prefer email?"). */}
-          <p>Shoot me a message.</p>
+          {/* The form's foot carries the email address ("Or email me at"). */}
+          <p>This goes straight to my inbox.</p>
           <p>
             Need technical help with your business?{' '}
             <a href={refHref('techforpros', 'footer')} target="_blank" rel="noopener noreferrer" className={LINK}>

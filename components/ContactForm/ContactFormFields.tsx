@@ -170,7 +170,7 @@ export function ContactFormFields({
           </span>
         </button>
         <p className="text-center text-sm text-balance text-slate-600 dark:text-slate-400">
-          Prefer email?{' '}
+          Or email me at{' '}
           <a
             href="mailto:contact@n8builds.dev"
             className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"

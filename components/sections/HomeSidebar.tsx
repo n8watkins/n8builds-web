@@ -61,7 +61,7 @@ const sections = (counts: SidebarCounts): Part[] => [
       { id: 'my-setup', label: 'Dev setup', icon: <LuSquareTerminal className={partIcon} aria-hidden /> },
     ],
   },
-  // Lit at the page's end (its "Shoot me a message" band); the link opens the contact panel (2026-12-16).
+  // Lit at the page's end (its "Send me a message" band); the link opens the contact panel (2026-12-16).
   { id: 'get-in-touch', label: 'Contact', href: '/#contact', icon: <LuMail className={icon} aria-hidden /> },
 ]
 
