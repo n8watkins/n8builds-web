@@ -27,7 +27,6 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--color-slate-50);
-  font-variant-numeric: tabular-nums;
 }
 .statpill-aside {
   color: var(--color-slate-400);
@@ -325,4 +324,8 @@
   .statpill--rail .statpill-pause {
     margin-left: -0.6rem;
   }
+}
+/* Solid, not outlined: at this size two outlined bars read as four lines. */
+.statpill-pause svg {
+  fill: currentColor;
 }

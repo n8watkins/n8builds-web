@@ -450,7 +450,7 @@ export function statFigures(stats: SplitStats, scope: CommitScope, log: LogFigur
     { id: 'streak', name: 'Streak', value: `${n(stats.currentStreak)}-day`, label: 'streak', aside: `best ${plural(stats.longestStreak, 'day', 'days')}` },
   ]
   if (stats.busiest)
-    figures.push({ id: 'peak', name: 'Peak day', value: n(stats.busiest.count), label: 'on the peak day', aside: day(stats.busiest.day) })
+    figures.push({ id: 'peak', name: 'Peak day', value: n(stats.busiest.count), label: stats.busiest.count === 1 ? 'commit' : 'commits', aside: `peak day, ${day(stats.busiest.day)}` })
   if (split) figures.push({ id: 'split', name: 'Public and private', value: n(stats.public), label: 'public', aside: `${n(stats.private)} private` })
   figures.push({
     id: 'changes',

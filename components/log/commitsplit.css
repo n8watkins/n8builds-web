@@ -106,6 +106,12 @@
   place-items: center;
   border-radius: 3px;
 }
+/* Three steps are enough on a phone, so both groups share a line. */
+@media (width < 40rem) {
+  .commitsplit-key:first-child {
+    display: none;
+  }
+}
 
 /* The build log card beside it, its bars as tall as the two rows of days leave room for. */
 .log-chart-tall .logcard {

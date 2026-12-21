@@ -39,8 +39,9 @@ type Props = {
   wide?: boolean
 }
 
-/** Build chips shown in the wide list before "All builds". */
+/** Build chips shown in the wide list before "All builds": one row of them from 1280px, and below it. */
 const CHIPS = 7
+const CHIPS_NARROW = 5
 
 const longDay = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -115,7 +116,8 @@ export default function LogList({ entries, builds, months, wide = false }: Props
   const buildChips = kind ? withEntries.filter((b) => b.kind === kind) : withEntries
   const kindCount = (k: LogKind) => entries.filter((e) => bySlug[e.build]?.kind === k).length
   /** Past the wide list's one row: out of sight from 640px until asked for (a phone's row scrolls sideways). */
-  const tucked = (slug: string, i: number) => wide && !allChips && i >= CHIPS && build !== slug
+  const tucked = (slug: string, i: number) =>
+    !wide || allChips || build === slug || i < CHIPS_NARROW ? '' : i < CHIPS ? 'sm:max-xl:hidden' : 'sm:hidden'
   const buildCount = (slug: string) => entries.filter((e) => e.build === slug).length
   const pickKind = (k: LogKind | null) => {
     setDay(null)
@@ -129,85 +131,85 @@ export default function LogList({ entries, builds, months, wide = false }: Props
   return (
     <div ref={top} className="scroll-mt-24" data-log-list>
       <UrlFilter onChange={fromUrl} />
-      <div className={wide ? 'mt-5 flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:gap-y-3' : undefined}>
-      <div className={wide ? 'relative' : 'relative mt-5'}>
-        <label htmlFor={searchId} className="sr-only">
-          Search the build log
-        </label>
-        <FiSearch aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input
-          ref={search}
-          id={searchId}
-          type="search"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value)
-            setLimit(FIRST)
-          }}
-          placeholder="Search builds and changes"
-          autoComplete="off"
-          enterKeyHint="search"
-          className="h-11 w-full rounded-xl border border-white/10 bg-white/3 pl-10 pr-10 text-[16px] text-slate-100 placeholder:text-slate-450 focus:border-cyan-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/40 sm:text-[15px] [&::-webkit-search-cancel-button]:hidden"
-          data-log-search
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery('')}
-            className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-white/8 hover:text-slate-200"
-          >
-            <FiX className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">Clear the search</span>
-          </button>
-        )}
-      </div>
-
-      {/* The shortcuts: one row each, sideways on a phone. */}
-      {withEntries.length > 1 && (
-        <div className={wide ? 'contents' : 'mt-3 flex flex-col gap-2'}>
-          <div className={ROW} role="group" aria-label="Filter by kind">
-            <button type="button" aria-pressed={!kind && !build && !day} onClick={() => pickKind(null)} className={chip(!kind && !build && !day)}>
-              All<Count n={entries.length} />
+      <div className={wide ? 'mt-5 flex flex-col gap-2.5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-x-4 xl:gap-y-3' : undefined}>
+        <div className={wide ? 'relative' : 'relative mt-5'}>
+          <label htmlFor={searchId} className="sr-only">
+            Search the build log
+          </label>
+          <FiSearch aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            ref={search}
+            id={searchId}
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setLimit(FIRST)
+            }}
+            placeholder="Search builds and changes"
+            autoComplete="off"
+            enterKeyHint="search"
+            className="h-11 w-full rounded-xl border border-white/10 bg-white/3 pl-10 pr-10 text-[16px] text-slate-100 placeholder:text-slate-450 focus:border-cyan-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/40 sm:text-[15px] [&::-webkit-search-cancel-button]:hidden"
+            data-log-search
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:bg-white/8 hover:text-slate-200"
+            >
+              <FiX className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">Clear the search</span>
             </button>
-            {kinds.length > 1 &&
-              kinds.map((k) => (
-                <button key={k.id} type="button" aria-pressed={!build && !day && kind === k.id} onClick={() => pickKind(k.id)} className={chip(!build && !day && kind === k.id)}>
-                  {k.label}
-                  <Count n={kindCount(k.id)} />
+          )}
+        </div>
+
+        {/* The shortcuts: one row each, sideways on a phone. */}
+        {withEntries.length > 1 && (
+          <div className={wide ? 'contents' : 'mt-3 flex flex-col gap-2'}>
+            <div className={ROW} role="group" aria-label="Filter by kind">
+              <button type="button" aria-pressed={!kind && !build && !day} onClick={() => pickKind(null)} className={chip(!kind && !build && !day)}>
+                All<Count n={entries.length} plain={wide} />
+              </button>
+              {kinds.length > 1 &&
+                kinds.map((k) => (
+                  <button key={k.id} type="button" aria-pressed={!build && !day && kind === k.id} onClick={() => pickKind(k.id)} className={chip(!build && !day && kind === k.id)}>
+                    {k.label}
+                    <Count n={kindCount(k.id)} plain={wide} />
+                  </button>
+                ))}
+            </div>
+            <div className={wide ? `${ROW} xl:col-span-2` : ROW} role="group" aria-label="Filter by build, most recently active first">
+              {buildChips.map((b, i) => (
+                <button
+                  key={b.slug}
+                  type="button"
+                  aria-pressed={!day && build === b.slug}
+                  onClick={() => pickBuild(b.slug)}
+                  className={`${chip(!day && build === b.slug, true)} inline-flex items-center gap-1.5 ${tucked(b.slug, i)}`}
+                  data-build-chip={b.slug}
+                >
+                  {b.icon && (
+                    <Image src={b.icon} alt="" width={16} height={16} unoptimized={b.icon.endsWith('.svg')} className="h-4 w-4 rounded-[4px]" />
+                  )}
+                  {b.name}
+                  <Count n={buildCount(b.slug)} plain={wide} />
                 </button>
               ))}
+              {wide && buildChips.length > CHIPS && (
+                <button
+                  type="button"
+                  aria-expanded={allChips}
+                  onClick={() => setAllChips((all) => !all)}
+                  className="rounded-full px-2.5 py-1 text-[0.8rem] font-semibold whitespace-nowrap text-cyan-300 transition-colors hover:bg-white/6 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300 max-sm:hidden"
+                  data-all-builds
+                >
+                  {allChips ? 'Fewer builds' : `All ${buildChips.length} builds`}
+                </button>
+              )}
+            </div>
           </div>
-          <div className={wide ? `${ROW} lg:col-span-2` : ROW} role="group" aria-label="Filter by build, most recently active first">
-            {buildChips.map((b, i) => (
-              <button
-                key={b.slug}
-                type="button"
-                aria-pressed={!day && build === b.slug}
-                onClick={() => pickBuild(b.slug)}
-                className={`${chip(!day && build === b.slug, true)} inline-flex items-center gap-1.5 ${tucked(b.slug, i) ? 'sm:hidden' : ''}`}
-                data-build-chip={b.slug}
-              >
-                {b.icon && (
-                  <Image src={b.icon} alt="" width={16} height={16} unoptimized={b.icon.endsWith('.svg')} className="h-4 w-4 rounded-[4px]" />
-                )}
-                {b.name}
-                <Count n={buildCount(b.slug)} />
-              </button>
-            ))}
-            {wide && buildChips.length > CHIPS && (
-              <button
-                type="button"
-                aria-expanded={allChips}
-                onClick={() => setAllChips((all) => !all)}
-                className="rounded-full px-2.5 py-1 text-[0.8rem] font-semibold whitespace-nowrap text-cyan-300 transition-colors hover:bg-white/6 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300 max-sm:hidden"
-                data-all-builds
-              >
-                {allChips ? 'Fewer builds' : `All ${buildChips.length} builds`}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+        )}
       </div>
 
       <div className="mt-4 flex min-h-6 items-center justify-between gap-3 text-xs text-slate-400">
@@ -239,52 +241,56 @@ export default function LogList({ entries, builds, months, wide = false }: Props
                 data-previewed={preview === entry.day ? '' : undefined}
                 className="border-t border-white/6 transition-colors data-previewed:bg-cyan-400/6"
               >
-                {wide ? <LogListRow entry={entry} build={b} fullDate={longDay(entry.day)} /> : <Link
-                  href={b?.href ?? '/builds'}
-                  className="group flex gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:px-2"
-                >
-                  {b?.icon ? (
-                    <Image src={b.icon} alt="" width={24} height={24} unoptimized={b.icon.endsWith('.svg')} className="mt-px h-6 w-6 shrink-0 rounded-[6px]" />
-                  ) : (
-                    <span aria-hidden="true" className="mt-px h-6 w-6 shrink-0 rounded-[6px] bg-white/8" />
-                  )}
-                  <span className="min-w-0 flex-1">
-                    {/* The build and the day on one line, the day at its end. */}
-                    <span className="flex items-baseline gap-2 leading-6">
-                      <span className="truncate text-[0.85rem] font-semibold text-slate-300">{b?.name ?? entry.build}</span>
-                      {entry.kind === 'release' && (
-                        <span className="shrink-0 rounded-full border border-cyan-400/30 bg-cyan-400/8 px-1.5 font-mono text-[0.6rem] font-bold uppercase leading-4 tracking-wider text-cyan-300">
-                          Release
+                {wide ? (
+                  <LogListRow entry={entry} build={b} fullDate={longDay(entry.day)} />
+                ) : (
+                  <Link
+                    href={b?.href ?? '/builds'}
+                    className="group flex gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:px-2"
+                  >
+                    {b?.icon ? (
+                      <Image src={b.icon} alt="" width={24} height={24} unoptimized={b.icon.endsWith('.svg')} className="mt-px h-6 w-6 shrink-0 rounded-[6px]" />
+                    ) : (
+                      <span aria-hidden="true" className="mt-px h-6 w-6 shrink-0 rounded-[6px] bg-white/8" />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      {/* The build and the day on one line, the day at its end. */}
+                      <span className="flex items-baseline gap-2 leading-6">
+                        <span className="truncate text-[0.85rem] font-semibold text-slate-300">{b?.name ?? entry.build}</span>
+                        {entry.kind === 'release' && (
+                          <span className="shrink-0 rounded-full border border-cyan-400/30 bg-cyan-400/8 px-1.5 font-mono text-[0.6rem] font-bold uppercase leading-4 tracking-wider text-cyan-300">
+                            Release
+                          </span>
+                        )}
+                        <span className="sr-only">: </span>
+                        <time dateTime={entry.day} className="ml-auto shrink-0 font-mono text-xs text-slate-400" title={longDay(entry.day)}>
+                          {entry.dayLabel}
+                        </time>
+                      </span>
+                      {/* What changed: two lines at most. */}
+                      <span className="mt-0.5 line-clamp-2 text-[0.95rem] font-medium leading-snug text-slate-100 group-hover:text-cyan-50" data-entry-title>
+                        {version ? (
+                          <>
+                            Shipped <span className="font-mono text-[0.9em] text-cyan-300">{version}</span>
+                          </>
+                        ) : (
+                          entry.title
+                        )}
+                      </span>
+                      {/* More of what happened: a release's lead note or a day's strongest change, and how many more. */}
+                      {more.text && (
+                        <span className="mt-1 line-clamp-2 text-sm leading-snug text-[#9cadc5]" data-entry-more>
+                          {more.text}
                         </span>
                       )}
-                      <span className="sr-only">: </span>
-                      <time dateTime={entry.day} className="ml-auto shrink-0 font-mono text-xs text-slate-400" title={longDay(entry.day)}>
-                        {entry.dayLabel}
-                      </time>
-                    </span>
-                    {/* What changed: two lines at most. */}
-                    <span className="mt-0.5 line-clamp-2 text-[0.95rem] font-medium leading-snug text-slate-100 group-hover:text-cyan-50" data-entry-title>
-                      {version ? (
-                        <>
-                          Shipped <span className="font-mono text-[0.9em] text-cyan-300">{version}</span>
-                        </>
-                      ) : (
-                        entry.title
+                      {more.left > 0 && (
+                        <span className="mt-1 block font-mono text-[0.7rem] text-slate-450">
+                          and {more.left} more {more.left === 1 ? 'change' : 'changes'}
+                        </span>
                       )}
                     </span>
-                    {/* More of what happened: a release's lead note or a day's strongest change, and how many more. */}
-                    {more.text && (
-                      <span className="mt-1 line-clamp-2 text-sm leading-snug text-[#9cadc5]" data-entry-more>
-                        {more.text}
-                      </span>
-                    )}
-                    {more.left > 0 && (
-                      <span className="mt-1 block font-mono text-[0.7rem] text-slate-450">
-                        and {more.left} more {more.left === 1 ? 'change' : 'changes'}
-                      </span>
-                    )}
-                  </span>
-                </Link>}
+                  </Link>
+                )}
               </li>
             )
           })}
@@ -332,9 +338,16 @@ function UrlFilter({ onChange }: { onChange: (build: string | null, kind: string
 
 const ROW ='flex items-center gap-1.5 max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-0.5 max-sm:[scrollbar-width:none] sm:flex-wrap'
 
-function Count({ n }: { n: number }) {
+/** `plain`: a quiet number with no pill round it, so a chip takes less room (the wide list). */
+function Count({ n, plain = false }: { n: number; plain?: boolean }) {
   return (
-    <span className="ml-1.5 rounded-full bg-white/10 px-1.5 py-px font-mono text-[0.66rem] font-semibold tabular-nums">
+    <span
+      className={
+        plain
+          ? 'ml-1.5 text-[0.72rem] font-medium tabular-nums opacity-75'
+          : 'ml-1.5 rounded-full bg-white/10 px-1.5 py-px font-mono text-[0.66rem] font-semibold tabular-nums'
+      }
+    >
       {n}
       <span className="sr-only"> {n === 1 ? 'entry' : 'entries'}</span>
     </span>

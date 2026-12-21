@@ -53,7 +53,7 @@ export default function LogListRow({ entry, build, fullDate }: Props) {
       <span
         className={`col-span-2 col-start-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-3 sm:row-start-1 ${more ? '' : 'lg:col-span-2'}`}
       >
-        <span className="line-clamp-2 text-[0.95rem] leading-6 font-medium text-slate-100 group-hover:text-cyan-50" data-entry-title>
+        <span className="line-clamp-3 text-[0.95rem] leading-6 font-medium text-slate-100 group-hover:text-cyan-50" data-entry-title>
           {version ? (
             <>
               Shipped <span className="font-mono text-[0.9em] text-cyan-300">{version}</span>

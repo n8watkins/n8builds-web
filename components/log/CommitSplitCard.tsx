@@ -70,7 +70,7 @@ export default function CommitSplitCard({ activity }: { activity: SplitActivity 
           </table>
         </div>
       </figure>
-      <p className="mt-auto pt-4 text-xs leading-relaxed text-slate-450" data-commit-footnote>
+      <p className="mt-auto pt-4 text-xs leading-relaxed text-pretty text-slate-450" data-commit-footnote>
         {FOOTNOTE[activity.scope]}
         {activity.low && activity.scope !== 'partial' ? ' Part of it could not be read just now, so the counts are a little low.' : ''}
       </p>
@@ -84,7 +84,7 @@ function Key({ group, total }: { group: 'public' | 'private'; total: number }) {
     <li className="flex items-center gap-1.5 sm:gap-2" data-legend={group}>
       <span aria-hidden="true" className="flex gap-[3px]">
         {[1, 2, 3, 4].map((level) => (
-          <span key={level} className={`commitsplit-key ${level === 1 ? 'max-sm:hidden' : ''}`} {...{ [`data-${group}`]: level }}>
+          <span key={level} className="commitsplit-key" {...{ [`data-${group}`]: level }}>
             {group === 'public' && <i />}
           </span>
         ))}

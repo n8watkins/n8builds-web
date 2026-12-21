@@ -83,7 +83,7 @@ export default function StatPill({ figures, spoken, look = 'ring' }: Props) {
 
   const pause = (
     <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused} className="statpill-pause" data-statpill-pause>
-      {paused ? <FiPlay aria-hidden="true" className="h-3.5 w-3.5 translate-x-px fill-current" /> : <FiPause aria-hidden="true" className="h-3.5 w-3.5 fill-current" />}
+      {paused ? <FiPlay aria-hidden="true" className="h-3.5 w-3.5 translate-x-px" /> : <FiPause aria-hidden="true" className="h-3.5 w-3.5" />}
       <span className="sr-only">Pause the figures</span>
     </button>
   )
