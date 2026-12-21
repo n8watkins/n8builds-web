@@ -47,12 +47,14 @@ for (const viewport of [
       }
       const [scribe, pulse, traybay] = await Promise.all(APPS.map((app) => box(page, app)))
       const list = (await page.locator('[data-desktop-apps-clips]').boundingBox())!
-      if (viewport.width < 640) {
+      // The page's own answer: WebKit leaves its scrollbar out of the width, so at 1024 it is still on the narrower layout.
+      const from = (width: number) => page.evaluate((w) => window.matchMedia(`(min-width: ${w}px)`).matches, width)
+      if (!(await from(640))) {
         // Stacked, each the column's full width.
         for (const v of [scribe, pulse, traybay]) expect(list.width - v.width).toBeLessThanOrEqual(2.5)
         expect(pulse.y).toBeGreaterThan(scribe.y + scribe.height)
         expect(traybay.y).toBeGreaterThan(pulse.y + pulse.height)
-      } else if (viewport.width < 1024) {
+      } else if (!(await from(1024))) {
         // Scribe across the top; the other two level under it, top and bottom.
         expect(list.width - scribe.width).toBeLessThanOrEqual(2.5)
         expect(Math.abs(pulse.y - traybay.y)).toBeLessThanOrEqual(1)
