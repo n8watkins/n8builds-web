@@ -113,7 +113,7 @@ export function WebVitalsHUD() {
           <h3 className="text-sm font-bold">Web Vitals</h3>
           <button
             onClick={() => setIsVisible(false)}
-            className="text-white/60 hover:text-white transition-colors focus:outline-hidden focus:ring-2 focus:ring-white/50 rounded-sm"
+            className="text-white/60 hover:text-white transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50 rounded-sm"
             aria-label="Close Web Vitals HUD"
           >
             ✕

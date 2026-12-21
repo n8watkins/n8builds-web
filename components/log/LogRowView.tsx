@@ -123,7 +123,7 @@ export default function LogRowView({
       href={href}
       data-kind={entry.kind}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className={`${row} focus-visible:outline-2 focus-visible:outline-cyan-400/60`}
+      className={`${row} focus-visible:outline-2 focus-visible:outline-cyan-300`}
     >
       {/* new-tab-hint: from children (content says it when external) */}
       {content}

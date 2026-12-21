@@ -13,7 +13,7 @@ const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 const looksLikePhone = (v: string) => /^\+?[\d\s().-]{7,25}$/.test(v) && (v.match(/\d/g)?.length ?? 0) >= 7
 
 const field =
-  'w-full rounded-xl border border-slate-600 bg-slate-900/80 px-4 text-base text-slate-100 placeholder-slate-450 transition-colors hover:border-slate-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-70'
+  'w-full rounded-xl border border-slate-600 bg-slate-900/80 px-4 text-base text-slate-100 placeholder-slate-450 transition-colors hover:border-slate-500 focus:border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:opacity-70'
 
 /**
  * "Send me yours": the visitor leaves their name, an email address, a phone

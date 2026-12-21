@@ -157,7 +157,7 @@ export default function FlapBoard({ views, spoken, label }: Props) {
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-pressed={paused}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/8 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-400"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/8 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300"
         data-flapboard-pause
       >
         {paused ? <FiPlay className="h-3.5 w-3.5" aria-hidden="true" /> : <FiPause className="h-3.5 w-3.5" aria-hidden="true" />}

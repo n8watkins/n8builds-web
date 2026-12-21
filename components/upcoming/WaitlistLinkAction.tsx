@@ -133,7 +133,7 @@ export default function WaitlistLinkAction({ mode, turnstileSiteKey }: { mode: '
         type="button"
         disabled={!hydrated || busy}
         onClick={() => state.kind === 'ready' && act(state.token)}
-        className="inline-flex h-12 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-75"
+        className="inline-flex h-12 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-75"
       >
         {busy ? copy.sending : copy.button}
       </button>
@@ -224,7 +224,7 @@ function LeaveByEmail({ turnstileSiteKey }: { turnstileSiteKey: string }) {
       <button
         type="submit"
         disabled={!ready}
-        className="inline-flex h-12 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 disabled:cursor-not-allowed disabled:opacity-75"
+        className="inline-flex h-12 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-75"
       >
         {busy ? 'Sending...' : 'Email me a link'}
       </button>

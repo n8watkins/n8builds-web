@@ -132,7 +132,7 @@ export default function BuildDayLog({ name, slug, log }: { name: string; slug: s
                               href={row.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="group -mx-1 flex items-start justify-between gap-2 rounded-md px-1 py-0.5 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-400/60"
+                              className="group -mx-1 flex items-start justify-between gap-2 rounded-md px-1 py-0.5 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
                             >
                               {text}
                               <span className="sr-only"> (opens in a new tab)</span>

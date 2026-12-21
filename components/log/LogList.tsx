@@ -246,7 +246,7 @@ export default function LogList({ entries, builds, months, wide = false }: Props
                 ) : (
                   <Link
                     href={b?.href ?? '/builds'}
-                    className="group flex gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:px-2"
+                    className="group flex gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-300 sm:px-2"
                   >
                     {b?.icon ? (
                       <Image src={b.icon} alt="" width={24} height={24} unoptimized={b.icon.endsWith('.svg')} className="mt-px h-6 w-6 shrink-0 rounded-[6px]" />

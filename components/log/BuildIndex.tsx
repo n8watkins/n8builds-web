@@ -158,7 +158,7 @@ export default function BuildIndex({ activity }: { activity: BuildActivity[] }) 
                 {/* Above the card's stretched button: its own way to the build's page. */}
                 <Link
                   href={build.href}
-                  className="relative z-10 flex shrink-0 items-center gap-1 whitespace-nowrap rounded font-mono text-xs text-slate-400 transition-colors hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  className="relative z-10 flex shrink-0 items-center gap-1 whitespace-nowrap rounded font-mono text-xs text-slate-400 transition-colors hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                 >
                   Full story
                   <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
