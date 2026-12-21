@@ -35,7 +35,8 @@ for (const viewport of [
         await expect(clip.locator('source')).toHaveCount(0)
         await expect(clip).toHaveAttribute('preload', 'none')
         await expect(clip).toHaveAttribute('aria-label', new RegExp(`^A tour of ${slug === 'pulse' ? "Pulse's" : "Traybay's"} `))
-        expect(await clip.evaluate((v: HTMLVideoElement) => ({ loop: v.loop, inline: v.playsInline, controls: v.controls }))).toEqual({
+        // Firefox has no playsInline property, so read the attribute iOS uses.
+        expect(await clip.evaluate((v: HTMLVideoElement) => ({ loop: v.loop, inline: v.hasAttribute('playsinline'), controls: v.controls }))).toEqual({
           loop: true,
           inline: true,
           controls: false,
