@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowLeft, FiArrowUpRight, FiDownload, FiGithub } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiDownload, FiGithub } from 'react-icons/fi'
 import Navbar from '@/components/layout/Navbar'
 import type { Build } from '@/data/builds'
 import { shelfMeta, getShelf } from '@/data/shelves'
@@ -17,13 +17,25 @@ import TryCue from '@/components/builds/scribe/TryCue'
 import AtAGlance from '@/components/builds/scribe/AtAGlance'
 import ScribeMoreBuilds from '@/components/builds/scribe/ScribeMoreBuilds'
 import { newsreader } from '@/components/builds/scribe/fonts'
-import { THEME, primaryButton, secondaryButton, serifHeading } from '@/components/builds/scribe/theme'
+import { THEME, focusRing, primaryButton, secondaryButton, serifHeading } from '@/components/builds/scribe/theme'
 import { BUILD_ICONS } from '@/lib/build-meta'
 import { buildFacts } from '@/lib/build-facts'
 import { getRecentActivity } from '@/lib/build-log'
 import { desktopDownloads } from '@/lib/downloads'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
-import { SCRIBE_CLOSING, SCRIBE_COMING, SCRIBE_HEADLINE, SCRIBE_PRIVACY, SCRIBE_RUNS, SCRIBE_SUBLINE } from '@/data/scribe-page'
+import {
+  SCRIBE_BUILT,
+  SCRIBE_CLOSING,
+  SCRIBE_COMING,
+  SCRIBE_HEADLINE,
+  SCRIBE_PRIVACY,
+  SCRIBE_SMARTSCREEN,
+  SCRIBE_STACK_DETAILS,
+  SCRIBE_SUBLINE,
+  SCRIBE_WHY,
+  withScribeLogLines,
+} from '@/data/scribe-page'
+import './page.css'
 
 /**
  * Scribe's page in a new direction, on its preview only (/preview/builds/scribe;
@@ -38,9 +50,8 @@ import { SCRIBE_CLOSING, SCRIBE_COMING, SCRIBE_HEADLINE, SCRIBE_PRIVACY, SCRIBE_
  * headings with one italic phrase each, the site's sans for the rest,
  * hairlines instead of boxes, pill buttons, and room around one idea per
  * section: a promise and Download beside Play sample; what you said and what
- * Scribe pastes; the real window, live, beside what it does (hover previews a
- * feature, a click puts the visitor into the window doing it); what ships
- * where; one privacy sentence; why and how it is built, each part of the stack
+ * Scribe pastes; a working copy of the window beside what it does (hover previews a
+ * feature, a click puts the visitor into the window doing it); one privacy sentence; why and how it is built, each part of the stack
  * with its mark; a short build log; one closing call to action, on a dark band
  * that runs into the site's footer.
  *
@@ -48,12 +59,18 @@ import { SCRIBE_CLOSING, SCRIBE_COMING, SCRIBE_HEADLINE, SCRIBE_PRIVACY, SCRIBE_
  * not on a band of its own; a small "Try it" line says it is usable; no
  * screenshots section; voice paste is listed as coming, with nothing to try.
  * Then: the live page's facts at a glance just under the promise; the sample
- * to play with, landing in a message box; How it runs (Windows first, Mac and
- * Linux honestly less tested); the Slint badge under How it's built; the
- * site's own build log; and More builds led by Scribe's sibling desktop apps.
+ * to play with, landing in a message box; the Slint badge under How it's
+ * built; and the site's own build log.
  *
- * Wide on large screens (owner, 2026-12-16: "much wider"): up to 88rem at
- * 1280px and 104rem at 1536px, with prose held to a readable measure.
+ * Owner, 2026-12-21: the demo is called what it is, a working copy (a React
+ * one, components/builds/demos/scribe); the unsigned installer, updates and
+ * paused Mac and Linux are said plainly; How it runs is part of How it's
+ * built; and the page ends on three more builds that run on your PC.
+ *
+ * Wide on large screens (owner, 2026-12-16: "much wider"), with prose held to
+ * a readable measure. The column is the site's own (`max-w-site`), widened for
+ * this page only (./page.css), so the header, the page and the footer share
+ * their edges at every width.
  */
 export default async function ScribePreviewPage({ build }: { build: Build }) {
   const slug = build.slug
@@ -66,10 +83,11 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
   // The live page's facts (lib/build-facts.ts), with Slint's mark first: the native window is drawn with it (build.builtWith).
   const facts = await buildFacts(build, activity)
   const glance = build.builtWith?.includes('slint') ? { ...facts, tech: ['slint' as const, ...facts.tech.filter((t) => t !== 'slint')] } : facts
-  const releases = build.github ? `${build.github}/releases/latest` : undefined
 
-  const wrap = 'mx-auto w-full max-w-6xl px-5 sm:px-8 xl:max-w-[88rem] 2xl:max-w-[104rem] 2xl:px-12'
+  const wrap = 'mx-auto w-full max-w-site px-5 sm:px-8'
   const gap = 'py-24 sm:py-32'
+  // A heading on the left, what it says on the right.
+  const split = 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16'
   const h2 = `${serifHeading} text-[2.6rem] leading-none sm:text-6xl`
   // Each part of the stack with its marks: its own `tech`, and Slint's mark for the native window,
   // which data/builds.tsx files under Rust for the live page's pills.
@@ -81,7 +99,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
   return (
     <>
       <Navbar />
-      <StickyAppBar name={build.name} icon={icon} href={download.href} />
+      <StickyAppBar name={build.name} icon={icon} href={download.href} buttonClassName={primaryButton} />
       {/* The page's own dark runs up under the site's bar, which is clear at the top and turns to its own dark, with a hairline, once scrolled. */}
       <main id="main-content" tabIndex={-1} className={`${newsreader.variable} relative min-h-screen ${THEME.bg} pt-[68px] focus:outline-none`} data-scribe-preview>
         <div className={`${THEME.bg} ${THEME.ink}`}>
@@ -129,6 +147,9 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                 <p id="scribe-download-facts" className={`mt-4 text-sm ${THEME.quiet}`}>
                   {download.facts}
                 </p>
+                <p className={`mx-auto mt-1.5 max-w-[34rem] text-sm text-balance ${THEME.quiet}`} data-smartscreen>
+                  {SCRIBE_SMARTSCREEN}
+                </p>
               </header>
             </FadeIn>
 
@@ -143,12 +164,12 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
             </div>
           </div>
 
-          {/* 3. The real window, live, beside what it does: hover previews a feature, a click hands it to the visitor. */}
+          {/* 3. A working copy of the window beside what it does: hover previews a feature, a click hands it to the visitor. */}
           <div className={wrap} data-scribe-band>
             <Reveal>
               <DemoSceneProvider>
                 <div
-                  className={`border-t ${THEME.line} ${gap} lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[24rem_minmax(0,1fr)] xl:gap-20`}
+                  className={`border-t ${THEME.line} ${gap} lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[22rem_minmax(0,1fr)] min-[90rem]:grid-cols-[24rem_minmax(0,1fr)] min-[90rem]:gap-20`}
                   data-build-hero="scribe"
                 >
                   {/* The demo first in the markup and on a phone; beside the list, sticky, from 1024px. */}
@@ -164,7 +185,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                       <AppDemoFrame id={demo.id} name={build.name} width={demo.width} height={demo.height} still={demo.still} watch={demo.watch} />
                     </div>
                     <figcaption className={`mt-4 text-center text-sm ${THEME.quiet}`}>
-                      Scribe&apos;s real window, working on sample data. Nothing you do here is recorded.
+                      A working copy of Scribe, running on sample data. Nothing you do here is recorded.
                     </figcaption>
                   </figure>
                   <div className="mt-16 lg:col-start-1 lg:row-start-1 lg:mt-0">
@@ -176,46 +197,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
           </div>
 
           <div className={wrap}>
-            {/* 4. How it runs, plainly: Windows first, Mac and Linux honestly less tested */}
-            <Reveal>
-              <section className={`border-t ${THEME.line} ${gap} lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-20`} aria-labelledby="runs-heading">
-                <div>
-                  <h2 id="runs-heading" className={h2}>
-                    How it <em className="text-[#8EA2FF]">runs.</em>
-                  </h2>
-                  <p className={`mt-5 max-w-[26rem] text-[0.95rem] leading-relaxed ${THEME.body}`}>
-                    Every release is built and signed in CI, and the app updates itself.
-                  </p>
-                </div>
-                <ul className={`mt-10 border-t ${THEME.line} lg:mt-2`} data-runs>
-                  {SCRIBE_RUNS.map((p) => (
-                    <li key={p.name} className={`border-b ${THEME.line} py-6`} data-runs-on={p.main ? 'main' : 'other'}>
-                      <div className="flex items-baseline justify-between gap-4">
-                        <h3 className="text-lg font-semibold">{p.name}</h3>
-                        <span className={`font-mono text-xs tracking-wider uppercase ${p.main ? 'text-[#8EA2FF]' : THEME.quiet}`}>{p.tag}</span>
-                      </div>
-                      <p className={`mt-2 max-w-[40rem] text-[0.95rem] leading-relaxed ${THEME.body}`}>
-                        {p.body}
-                      </p>
-                      {p.files && releases ? (
-                        <a
-                          href={releases}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#8EA2FF] transition-colors hover:text-[#ECE8DE]"
-                        >
-                          {p.files} on the latest GitHub release
-                          <FiArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </Reveal>
-
-            {/* 6. One privacy sentence */}
+            {/* 4. One privacy sentence */}
             <Reveal>
               <section className={`border-t ${THEME.line} ${gap} text-center`} aria-labelledby="privacy-heading" data-privacy>
                 <h2 id="privacy-heading" className={`font-mono text-xs tracking-[0.2em] uppercase ${THEME.quiet}`}>
@@ -226,40 +208,46 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
               </section>
             </Reveal>
 
-            {/* 7. Why, and how it is built */}
+            {/* 5. Why, in a breath */}
             <Reveal>
-              <section className={`border-t ${THEME.line} ${gap} grid gap-16 lg:grid-cols-2 lg:gap-20`} aria-label="Why I built it, and how">
-                <div id="story" className="scroll-mt-28">
-                  <h2 className={h2}>
-                    Why I <em className="text-[#8EA2FF]">built it.</em>
-                  </h2>
-                  <p className={`mt-7 max-w-[34rem] text-lg leading-relaxed text-pretty ${THEME.body}`}>{build.problem}</p>
-                  <p className={`mt-4 max-w-[34rem] text-lg leading-relaxed text-pretty ${THEME.body}`}>{build.solution}</p>
-                </div>
-                <div id="built" className="scroll-mt-28">
-                  <h2 className={h2}>
+              <section id="story" className={`scroll-mt-20 border-t ${THEME.line} ${gap} ${split}`} aria-labelledby="story-heading">
+                <h2 id="story-heading" className={h2}>
+                  Why I <em className="text-[#8EA2FF]">built it.</em>
+                </h2>
+                <p className={`mt-7 max-w-[38rem] text-lg leading-relaxed text-pretty sm:text-xl lg:mt-1 ${THEME.body}`}>{SCRIBE_WHY}</p>
+              </section>
+            </Reveal>
+
+            {/* 6. How it is built, and what that means for the download */}
+            <Reveal>
+              <section id="built" className={`scroll-mt-20 border-t ${THEME.line} ${gap} ${split}`} aria-labelledby="built-heading">
+                <div>
+                  <h2 id="built-heading" className={h2}>
                     How it&apos;s <em className="text-[#8EA2FF]">built.</em>
                   </h2>
-                  {build.stackNote ? (
-                    <p className={`mt-5 text-[0.95rem] ${THEME.body}`} data-stack-note>
-                      {build.stackNote}
-                    </p>
-                  ) : null}
-                  <dl className={`mt-7 border-t ${THEME.line}`}>
-                    {build.stack.map((item) => (
-                      <div key={item.name} className={`grid gap-1.5 border-b ${THEME.line} py-4 sm:grid-cols-[14.5rem_minmax(0,1fr)] sm:gap-6`} data-stack-row>
-                        <dt className="flex items-start gap-2.5 text-sm font-semibold">
-                          {/* Each part's marks (lib/tech-icons.tsx), in a fixed slot so the names line up. */}
-                          <span className="mt-px flex w-9 shrink-0 items-center gap-1" data-stack-marks>
-                            {marks(item).map((t) => (
-                              <TechGlyph key={t} tech={t} className="h-4 w-4" />
-                            ))}
-                          </span>
-                          <span className="min-w-0">{item.name}</span>
-                        </dt>
-                        <dd className={`text-sm leading-relaxed ${THEME.body}`}>{item.detail}</dd>
-                      </div>
-                    ))}
+                  <p className={`mt-6 max-w-[28rem] text-[0.95rem] leading-relaxed ${THEME.body}`} data-stack-note>
+                    {SCRIBE_BUILT.today}
+                  </p>
+                  <dl className="mt-6 max-w-[28rem] space-y-4 text-[0.95rem] leading-relaxed" data-runs>
+                    <div>
+                      <dt className="font-semibold">Updates</dt>
+                      <dd className={THEME.body}>{SCRIBE_BUILT.updates}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold">Mac and Linux</dt>
+                      <dd className={THEME.body}>
+                        {SCRIBE_BUILT.otherSystems.body}{' '}
+                        <a
+                          href={SCRIBE_BUILT.otherSystems.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`rounded-sm font-semibold whitespace-nowrap text-[#8EA2FF] underline decoration-[#8EA2FF]/40 underline-offset-4 transition-colors hover:text-[#ECE8DE] ${focusRing}`}
+                        >
+                          {SCRIBE_BUILT.otherSystems.link}
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      </dd>
+                    </div>
                   </dl>
                   {/* Built with: Slint's own badge, unchanged (its license asks for it; components/builds/BuiltWith.tsx). */}
                   {build.builtWith?.length ? (
@@ -287,16 +275,33 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                     </div>
                   ) : null}
                 </div>
+                <dl className={`mt-10 self-start border-t ${THEME.line} lg:mt-2`}>
+                  {build.stack.map((item) => (
+                    <div key={item.name} className={`grid gap-1.5 border-b ${THEME.line} py-4 sm:grid-cols-[14.5rem_minmax(0,1fr)] sm:gap-6`} data-stack-row>
+                      <dt className="flex items-start gap-2.5 text-sm font-semibold">
+                        {/* Each part's marks (lib/tech-icons.tsx), in a fixed slot so the names line up. */}
+                        <span className="mt-px flex w-9 shrink-0 items-center gap-1" data-stack-marks>
+                          {marks(item).map((t) => (
+                            <TechGlyph key={t} tech={t} className="h-4 w-4" />
+                          ))}
+                        </span>
+                        <span className="min-w-0">{item.name}</span>
+                      </dt>
+                      <dd className={`text-sm leading-relaxed ${THEME.body}`}>{SCRIBE_STACK_DETAILS[item.name] ?? item.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
               </section>
             </Reveal>
 
-            {/* 8. The site's own build log (owner, 2026-12-20: he prefers it), the newest few, then all of it on /builds */}
+            {/* 7. The site's own build log (owner, 2026-12-20: he prefers it), the newest few, then all of it on /builds */}
             <div id="log" className={`scroll-mt-28 border-t ${THEME.line} pb-24 sm:pb-32`}>
               <BuildPageLog
                 name={build.name}
-                entries={activity}
+                entries={withScribeLogLines(activity)}
                 slug={slug}
                 limit={4}
+                intro={`The latest shipped to ${build.name}, pulled from GitHub.`}
                 className="mx-auto max-w-4xl pt-24 sm:pt-32"
                 headingClassName={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl [&_em]:text-[#8EA2FF]`}
               />
@@ -304,7 +309,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
           </div>
         </div>
 
-        {/* 9. One closing call to action, on the site's own deeper dark, running into its footer */}
+        {/* 8. One closing call to action, on the site's own deeper dark, running into its footer */}
         <div className={`border-t ${THEME.line} bg-darkBlue text-slate-100`}>
           <div className={`${wrap} pt-24 pb-14 sm:pt-32`}>
             <section aria-labelledby="closing-heading" className="text-center" data-closing>
@@ -331,28 +336,19 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                 ) : null}
               </div>
               {download.facts ? <p className={`mt-4 text-sm ${THEME.quiet}`}>{download.facts}</p> : null}
+              <p className={`mx-auto mt-1.5 max-w-[34rem] text-sm text-balance ${THEME.quiet}`}>{SCRIBE_SMARTSCREEN}</p>
             </section>
 
             <div id="more" className="mt-24 scroll-mt-24 border-t border-white/8 pt-16 sm:mt-32">
               <ScribeMoreBuilds />
             </div>
 
-            <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/8 pt-6">
-              <Link href="/builds" className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300">
-                <FiArrowLeft className="h-4 w-4" />
+            <div className="mt-12 flex justify-center">
+              <Link href="/builds" className={secondaryButton} data-all-builds>
                 All builds
+                <FiArrowRight aria-hidden className="h-4 w-4" />
               </Link>
-              <a
-                href="https://github.com/n8watkins"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300"
-              >
-                <FiGithub className="h-4 w-4" />
-                github.com/n8watkins
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </footer>
+            </div>
           </div>
         </div>
       </main>

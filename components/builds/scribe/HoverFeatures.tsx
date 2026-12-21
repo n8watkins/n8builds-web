@@ -34,7 +34,7 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
   return (
     <section id="features" aria-labelledby="features-heading" className="scroll-mt-28">
       {/* One line from 1024px (owner, 2026-12-20). */}
-      <h2 id="features-heading" className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl lg:text-[2.75rem] lg:whitespace-nowrap xl:text-5xl`}>
+      <h2 id="features-heading" className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl lg:text-[2.75rem] lg:whitespace-nowrap min-[90rem]:text-5xl`}>
         What {name} <em className="text-[#8EA2FF]">does.</em>
       </h2>
       <p className="mt-4 text-[0.95rem] text-[#9C988E]">
