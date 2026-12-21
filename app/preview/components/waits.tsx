@@ -108,7 +108,10 @@ const STRENGTH: Record<string, CSSProperties> = {
 /** Replay presses it by itself. */
 export function PressStage({ values, run }: StageProps) {
   const box = useRef<HTMLDivElement>(null)
-  const [on, setOn] = useState(false)
+  // Which of the two is on, so turning one on does not turn on the other.
+  const [chosen, setChosen] = useState('')
+  const on = chosen === values.control
+  const toggle = () => setChosen(on ? '' : values.control)
   useEffect(() => {
     const button = box.current?.querySelector('button')
     if (!run || !button) return
@@ -122,11 +125,11 @@ export function PressStage({ values, run }: StageProps) {
   return (
     <div ref={box} style={STRENGTH[values.strength]}>
       {values.control === 'Icon' ? (
-        <PressButton shape="icon" label="Star" on={on} onToggle={() => setOn(!on)}>
+        <PressButton shape="icon" label="Star" on={on} onToggle={toggle}>
           <LuStar aria-hidden="true" />
         </PressButton>
       ) : values.control === 'Pill' ? (
-        <PressButton shape="pill" on={on} onToggle={() => setOn(!on)}>
+        <PressButton shape="pill" on={on} onToggle={toggle}>
           Open source
         </PressButton>
       ) : (

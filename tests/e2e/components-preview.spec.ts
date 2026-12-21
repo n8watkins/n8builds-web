@@ -74,10 +74,10 @@ test.describe('buttons, waits and errors', () => {
     await visit(page, '/preview/components#empty-result')
     await expect(stage(page).getByRole('status')).toHaveText('No notes match “webhooks”.')
     await expect(stage(page).locator('[data-looking-dino]')).toHaveCount(1)
-    await expect(stage(page).getByRole('link')).toHaveAccessibleName('Show all notes')
+    await expect(button(page)).toHaveAccessibleName('Show all notes')
     await pick(page, 'why', 'Nothing yet')
     await expect(stage(page).getByRole('status')).toHaveText('No notes here yet.')
-    await expect(stage(page).getByRole('link')).toHaveAccessibleName('See the build log')
+    await expect(button(page)).toHaveAccessibleName('See the build log')
 
     await page.goto('/preview/components#not-found')
     await expect(stage(page).getByRole('heading')).toHaveAccessibleName('404. Nothing in the lab at this address')
