@@ -21,6 +21,10 @@ for (const path of ['/', '/preview/sidebar']) {
     await page.goto(path)
     const loadout = page.locator('#loadout')
     await expect(loadout.locator('h3')).toHaveText(['AI kit', 'My tech stacks', "Apps and tools I've built", 'Dev setup'])
+    // Measured once hydrated: under reduced motion the AI kit's rows become wrapped grids then
+    // (components/magicui/marquee.tsx), and the band grows by about 900px. Read across that, the
+    // band's box came from before and the dev setup's from after (WebKit, 2026-12-18 nightly).
+    await expect(loadout.getByRole('region', { name: 'AI agents' })).toBeVisible()
     const at = await tops(page, HOME_PARTS)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     // The dev setup is the band's last part.

@@ -229,7 +229,11 @@ test.describe('the hero content', () => {
     let photo = (await page.locator('#home .hero-portrait-in').boundingBox())!
     let heading = (await page.locator('#home h1').boundingBox())!
     expect(photo.x + photo.width, 'beside the name').toBeLessThanOrEqual(heading.x)
+    // Loaded afresh at a phone's size: WebKit's phone emulation (mobile-safari) keeps laying the
+    // page out 1280px wide after the viewport shrinks, as a phone's window never resizes like that.
     await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await expect(portrait).toBeVisible()
     photo = (await page.locator('#home .hero-portrait-in').boundingBox())!
     heading = (await page.locator('#home h1').boundingBox())!
     expect(photo.y + photo.height, 'above the name').toBeLessThanOrEqual(heading.y)

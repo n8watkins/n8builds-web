@@ -97,6 +97,33 @@ describe('pauseOffscreenAnimations', () => {
     expect(b.startTime).toBe(a.startTime)
   })
 
+  it('lines the copies up again once a pause that waits for the next frame has taken effect', async () => {
+    const row = new FakeElement()
+    const first = Object.assign(new FakeElement(), { parentElement: row })
+    const copy = Object.assign(new FakeElement(), { parentElement: row })
+    // Firefox and WebKit: a paused loop's clock runs on until its pause takes effect next frame.
+    let settled!: () => void
+    const ready = new Promise<void>((resolve) => (settled = resolve))
+    const a = Object.assign(new FakeCSSAnimation(first, 'marquee'), { currentTime: 400, pending: false, ready })
+    a.pause = () => {
+      a.playState = 'paused'
+      a.pending = true
+    }
+    const b = Object.assign(new FakeCSSAnimation(copy, 'marquee'), { currentTime: 0 })
+    const { root } = page([a, b])
+    pauseOffscreenAnimations(root)
+    observerCallback([{ target: row, isIntersecting: false }])
+    expect(b.currentTime).toBe(400)
+    // A slow frame later the pause lands, at a later time than the copy was given.
+    a.currentTime = 583
+    a.pending = false
+    settled()
+    await ready
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(b.currentTime).toBe(583)
+  })
+
   it('pauses an off-screen loop, plays it again on screen, and leaves finite animations alone', () => {
     const marquee = new FakeElement()
     const reveal = new FakeElement()

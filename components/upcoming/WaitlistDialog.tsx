@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FiX } from 'react-icons/fi'
 import { useHydrated } from '@/hooks/useHydrated'
+import { lockPageScroll } from '@/lib/pageScrollLock'
 import { PICK_EVENT } from './JoinButton'
 
 /**
@@ -42,9 +43,9 @@ export default function WaitlistDialog({ children }: { children: ReactNode }) {
     if (!dialog) return
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
-    // The page behind stays put while the modal is open (scrollbar-gutter keeps its width).
-    document.documentElement.classList.toggle('modal-open', open)
-    return () => document.documentElement.classList.remove('modal-open')
+    // The page behind stays put while the modal is open, without shifting sideways.
+    lockPageScroll(open)
+    return () => lockPageScroll(false)
   }, [open])
 
   const close = () => {

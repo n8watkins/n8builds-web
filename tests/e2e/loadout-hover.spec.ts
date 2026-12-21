@@ -34,9 +34,12 @@ async function layoutOf(page: Page, selector: string) {
 }
 
 /**
- * Scrolls an item into view and waits for the scroll to stop. The site scrolls
+ * Scrolls an item into view and waits for the scroll to stop, then for its block's
+ * scroll reveal (components/ui/Reveal.tsx) to finish rising. The site scrolls
  * smoothly (globals.css), so a hover sent mid-glide landed on whatever slid under
- * the pointer: in CI the first chip's test hovered the fourth one.
+ * the pointer: in CI the first chip's test hovered the fourth one. And the reveal
+ * starts as the item comes into view, raising it 40px over 0.9s: a hover sent then
+ * watched the chip rise off the resting pointer and lost it (/loadout, chromium).
  */
 async function scrollToRest(locator: Locator) {
   await locator.scrollIntoViewIfNeeded()
@@ -51,6 +54,15 @@ async function scrollToRest(locator: Locator) {
         return still
       },
       { intervals: [100] }
+    )
+    .toBe(true)
+  await expect
+    .poll(() =>
+      locator.evaluate((el) => {
+        const reveals = []
+        for (let at = el.closest('.reveal'); at; at = at.parentElement?.closest('.reveal') ?? null) reveals.push(at)
+        return reveals.every((r) => r.hasAttribute('data-revealed') && r.getAnimations().length === 0)
+      })
     )
     .toBe(true)
 }
@@ -150,6 +162,8 @@ test.describe('the dev setup picker lists everything behind a pick', () => {
     test.skip(isMobile, 'touch screens have no hover')
     await open(page)
     const chip = tab(page, 'tmux')
+    // The picker rises in on its scroll reveal just after open() scrolls to it: hover once it is in place.
+    await scrollToRest(chip)
     const before = await chip.boundingBox()
     await chip.hover()
     await expect.poll(async () => Number(await chip.evaluate((el) => getComputedStyle(el, '::after').opacity))).toBeGreaterThan(0.5)

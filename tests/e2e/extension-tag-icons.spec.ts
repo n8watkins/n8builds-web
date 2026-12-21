@@ -34,21 +34,28 @@ test('the removed Local AI tag is gone and TubeVault shows yt-dlp with an icon',
   await expect(ytdlp.locator('[data-tag-icon][aria-hidden="true"]')).toHaveCount(1)
 })
 
-test('the Featured detail pills show icons for OpenPing and Solara tags', async ({ page }) => {
-  for (const [slug, title, tags] of [
-    ['openping', 'OpenPing', ['Cloudflare Workers', 'D1', 'React']],
-    ['solara', 'Solara', ['Next.js', 'Firebase', 'Stripe']],
-  ] as const) {
-    await page.goto('/preview/sidebar')
-    const open = page.getByRole('button', { name: `Details of ${title}` })
-    await expect(open).toBeEnabled()
-    await open.click()
-    const d = page.locator('dialog[data-featured-dialog]')
-    await expect(d).toHaveAttribute('data-featured-dialog', slug)
-    const pills = d.locator('[data-detail-tags] [data-tag-pill]')
-    await expect(pills).toHaveCount(tags.length)
-    for (const tag of tags) {
-      await expect(pills.filter({ hasText: tag }).locator('[data-tag-icon][aria-hidden="true"]'), `${slug} ${tag}`).toHaveCount(1)
+test.describe('the Featured detail', () => {
+  // Reduced motion, as tests/e2e/featured-detail.spec.ts: with motion the card still rises 40px into
+  // place (the scroll reveal) just after the click scrolls it into view, so the button moved out from
+  // under the pointer between press and release and the click landed on the section (Firefox).
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+  test('pills show icons for OpenPing and Solara tags', async ({ page }) => {
+    for (const [slug, title, tags] of [
+      ['openping', 'OpenPing', ['Cloudflare Workers', 'D1', 'React']],
+      ['solara', 'Solara', ['Next.js', 'Firebase', 'Stripe']],
+    ] as const) {
+      await page.goto('/preview/sidebar')
+      const open = page.getByRole('button', { name: `Details of ${title}` })
+      await expect(open).toBeEnabled()
+      await open.click()
+      const d = page.locator('dialog[data-featured-dialog]')
+      await expect(d).toHaveAttribute('data-featured-dialog', slug)
+      const pills = d.locator('[data-detail-tags] [data-tag-pill]')
+      await expect(pills).toHaveCount(tags.length)
+      for (const tag of tags) {
+        await expect(pills.filter({ hasText: tag }).locator('[data-tag-icon][aria-hidden="true"]'), `${slug} ${tag}`).toHaveCount(1)
+      }
     }
-  }
+  })
 })

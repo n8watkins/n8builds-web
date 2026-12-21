@@ -87,11 +87,20 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
     }
   }
   const settle = (frame: Element) => {
+    const changed: Animation[] = []
     for (const el of members.get(frame) ?? []) {
       if (visible.get(frame) === false || leaving) hold(el)
       else resume(el)
+      for (const a of loops(el)) if (a.pending) changed.push(a)
     }
     align(frame)
+    // A pause or play takes effect on the next frame: until then a held loop's
+    // clock still runs (Firefox and WebKit report it moving on, and its hold
+    // time is only fixed then) and a resumed one has no start time. So line
+    // them up again once every one has settled, or copies held to the first
+    // one's time a frame early end up a slow frame apart.
+    // (A loop cancelled meanwhile, its element gone, rejects its promise and is skipped.)
+    if (changed.length) void Promise.allSettled(changed.map((a) => a.ready)).then(() => align(frame))
   }
 
   const observer = new IntersectionObserver(

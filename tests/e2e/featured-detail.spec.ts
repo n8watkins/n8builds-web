@@ -44,15 +44,29 @@ async function openDetail(page: Page, title: string) {
   return open
 }
 
-/** A finger dragged sideways across the detail's body. */
+/**
+ * A finger dragged sideways across the detail's body. Real touch events where the engine can make
+ * them (Chromium); WebKit has no Touch constructor and desktop Firefox no TouchEvent, so there the
+ * same touchstart and touchend go out as plain events carrying the touch lists the handler reads.
+ */
 async function swipe(page: Page, dx: number) {
   await page.locator('[data-detail-body]').evaluate((el, dx) => {
     const box = el.getBoundingClientRect()
     const x = box.left + box.width / 2
     const y = box.top + 120
-    const touch = (cx: number) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: y })
-    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [touch(x)], changedTouches: [touch(x)] }))
-    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [touch(x + dx)] }))
+    const send = (type: string, touches: number[], changed: number) => {
+      try {
+        const touch = (cx: number) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: y })
+        el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: touches.map(touch), changedTouches: [touch(changed)] }))
+      } catch {
+        const event = new Event(type, { bubbles: true })
+        const point = (cx: number) => ({ identifier: 1, target: el, clientX: cx, clientY: y })
+        Object.defineProperties(event, { touches: { value: touches.map(point) }, changedTouches: { value: [point(changed)] } })
+        el.dispatchEvent(event)
+      }
+    }
+    send('touchstart', [x], x)
+    send('touchend', [], x + dx)
   }, dx)
 }
 
@@ -277,12 +291,14 @@ test.describe('reduced motion', () => {
     await page.goto('/preview/sidebar')
     const card = page.locator('#featured').getByRole('article', { name: 'OpenPing' })
     await card.scrollIntoViewIfNeeded()
+    // Where the card sits and how wide it is, as seen: WebKit drops the root's scrollbar room once
+    // the page is locked (lib/pageScrollLock.ts puts it back as the body's padding), so the root's
+    // own width is not what a visitor sees there.
     const at = async () =>
-      page.evaluate(() => ({
-        y: Math.round(window.scrollY),
-        width: document.documentElement.clientWidth,
-        x: Math.round(document.querySelector('#featured-openping')!.getBoundingClientRect().left),
-      }))
+      page.evaluate(() => {
+        const box = document.querySelector('#featured-openping')!.getBoundingClientRect()
+        return { y: Math.round(window.scrollY), x: Math.round(box.left), width: Math.round(box.width) }
+      })
     const before = await at()
     await openDetail(page, 'OpenPing')
     expect(await at()).toEqual(before)

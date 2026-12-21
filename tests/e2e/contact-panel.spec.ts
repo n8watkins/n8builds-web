@@ -351,6 +351,15 @@ test.describe('motion', () => {
   test('it slides in, and not at all under reduced motion', async ({ page, browser }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await visit(page, '/')
+    // Pressed once its block has risen into place: with motion the scroll reveal (components/ui/Reveal.tsx)
+    // starts as the click scrolls it into view, moving the button up from under the pointer between press
+    // and release, so the click landed on the section and nothing opened (WebKit; on main too).
+    await endButton(page).scrollIntoViewIfNeeded()
+    const reveal = page
+      .locator('#get-in-touch .reveal', { has: page.getByRole('link', { name: 'Shoot me a message' }) })
+      .last()
+    await expect(reveal).toHaveAttribute('data-revealed', '')
+    await expect.poll(() => reveal.evaluate((el) => el.getAnimations().length)).toBe(0)
     await endButton(page).click()
     await expect(panel(page)).toBeVisible()
     expect(await panel(page).evaluate((el) => getComputedStyle(el).transitionDuration)).not.toMatch(

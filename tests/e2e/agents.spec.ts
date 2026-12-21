@@ -43,8 +43,10 @@ test.describe('/agents', () => {
     if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt)
   })
 
-  test('the Copy menu works by keyboard, and copies the link and the Markdown', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('the Copy menu works by keyboard, and copies the link and the Markdown', async ({ page, context, browserName }) => {
+    // Only Chromium knows these permissions (Firefox and WebKit reject them), so only there is the
+    // clipboard read back; elsewhere the trigger's "copied" label shows the copy went through.
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto('/agents')
     const section = card(page, 'release-kit')
     const trigger = section.getByRole('button', { name: 'Copy or open the release-kit guide' })
@@ -84,7 +86,7 @@ test.describe('/agents', () => {
     await page.keyboard.press('Enter')
     await expect(menu).toBeHidden()
     await expect(trigger).toContainText('Link copied')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${SITE}/agents/release-kit.md`)
+    if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${SITE}/agents/release-kit.md`)
 
     // Copy as Markdown fetches the guide on the click.
     await trigger.click()
@@ -92,7 +94,7 @@ test.describe('/agents', () => {
     await items.nth(1).click()
     expect((await fetched).headers()['content-type']).toBe('text/markdown; charset=utf-8')
     await expect(trigger).toContainText('Markdown copied')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^# release-kit: a setup guide for coding agents\n/)
+    if (browserName === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^# release-kit: a setup guide for coding agents\n/)
 
     // Tab and a click outside close it too.
     await trigger.click()

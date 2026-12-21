@@ -22,8 +22,11 @@ const tokenFor = async (kind: CardKind, options: { now?: number; ttlSeconds?: nu
 /** Logs a context in to the card app, as a passkey unlock would. */
 async function signIn(context: BrowserContext) {
   const session = (await mintSession({ env }))!
-  const { hostname } = new URL(E2E_BASE_URL)
-  await context.addCookies([{ name: SESSION_COOKIE, value: session.value, domain: hostname, path: '/', httpOnly: true, secure: true, sameSite: 'Strict' }])
+  const { hostname, protocol } = new URL(E2E_BASE_URL)
+  // Secure, as the site sets it, wherever the test server is https. WebKit never sends a Secure cookie
+  // to plain-http localhost (Chromium and Firefox do), so there it would sign nobody in.
+  const secure = protocol === 'https:'
+  await context.addCookies([{ name: SESSION_COOKIE, value: session.value, domain: hostname, path: '/', httpOnly: true, secure, sameSite: 'Strict' }])
 }
 
 /** A passkey store on the test browser that says yes to every prompt (Chromium's WebAuthn domain). */

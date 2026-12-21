@@ -43,6 +43,13 @@ export default function LogList({ entries, builds, months }: Props) {
   const [limit, setLimit] = useState(FIRST)
   const searchId = useId()
   const top = useRef<HTMLDivElement>(null)
+  // The search box is in the server HTML, so a visitor can type before the page hydrates: React then
+  // keeps the typed text in the box but never hears it, and the list stayed unfiltered under it.
+  const search = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const typed = search.current?.value
+    if (typed) setQuery(typed)
+  }, [])
   const bySlug = useMemo(() => Object.fromEntries(builds.map((b) => [b.slug, b])), [builds])
   const withEntries = useMemo(() => builds.filter((b) => entries.some((e) => e.build === b.slug)), [builds, entries])
   const kinds = useMemo(() => LOG_KINDS.filter((k) => withEntries.some((b) => b.kind === k.id)), [withEntries])
@@ -103,6 +110,7 @@ export default function LogList({ entries, builds, months }: Props) {
         </label>
         <FiSearch aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
+          ref={search}
           id={searchId}
           type="search"
           value={query}
