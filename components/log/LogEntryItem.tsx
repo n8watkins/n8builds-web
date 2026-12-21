@@ -183,7 +183,7 @@ export default function LogEntryItem({
           className={`absolute left-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full ${top} ${
             entry.kind === 'change'
               ? 'border border-slate-450 bg-darkBlue'
-              : 'bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.6)]'
+              : 'bg-cyan-400 shadow-[0_0_10px_rgb(var(--wire-rgb)/0.6)]'
           }`}
         />
       )}

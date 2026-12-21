@@ -53,7 +53,7 @@
   width: min(68rem, 140%);
   height: 30rem;
   translate: -50% 0;
-  background: radial-gradient(closest-side, rgb(34 211 238 / 0.075), rgb(37 99 235 / 0.035) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(var(--wire-rgb) / 0.075), rgb(37 99 235 / 0.035) 55%, transparent);
 }
 
 /* The portfolio link: the card's "Check out my site" tile, as a pill. A light
@@ -65,8 +65,8 @@
   overflow: hidden;
   border-radius: 9999px;
   padding: 1.5px;
-  background: rgb(103 232 249 / 0.28);
-  box-shadow: 0 10px 30px -18px rgb(34 211 238 / 0.9);
+  background: rgb(var(--wire-light-rgb) / 0.28);
+  box-shadow: 0 10px 30px -18px rgb(var(--wire-rgb) / 0.9);
 }
 
 .hire::before {
@@ -78,7 +78,7 @@
   width: 140%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: conic-gradient(from 0deg, transparent 0 66%, rgb(34 211 238 / 0.85) 82%, rgb(236 254 255) 88%, rgb(59 130 246 / 0.85) 94%, transparent 100%);
+  background: conic-gradient(from 0deg, transparent 0 66%, rgb(var(--wire-rgb) / 0.85) 82%, rgb(236 254 255) 88%, rgb(59 130 246 / 0.85) 94%, transparent 100%);
   animation: turn 5s linear infinite;
 }
 
@@ -88,14 +88,14 @@
   gap: 0.5rem;
   border-radius: 9999px;
   background:
-    linear-gradient(135deg, rgb(34 211 238 / 0.16), rgb(14 165 233 / 0.06) 50%, rgb(37 99 235 / 0.18)),
+    linear-gradient(135deg, rgb(var(--wire-rgb) / 0.16), rgb(14 165 233 / 0.06) 50%, rgb(37 99 235 / 0.18)),
     #071124;
   transition: background-color 150ms;
 }
 
 .hire:hover .hireFace {
   background:
-    linear-gradient(135deg, rgb(34 211 238 / 0.24), rgb(14 165 233 / 0.1) 50%, rgb(37 99 235 / 0.26)),
+    linear-gradient(135deg, rgb(var(--wire-rgb) / 0.24), rgb(14 165 233 / 0.1) 50%, rgb(37 99 235 / 0.26)),
     #0a1730;
 }
 

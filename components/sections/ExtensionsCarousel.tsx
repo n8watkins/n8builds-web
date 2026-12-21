@@ -162,7 +162,7 @@ export default function ExtensionsCarousel({
                 onFocus={() => select(i)}
                 className={`relative flex flex-col overflow-hidden rounded-2xl border p-5 text-left transition-[border-color,background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
                   isActive
-                    ? 'border-cyan-400/55 bg-cyan-400/[0.07] shadow-[0_0_28px_-8px_rgba(34,211,238,0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
+                    ? 'border-cyan-400/55 bg-cyan-400/[0.07] shadow-[0_0_28px_-8px_rgb(var(--wire-rgb)/0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
                     : 'border-white/12 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'
                 }`}
               >

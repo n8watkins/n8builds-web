@@ -140,9 +140,9 @@ const SETUP_PICKS: SetupPick[] = [
 const defaults = buildStacks.filter((s) => s.id === 'quick' || s.id === 'production')
 
 const ACCENT: Record<BuildStack['accent'], string> = {
-  cyan: '#22d3ee',
+  cyan: 'var(--color-wire)',
   blue: '#60a5fa',
-  sky: '#38bdf8',
+  sky: 'var(--color-wire-sky)',
   teal: '#2dd4bf',
   orange: '#fb923c',
 }

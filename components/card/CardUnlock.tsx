@@ -71,7 +71,7 @@ export default function CardUnlock({ brand }: { brand: AppBrand }) {
           type="button"
           onClick={unlock}
           disabled={busy}
-          className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-cyan-300 font-bold text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-60"
+          className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-cyan-300 font-bold text-slate-950 shadow-[0_10px_30px_-12px_rgb(var(--wire-rgb)/0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-60"
         >
           <FiLock className="size-5" aria-hidden="true" />
           Unlock with passkey

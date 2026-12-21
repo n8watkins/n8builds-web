@@ -206,7 +206,7 @@ export default function CardApp({
               onClick={() => choose(k.kind)}
               className={cn(
                 'flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-full px-1 text-[0.8rem] leading-none whitespace-nowrap font-semibold [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
-                kind === k.kind ? 'bg-cyan-300 text-slate-950 shadow-[0_6px_20px_-8px_rgba(34,211,238,0.8)]' : 'text-slate-300 hover:text-white'
+                kind === k.kind ? 'bg-cyan-300 text-slate-950 shadow-[0_6px_20px_-8px_rgb(var(--wire-rgb)/0.8)]' : 'text-slate-300 hover:text-white'
               )}
             >
               <KindIcon kind={k.kind} brand={brand} />
@@ -223,7 +223,7 @@ export default function CardApp({
             data-card-kind={shown.kind}
             aria-busy={loading}
             className={cn(
-              'w-[min(86vw,46svh,26rem)] rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgba(103,232,249,0.25),0_0_36px_-4px_rgba(34,211,238,0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)] transition-opacity [@media(max-height:620px)]:w-[min(86vw,40svh)]',
+              'w-[min(86vw,46svh,26rem)] rounded-[1.75rem] bg-linear-to-br from-cyan-300 via-sky-400 to-blue-600 p-[3px] shadow-[0_0_0_1px_rgb(var(--wire-light-rgb)/0.25),0_0_36px_-4px_rgb(var(--wire-rgb)/0.6),0_24px_60px_-20px_rgba(37,99,235,0.6)] transition-opacity [@media(max-height:620px)]:w-[min(86vw,40svh)]',
               // The old code stays until the new one is in, dimmed, so it is never scanned by mistake.
               (loading && shown.kind !== kind) || failed ? 'opacity-30' : 'opacity-100'
             )}

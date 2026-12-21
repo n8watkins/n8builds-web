@@ -109,7 +109,7 @@ export default async function PostPage({ params }: PostPageProps) {
             page, so reading isn't flat black; the text keeps full contrast. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(60%_480px_at_30%_0,rgb(34_211_238/0.10),transparent_100%),radial-gradient(50%_520px_at_80%_120px,rgb(37_99_235/0.10),transparent_100%),linear-gradient(to_bottom,rgb(12_74_110/0.18),transparent_900px)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(60%_480px_at_30%_0,rgb(var(--wire-rgb)/0.10),transparent_100%),radial-gradient(50%_520px_at_80%_120px,rgb(37_99_235/0.10),transparent_100%),linear-gradient(to_bottom,rgb(12_74_110/0.18),transparent_900px)]"
         />
 
         {/* Below 1024px: one column. From 1024px: contents rail, post (44rem).

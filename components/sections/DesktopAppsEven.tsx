@@ -35,7 +35,7 @@ const LOOK: Record<string, { shot: string; alt: string; line: string; glow: stri
     shot: '/builds/traybay/hub.webp',
     alt: "Traybay's hub in its CI test run: the status, a stand-in test app with its stop button, and Traybay itself at 7 MB",
     line: 'Your local apps in one native tray, with the memory and CPU each one costs.',
-    glow: 'rgb(34 211 238 / 0.2)',
+    glow: 'rgb(var(--wire-rgb)/0.2)',
     solid: 'bg-cyan-400 text-slate-950 hover:bg-cyan-300',
   },
 }

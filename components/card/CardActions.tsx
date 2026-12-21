@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 
 // Solid backgrounds, not see-through ones: the backdrop's lights pass behind the buttons, never through them (owner, 2026-12-08).
 const solid =
-  'flex h-(--save) w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-300 text-[1.05rem] font-bold leading-tight text-slate-950 shadow-[0_10px_30px_-12px_rgba(34,211,238,0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'flex h-(--save) w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-cyan-300 text-[1.05rem] font-bold leading-tight text-slate-950 shadow-[0_10px_30px_-12px_rgb(var(--wire-rgb)/0.7)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 const quiet =
   'flex h-(--quiet) w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/12 bg-[#11182a] text-[0.95rem] font-semibold text-slate-100 max-[340px]:gap-1.5 max-[340px]:text-[0.8125rem] transition-colors hover:border-white/20 hover:bg-[#19213a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
 

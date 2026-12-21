@@ -38,7 +38,7 @@ export default async function ReleaseKitAd() {
       {/* A soft glow behind the mark, so the column reads as its own little product. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-16 -left-10 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,rgb(34_211_238/0.16),transparent)]"
+        className="pointer-events-none absolute -top-16 -left-10 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,rgb(var(--wire-rgb)/0.16),transparent)]"
       />
       <div className="relative flex flex-col gap-2 md:row-span-2">
         <p className="flex items-center gap-2.5">

@@ -59,7 +59,7 @@ export default function RailRows({
         />
         {/* A small light riding the end of the fill. */}
         <span
-          className={`absolute left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgba(34,211,238,0.7)] transition-[top,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          className={`absolute left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgb(var(--wire-rgb)/0.7)] transition-[top,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             active < 0 ? 'opacity-0' : 'opacity-100'
           }`}
           style={{ top: 'calc(var(--row) * var(--fill))' }}
@@ -69,7 +69,7 @@ export default function RailRows({
       {/* The current row's halo, sliding between rows. */}
       <span
         aria-hidden="true"
-        className={`absolute top-0 left-0 h-(--row) w-[calc(var(--chip)+0.75rem)] rounded-full bg-[radial-gradient(closest-side,rgba(34,211,238,0.16),transparent)] transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+        className={`absolute top-0 left-0 h-(--row) w-[calc(var(--chip)+0.75rem)] rounded-full bg-[radial-gradient(closest-side,rgb(var(--wire-rgb)/0.16),transparent)] transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
           active < 0 ? 'opacity-0' : 'opacity-100'
         }`}
         style={{ translate: `0 calc(var(--row) * ${Math.max(active, 0)})` }}
@@ -125,10 +125,10 @@ function Comet() {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute -inset-px overflow-hidden rounded-[0.5625rem] p-px [mask:linear-gradient(#fff_0_0)_content-box_exclude,linear-gradient(#fff_0_0)] drop-shadow-[0_0_3px_rgba(34,211,238,0.45)]"
+      className="pointer-events-none absolute -inset-px overflow-hidden rounded-[0.5625rem] p-px [mask:linear-gradient(#fff_0_0)_content-box_exclude,linear-gradient(#fff_0_0)] drop-shadow-[0_0_3px_rgb(var(--wire-rgb)/0.45)]"
     >
       <span
-        className="absolute -inset-1/2 animate-spin bg-[conic-gradient(from_0deg,transparent_0_55%,rgba(34,211,238,0.2)_78%,rgba(103,232,249,0.65)_96%,transparent_100%)] motion-reduce:animate-none"
+        className="absolute -inset-1/2 animate-spin bg-[conic-gradient(from_0deg,transparent_0_55%,rgb(var(--wire-rgb)/0.2)_78%,rgb(var(--wire-light-rgb)/0.65)_96%,transparent_100%)] motion-reduce:animate-none"
         style={{ animationDuration: '5s' }}
       />
     </span>

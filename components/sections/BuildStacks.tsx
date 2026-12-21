@@ -18,9 +18,9 @@ import { buildStacks, hosts, layers, stackToolIcons, type BuildStack } from '@/d
 
 // Each stack's accent, for its tagline, its glow and its hover border.
 const ACCENT: Record<BuildStack['accent'], string> = {
-  cyan: '#22d3ee',
+  cyan: 'var(--color-wire)',
   blue: '#60a5fa',
-  sky: '#38bdf8',
+  sky: 'var(--color-wire-sky)',
   teal: '#2dd4bf',
   orange: '#fb923c',
 }

@@ -34,7 +34,7 @@ export default function LabSubheader({
       {icon ? (
         <div className="flex items-center gap-3 tight:gap-2">
           {/* data-part-icon: the side rail lights this part as this icon passes the middle of the window. */}
-          <span data-part-icon className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--lab-from,34_211_238)/0.1)] text-[rgb(var(--lab-from,34_211_238))] ring-1 ring-[rgb(var(--lab-from,34_211_238)/0.3)] sm:size-10 [&_svg]:size-5 sm:[&_svg]:size-[1.375rem] tight:size-7 tight:rounded-lg tight:[&_svg]:size-4">
+          <span data-part-icon className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[rgb(var(--lab-from,var(--wire-rgb))/0.1)] text-[rgb(var(--lab-from,var(--wire-rgb)))] ring-1 ring-[rgb(var(--lab-from,var(--wire-rgb))/0.3)] sm:size-10 [&_svg]:size-5 sm:[&_svg]:size-[1.375rem] tight:size-7 tight:rounded-lg tight:[&_svg]:size-4">
             {icon}
           </span>
           <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem] tight:text-lg tight:whitespace-nowrap">{title}</h3>

@@ -173,7 +173,7 @@ export default async function HomePage({
           <div className="relative">
             <div
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[20rem] w-[min(64rem,100%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(34_211_238/0.075),rgb(34_211_238/0.03)_55%,transparent)]"
+              className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[20rem] w-[min(64rem,100%)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(var(--wire-rgb)/0.075),rgb(var(--wire-rgb)/0.03)_55%,transparent)]"
             />
             {/* The flask and "The Lab" (owner, 2026-11-08: no eyebrow, subtitle or pills), and its checks (2026-11-09). */}
             <Reveal className="relative mx-auto flex max-w-site flex-col items-center px-5 pt-14 pb-2 text-center sm:px-8 sm:pt-16 tight:pt-7 tight:pb-0">

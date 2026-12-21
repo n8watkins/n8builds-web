@@ -15,7 +15,7 @@
   left: -9rem;
   width: 24rem;
   height: 24rem;
-  background: radial-gradient(circle, rgb(34 211 238 / 0.3), transparent 68%);
+  background: radial-gradient(circle, rgb(var(--wire-rgb) / 0.3), transparent 68%);
   animation: driftA 16s ease-in-out infinite alternate;
 }
 
@@ -39,7 +39,7 @@
   position: absolute;
   inset: -0.3rem;
   border-radius: 9999px;
-  background: conic-gradient(from 0deg, rgb(34 211 238 / 0.95), rgb(37 99 235 / 0.35), rgb(14 165 233 / 0.15), rgb(37 99 235 / 0.7), rgb(34 211 238 / 0.95));
+  background: conic-gradient(from 0deg, rgb(var(--wire-rgb) / 0.95), rgb(37 99 235 / 0.35), rgb(14 165 233 / 0.15), rgb(37 99 235 / 0.7), rgb(var(--wire-rgb) / 0.95));
   animation: turn 9s linear infinite;
 }
 
@@ -48,7 +48,7 @@
   position: absolute;
   inset: -1.1rem;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgb(34 211 238 / 0.35), transparent 68%);
+  background: radial-gradient(circle, rgb(var(--wire-rgb) / 0.35), transparent 68%);
   filter: blur(10px);
   animation: breathe 4.5s ease-in-out infinite;
 }

@@ -33,9 +33,9 @@
 
 .stage {
   --d: calc(var(--i, 0) * 380ms);
-  border-color: rgb(34 211 238 / 0.4);
-  background-color: rgb(34 211 238 / 0.06);
-  box-shadow: 0 0 28px -10px rgb(34 211 238 / 0.55);
+  border-color: rgb(var(--wire-rgb) / 0.4);
+  background-color: rgb(var(--wire-rgb) / 0.06);
+  box-shadow: 0 0 28px -10px rgb(var(--wire-rgb) / 0.55);
 }
 
 .tick {
@@ -52,13 +52,13 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(34 211 238 / 0.2), rgb(34 211 238 / 0.9));
+  background: linear-gradient(90deg, rgb(var(--wire-rgb) / 0.2), rgb(var(--wire-rgb) / 0.9));
   transform-origin: left center;
 }
 
 @media (max-width: 1279.98px) {
   .line::after {
-    background: linear-gradient(180deg, rgb(34 211 238 / 0.2), rgb(34 211 238 / 0.9));
+    background: linear-gradient(180deg, rgb(var(--wire-rgb) / 0.2), rgb(var(--wire-rgb) / 0.9));
     transform-origin: center top;
   }
 }
@@ -94,7 +94,7 @@
   from {
     border-color: rgb(255 255 255 / 0.08);
     background-color: rgb(255 255 255 / 0.02);
-    box-shadow: 0 0 0 0 rgb(34 211 238 / 0);
+    box-shadow: 0 0 0 0 rgb(var(--wire-rgb) / 0);
   }
 }
 
@@ -175,8 +175,8 @@
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: rgb(34 211 238 / 0.3);
-  background-color: rgb(34 211 238 / 0.04);
+  border-color: rgb(var(--wire-rgb) / 0.3);
+  background-color: rgb(var(--wire-rgb) / 0.04);
 }
 
 @media (prefers-reduced-motion: reduce) {

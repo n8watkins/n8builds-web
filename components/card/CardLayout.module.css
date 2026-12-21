@@ -88,8 +88,8 @@
   overflow: hidden;
   border-radius: 1rem;
   padding: 1.5px;
-  background: rgb(103 232 249 / 0.32);
-  box-shadow: 0 14px 40px -20px rgb(34 211 238 / 0.85);
+  background: rgb(var(--wire-light-rgb) / 0.32);
+  box-shadow: 0 14px 40px -20px rgb(var(--wire-rgb) / 0.85);
   animation: siteGlow 3.6s ease-in-out infinite;
 }
 
@@ -103,7 +103,7 @@
   width: 220%;
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: conic-gradient(from 0deg, transparent 0 62%, rgb(34 211 238 / 0.9) 80%, rgb(236 254 255) 87%, rgb(59 130 246 / 0.9) 93%, transparent 100%);
+  background: conic-gradient(from 0deg, transparent 0 62%, rgb(var(--wire-rgb) / 0.9) 80%, rgb(236 254 255) 87%, rgb(59 130 246 / 0.9) 93%, transparent 100%);
   animation: turn 4.5s linear infinite;
 }
 
@@ -112,18 +112,18 @@
   align-items: center;
   border-radius: calc(1rem - 1.5px);
   background:
-    linear-gradient(135deg, rgb(34 211 238 / 0.26), rgb(14 165 233 / 0.12) 50%, rgb(37 99 235 / 0.3)),
+    linear-gradient(135deg, rgb(var(--wire-rgb) / 0.26), rgb(14 165 233 / 0.12) 50%, rgb(37 99 235 / 0.3)),
     #071124;
 }
 
 /* The n8 mark's neon frame. */
 .neon {
-  border: 1px solid rgb(103 232 249 / 0.75);
+  border: 1px solid rgb(var(--wire-light-rgb) / 0.75);
   background: rgb(2 6 23 / 0.85);
   box-shadow:
-    0 0 0 1px rgb(34 211 238 / 0.25),
-    0 0 14px rgb(34 211 238 / 0.6),
-    inset 0 0 10px rgb(34 211 238 / 0.22);
+    0 0 0 1px rgb(var(--wire-rgb) / 0.25),
+    0 0 14px rgb(var(--wire-rgb) / 0.6),
+    inset 0 0 10px rgb(var(--wire-rgb) / 0.22);
   animation: neon 2.8s ease-in-out infinite;
 }
 
@@ -139,27 +139,27 @@
 @keyframes siteGlow {
   0%,
   100% {
-    box-shadow: 0 14px 40px -20px rgb(34 211 238 / 0.85);
+    box-shadow: 0 14px 40px -20px rgb(var(--wire-rgb) / 0.85);
   }
   50% {
     box-shadow:
-      0 14px 44px -16px rgb(34 211 238 / 1),
-      0 0 22px -6px rgb(34 211 238 / 0.55);
+      0 14px 44px -16px rgb(var(--wire-rgb) / 1),
+      0 0 22px -6px rgb(var(--wire-rgb) / 0.55);
   }
 }
 @keyframes neon {
   0%,
   100% {
     box-shadow:
-      0 0 0 1px rgb(34 211 238 / 0.25),
-      0 0 12px rgb(34 211 238 / 0.5),
-      inset 0 0 10px rgb(34 211 238 / 0.2);
+      0 0 0 1px rgb(var(--wire-rgb) / 0.25),
+      0 0 12px rgb(var(--wire-rgb) / 0.5),
+      inset 0 0 10px rgb(var(--wire-rgb) / 0.2);
   }
   50% {
     box-shadow:
-      0 0 0 1px rgb(34 211 238 / 0.4),
-      0 0 22px rgb(34 211 238 / 0.85),
-      inset 0 0 14px rgb(34 211 238 / 0.32);
+      0 0 0 1px rgb(var(--wire-rgb) / 0.4),
+      0 0 22px rgb(var(--wire-rgb) / 0.85),
+      inset 0 0 14px rgb(var(--wire-rgb) / 0.32);
   }
 }
 @keyframes nudge {
