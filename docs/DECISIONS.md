@@ -875,6 +875,14 @@ Where these conflict with an older entry above, these win; the older entries are
   The two cards (what each template is for, what you get) are gone with the part.
   Each Lab menu item, on desktop and in the phone menu, wears the icon its heading and the sidebar use, and the Lab link wears the flask.
 
+## The section links as a centered row, as a preview (owner, 2026-12-21)
+
+- **Owner, on the desktop sidebar:** "I'm not really sure if I like the sidebar on desktop view as much. Maybe it should also be centered."
+  Offered no sidebar or a centered row, the owner chose to see the row.
+- **A preview only:** `/preview/section-row` is the live home page with the section links as a slim centered row under the navbar, from 1280px; `/` keeps the sidebar until the owner has looked.
+- The row comes in once the hero has gone by, because the portrait and name sit right under the navbar.
+  It lists the sections only, not the parts of The Lab and Loadout.
+
 ## Stars on the extension tabs, and a new games band as a preview (owner, 2026-12-12)
 
 - **Owner, on the Chrome extensions:** "GitHub stars in the Chrome extensions tab view", with the starring in "the little dock, that little preview section".
