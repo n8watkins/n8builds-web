@@ -118,7 +118,9 @@ for (const viewport of [
         const file = await video(page, app).evaluate((v: HTMLVideoElement) => v.videoWidth / v.videoHeight)
         expect(Math.abs(file / SHAPE[app] - 1), app).toBeLessThan(0.01)
         const after = await box(page, app)
-        expect([after.width, after.height]).toEqual([before.width, before.height])
+        // Browsers round a scrolled box's edges by a hair.
+        expect(Math.abs(after.width - before.width), app).toBeLessThan(0.1)
+        expect(Math.abs(after.height - before.height), app).toBeLessThan(0.1)
         await expect(page.getByRole('button', { name: `Pause the ${NAMES[app]} clip` })).toBeVisible()
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
         await expect.poll(() => video(page, app).evaluate((v: HTMLVideoElement) => v.paused), { message: app }).toBe(true)
