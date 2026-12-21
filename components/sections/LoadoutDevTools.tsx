@@ -110,7 +110,7 @@ const linkButton =
 
 /** A person's link: a smaller linkButton, so four fit two columns of a card (PersonCard). */
 const personLink =
-  'inline-flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/4 px-2 py-1.5 text-xs leading-tight font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:focus-ring min-[360px]:px-2.5 @max-[17rem]:justify-center [&_svg]:h-3.5 [&_svg]:w-3.5'
+  'inline-flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/4 px-2 py-1.5 text-xs leading-tight font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:focus-ring xs:px-2.5 @max-[17rem]:justify-center [&_svg]:h-3.5 [&_svg]:w-3.5'
 
 const iconChip =
   'flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#081427] text-cyan-300 transition-transform duration-200 group-hover:scale-105'

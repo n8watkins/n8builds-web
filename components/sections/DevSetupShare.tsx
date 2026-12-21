@@ -41,7 +41,7 @@ export default async function DevSetupShare({ className = '' }: { className?: st
                   <span className="hidden text-xs leading-snug text-muted-blue tight:block">{share.short}</span>
                 </span>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
+              <div className="flex shrink-0 flex-wrap gap-2 xs:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
                 <a href={url} target="_blank" rel="noopener noreferrer" className={`${action} tight:w-8 tight:px-0`}>
                   <FiGithub aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   <span className="tight:sr-only">Browse</span>
@@ -66,7 +66,7 @@ export default async function DevSetupShare({ className = '' }: { className?: st
             </span>
           </div>
           {/* On the tight phone page, on the right as icons like the rows above, their words read out only. */}
-          <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
+          <div className="flex shrink-0 flex-wrap gap-2 xs:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
             <ScribeDownloadButton download={download} className="tight:gap-1 tight:px-2" />
             <Link href="/builds/scribe" className={`${action} tight:w-8 tight:px-0`}>
               <FiFileText aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />

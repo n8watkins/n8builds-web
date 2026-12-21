@@ -305,7 +305,7 @@ export default function CaseStudy({ build, activity }: { build: Build; activity:
         <header className="mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
           <div>
             <Eyebrow>Open source · MIT · fork it</Eyebrow>
-            <h1 className="mt-3 text-[2.6rem] font-bold tracking-tight min-[360px]:text-5xl md:text-6xl">
+            <h1 className="mt-3 text-[2.6rem] font-bold tracking-tight xs:text-5xl md:text-6xl">
               <Accent>{build.name}</Accent>
             </h1>
             <p className="mt-3 text-xl font-semibold text-slate-200">{build.tagline}</p>

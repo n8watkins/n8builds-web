@@ -13,11 +13,11 @@ export default function BuildLoop() {
   return (
     <>
       <HeroChainMeter />
-      <div className="flex items-center gap-1 min-[360px]:gap-1.5">
+      <div className="flex items-center gap-1 xs:gap-1.5">
         {STEPS.map((w, i, arr) => (
           <Fragment key={w}>
             <span
-              className={`n8-cnode rounded-md border px-1.5 py-1 tracking-wide lowercase min-[360px]:px-2 sm:px-3 sm:py-1.5${
+              className={`n8-cnode rounded-md border px-1.5 py-1 tracking-wide lowercase xs:px-2 sm:px-3 sm:py-1.5${
                 i === 0 ? ' n8-first' : i < arr.length - 1 ? ' n8-split' : ''
               }`}
               style={{

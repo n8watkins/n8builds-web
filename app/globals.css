@@ -33,6 +33,8 @@
 
 @theme {
   --breakpoint-1sm: 320px;
+  /* The phone cut the site had written as `min-[360px]`: `xs:` is that query. */
+  --breakpoint-xs: 360px;
   /* Big monitors (1920px and 2400px and up), for the wider post layout. */
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 150rem;

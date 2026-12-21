@@ -138,7 +138,7 @@ export default function TemplateCarousel({
             <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#febc2e]" />
             <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[#28c840]" />
             <span
-              className="ml-2 hidden min-w-0 truncate rounded-md bg-white/6 px-2 py-0.5 text-[0.62rem] font-medium text-slate-400 min-[360px]:block"
+              className="ml-2 hidden min-w-0 truncate rounded-md bg-white/6 px-2 py-0.5 text-[0.62rem] font-medium text-slate-400 xs:block"
             >
               {/* The short name on phones, where the full label would be cut off. */}
               <span className="sm:hidden">{slides[index].name}</span>

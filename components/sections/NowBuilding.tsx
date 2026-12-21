@@ -31,7 +31,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
           className="group/site flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
         >
           {now.mark && <span className="h-9 w-9 shrink-0 sm:h-10 sm:w-10">{now.mark}</span>}
-          <h3 className="flex items-center gap-1.5 text-[1.25rem] font-extrabold tracking-tight text-slate-50 underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover/site:decoration-cyan-300/60 min-[360px]:text-[1.4rem] sm:text-2xl">
+          <h3 className="flex items-center gap-1.5 text-[1.25rem] font-extrabold tracking-tight text-slate-50 underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover/site:decoration-cyan-300/60 xs:text-[1.4rem] sm:text-2xl">
             {now.title ?? now.project}
             <FiArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover/site:text-cyan-200 sm:h-5 sm:w-5" aria-hidden />
           </h3>
