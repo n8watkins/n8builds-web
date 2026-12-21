@@ -169,7 +169,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
             <Reveal>
               <DemoSceneProvider>
                 <div
-                  className={`border-t ${THEME.line} ${gap} lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[22rem_minmax(0,1fr)] min-[90rem]:grid-cols-[24rem_minmax(0,1fr)] min-[90rem]:gap-20`}
+                  className={`border-t ${THEME.line} ${gap} lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:items-start lg:gap-12 xl:grid-cols-[22rem_minmax(0,1fr)] min-[90rem]:grid-cols-[minmax(0,1fr)_50rem] min-[90rem]:gap-20`}
                   data-build-hero="scribe"
                 >
                   {/* The demo first in the markup and on a phone; beside the list, sticky, from 1024px. */}
