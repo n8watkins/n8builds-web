@@ -12,6 +12,7 @@ import {
   SEND_ZONE,
   renderPostEmail,
   sanityPosts,
+  sanityRecentPosts,
   sendAtFor,
   sendDay,
   type NewsletterPost,
@@ -539,5 +540,21 @@ describe('sanityPosts', () => {
   it('throws on an error or an unexpected answer', async () => {
     await expect(sanityPosts(async () => json(500, {}))('a', 'b')).rejects.toThrow('sanity query 500')
     await expect(sanityPosts(async () => json(200, {}))('a', 'b')).rejects.toThrow('no result')
+  })
+})
+
+describe('sanityRecentPosts', () => {
+  it('reads the newest published posts with the fields the email uses, and drops drafts', async () => {
+    let asked = ''
+    const posts = await sanityRecentPosts(async (url) => {
+      asked = String(url)
+      return json(200, { result: [post('p1', T0), { ...post('p2', T0), _id: 'drafts.p2' }, { title: 'no id' }] })
+    })
+    expect(posts).toEqual([post('p1', T0)])
+    const url = new URL(asked)
+    expect(url.searchParams.get('perspective')).toBe('published')
+    const query = url.searchParams.get('query')!
+    expect(query).toContain('order(publishedAt desc)')
+    expect(query).toContain('"excerpt": coalesce(excerpt, seo.metaDescription)')
   })
 })

@@ -1,36 +1,38 @@
-/* The build log's split-flap pill (components/log/FlapBoard.tsx). */
+/* The build log's split-flap board (components/log/FlapBoard.tsx). */
 
-/* One letter's tile: dark, a hairline across its middle where the two flaps meet. */
+/*
+ * One character, one tile (owner, 2026-12-20: "I want a tile to represent a character ... once it's
+ * all there, it's just seamless"). A settled tile is one solid piece: no line across its middle and
+ * no two-tone halves. The seam and the darker top flap show only while a letter flips (below).
+ */
 .flapboard-cell {
   position: relative;
   display: inline-flex;
-  width: 0.72em;
-  height: 1.6em;
-  margin-right: 1px;
+  width: 0.92em;
+  height: 1.38em;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 2px;
-  background: linear-gradient(to bottom, #1a2840 50%, #142135 50%);
-  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  border-radius: 0.16em;
+  background: #1a2840;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    inset 0 -1px 0 rgb(0 0 0 / 0.35);
   perspective: 6em;
   line-height: 1;
 }
-.flapboard-cell::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: 50%;
-  height: 1px;
-  background: rgb(2 6 23 / 0.75);
-}
 .flapboard-cell[data-blank] {
-  background: linear-gradient(to bottom, #111d30 50%, #0e192a 50%);
+  background: #111d30;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.3);
 }
 .flapboard-cell > span {
-  display: block;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   /* Capitals only: drop the glyph by the descender room it never uses, so it sits on the tile's middle. */
-  padding-top: 0.16em;
+  padding-top: 0.12em;
   transform-origin: 50% 50%;
 }
 
@@ -49,11 +51,50 @@
   }
 }
 
-/* Reduced motion: no flaps, the view fades in. */
-.flapboard-still .flapboard-flip {
-  animation: none;
+/*
+ * While it flips, the tile shows its two flaps: a shaded top half and the hairline where they meet.
+ * Each flap of a riffle starts these again, so they stay up through the riffle and fade out once the
+ * last letter has landed.
+ */
+.flapboard-flip::before,
+.flapboard-flip::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  animation: flapboard-seam 320ms ease-out both;
 }
-.flapboard-still > span:not(:nth-child(2)) {
+.flapboard-flip::before {
+  top: 0;
+  height: 50%;
+  background: rgb(0 0 0 / 0.16);
+}
+.flapboard-flip::after {
+  top: 50%;
+  height: 1px;
+  background: rgb(2 6 23 / 0.8);
+}
+@keyframes flapboard-seam {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: no flaps and no seam, the view fades in. */
+.flapboard-still .flapboard-flip,
+.flapboard-still .flapboard-flip::before,
+.flapboard-still .flapboard-flip::after {
+  animation: none;
+  opacity: 0;
+}
+.flapboard-still .flapboard-flip {
+  opacity: 1;
+}
+.flapboard-still [data-flapboard-half] {
   animation: flapboard-fade 500ms ease both;
 }
 @keyframes flapboard-fade {
@@ -64,5 +105,10 @@
 @media (prefers-reduced-motion: reduce) {
   .flapboard-flip {
     animation: none;
+  }
+  .flapboard-flip::before,
+  .flapboard-flip::after {
+    animation: none;
+    opacity: 0;
   }
 }

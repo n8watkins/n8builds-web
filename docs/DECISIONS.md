@@ -1457,6 +1457,20 @@ Where these conflict with an older entry above, these win; the older entries are
 - Desktop apps and the release-kit ad follow the list, using the shared tighter phone layout (`data-tight`).
 - At 390px the page is about 3,400px tall with the footer, against about 15,500px for the live `/builds`.
 
+### Round 3 (owner, 2026-12-20; preview, pending his look)
+
+- **The list:** "we truncated the build log entries. I think it could be wider or centered or something, maybe giving you a little more information about what happened in there."
+  Each entry now has the build and day on one line, what changed in up to two lines, and one more line of what happened: the release's note or first patch note, else the day's next strongest changes ("Also: ..."), then how many are left.
+  The list is one centered column about 800px wide (heading, search, chips and entries share its left edge), still six entries and "Show more"; a two-column version was dropped for the ragged gaps beside short entries.
+  The day's next changes come from the build log itself (`LogEntry.also`, at most two), never for unlisted projects.
+- **The split-flap pill:** "the tiles are too small. I want a tile to represent a character ... once it's all there, it's just seamless."
+  One character is one bigger tile; on a phone the two figures sit on two rows so the tiles stay readable.
+  A settled tile is one solid piece: the split and the darker top flap show only while a letter flips, then fade.
+  The hold rules (hover, focus, background tab, off screen, pause button, reduced-motion cross-fade, screen-reader list) are unchanged.
+- **The newsletter email, previewed:** the unlisted `/preview/newsletter-email` (`noindex`) shows the email the cron would hand Kit for the latest post, or any post picked from a list.
+  It runs the cron's own builder (`renderPostEmail`) on the same Sanity fields, shows the subject, preview text and audience above, and frames the HTML like Kit's Classic template (a 600px white column and Kit's footer, approximated).
+  Nothing is sent and Kit is never called.
+
 ## N8's Notions: posts open fast, and the band becomes a newsletter (owner, 2026-12-17)
 
 - **Owner, 2026-12-17**, on the homepage's N8's Notions band and the blog: "we can't see how many articles we have, it doesn't feel like a true upsell. I want it to be a newsletter people can be engaged with. 'Read all notes' makes it feel not like a blog. I want to be able to go to the blog instances much quicker; assess if they are loading quickly, they seem to not be."

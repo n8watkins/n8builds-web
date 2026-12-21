@@ -3,6 +3,7 @@ import fixture from '@/tests/fixtures/build-log-github.json'
 import { builds, getBuild, hiddenBuilds, type Build } from '@/data/builds'
 import { shippedStats, weight } from '@/lib/log-stats'
 import {
+  ALSO_SHOWN,
   allBuilds,
   assembleLog,
   buildActivity,
@@ -420,6 +421,17 @@ describe('merging, sorting and the builds index', () => {
     expect(keptMessages.every((m) => !/^(chore|docs|test|ci|build|refactor|style)(\(|:|!)/.test(m))).toBe(true)
     // The owner's hide list drops CI plumbing that reads like a fix.
     expect(entries.some((e) => /debugging port/i.test(e.title))).toBe(false)
+  })
+
+  it("names the day's next strongest changes an entry folds in, never more than ALSO_SHOWN", () => {
+    const entries = entriesForBuild(build('n8builds'), snapshot('n8builds-web'))
+    const busy = entries.filter((e) => e.kind === 'change' && e.more > 0)
+    expect(busy.length).toBeGreaterThan(0)
+    for (const e of busy) {
+      expect(e.also?.length).toBe(Math.min(e.more, ALSO_SHOWN))
+      expect(e.also).not.toContain(e.title)
+    }
+    for (const e of entries.filter((x) => x.more === 0 && x.kind === 'change')) expect(e.also).toBeUndefined()
   })
 
   it('leaves untracked builds out of the index, rather than showing them as empty', () => {

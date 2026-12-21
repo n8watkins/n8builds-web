@@ -124,6 +124,9 @@ export type Highlight = {
   imageAlt?: string
 }
 
+/** Folded changes named on an entry (`LogEntry.also`). */
+export const ALSO_SHOWN = 2
+
 export type LogEntry = {
   id: string
   /** Slug of the build. */
@@ -141,6 +144,11 @@ export type LogEntry = {
   detail?: string
   /** Changes from the same day folded into this entry ("and N more changes"). */
   more: number
+  /**
+   * The titles of the strongest of those folded changes, up to ALSO_SHOWN (the short build log at
+   * /preview/build-log shows them under the entry: owner, 2026-12-20, "a little more information").
+   */
+  also?: string[]
   /**
    * What this entry counts for in "changes shipped" (owner, 2026-11-25: "I
    * don't even know if these numbers are accurate"): the day's user-facing
@@ -426,6 +434,7 @@ export function entriesForBuild(build: Pick<Build, 'slug' | 'log' | 'github' | '
   for (const v of versions) dayOf(dayKey(v.date)).versions.push(v)
   for (const c of changes) dayOf(dayKey(c.date)).changes.push(c)
 
+  const alsoOf = (rest: Change[]) => (rest.length ? { also: rest.slice(0, ALSO_SHOWN).map((c) => c.title) } : {})
   const entries: LogEntry[] = []
   for (const [day, items] of days) {
     // Strongest first; between equals, the newest.
@@ -446,6 +455,7 @@ export function entriesForBuild(build: Pick<Build, 'slug' | 'log' | 'github' | '
         detail: latest.notes ?? (latest.patchNotes?.length ? undefined : (own?.line ?? ranked[0]?.title)),
         ...(own?.aside ? { aside: own.aside } : {}),
         more: latest.notes || latest.patchNotes?.length || own?.line ? ranked.length : Math.max(ranked.length - 1, 0),
+        ...alsoOf(ranked.slice(latest.notes || latest.patchNotes?.length || own?.line ? 0 : 1)),
         // The day's news commits, and the release once however many versions it took.
         count: ranked.length + 1,
         releases: items.versions.length,
@@ -459,6 +469,7 @@ export function entriesForBuild(build: Pick<Build, 'slug' | 'log' | 'github' | '
         kind: 'change',
         title: ranked[0].title,
         more: ranked.length - 1,
+        ...alsoOf(ranked.slice(1)),
         count: ranked.length,
         releases: 0,
         url: link(ranked[0].url),

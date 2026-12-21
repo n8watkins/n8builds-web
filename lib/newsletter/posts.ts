@@ -217,14 +217,39 @@ const SANITY_PROJECT = 'abgyc32w'
 const SANITY_DATASET = 'production'
 const SANITY_API = `https://${SANITY_PROJECT}.api.sanity.io/v2024-07-01/data/query/${SANITY_DATASET}`
 
-const POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publishedAt)
-  && dateTime(publishedAt) > dateTime($since) && dateTime(publishedAt) <= dateTime($until)]
-  | order(publishedAt asc)[0...20]{
+/** A post's fields as the email reads them: the cron and the email preview (/preview/newsletter-email) share them. */
+const POST_FIELDS = `{
     _id, title, "slug": slug.current, publishedAt,
     "excerpt": coalesce(excerpt, seo.metaDescription),
     "coverUrl": coverImage.asset->url,
     "coverAlt": coverImage.alt
   }`
+
+const POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publishedAt)
+  && dateTime(publishedAt) > dateTime($since) && dateTime(publishedAt) <= dateTime($until)]
+  | order(publishedAt asc)[0...20]${POST_FIELDS}`
+
+const RECENT_POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publishedAt)]
+  | order(publishedAt desc)[0...50]${POST_FIELDS}`
+
+async function sanityQuery(f: typeof globalThis.fetch, query: string, vars: Record<string, string> = {}): Promise<NewsletterPost[]> {
+  const params = new URLSearchParams({ query, perspective: 'published' })
+  for (const [k, v] of Object.entries(vars)) params.set(`$${k}`, JSON.stringify(v))
+  const res = await f(`${SANITY_API}?${params}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) })
+  if (!res.ok) throw new Error(`sanity query ${res.status}`)
+  const data = (await res.json()) as { result?: unknown }
+  if (!Array.isArray(data?.result)) throw new Error('sanity query: no result')
+  return data.result as NewsletterPost[]
+}
+
+/**
+ * The newest published posts (up to 50), newest first, with the same fields and the same
+ * published-only read as the cron: for the email preview, which renders them with renderPostEmail.
+ * Read-only; nothing is claimed or sent.
+ */
+export async function sanityRecentPosts(f: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init)): Promise<NewsletterPost[]> {
+  return (await sanityQuery(f, RECENT_POSTS_QUERY)).filter(isPost)
+}
 
 /**
  * The posts from Sanity's public API: published documents only (the
@@ -233,19 +258,7 @@ const POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publi
  * import outside the build; the field names are the same as its POST_CARD.
  */
 export function sanityPosts(f: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init)): PostSource {
-  return async (since, until) => {
-    const params = new URLSearchParams({
-      query: POSTS_QUERY,
-      $since: JSON.stringify(since),
-      $until: JSON.stringify(until),
-      perspective: 'published',
-    })
-    const res = await f(`${SANITY_API}?${params}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) })
-    if (!res.ok) throw new Error(`sanity query ${res.status}`)
-    const data = (await res.json()) as { result?: unknown }
-    if (!Array.isArray(data?.result)) throw new Error('sanity query: no result')
-    return data.result as NewsletterPost[]
-  }
+  return (since, until) => sanityQuery(f, POSTS_QUERY, { since, until })
 }
 
 const isPost = (p: unknown): p is NewsletterPost => {

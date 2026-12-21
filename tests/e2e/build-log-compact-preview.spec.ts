@@ -28,10 +28,14 @@ test.describe('compact build log preview', () => {
         document.querySelector('main')!.getBoundingClientRect().height,
       ])
       expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
-      // The pill stays on one line inside the page.
+      // The board stays inside the page, in two rows of tiles big enough to read (owner, 2026-12-20:
+      // "the tiles are too small"), one tile a character.
       const pill = (await page.locator('[data-flapboard]').boundingBox())!
       expect(pill.x + pill.width).toBeLessThanOrEqual(width)
-      expect(pill.height).toBeLessThan(50)
+      expect(pill.height).toBeLessThan(90)
+      const tile = (await page.locator('[data-flapboard] .flapboard-cell').first().boundingBox())!
+      expect(tile.height).toBeGreaterThanOrEqual(22)
+      expect(tile.width).toBeGreaterThanOrEqual(15)
 
       await page.goto('/builds')
       const long = await page.evaluate(() => document.querySelector('main')!.getBoundingClientRect().height)
@@ -40,15 +44,21 @@ test.describe('compact build log preview', () => {
     })
   }
 
-  test('lists six one-line entries, newest first, and Show more adds more', async ({ page }) => {
+  test('lists six entries, newest first, with more of what happened, and Show more adds more', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 })
     await page.goto(URL)
     const rows = page.locator('[data-log-list] li[data-entry]')
     await expect(rows).toHaveCount(6)
     const days = await rows.evaluateAll((els) => els.map((el) => el.getAttribute('data-day')!))
     expect([...days].sort().reverse()).toEqual(days)
-    // One line each.
-    for (const box of await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeLessThan(56)
+    // What changed takes up to two lines, not one truncated line (owner, 2026-12-20), and an entry
+    // stays compact.
+    const lineHeight = await rows.first().locator('[data-entry-title]').evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))
+    for (const h of await rows.locator('[data-entry-title]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)))
+      expect(h).toBeLessThanOrEqual(lineHeight * 2 + 1)
+    for (const box of await rows.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(box).toBeLessThan(170)
+    // Entries with a note or a release's patch notes show a line of it.
+    expect(await page.locator('[data-log-list] [data-entry-more]').count()).toBeGreaterThan(0)
 
     await page.locator('[data-log-more]').click()
     await expect(rows).toHaveCount(16)
@@ -56,12 +66,33 @@ test.describe('compact build log preview', () => {
     await expect(rows).toHaveCount(26)
   })
 
+  test('on a wide screen the list is one centered column, its search, chips and entries lined up', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(URL)
+    const rows = page.locator('[data-log-list] li[data-entry]')
+    await expect(rows).toHaveCount(6)
+    const lefts = await rows.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)))
+    expect(new Set(lefts).size).toBe(1)
+    const list = (await page.locator('#activity').boundingBox())!
+    expect(list.width).toBeLessThanOrEqual(820)
+    expect(Math.abs(list.x + list.width / 2 - 640)).toBeLessThan(10)
+    const search = (await page.locator('[data-log-search]').boundingBox())!
+    const chip = (await page.locator('[data-build-chip]').first().boundingBox())!
+    expect(Math.round(search.x)).toBe(lefts[0])
+    expect(Math.round(chip.x)).toBe(lefts[0])
+  })
+
   test('the search filters as you type, and a build chip filters to that build', async ({ page }) => {
     await page.goto(URL)
     const rows = page.locator('[data-log-list] li[data-entry]')
     const search = page.locator('[data-log-search]')
-    await search.fill('shipped')
-    await expect(page.locator('[data-log-count]')).toContainText('found')
+    // Typed again until React has hydrated the field: a fill before that is lost (seen on WebKit). Cleared
+    // first, so the retry is a real change React hears even when the field already shows the word.
+    await expect(async () => {
+      await search.fill('')
+      await search.fill('shipped')
+      await expect(page.locator('[data-log-count]')).toContainText('found', { timeout: 1000 })
+    }).toPass()
     for (const text of await rows.allInnerTexts()) expect(text.toLowerCase()).toContain('shipped')
     await search.fill('zzqx nothing like this')
     await expect(page.locator('[data-log-empty]')).toBeVisible()
@@ -87,6 +118,23 @@ test.describe('compact build log preview', () => {
     await expect(pill).toHaveAttribute('data-view', '1', { timeout: 10_000 })
     await expect(pill).toHaveAttribute('data-settled', '')
     expect(await pill.locator('[data-flapboard-text]').getAttribute('data-flapboard-text')).not.toBe(first)
+
+    // Settled, every tile is one seamless piece: no seam or shaded half left showing (the last
+    // flap's seam fades out over 320ms after it lands).
+    await page.waitForTimeout(500)
+    const seams = await pill.locator('.flapboard-cell').evaluateAll((els) =>
+      els.flatMap((cell) => {
+        const flap = cell.querySelector('.flapboard-flip')
+        return [getComputedStyle(cell, '::after').content, flap ? getComputedStyle(flap, '::after').opacity : '0']
+      }),
+    )
+    for (let i = 0; i < seams.length; i += 2) {
+      expect(seams[i]).toBe('none')
+      expect(seams[i + 1]).toBe('0')
+    }
+    // On a wide screen the board is one row.
+    const rowsTop = await pill.locator('[data-flapboard-half]').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
+    expect(new Set(rowsTop).size).toBe(1)
 
     // Hovered: it holds still.
     await pill.hover()
