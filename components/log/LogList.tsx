@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { FiSearch, FiX } from 'react-icons/fi'
 import { setFilter, useFilterListener } from '@/components/log/LogFeed'
 import { useLogDayFocus } from '@/components/log/LogDayFocus'
+import LogListRow from '@/components/log/LogListRow'
 import type { LogEntry } from '@/lib/build-log'
 import { LOG_KINDS, type LogKind } from '@/lib/build-meta'
 import { searchEntries } from '@/lib/log-search'
@@ -30,7 +31,16 @@ type Props = {
   builds: Build[]
   /** `YYYY-MM` to "December 2026", so a month's name finds its entries. */
   months: Record<string, string>
+  /**
+   * The whole page's width (round 4, owner, 2026-12-21: "not taking up the full width that I want"): the
+   * search and the kinds share a row, the builds are one row with the rest behind a button, and an entry
+   * sets its build, its change, the rest of that day and its date side by side (LogListRow).
+   */
+  wide?: boolean
 }
+
+/** Build chips shown in the wide list before "All builds". */
+const CHIPS = 7
 
 const longDay = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -47,12 +57,13 @@ const summaryOf = (entry: LogEntry): { text?: string; left: number } => {
   return also.length ? { text: `Also: ${also.join('; ')}`, left: Math.max(entry.more - also.length, 0) } : { left: entry.more }
 }
 
-export default function LogList({ entries, builds, months }: Props) {
+export default function LogList({ entries, builds, months, wide = false }: Props) {
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<LogKind | null>(null)
   const [build, setBuild] = useState<string | null>(null)
   const [day, setDay] = useState<string | null>(null)
   const [limit, setLimit] = useState(FIRST)
+  const [allChips, setAllChips] = useState(false)
   const searchId = useId()
   const top = useRef<HTMLDivElement>(null)
   // The search box is in the server HTML, so a visitor can type before the page hydrates: React then
@@ -103,6 +114,8 @@ export default function LogList({ entries, builds, months }: Props) {
 
   const buildChips = kind ? withEntries.filter((b) => b.kind === kind) : withEntries
   const kindCount = (k: LogKind) => entries.filter((e) => bySlug[e.build]?.kind === k).length
+  /** Past the wide list's one row: out of sight from 640px until asked for (a phone's row scrolls sideways). */
+  const tucked = (slug: string, i: number) => wide && !allChips && i >= CHIPS && build !== slug
   const buildCount = (slug: string) => entries.filter((e) => e.build === slug).length
   const pickKind = (k: LogKind | null) => {
     setDay(null)
@@ -116,7 +129,8 @@ export default function LogList({ entries, builds, months }: Props) {
   return (
     <div ref={top} className="scroll-mt-24" data-log-list>
       <UrlFilter onChange={fromUrl} />
-      <div className="relative mt-5">
+      <div className={wide ? 'mt-5 flex flex-col gap-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-4 lg:gap-y-3' : undefined}>
+      <div className={wide ? 'relative' : 'relative mt-5'}>
         <label htmlFor={searchId} className="sr-only">
           Search the build log
         </label>
@@ -150,7 +164,7 @@ export default function LogList({ entries, builds, months }: Props) {
 
       {/* The shortcuts: one row each, sideways on a phone. */}
       {withEntries.length > 1 && (
-        <div className="mt-3 flex flex-col gap-2">
+        <div className={wide ? 'contents' : 'mt-3 flex flex-col gap-2'}>
           <div className={ROW} role="group" aria-label="Filter by kind">
             <button type="button" aria-pressed={!kind && !build && !day} onClick={() => pickKind(null)} className={chip(!kind && !build && !day)}>
               All<Count n={entries.length} />
@@ -163,14 +177,14 @@ export default function LogList({ entries, builds, months }: Props) {
                 </button>
               ))}
           </div>
-          <div className={ROW} role="group" aria-label="Filter by build, most recently active first">
-            {buildChips.map((b) => (
+          <div className={wide ? `${ROW} lg:col-span-2` : ROW} role="group" aria-label="Filter by build, most recently active first">
+            {buildChips.map((b, i) => (
               <button
                 key={b.slug}
                 type="button"
                 aria-pressed={!day && build === b.slug}
                 onClick={() => pickBuild(b.slug)}
-                className={`${chip(!day && build === b.slug, true)} inline-flex items-center gap-1.5`}
+                className={`${chip(!day && build === b.slug, true)} inline-flex items-center gap-1.5 ${tucked(b.slug, i) ? 'sm:hidden' : ''}`}
                 data-build-chip={b.slug}
               >
                 {b.icon && (
@@ -180,9 +194,21 @@ export default function LogList({ entries, builds, months }: Props) {
                 <Count n={buildCount(b.slug)} />
               </button>
             ))}
+            {wide && buildChips.length > CHIPS && (
+              <button
+                type="button"
+                aria-expanded={allChips}
+                onClick={() => setAllChips((all) => !all)}
+                className="rounded-full px-2.5 py-1 text-[0.8rem] font-semibold whitespace-nowrap text-cyan-300 transition-colors hover:bg-white/6 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300 max-sm:hidden"
+                data-all-builds
+              >
+                {allChips ? 'Fewer builds' : `All ${buildChips.length} builds`}
+              </button>
+            )}
           </div>
         </div>
       )}
+      </div>
 
       <div className="mt-4 flex min-h-6 items-center justify-between gap-3 text-xs text-slate-400">
         <p aria-live="polite" data-log-count>
@@ -213,7 +239,7 @@ export default function LogList({ entries, builds, months }: Props) {
                 data-previewed={preview === entry.day ? '' : undefined}
                 className="border-t border-white/6 transition-colors data-previewed:bg-cyan-400/6"
               >
-                <Link
+                {wide ? <LogListRow entry={entry} build={b} fullDate={longDay(entry.day)} /> : <Link
                   href={b?.href ?? '/builds'}
                   className="group flex gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:px-2"
                 >
@@ -258,7 +284,7 @@ export default function LogList({ entries, builds, months }: Props) {
                       </span>
                     )}
                   </span>
-                </Link>
+                </Link>}
               </li>
             )
           })}
