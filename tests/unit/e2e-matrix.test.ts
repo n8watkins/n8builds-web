@@ -32,10 +32,10 @@ describe('the E2E tiers', () => {
   it('runs every project in full, each shard once, with no filter', () => {
     expect(shardsOf(matrix.full)).toEqual({
       api: ['all'],
-      chromium: ['all'],
-      firefox: ['all'],
+      chromium: ['1/2', '2/2'],
+      firefox: ['1/2', '2/2'],
       webkit: ['1/3', '2/3', '3/3'],
-      'mobile-chrome': ['all'],
+      'mobile-chrome': ['1/2', '2/2'],
       'mobile-safari': ['1/3', '2/3', '3/3'],
     })
     expect(matrix.full.every((j) => j.grep === '')).toBe(true)
