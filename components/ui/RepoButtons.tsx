@@ -37,7 +37,7 @@ export default async function RepoButtons({
   const repo = repoFromUrl(href)
   const stars = repo ? await repoStars(repo) : null
   const half =
-    'inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ' + halfClassName
+    'inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:relative focus-visible:z-10 focus-visible:focus-ring ' + halfClassName
   return (
     <div role="group" aria-label={`${name} on GitHub`} className={`inline-flex items-stretch rounded-xl ${className}`}>
       <a

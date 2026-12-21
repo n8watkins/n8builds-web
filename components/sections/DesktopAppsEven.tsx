@@ -42,7 +42,7 @@ const LOOK: Record<string, { shot: string; alt: string; line: string; glow: stri
 
 /** The same box as ScribeActions' buttons, so the three cards' buttons line up. */
 const button =
-  'inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 min-[360px]:px-4'
+  'inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition-colors duration-200 focus-visible:focus-ring min-[360px]:px-4'
 const outline = `${button} border border-white/12 bg-white/4 text-slate-200 hover:border-white/20 hover:bg-white/8 hover:text-white`
 
 /**

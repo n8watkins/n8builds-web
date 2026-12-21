@@ -7,7 +7,7 @@ import ScribeDownloadButton from '@/components/sections/ScribeDownloadButton'
 
 /** A small outline action in a share row. */
 const action =
-  'inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/4 px-3 text-[13px] font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/4 px-3 text-[13px] font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/8 hover:text-white focus-visible:focus-ring'
 
 /**
  * "Take it with you" under My dev setup (owner, round 9 of 2026-11-09: "add

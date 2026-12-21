@@ -145,7 +145,7 @@ export default function HeroV2() {
               href={refHref('portfolio', 'hero')}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${styles.hire} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}
+              className={`${styles.hire} focus-visible:focus-ring`}
             >
               <span className={`${styles.hireFace} min-h-10 px-4 text-sm font-semibold text-cyan-100`}>
                 <FiBriefcase className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />

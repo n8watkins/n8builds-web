@@ -191,7 +191,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
       <button
         type="submit"
         disabled={busy}
-        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-cyan-300 text-[0.95rem] font-bold text-slate-950 transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-wait disabled:opacity-75"
+        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-cyan-300 text-[0.95rem] font-bold text-slate-950 transition-[filter] hover:brightness-110 focus-visible:focus-ring disabled:cursor-wait disabled:opacity-75"
       >
         {busy ? 'Sending...' : 'Email my details to Nathan'}
       </button>

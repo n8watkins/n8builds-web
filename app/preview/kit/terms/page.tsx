@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: `What you can do with the code in the ${KIT_NAME}.`,
 }
 
-const ring = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+const ring = 'focus-visible:focus-ring'
 const link = `rounded-sm text-cyan-300 underline underline-offset-2 transition-colors hover:text-cyan-200 ${ring}`
 const heading = 'text-xl font-bold tracking-tight text-slate-50'
 

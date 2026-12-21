@@ -40,7 +40,7 @@ export default function NewsletterCta({
       }}
       className={cn(
         stacked ? 'group flex flex-wrap items-center gap-x-2.5 gap-y-1.5' : 'group flex min-h-12 items-center gap-3',
-        'rounded-xl border border-cyan-400/25 bg-cyan-400/[0.06] px-4 py-2.5 text-sm font-semibold text-cyan-100 transition-colors hover:border-cyan-300/50 hover:bg-cyan-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
+        'rounded-xl border border-cyan-400/25 bg-cyan-400/[0.06] px-4 py-2.5 text-sm font-semibold text-cyan-100 transition-colors hover:border-cyan-300/50 hover:bg-cyan-400/10 focus-visible:focus-ring',
         className
       )}
     >

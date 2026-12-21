@@ -134,7 +134,7 @@ export default function ManageWaitlist({ token }: { token: string }) {
               type="button"
               disabled={busy || !changed || keep.size === 0}
               onClick={() => save([...keep], projects)}
-              className="inline-flex h-12 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-12 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? 'Saving...' : 'Save my choices'}
             </button>
@@ -142,7 +142,7 @@ export default function ManageWaitlist({ token }: { token: string }) {
               type="button"
               disabled={busy}
               onClick={() => save([], projects)}
-              className="inline-flex h-12 items-center justify-center rounded-lg border border-slate-600 px-6 text-sm font-semibold text-slate-200 transition-colors hover:border-red-400/60 hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-12 items-center justify-center rounded-lg border border-slate-600 px-6 text-sm font-semibold text-slate-200 transition-colors hover:border-red-400/60 hover:text-red-200 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
             >
               Leave the waitlist
             </button>

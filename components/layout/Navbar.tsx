@@ -328,7 +328,7 @@ const Navbar = () => {
               target="_blank"
               rel="noopener noreferrer"
               data-nav-techforpros
-              className="group/tfp flex shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-cyan-400/[0.05] py-1.5 pl-1.5 pr-3 text-sm font-semibold text-slate-100 transition-all duration-150 hover:border-cyan-300/35 hover:bg-cyan-400/[0.09] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 min-[360px]:pr-3.5"
+              className="group/tfp flex shrink-0 items-center gap-2 rounded-lg border border-white/15 bg-cyan-400/[0.05] py-1.5 pl-1.5 pr-3 text-sm font-semibold text-slate-100 transition-all duration-150 hover:border-cyan-300/35 hover:bg-cyan-400/[0.09] hover:text-white focus-visible:focus-ring min-[360px]:pr-3.5"
             >
               <TechForProsMark className="h-5 w-5" sizes="20px" />
               <span className="relative">

@@ -23,7 +23,7 @@ function Download({ download, id, windowsOnly }: { download: AppIdentityProps['d
         id={id}
         href={download.href}
         aria-describedby={download.facts ? `${id ?? 'app'}-facts` : undefined}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-700 px-4 py-3 text-base font-semibold whitespace-nowrap lg:text-sm xl:text-[0.95rem] text-white shadow-lg shadow-blue-900/30 transition-colors duration-200 hover:from-blue-700 hover:to-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-700 px-4 py-3 text-base font-semibold whitespace-nowrap lg:text-sm xl:text-[0.95rem] text-white shadow-lg shadow-blue-900/30 transition-colors duration-200 hover:from-blue-700 hover:to-cyan-800 focus-visible:focus-ring"
         data-app-download
       >
         <FiDownload aria-hidden className="h-4 w-4" />

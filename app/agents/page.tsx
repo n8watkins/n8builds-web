@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 }
 
 const textLink =
-  'inline-flex min-h-11 items-center gap-1.5 font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 transition-colors hover:text-cyan-200 hover:decoration-cyan-200/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&_svg]:h-4 [&_svg]:w-4'
+  'inline-flex min-h-11 items-center gap-1.5 font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 transition-colors hover:text-cyan-200 hover:decoration-cyan-200/60 focus-visible:focus-ring [&_svg]:h-4 [&_svg]:w-4'
 
 export default function AgentsPage() {
   return (
@@ -75,7 +75,7 @@ export default function AgentsPage() {
                             href={guide.repo}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&_svg]:h-3.5 [&_svg]:w-3.5"
+                            className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-200 focus-visible:focus-ring [&_svg]:h-3.5 [&_svg]:w-3.5"
                           >
                             GitHub
                             <FiArrowUpRight aria-hidden="true" />

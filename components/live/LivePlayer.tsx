@@ -78,7 +78,7 @@ function WatchButton({ stream, className = '' }: { stream: LiveStream; className
       href={stream.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${WATCH_CLASS[stream.platform]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:focus-ring ${WATCH_CLASS[stream.platform]} ${className}`}
     >
       <PlatformIcon platform={stream.platform} className="size-3.5" />
       {watchLabel(stream.platform)}
@@ -400,7 +400,7 @@ function Player({ status }: { status: LiveStatus }) {
                   <button
                     type="button"
                     onClick={() => setUnmuted((current) => ({ ...current, [active.id]: muted }))}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-white/6 px-2.5 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-cyan-300/40 hover:bg-cyan-400/10 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-white/6 px-2.5 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-cyan-300/40 hover:bg-cyan-400/10 hover:text-cyan-100 focus-visible:focus-ring"
                   >
                     {muted ? <FiVolumeX className="size-3.5" /> : <FiVolume2 className="size-3.5" />}
                     {muted ? 'Unmute' : 'Mute'}

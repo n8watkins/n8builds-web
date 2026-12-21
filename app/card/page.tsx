@@ -32,7 +32,7 @@ const ICONS: Record<string, React.ReactNode> = {
 
 // One link tile of the two by two grid: icon, handle and arrow on a line, and what the tile does under it.
 const tile =
-  'flex h-full flex-col gap-1 rounded-xl border border-white/8 bg-[#0a1122] px-3 py-(--link-pad) text-slate-200 transition-colors hover:border-white/16 hover:bg-[#121a2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 max-[400px]:px-2.5'
+  'flex h-full flex-col gap-1 rounded-xl border border-white/8 bg-[#0a1122] px-3 py-(--link-pad) text-slate-200 transition-colors hover:border-white/16 hover:bg-[#121a2e] focus-visible:focus-ring max-[400px]:px-2.5'
 // The brand's cyan, on a cyan-tinted tile (owner, 2026-12-09: "the icons themselves should be blue").
 const tileIcon = 'flex size-7 shrink-0 items-center justify-center rounded-lg bg-cyan-400/12 text-cyan-300 ring-1 ring-inset ring-cyan-300/25'
 const tileAction = 'block whitespace-nowrap text-[0.86rem] font-semibold leading-tight max-[400px]:text-[0.8rem] max-[340px]:text-[0.74rem]'
@@ -123,7 +123,7 @@ export default async function CardPage({ searchParams }: { searchParams: Promise
         />
 
         {/* The site gets a tile of its own, bigger than the links under it, with a light running round it: the owner wants people to visit it (2026-12-08). */}
-        <Link href="/" data-card-block="" className={`${layout.site} group mt-(--gap) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}>
+        <Link href="/" data-card-block="" className={`${layout.site} group mt-(--gap) focus-visible:focus-ring`}>
           <span className={`${layout.siteInner} gap-3 px-3.5 py-(--tile-pad) max-[340px]:gap-2.5`}>
             <span className={`${layout.neon} flex size-(--tile-logo) shrink-0 items-center justify-center rounded-xl`}>
               <Image src={card.brand.mark.src} alt="" width={card.brand.mark.width} height={card.brand.mark.height} sizes="32px" className="h-auto w-[62%]" />

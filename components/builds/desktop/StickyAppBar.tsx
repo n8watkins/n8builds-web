@@ -19,7 +19,7 @@ export default function StickyAppBar({
   name,
   icon,
   href,
-  buttonClassName = 'inline-flex items-center gap-1.5 rounded-lg bg-linear-to-r from-blue-600 to-cyan-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:from-blue-700 hover:to-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
+  buttonClassName = 'inline-flex items-center gap-1.5 rounded-lg bg-linear-to-r from-blue-600 to-cyan-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:from-blue-700 hover:to-cyan-800 focus-visible:focus-ring',
 }: {
   name: string
   icon?: string

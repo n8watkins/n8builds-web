@@ -170,7 +170,7 @@ export default function NotionsList({ posts }: { posts: Post[] }) {
           <button
             type="button"
             onClick={clear}
-            className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 text-sm font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 text-sm font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/15 focus-visible:focus-ring"
           >
             Show all notes
           </button>
@@ -203,7 +203,7 @@ function CardFade({ index, children }: { index: number; children: React.ReactNod
 }
 
 function chip(isActive: boolean): string {
-  return `rounded-full border px-3 py-1 text-sm font-semibold transition-all pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+  return `rounded-full border px-3 py-1 text-sm font-semibold transition-all pointer-coarse:min-h-11 focus-visible:focus-ring ${
     isActive
       ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-300'
       : 'border-white/10 bg-white/3 text-slate-400 hover:bg-white/6 hover:text-slate-200'

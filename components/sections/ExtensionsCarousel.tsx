@@ -34,7 +34,7 @@ function TabStar({ card, onShow }: { card: ExtensionCard; onShow: () => void }) 
       data-tab-star={card.slug}
       onMouseEnter={onShow}
       onFocus={onShow}
-      className="group/star pointer-events-auto inline-flex h-7 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 text-[0.8rem] font-semibold text-amber-200 transition-colors duration-200 hover:border-amber-300/60 hover:bg-amber-300/[0.16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+      className="group/star pointer-events-auto inline-flex h-7 items-center gap-1.5 rounded-lg border border-amber-300/35 bg-amber-300/[0.08] px-2.5 text-[0.8rem] font-semibold text-amber-200 transition-colors duration-200 hover:border-amber-300/60 hover:bg-amber-300/[0.16] focus-visible:focus-ring"
     >
       <FiStar aria-hidden className="h-3.5 w-3.5 shrink-0 transition-[fill] group-hover/star:fill-current" />
       <span className="sr-only">Star {card.name} on GitHub (opens in a new tab)</span>
@@ -160,7 +160,7 @@ export default function ExtensionsCarousel({
                 tabIndex={isActive ? 0 : -1}
                 onMouseEnter={() => select(i)}
                 onFocus={() => select(i)}
-                className={`relative flex flex-col overflow-hidden rounded-2xl border p-5 text-left transition-[border-color,background-color,box-shadow] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                className={`relative flex flex-col overflow-hidden rounded-2xl border p-5 text-left transition-[border-color,background-color,box-shadow] duration-300 focus-visible:focus-ring motion-reduce:transition-none ${
                   isActive
                     ? 'border-cyan-400/55 bg-cyan-400/[0.07] shadow-[0_0_28px_-8px_rgb(var(--wire-rgb)/0.45),inset_0_1px_0_rgba(255,255,255,0.06)]'
                     : 'border-white/12 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06]'

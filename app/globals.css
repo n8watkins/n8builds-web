@@ -168,6 +168,18 @@
   }
 }
 
+/* The site's focus ring, written `focus-visible:focus-ring` (or with any other
+   variant ending in focus-visible): the same declarations as
+   `outline-2 outline-offset-2 outline-cyan-300`. A plain utility with no
+   pseudo-class of its own, so Tailwind sorts it with the variant in front of
+   it, as it sorted the three classes. */
+@utility focus-ring {
+  outline-style: var(--tw-outline-style);
+  outline-width: 2px;
+  outline-offset: 2px;
+  outline-color: var(--color-cyan-300);
+}
+
 @utility consent-out {
   animation: consent-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
 }

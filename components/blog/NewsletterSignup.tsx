@@ -174,7 +174,7 @@ export default function NewsletterSignup({
                       key={topic.id}
                       title={topic.hint}
                       className={cn(
-                        'inline-flex cursor-pointer items-center gap-2 pointer-coarse:min-h-11 rounded-full border px-2.5 py-1.5 text-[13px] transition-colors sm:px-3.5 sm:text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cyan-300',
+                        'inline-flex cursor-pointer items-center gap-2 pointer-coarse:min-h-11 rounded-full border px-2.5 py-1.5 text-[13px] transition-colors sm:px-3.5 sm:text-sm has-focus-visible:focus-ring',
                         checked ? 'border-cyan-400/60 bg-cyan-400/10 text-slate-50' : 'border-slate-600 bg-slate-800/60 text-slate-300 hover:border-slate-500'
                       )}
                     >
@@ -223,7 +223,7 @@ export default function NewsletterSignup({
               <button
                 type="submit"
                 disabled={!ready}
-                className={cn('inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-75')}
+                className={cn('inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-r from-cyan-600 to-blue-700 px-6 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-75')}
               >
                 {busy ? 'Subscribing...' : 'Subscribe'}
               </button>
