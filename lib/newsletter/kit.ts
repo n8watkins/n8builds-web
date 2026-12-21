@@ -50,7 +50,7 @@ export type KitDiagnostics = {
 
 /**
  * A broadcast to create (POST /v4/broadcasts). The template is the account's
- * default; on a Classic template `content` is the body only and Kit adds the
+ * default unless templateId names another; on a Classic template `content` is the body only and Kit adds the
  * unsubscribe link and postal address when it sends.
  */
 export type BroadcastInput = {
@@ -68,6 +68,8 @@ export type BroadcastInput = {
   sendAt: string
   thumbnailUrl?: string | null
   thumbnailAlt?: string | null
+  /** The Kit email template to wrap it in; left out, the account's default. */
+  templateId?: number
   /** Tag ids, at least one: the subscribers with any of them get it. */
   tagIds: string[]
 }
@@ -226,6 +228,7 @@ export function kitClient({
         send_at: input.sendAt,
         thumbnail_url: input.thumbnailUrl ?? null,
         thumbnail_alt: input.thumbnailAlt ?? null,
+        ...(input.templateId ? { email_template_id: input.templateId } : {}),
         // One filter group ("any"), one entry: subscribers with any of these tags.
         subscriber_filter: [{ any: [{ type: 'tag', ids }] }],
       })
