@@ -62,12 +62,14 @@ export const MATRIX = {
   // WebKit and mobile Safari are the slowest projects, and with two workers
   // they overloaded the runner and timed out at random on main: one worker,
   // in thirds (as halves, the first half took 20 to 24 of its 25 minutes).
+  // Chromium, Firefox and mobile Chrome in halves: whole, at about 870 tests,
+  // they took 19 minutes and then ran out of the 25 on 2026-12-21.
   full: [
     job('api'),
-    job('chromium'),
-    job('firefox'),
+    ...sharded('chromium', 2),
+    ...sharded('firefox', 2),
     ...sharded('webkit', 3, { workers: 1 }),
-    job('mobile-chrome'),
+    ...sharded('mobile-chrome', 2),
     ...sharded('mobile-safari', 3, { workers: 1 }),
   ],
   pr: [
