@@ -48,15 +48,32 @@ const WHO: { name: CreatureName; label: string; icon: React.ReactNode }[] = [
  * drawn over them on the same grid, and wakes them wherever it goes. Under
  * reduced motion both hold still.
  */
-export default function LiveDots({ start = 'dino' }: { start?: CreatureName }) {
-  const [who, setWho] = useState(start)
+export default function LiveDots({
+  start = 'dino',
+  who: held,
+  onPick,
+  speed = 0.5,
+}: {
+  start?: CreatureName
+  /** Who is in there, when the page decides (the component library); otherwise the buttons do. */
+  who?: CreatureName
+  /** Told when a button calls someone else in. */
+  onPick?: (who: CreatureName) => void
+  /** How fast the currents run. */
+  speed?: number
+}) {
+  const [own, setWho] = useState(start)
+  const who = held ?? own
   return (
     <div data-live-dots={who}>
-      <Strip who={who} />
+      <Strip who={who} speed={speed} />
       <div className={styles.foot}>
         <div role="group" aria-label="Who is in the dots" className={styles.who}>
           {WHO.map(({ name, label, icon }) => (
-            <button key={name} type="button" aria-label={label} title={label} aria-pressed={who === name} onClick={() => setWho(name)}>
+            <button key={name} type="button" aria-label={label} title={label} aria-pressed={who === name} onClick={() => {
+                setWho(name)
+                onPick?.(name)
+              }}>
               {icon}
             </button>
           ))}
@@ -76,11 +93,11 @@ export default function LiveDots({ start = 'dino' }: { start?: CreatureName }) {
   )
 }
 
-function Strip({ who }: { who: CreatureName }) {
+function Strip({ who, speed }: { who: CreatureName; speed: number }) {
   const box = useRef<HTMLDivElement>(null)
   const under = useRef<HTMLCanvasElement>(null)
   const over = useRef<HTMLCanvasElement>(null)
-  const field = useDotField(box, under, { form: 'currents', cell: CELL, speed: 0.5 })
+  const field = useDotField(box, under, { form: 'currents', cell: CELL, speed })
 
   useEffect(() => {
     const host = box.current

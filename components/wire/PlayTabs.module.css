@@ -1,5 +1,7 @@
 .tabs {
-  --spring: linear(0, 0.55 22%, 0.91 45%, 1.025 72%, 1);
+  /* A page may set its own spring and its time (the component library at /preview/components does). */
+  --spring: var(--play-spring, linear(0, 0.55 22%, 0.91 45%, 1.025 72%, 1));
+  --spring-time: var(--play-spring-time, 460ms);
   position: relative;
 }
 /* The one frame that springs from chip to chip (PlayTabs places it). */
@@ -13,7 +15,7 @@
   background: rgb(34 211 238 / 0.1);
   box-shadow: 0 0 14px -3px rgb(34 211 238 / 0.8);
   pointer-events: none;
-  transition: translate 460ms var(--spring), width 460ms var(--spring);
+  transition: translate var(--spring-time) var(--spring), width var(--spring-time) var(--spring);
 }
 .chip {
   display: inline-flex;
@@ -47,7 +49,7 @@
   height: 1.05rem;
   flex: none;
   overflow: visible;
-  transition: scale 460ms var(--spring);
+  transition: scale var(--spring-time) var(--spring);
 }
 .chip svg * {
   transform-box: view-box;
