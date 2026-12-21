@@ -1,0 +1,51 @@
+/* The build log's stacked blocks (components/build-log/build-log-card.css: its 2px seam and its
+   colors) laid end to end as a bar. A mask cuts each column into blocks and the fill
+   behind it slides up by whole blocks, so only a transform moves. */
+.room {
+  /* Sized by the room it is given, not by the screen. */
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  container-type: inline-size;
+}
+.progress {
+  --block: 10px;
+  --pitch: 12px;
+  --rows: 5;
+  /* 20 columns, less the last seam. */
+  width: calc(20 * var(--pitch) - (var(--pitch) - var(--block)));
+}
+@container (min-width: 20rem) {
+  .progress {
+    --block: 14px;
+    --pitch: 16px;
+  }
+}
+.bar {
+  display: flex;
+  gap: calc(var(--pitch) - var(--block));
+}
+.column {
+  position: relative;
+  width: var(--block);
+  height: calc(var(--rows) * var(--pitch) - (var(--pitch) - var(--block)));
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.12);
+  -webkit-mask: linear-gradient(to top, #000 0 var(--block), transparent var(--block)) left bottom / 100% var(--pitch) repeat-y;
+  mask: linear-gradient(to top, #000 0 var(--block), transparent var(--block)) left bottom / 100% var(--pitch) repeat-y;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--color-sky-700), var(--color-sky-400));
+  transform: translateY(calc(var(--empty) * var(--pitch)));
+}
+.column[data-edge] .fill {
+  background: linear-gradient(to top, var(--color-cyan-400), var(--color-sky-100));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    /* A block at a time, as a picked day fills in the build log. */
+    transition: transform 220ms steps(5, end);
+  }
+}

@@ -20,6 +20,208 @@ async function openFromList(page: Page, name: string) {
   await page.getByRole('navigation', { name: 'Examples' }).filter({ visible: true }).getByRole('link', { name, exact: true }).click()
 }
 
+/** The buttons, waits and errors (owner, 2026-12-21). */
+const WAITS = ['main-button', 'empty-result', 'not-found', 'press', 'sending', 'recovery', 'block-progress']
+
+test.describe('buttons, waits and errors', () => {
+  const button = (page: Page) => stage(page).locator('[data-main-button]')
+  const chip = (page: Page, step: string) => stage(page).locator(`[data-step="${step}"]`)
+
+  test('the main button keeps its width through every state, and stays focusable', async ({ page }) => {
+    await visit(page, '/preview/components#main-button')
+    const width = async () => (await button(page).boundingBox())!.width
+    const ready = await width()
+    await expect(button(page)).toHaveAccessibleName('Send message')
+    for (const [state, name] of [
+      ['Busy', 'Sending'],
+      ['Done', 'Sent'],
+      ['Failed', 'Try again'],
+    ]) {
+      await pick(page, 'state', state)
+      await expect(button(page)).toHaveAccessibleName(name)
+      expect(await width(), state).toBe(ready)
+    }
+    // Failed has an icon and words, not only a color.
+    await expect(button(page).locator('[data-shown] svg')).toBeVisible()
+    await expect(stage(page).getByRole('status')).toHaveText('Not sent. Try again')
+
+    // Pressing it sends, moving the variation with it, and the focus stays on it.
+    await button(page).focus()
+    await page.keyboard.press('Enter')
+    await expect(button(page)).toHaveAttribute('aria-busy', 'true')
+    await expect(control(page, 'state').getByRole('radio', { name: 'Busy' })).toBeChecked()
+    await expect(button(page)).toHaveAccessibleName('Sent')
+    await expect(button(page)).toBeFocused()
+
+    await pick(page, 'state', 'Ready')
+    await pick(page, 'icon', 'Hidden')
+    await expect(button(page).locator('[data-shown] svg')).toHaveCount(0)
+    const fill = () => button(page).locator('> span').evaluate((el) => getComputedStyle(el).backgroundColor)
+    const primary = await fill()
+    await pick(page, 'kind', 'Quiet')
+    expect(await fill()).not.toBe(primary)
+  })
+
+  test('a state picked while it sends is not overwritten', async ({ page }) => {
+    await visit(page, '/preview/components#main-button')
+    await button(page).click()
+    await pick(page, 'state', 'Failed')
+    await page.waitForTimeout(2000)
+    await expect(button(page)).toHaveAccessibleName('Try again')
+  })
+
+  test('nothing found and not found: one line, one way out, and the dino', async ({ page }) => {
+    await visit(page, '/preview/components#empty-result')
+    await expect(stage(page).getByRole('status')).toHaveText('No notes match “webhooks”.')
+    await expect(stage(page).locator('[data-looking-dino]')).toHaveCount(1)
+    await expect(stage(page).getByRole('link')).toHaveAccessibleName('Show all notes')
+    await pick(page, 'why', 'Nothing yet')
+    await expect(stage(page).getByRole('status')).toHaveText('No notes here yet.')
+    await expect(stage(page).getByRole('link')).toHaveAccessibleName('See the build log')
+
+    await page.goto('/preview/components#not-found')
+    await expect(stage(page).getByRole('heading')).toHaveAccessibleName('404. Nothing in the lab at this address')
+    await expect(stage(page).getByText('404', { exact: true })).toHaveCount(0)
+    await pick(page, 'number', 'Whole')
+    await expect(stage(page).getByText('404', { exact: true })).toBeVisible()
+    // The way out is off in here.
+    await stage(page).getByRole('link', { name: 'Back to n8builds' }).click()
+    await expect(page).toHaveURL(/preview\/components/)
+  })
+
+  test('a finger presses each control down, a quick tap shows it, and a scroll lets go', async ({ browser }) => {
+    const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } })
+    const page = await context.newPage()
+    for (const [name, depth] of [
+      ['Button', '2px'],
+      ['Icon', '3px'],
+      ['Pill', '1px'],
+    ]) {
+      const strength = { '2px': 'Standard', '3px': 'Firm', '1px': 'Light' }[depth]
+      await visit(page, `/preview/components#press?control=${name}&strength=${strength}`)
+      const target = stage(page).getByRole('button').first()
+      const face = target.locator('> span')
+      const at = () => face.evaluate((el) => getComputedStyle(el).translate)
+      const touch = (type: string) => target.dispatchEvent(type, { pointerType: 'touch', button: 0, bubbles: true })
+      await touch('pointerdown')
+      await expect.poll(at).toBe(`0px ${depth}`)
+      await touch('pointercancel')
+      await expect(target).not.toHaveAttribute('data-pressed')
+      await expect.poll(at).toBe('none')
+      // A real tap, however short, holds the press long enough to see.
+      const held = target.evaluate(
+        (el) =>
+          new Promise<number>((done) => {
+            let from = 0
+            new MutationObserver(() => {
+              if (el.hasAttribute('data-pressed')) from = performance.now()
+              else done(performance.now() - from)
+            }).observe(el, { attributeFilter: ['data-pressed'] })
+          }),
+      )
+      await target.tap()
+      expect(await held).toBeGreaterThan(110)
+      if (name !== 'Button') await expect(target).toHaveAttribute('aria-pressed', 'true')
+    }
+    await context.close()
+  })
+
+  test('sending goes round until the answer, short or long, then settles at ship', async ({ page }) => {
+    await visit(page, '/preview/components#sending?wait=0.3+s')
+    await expect(stage(page).getByRole('status')).toHaveText('Sent. I will reply by email.')
+    await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'done')
+
+    await pick(page, 'wait', '10 s')
+    await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'on')
+    // Round again, still not claiming to be further along.
+    await expect(chip(page, 'prompt')).toHaveAttribute('data-look', 'on')
+    await expect(stage(page)).not.toContainText('%')
+    await expect(stage(page).getByRole('status')).toHaveText('Still sending. This is taking longer than usual.', { timeout: 9000 })
+    await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'done', { timeout: 9000 })
+  })
+
+  test('sending: failed, then Try again, then sent, with the focus kept and one alert', async ({ page }) => {
+    await visit(page, '/preview/components#sending?outcome=Failed&wait=0.3+s')
+    const alert = stage(page).getByRole('alert')
+    await expect(alert).toContainText('Not sent')
+    await expect(alert).toContainText('Your message is still here')
+    await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'failed')
+    await expect(chip(page, 'ship').locator('svg')).toHaveCount(1)
+    await expect(stage(page).getByRole('status')).toHaveText('')
+    await button(page).focus()
+    await page.keyboard.press('Enter')
+    await expect(alert).toHaveText('')
+    await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'done')
+    await expect(stage(page).getByRole('status')).toHaveText('Sent. I will reply by email.')
+    await expect(button(page)).toBeFocused()
+  })
+
+  test('recovery stops at the step that failed and carries on from it', async ({ page }) => {
+    await visit(page, '/preview/components#recovery?retry=Fails+once+more')
+    const alert = stage(page).getByRole('alert')
+    await expect(alert).toContainText('Stopped at build')
+    await expect(chip(page, 'prompt')).toHaveAttribute('data-look', 'lit')
+    await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'idle')
+    const height = (await stage(page).boundingBox())!.height
+    // From here on, prompt must never be the step it is on again.
+    await chip(page, 'prompt').evaluate((el) => {
+      new MutationObserver(() => el.getAttribute('data-look') === 'on' && document.body.setAttribute('data-went-back', '')).observe(el, { attributeFilter: ['data-look'] })
+    })
+    await button(page).click()
+    await expect(chip(page, 'build')).toHaveAttribute('data-look', 'on')
+    // The second failure also gives another way through.
+    await expect(alert.getByRole('link', { name: 'contact@n8builds.dev' })).toBeVisible()
+    await button(page).click()
+    await expect(stage(page).getByRole('status')).toHaveText('Sent. I will reply by email.')
+    await expect(page.locator('body')).not.toHaveAttribute('data-went-back')
+    expect(Math.abs((await stage(page).boundingBox())!.height - height)).toBeLessThanOrEqual(1)
+
+    await pick(page, 'stop', 'Prompt')
+    await expect(alert).toContainText('Stopped at prompt')
+  })
+
+  test('the progress bar says its amount, and a full one says it is ready', async ({ page }) => {
+    await visit(page, '/preview/components#block-progress')
+    const bar = stage(page).getByRole('progressbar', { name: 'Loading the demo' })
+    await expect(bar).toHaveAttribute('aria-valuenow', '42')
+    await visit(page, '/preview/components#block-progress?amount=7')
+    await expect(bar).toHaveAttribute('aria-valuenow', '7')
+    await expect(stage(page)).toContainText('7%')
+    await control(page, 'amount').getByRole('slider').focus()
+    await page.keyboard.press('End')
+    await expect(bar).toHaveAttribute('aria-valuenow', '100')
+    await expect(stage(page).getByRole('status')).toHaveText('Ready')
+    await page.getByRole('button', { name: 'Replay' }).click()
+    await expect(bar).toHaveAttribute('aria-valuenow', '100')
+  })
+
+  test('reduced motion: the answer still shows, whole and still', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await visit(page, '/preview/components#sending?outcome=Failed&wait=0.3+s')
+    await expect(stage(page).getByRole('alert')).toContainText('Not sent')
+    await button(page).click()
+    await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'done')
+    await visit(page, '/preview/components#press')
+    await button(page).dispatchEvent('pointerdown', { button: 0, bubbles: true })
+    await expect(button(page)).toHaveAttribute('data-pressed', '')
+    expect(await button(page).locator('> span').evaluate((el) => [getComputedStyle(el).translate, getComputedStyle(el, '::after').opacity])).toEqual(['none', '1'])
+  })
+
+  test('scrolled out of view, the light holds still', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 })
+    await visit(page, '/preview/components#sending?wait=10+s')
+    const run = stage(page).locator('[data-light-run]')
+    await expect(run).not.toHaveAttribute('data-still')
+    await stage(page).evaluate((el) => {
+      el.style.position = 'static'
+      scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+    })
+    await expect(run).toHaveAttribute('data-still', 'true')
+    const running = await run.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)
+    expect(running).toBe(0)
+  })
+})
+
 test.describe('component library', () => {
   test('is unlisted, lists every example, and runs the first one', async ({ page }) => {
     const errors: string[] = []
@@ -29,7 +231,8 @@ test.describe('component library', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lit button')
     await expect(stage(page).locator('[data-lit-button]')).toHaveCount(1)
-    const names = ['Lit button', 'Tabs that play', 'Tool card', 'Section heading', 'Flow diagram', 'Build loop', 'Live dots', 'Working icons', 'Fade up']
+    const names = ['Lit button', 'Tabs that play', 'Tool card', 'Section heading', 'Flow diagram', 'Main button', 'Empty result', 'Not found']
+    names.push('Build loop', 'Live dots', 'Working icons', 'Fade up', 'Press', 'Sending', 'Wait and recovery', 'Block progress')
     await expect(page.getByRole('navigation', { name: 'Examples' }).first().getByRole('link')).toHaveText(names)
     expect(errors).toEqual([])
   })
@@ -221,6 +424,13 @@ test.describe('component library', () => {
       const running = await stage(page).evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)
       expect(running, id).toBe(0)
     }
+    for (const id of ['main-button?state=Busy', 'empty-result', 'not-found', 'sending?wait=10+s', 'recovery', 'block-progress']) {
+      await page.evaluate((h) => (location.hash = h), id)
+      await page.getByRole('button', { name: 'Replay' }).click()
+      await page.waitForTimeout(100)
+      const running = await stage(page).evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)
+      expect(running, id).toBe(0)
+    }
     await page.evaluate(() => (location.hash = 'fade-up'))
     await page.getByRole('button', { name: 'Replay' }).click()
     await expect(stage(page).locator('.reveal').first()).toHaveCSS('opacity', '1')
@@ -249,7 +459,7 @@ test.describe('component library', () => {
   ]) {
     test(`nothing runs off the side, and taps are big enough, at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
-      for (const id of ['tabs', 'tool-card', 'live-dots', 'flow-diagram', 'section-heading?section=People']) {
+      for (const id of ['tabs', 'tool-card', 'live-dots', 'flow-diagram', 'section-heading?section=People', ...WAITS]) {
         await visit(page, `/preview/components#${id}`)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0)
