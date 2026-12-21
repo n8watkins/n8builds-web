@@ -206,11 +206,14 @@ export default function HomeStack({
   setupPicker = false,
   appsEven = false,
   tight = false,
+  appTours = false,
 }: {
   setupPicker?: boolean
   appsEven?: boolean
   /** The tight phone page (HomePage's `tight`): the AI kit's two rows and the desktop apps' clips under 640px. */
   tight?: boolean
+  /** Pulse's and Traybay's clips at every width (HomePage's `appTours`). */
+  appTours?: boolean
 }) {
   return (
     <section id="loadout" aria-label="My stack" className="py-16 tight:py-3">
@@ -262,7 +265,7 @@ export default function HomeStack({
           ))}
         </div>
       </div>
-      <HomeToolsIBuilt appsEven={appsEven} tight={tight} />
+      <HomeToolsIBuilt appsEven={appsEven} tight={tight} appTours={appTours} />
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}

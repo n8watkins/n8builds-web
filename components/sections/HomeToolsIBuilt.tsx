@@ -14,7 +14,16 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
  * with no "Built by me" eyebrow and no accent bar (round 8 of 2026-11-09),
  * in the heading every Loadout part shares (LoadoutPartHeading, round 9).
  */
-export default function HomeToolsIBuilt({ appsEven = false, tight = false }: { appsEven?: boolean; tight?: boolean }) {
+export default function HomeToolsIBuilt({
+  appsEven = false,
+  tight = false,
+  appTours = false,
+}: {
+  appsEven?: boolean
+  tight?: boolean
+  /** Pulse's and Traybay's clips of themselves at work at every width, as Scribe's row has (DesktopAppCard's `tours`). */
+  appTours?: boolean
+}) {
   return (
     <section id="tools-i-built" aria-labelledby="tools-i-built-title" className="mt-14 tight:mt-7">
       <LoadoutPartHeading
@@ -30,7 +39,7 @@ export default function HomeToolsIBuilt({ appsEven = false, tight = false }: { a
         {appsEven ? (
           <BuiltToolsGrid heading="h4" apps={<DesktopAppsEven heading="h5" />} />
         ) : (
-          <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} tight={tight} />
+          <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} tight={tight} appTours={appTours} />
         )}
       </div>
     </section>
