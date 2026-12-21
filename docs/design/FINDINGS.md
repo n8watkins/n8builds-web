@@ -89,7 +89,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
 - **Why it matters:** the two cyans sit next to each other in the hero (the text is v4, the loop wire is v3).
   They are close but not equal, and a change to one never reaches the other.
 - **Fix:** `--color-wire: #22d3ee` in `@theme` (or move the glows to `cyan-400`) and use that name in the CSS files.
-- **Status:** Done 2026-12-21, naming only: `wire`, `wire-light` and `wire-sky` in `@theme`, with `--wire-rgb` and `--wire-light-rgb` for an alpha. Remaining: canvas and script-drawn colors (`CardLights.tsx`, `DinoGame.tsx`, `Navbar.tsx` SVG stop), the generated images (`app/og.png`), the demo packs, the card shared with the portfolio (`components/build-log/`), `components/wire/` (pull request #394), and the two cyans are still two.
+- **Status:** Done 2026-12-21, naming only: `wire`, `wire-light` and `wire-sky` in `@theme`. Remaining: the alpha forms (`rgb(34 211 238 / a)` and the light one), which the build rounds to a hex that a `var()` cannot reproduce on screen; canvas and script-drawn colors (`CardLights.tsx`, `DinoGame.tsx`, `Navbar.tsx` SVG stop), the generated images (`app/og.png`), the demo packs, the card shared with the portfolio (`components/build-log/`), `components/wire/` (pull request #394), and the two cyans are still two.
 
 ## 8. Label letter-spacing has seven values
 

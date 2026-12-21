@@ -481,7 +481,7 @@ export function ProjectTour({
           jumped (2026-11-18). Under reduced motion the clips never play, so it has no place. */}
       {inTurns && (
         <div aria-hidden="true" className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/8 motion-reduce:hidden" data-clip-progress>
-          <span ref={bar} className="block h-full origin-left rounded-full bg-[rgb(var(--lab-from,var(--wire-rgb)))]" style={{ transform: 'scaleX(0)' }} />
+          <span ref={bar} className="block h-full origin-left rounded-full bg-[rgb(var(--lab-from,34_211_238))]" style={{ transform: 'scaleX(0)' }} />
         </div>
       )}
     </div>

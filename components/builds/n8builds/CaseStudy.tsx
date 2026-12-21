@@ -289,7 +289,7 @@ export default function CaseStudy({ build, activity }: { build: Build; activity:
       {/* Ambient glow behind the hero: a gradient, not a blur filter. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(60%_50%_at_75%_30%,rgb(var(--wire-rgb)/0.12),transparent_70%),radial-gradient(40%_40%_at_10%_10%,rgb(59_130_246/0.10),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(60%_50%_at_75%_30%,rgb(34_211_238/0.12),transparent_70%),radial-gradient(40%_40%_at_10%_10%,rgb(59_130_246/0.10),transparent_70%)]"
       />
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-28 sm:px-8 md:pt-32">

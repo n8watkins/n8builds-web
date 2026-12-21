@@ -139,7 +139,7 @@
 }
 
 .item[data-kind='decision'] .box {
-  border-color: rgb(var(--wire-rgb) / 0.45);
+  border-color: rgb(34 211 238 / 0.45);
   background: #081a26;
 }
 
@@ -162,7 +162,7 @@
   border-color: var(--flow-lit);
   box-shadow:
     0 0 0 1px var(--flow-lit),
-    0 0 1.25rem rgb(var(--wire-rgb) / 0.25);
+    0 0 1.25rem rgb(34 211 238 / 0.25);
 }
 
 /* An end the path reaches keeps the color of what it means, lit around it. */
@@ -170,14 +170,14 @@
   border-color: var(--flow-good);
   box-shadow:
     0 0 0 1px var(--flow-good),
-    0 0 1.25rem rgb(var(--wire-rgb) / 0.3);
+    0 0 1.25rem rgb(34 211 238 / 0.3);
 }
 
 .item[data-state='lit'][data-tone='fallback'] .box {
   border-color: var(--flow-fallback);
   box-shadow:
     0 0 0 1px var(--flow-fallback),
-    0 0 1.25rem rgb(var(--wire-rgb) / 0.3);
+    0 0 1.25rem rgb(34 211 238 / 0.3);
 }
 
 .rail[data-state='lit'] {
@@ -239,8 +239,8 @@
 }
 
 .answer:hover {
-  border-color: rgb(var(--wire-rgb) / 0.6);
-  background: rgb(var(--wire-rgb) / 0.08);
+  border-color: rgb(34 211 238 / 0.6);
+  background: rgb(34 211 238 / 0.08);
 }
 
 .answer:focus-visible {
@@ -306,7 +306,7 @@
 }
 
 .reset:hover {
-  border-color: rgb(var(--wire-rgb) / 0.6);
+  border-color: rgb(34 211 238 / 0.6);
   color: #a5f3fc;
 }
 
@@ -349,7 +349,7 @@
 
 .legend [data-tone='path'] .swatch {
   border-color: var(--flow-lit);
-  background: rgb(var(--wire-rgb) / 0.25);
+  background: rgb(34 211 238 / 0.25);
 }
 
 @media (min-width: 1024px) {

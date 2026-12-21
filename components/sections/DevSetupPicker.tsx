@@ -88,7 +88,7 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
                 data-setup-pick={p.id}
                 className={`inline-flex min-h-8 shrink-0 snap-start items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-semibold whitespace-nowrap transition-[translate,border-color,background-color,color] duration-200 [-webkit-tap-highlight-color:transparent] ${hoverLiftFocusable} ${
                   on
-                    ? 'border-cyan-300/55 bg-cyan-400/[0.09] text-white shadow-[0_0_18px_-6px_rgb(var(--wire-rgb)/0.55)]'
+                    ? 'border-cyan-300/55 bg-cyan-400/[0.09] text-white shadow-[0_0_18px_-6px_rgba(34,211,238,0.55)]'
                     : 'border-white/10 bg-white/[0.03] text-slate-200 hover:border-white/25 hover:bg-white/[0.06] hover:text-white'
                 }`}
               >

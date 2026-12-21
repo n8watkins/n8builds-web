@@ -206,7 +206,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
             <span className={`absolute inset-x-0 top-0 h-(--fill) bg-linear-to-b from-cyan-300/70 to-blue-500/70 transition-[height] ${ease}`} />
           </span>
           <span
-            className={`absolute top-(--fill) left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgb(var(--wire-rgb)/0.6)] transition-[top,opacity] ${ease} ${
+            className={`absolute top-(--fill) left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgba(34,211,238,0.6)] transition-[top,opacity] ${ease} ${
               sectionIndex < 0 || partIndex >= 0 ? 'opacity-0' : 'opacity-100'
             }`}
           />
@@ -261,7 +261,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                       <span className="absolute inset-y-0 right-0 w-px translate-x-1/2 bg-cyan-400/12">
                         <span className={`absolute inset-x-0 top-0 h-(--part-fill) bg-linear-to-b from-cyan-300/70 to-blue-500/70 transition-[height] ${ease}`} />
                         <span
-                          className={`absolute top-(--part-fill) left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgb(var(--wire-rgb)/0.6)] transition-[top,opacity] ${ease} ${
+                          className={`absolute top-(--part-fill) left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-100 shadow-[0_0_8px_2px_rgba(34,211,238,0.6)] transition-[top,opacity] ${ease} ${
                             on && partIndex >= 0 ? 'opacity-100' : 'opacity-0'
                           }`}
                         />
@@ -371,7 +371,7 @@ function Chip({ size, on, small = false, children }: { size: string; on: boolean
   return (
     <span
       className={`relative flex ${size} shrink-0 items-center justify-center ${small ? 'rounded-md' : 'rounded-lg'} ring-1 transition-[background-color,color,box-shadow] duration-300 ring-inset motion-reduce:transition-none ${
-        on ? 'bg-[#0b1d2e] text-cyan-300 ring-cyan-300/40 shadow-[0_0_14px_-2px_rgb(var(--wire-rgb)/0.45)]' : 'bg-[#080e1c] text-slate-400 ring-white/10'
+        on ? 'bg-[#0b1d2e] text-cyan-300 ring-cyan-300/40 shadow-[0_0_14px_-2px_rgba(34,211,238,0.45)]' : 'bg-[#080e1c] text-slate-400 ring-white/10'
       }`}
     >
       {children}
@@ -388,7 +388,7 @@ function Comet() {
       className="pointer-events-none absolute -inset-px overflow-hidden rounded-[0.5625rem] p-px [mask:linear-gradient(#fff_0_0)_content-box_exclude,linear-gradient(#fff_0_0)]"
     >
       <span
-        className="absolute -inset-1/2 animate-spin bg-[conic-gradient(from_0deg,transparent_0_55%,rgb(var(--wire-rgb)/0.25)_78%,rgba(165,243,252,0.85)_96%,transparent_100%)] motion-reduce:animate-none"
+        className="absolute -inset-1/2 animate-spin bg-[conic-gradient(from_0deg,transparent_0_55%,rgba(34,211,238,0.25)_78%,rgba(165,243,252,0.85)_96%,transparent_100%)] motion-reduce:animate-none"
         style={{ animationDuration: '4s' }}
       />
     </span>

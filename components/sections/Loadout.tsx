@@ -177,7 +177,7 @@ const Loadout = () => {
       {/* A soft glow behind the top of the page */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(55%_420px_at_50%_0,rgb(var(--wire-rgb)/0.10),transparent_100%),radial-gradient(40%_380px_at_80%_160px,rgb(217_119_87/0.07),transparent_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[720px] bg-[radial-gradient(55%_420px_at_50%_0,rgb(34_211_238/0.10),transparent_100%),radial-gradient(40%_380px_at_80%_160px,rgb(217_119_87/0.07),transparent_100%)]"
       />
       <div className={`${column} pt-28 pb-16 md:pt-32 md:pb-20`}>
         <Link

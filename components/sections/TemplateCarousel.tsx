@@ -125,7 +125,7 @@ export default function TemplateCarousel({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
       }}
     >
-      <div aria-hidden className="pointer-events-none absolute -inset-[10%] bg-[radial-gradient(closest-side,rgb(var(--wire-rgb)/0.13),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute -inset-[10%] bg-[radial-gradient(closest-side,rgba(34,211,238,0.13),transparent)]" />
 
       {/* The window, with the phone in front of its foot. */}
       {/* A little smaller since round 4 of 2026-11-08 (13% inset, the phone 7% below it, before). */}

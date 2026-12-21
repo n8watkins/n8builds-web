@@ -133,7 +133,7 @@ Computed styles are from https://n8builds.dev/ in headless Chromium at 390 and 1
 | Supporting text | slate-400 | Labels, footer links, captions | 167 uses in 74 files |
 | Quiet text | `#8291a7` (slate-450), `#768399` (slate-475) | Small muted text that must still pass 4.5:1 | `app/globals.css` `@theme` |
 | Section intro | `#9cadc5` (`text-muted-blue`) | The line under a section heading | `app/globals.css` `@theme`, `components/ui/SectionMark.tsx` |
-| Wire | `#22d3ee` (`wire`), `#67e8f9` (`wire-light`), `#38bdf8` (`wire-sky`) | Glows, the build loop, the card | `app/globals.css` `@theme static`; `rgb(var(--wire-rgb) / a)` for an alpha |
+| Wire | `#22d3ee` (`wire`), `#67e8f9` (`wire-light`), `#38bdf8` (`wire-sky`) | Glows, the build loop, the card | `app/globals.css` `@theme inline static`; an alpha is still `rgb(34 211 238 / a)` |
 | One page or product | `scribe-paper`, `scribe-accent`, `scribe-quiet`, `games-amber`, `tweet-blue`, `tweet-gray`, `tweet-ink`, `tweet-line` | The Scribe page, the n8games band, the X card | `app/globals.css` `@theme` |
 | Accent text | cyan-300 | Links on hover, icons, labels, focus outlines | 321 uses in 88 files |
 | Accent edge | cyan-400 at 20 to 40% | Accent chips, highlighted cards | `border-cyan-400/30` (16 uses) |
@@ -150,7 +150,7 @@ Computed styles are from https://n8builds.dev/ in headless Chromium at 390 and 1
 - Text on a light fill is slate-950 (OpenPing, Solara); text on a blue fill is white.
 - Contrast: `slate-450` and `slate-475` exist because stock slate-500 and slate-600 fall under 4.5:1 on the navy (comment in `app/globals.css`).
 - Glows and wires are cyan at low alpha.
-  They are drawn with the wire color, the older cyan-400 (`var(--color-wire)`, or `rgb(var(--wire-rgb) / a)` with an alpha), which is a slightly different cyan from the Tailwind v4 `cyan-400` used in classes.
+  They are drawn with the wire color, the older cyan-400 (`var(--color-wire)` when solid, `rgb(34 211 238 / a)` with an alpha), which is a slightly different cyan from the Tailwind v4 `cyan-400` used in classes.
   Treat them as the same accent.
 
 ## Typography
