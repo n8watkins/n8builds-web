@@ -15,7 +15,7 @@ import { desktopDownloads, type PlatformDownload } from '@/lib/downloads'
  * build page's facts in data/builds.tsx), and its colour for the glow behind
  * the picture and for its download.
  */
-const LOOK: Record<string, { shot: string; alt: string; line: string; glow: string; solid: string }> = {
+export const LOOK: Record<string, { shot: string; alt: string; line: string; glow: string; solid: string }> = {
   scribe: {
     shot: '/builds/scribe/demo-home.webp',
     alt: "Scribe's window on its Home page: ready for dictation, today's stats and the last transcript",
@@ -49,13 +49,24 @@ const outline = `${button} border border-white/12 bg-white/4 text-slate-200 hove
  * Pulse's and Traybay's two main buttons, laid out as Scribe's (ScribeActions):
  * the Windows download in the app's colour, then Full story, and what the
  * download fetches on the line under them. Both are Windows only, so the
- * download leads for every visitor.
+ * download leads for every visitor. `rowClassName` says when the two sit side
+ * by side: where the column has room, unless the layout knows better.
  */
-function AppActions({ app, download, solid }: { app: Build; download: PlatformDownload; solid: string }) {
+export function AppActions({
+  app,
+  download,
+  solid,
+  rowClassName = '@md:grid-cols-2',
+}: {
+  app: Build
+  download: PlatformDownload
+  solid: string
+  rowClassName?: string
+}) {
   const note = `${app.slug}-download-note`
   return (
     <div className="@container">
-      <div className="grid gap-2 @md:grid-cols-2">
+      <div className={`grid gap-2 ${rowClassName}`}>
         <a href={download.href} aria-describedby={note} className={`${button} border border-transparent ${solid}`}>
           <FiDownload className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
