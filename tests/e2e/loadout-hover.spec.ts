@@ -162,6 +162,8 @@ test.describe('the dev setup picker lists everything behind a pick', () => {
     test.skip(isMobile, 'touch screens have no hover')
     await open(page)
     const chip = tab(page, 'tmux')
+    // The picker rises in on its scroll reveal just after open() scrolls to it: hover once it is in place.
+    await scrollToRest(chip)
     const before = await chip.boundingBox()
     await chip.hover()
     await expect.poll(async () => Number(await chip.evaluate((el) => getComputedStyle(el, '::after').opacity))).toBeGreaterThan(0.5)
