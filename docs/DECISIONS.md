@@ -1442,9 +1442,24 @@ Where these conflict with an older entry above, these win; the older entries are
   The footer's dots have something alive in them, and a small switch for who: the dino (first), the n8 logo or a loose light (`LiveDots`).
   Dropped: the school of fish, the rocket, dots alone, and pictures that break into dots.
 - The moving dots are credited in view, beside the switch, to Manaburn and Misty Step with links to both (the owner asked for the credit).
-- **`/preview/components`** shows the site's own components as cards, each the real component running, with a link to its code.
+- **`/preview/components`** shows the site's own components running, each with a link to its code (see the next section).
 - Under reduced motion the wires, icons and dots are still and no light runs.
 - This is a preview, at unlisted addresses: `/` is unchanged until the owner approves it.
+
+## The component library, delivered like Manaburn's (owner, 2026-12-20; preview at /preview/components, pending his look)
+
+- **Owner, 2026-12-20:** "the /preview compoentns has decent components but i think we need to have it delivered ina similar way" (as Manaburn's library, `manaburn.mistystep.io/library/`), and "my own kit in Manaburn's shape".
+  Earlier feedback still holds: "you've been way too opinionated" and "you went too far".
+- So the library copies how Manaburn delivers a library, not how it looks.
+  It keeps the site's navy, its cyan-to-blue accent, its fonts and its own components; nothing of Misty Step's paper, serif, colors or wording is used.
+- One stage stays in view, with the examples listed beside it in two groups, Components and Motion.
+  On a phone the stage comes first and "Browse library" opens the list.
+- Each example has labeled variations (segmented choices, or a slider where a number matters) that change the real component at once, plus Replay and Reset.
+- The address holds what is on screen (`#tabs?tab=Roofing&spring=Loose`), so Copy link shares exactly that view; Back and Forward step through it, a bad value falls back to its default, and an unknown example falls back to the first.
+- Keep, Refine or Drop and a note per example are kept in this browser only; the Notes view copies them all as text that says what each vote means and lists each example's settings and link.
+- Add to mix pins examples, with their settings, onto one board with its own link.
+- Every stage imports the component the site itself uses; prop additions for the variations keep their defaults, so `/`, the hero and `/preview/wire` look the same.
+- The page is unlisted (`noindex`, linked from nowhere) and carries no preview notes.
 
 ## A much tighter home page on phones (owner, 2026-12-16; preview at /preview/tight, pending his look)
 

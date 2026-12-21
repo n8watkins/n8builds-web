@@ -99,7 +99,7 @@
     },
     "home": {
       "specs": ["tests/e2e/reduced-motion.spec.ts", "tests/e2e/reveal.spec.ts", "tests/e2e/home-sidebar.spec.ts", "tests/e2e/home-ambient.spec.ts", "tests/e2e/wire-preview.spec.ts", "tests/e2e/components-preview.spec.ts", "tests/e2e/tight-preview.spec.ts", "tests/e2e/headings-preview.spec.ts", "tests/e2e/home-leave.spec.ts", "tests/e2e/app-tours-preview.spec.ts"],
-      "sources": ["app/page.tsx", "app/preview/sidebar/**", "app/preview/wire/**", "app/preview/components/**", "app/preview/tight/**", "app/preview/headings/**", "app/preview/app-tours/**", "components/sections/tight.ts", "components/wire/**", "lib/manaburn/**", "components/HomePage.tsx", "components/HomeEffects.tsx", "components/HomeEffects.module.css", "components/sections/HomeSidebar.tsx"]
+      "sources": ["app/page.tsx", "app/preview/sidebar/**", "app/preview/wire/**", "app/preview/components/**", "components/kit/**", "lib/kit/**", "app/preview/tight/**", "app/preview/headings/**", "app/preview/app-tours/**", "components/sections/tight.ts", "components/wire/**", "lib/manaburn/**", "components/HomePage.tsx", "components/HomeEffects.tsx", "components/HomeEffects.module.css", "components/sections/HomeSidebar.tsx"]
     },
     "kit-cover": {
       "specs": ["tests/e2e/kit-cover.spec.ts"],

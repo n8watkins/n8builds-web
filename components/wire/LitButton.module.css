@@ -1,4 +1,6 @@
-/* The button lifts and shows the lit edge it stands on. The link itself stays put, so the pointer never loses it. */
+/* The button lifts and shows the lit edge it stands on. The link itself stays put, so the pointer never loses it.
+   --lit-lift sets how far it lifts (3px unless a page sets it; the component library at /preview/components does).
+   data-held lifts it as a press would, for the library's Replay. */
 .lit {
   position: relative;
   isolation: isolate;
@@ -46,24 +48,24 @@
     opacity: 1;
   }
   .lit:hover .face {
-    translate: 0 -3px;
+    translate: 0 calc(-1 * var(--lit-lift, 3px));
     border-color: rgb(103 232 249 / 0.5);
     color: #fff;
   }
   .lit:hover .face svg {
-    translate: 3px -3px;
+    translate: var(--lit-lift, 3px) calc(-1 * var(--lit-lift, 3px));
   }
 }
-.lit:is(:focus-visible, :active)::before {
+.lit:is(:focus-visible, :active, [data-held])::before {
   opacity: 1;
 }
-.lit:is(:focus-visible, :active) .face {
-  translate: 0 -3px;
+.lit:is(:focus-visible, :active, [data-held]) .face {
+  translate: 0 calc(-1 * var(--lit-lift, 3px));
   border-color: rgb(103 232 249 / 0.5);
   color: #fff;
 }
-.lit:is(:focus-visible, :active) .face svg {
-  translate: 3px -3px;
+.lit:is(:focus-visible, :active, [data-held]) .face svg {
+  translate: var(--lit-lift, 3px) calc(-1 * var(--lit-lift, 3px));
 }
 @media (prefers-reduced-motion: reduce) {
   .lit::before,
