@@ -10,7 +10,7 @@
 //          Chromium, plus every @cross-browser test on the other browsers.
 // - smoke: a push to main. The tests tagged @smoke on Chromium: the pull
 //          request already ran the rest on this code.
-// - full:  the nightly run, the release train, "Run workflow" (unless "full"
+// - full:  the nightly run, "Run workflow" (unless "full"
 //          is unticked) and a pull request labelled full-e2e: every test on
 //          every project.
 //

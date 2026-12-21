@@ -69,7 +69,7 @@ describe('the E2E tiers', () => {
     const ci = readFileSync('.github/workflows/ci.yml', 'utf8')
     expect(ci).toContain('node scripts/e2e-matrix.mjs "$EVENT" "$FULL"')
     expect(ci).toContain('matrix: ${{ fromJSON(needs.changes.outputs.e2e) }}')
-    // "Run workflow", the release train and the nightly call run in full unless told otherwise.
+    // "Run workflow" and the nightly call run in full unless told otherwise.
     for (const trigger of ['workflow_dispatch', 'workflow_call']) {
       expect(ci).toMatch(new RegExp(`${trigger}:\\n    inputs:\\n      full:\\n.*\\n        type: boolean\\n        default: true\\n`))
     }
@@ -112,7 +112,8 @@ describe('the area map (tests/e2e/areas.json)', () => {
 
   it('has no stale entry: every glob matches a file', () => {
     const globs = [...areas.shared, ...areas.none, ...areas.inherit, ...groupNames.flatMap((g) => areas.groups[g].sources)]
-    const stale = globs.filter((glob) => !tracked.some((f) => matchesAny(f, [glob])))
+    // The first release cut with the current kit adds releases.json, in a commit that must pass this file too.
+    const stale = globs.filter((glob) => glob !== 'releases.json' && !tracked.some((f) => matchesAny(f, [glob])))
     expect(stale).toEqual([])
   })
 
@@ -131,6 +132,10 @@ describe('choosing the specs for a pull request', () => {
       expect(select('components/sections/HeroV2.tsx', f).full, f).toBe(true)
     expect(select('brand-new-folder/thing.ts').full).toBe(true)
     expect(select('app/brand-new-route/page.tsx').full).toBe(true)
+  })
+
+  it('runs no area for what a release commit writes beside package.json', () => {
+    expect(select('CHANGELOG.md', 'releases.json')).toMatchObject({ full: false, specs: [] })
   })
 
   it('runs no area for unit tests, scripts, docs and the Worker', () => {
