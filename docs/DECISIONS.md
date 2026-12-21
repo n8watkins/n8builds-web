@@ -1190,6 +1190,13 @@ Where these conflict with an older entry above, these win; the older entries are
   At most one broadcast per cron run, two claimed in any 24 hours and two sent on any one day, so a bulk publish or a bug cannot flood subscribers.
   Posts held over a weekend share Monday: two at most, and a third moves on to Tuesday.
   A post that waited more than three days before the cron could take it is skipped; the three days count to when it is taken, not to when it is sent, so Monday's posts from Friday still go.
+- **The per-post email, redesigned: waiting for the owner's pick** (owner, 2026-12-21, on the email preview: "These emails and the newsletters suck. Make them better.").
+  Three designs of the same post are at the unlisted `/preview/newsletter-email-2` (`lib/newsletter/issue.ts`): `/a` an issue in the site's navy (recommended), `/b` a letter that opens with the post's own first paragraphs, `/c` a short digest with the post before it.
+  What they say comes from the post in Sanity (opening paragraphs, TL;DR or excerpt, sections, reading time, date); the few fixed words are `COPY` in that file.
+  The preview text is the excerpt without any sentence the email already opens with.
+  Subscribers still get the plain email above.
+  Turning a design on takes two steps: paste its template (shown on the preview page) into a new HTML template in Kit, then set `POST_EMAIL` in `lib/newsletter/posts.ts` to the design and that template's id.
+  Kit's default template stays as it is, and a post that can't be read in full still goes out as the plain email.
 - **The portfolio's build log card comes to n8builds.dev** (owner, 2026-11-25: "the updated build log component we have in portfolio should also be available to n8builds, both on the main page on n8builds and also on the build logs page").
   The card is one file shared byte for byte with the portfolio: `components/build-log/BuildLogCard.tsx`, its styles `components/build-log/build-log-card.css` (imported by `app/globals.css`, every class `logcard-`) and its maths `lib/monthFacts.ts`; the portfolio's `npm run check:sync` fails when the copies differ, so change them in both repos together.
   What differs per site is passed in: where the months come from (here the same months `/builds/months.json` is built from, `getLogMonths` and `lib/log-card-months.ts`, never a fetch of the site's own feed), the links along its foot, its size, and what a picked day does.

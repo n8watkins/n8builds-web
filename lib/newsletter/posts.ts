@@ -1,5 +1,6 @@
 import type { D1Database } from '@/lib/db'
 import { logger } from '@/lib/logger'
+import type { IssueDesign, PostEmail } from '@/lib/newsletter/issue'
 import { KitError, type KitClient } from '@/lib/newsletter/kit'
 import { readSwitch } from '@/lib/newsletter/switch'
 import { topicTags } from '@/lib/newsletter/topics'
@@ -69,6 +70,17 @@ export const POST_TAGS = topicTags(['everything', 'notions'])
 export const SINCE_KEY = 'posts_since'
 
 const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * Which email a new post gets: 'plain' is renderPostEmail below, what
+ * subscribers get today. The redesigned ones ('issue', 'letter', 'digest':
+ * lib/newsletter/issue.ts) wait for the owner's pick; each also needs the id
+ * of its template in Kit, so turning one on reads
+ * `{ design: 'issue', templateId: 123 }` (docs/DECISIONS.md "The per-post
+ * email, redesigned").
+ */
+export const POST_EMAIL = { design: 'plain' } as PostEmailChoice
+export type PostEmailChoice = { design: 'plain' } | { design: IssueDesign; templateId: number }
 
 /** What the email needs from a post (the same fields as POST_CARD in lib/sanity.ts). */
 export type NewsletterPost = {
@@ -213,12 +225,28 @@ export function renderPostEmail(post: NewsletterPost) {
   }
 }
 
+/**
+ * The email the cron hands Kit. A redesigned one reads more of the post from
+ * Sanity; the post is already claimed by then, so if that read fails it still
+ * goes out, as the plain one in Kit's default template.
+ */
+export async function postEmail(post: NewsletterPost, choice = POST_EMAIL): Promise<PostEmail & { templateId?: number }> {
+  if (choice.design === 'plain') return renderPostEmail(post)
+  try {
+    const { renderIssueEmail, sanityIssueContent } = await import('@/lib/newsletter/issue')
+    return { ...renderIssueEmail(await sanityIssueContent(post), choice.design), templateId: choice.templateId }
+  } catch (error) {
+    logger.error('Newsletter posts: the designed email failed, sending the plain one:', error instanceof Error ? error.message : 'error')
+    return renderPostEmail(post)
+  }
+}
+
 const SANITY_PROJECT = 'abgyc32w'
 const SANITY_DATASET = 'production'
 const SANITY_API = `https://${SANITY_PROJECT}.api.sanity.io/v2024-07-01/data/query/${SANITY_DATASET}`
 
 /** A post's fields as the email reads them: the cron and the email preview (/preview/newsletter-email) share them. */
-const POST_FIELDS = `{
+export const POST_FIELDS = `{
     _id, title, "slug": slug.current, publishedAt,
     "excerpt": coalesce(excerpt, seo.metaDescription),
     "coverUrl": coverImage.asset->url,
@@ -232,14 +260,14 @@ const POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publi
 const RECENT_POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publishedAt)]
   | order(publishedAt desc)[0...50]${POST_FIELDS}`
 
-async function sanityQuery(f: typeof globalThis.fetch, query: string, vars: Record<string, string> = {}): Promise<NewsletterPost[]> {
+export async function sanityQuery<T = NewsletterPost>(f: typeof globalThis.fetch, query: string, vars: Record<string, string> = {}): Promise<T[]> {
   const params = new URLSearchParams({ query, perspective: 'published' })
   for (const [k, v] of Object.entries(vars)) params.set(`$${k}`, JSON.stringify(v))
   const res = await f(`${SANITY_API}?${params}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) })
   if (!res.ok) throw new Error(`sanity query ${res.status}`)
   const data = (await res.json()) as { result?: unknown }
   if (!Array.isArray(data?.result)) throw new Error('sanity query: no result')
-  return data.result as NewsletterPost[]
+  return data.result as T[]
 }
 
 /**
@@ -375,7 +403,7 @@ export class PostEmails {
       if (claim === 'capped') return { state: 'capped', since }
       logger.notice('Newsletter posts: claimed', JSON.stringify({ postId: post._id, slug: post.slug, sendAt }))
 
-      const email = renderPostEmail(post)
+      const email = await postEmail(post)
       try {
         const broadcast = await kit.createBroadcast({
           subject: email.subject,
@@ -387,6 +415,7 @@ export class PostEmails {
           sendAt,
           thumbnailUrl: email.thumbnailUrl,
           thumbnailAlt: email.thumbnailAlt,
+          templateId: email.templateId,
           tagIds,
         })
         await this.db
