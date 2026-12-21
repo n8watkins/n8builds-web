@@ -19,7 +19,7 @@ colors:
     tertiary: "slate-400 (#90a1b9)"
     quiet: "#8291a7 (slate-450, the site's own)"
     faint: "#768399 (slate-475, the site's own)"
-    muted-blue: "#9cadc5 (inline hex, section intros)"
+    muted-blue: "#9cadc5 (--color-muted-blue, section intros)"
   accent:
     soft: "cyan-200 (#a2f4fd)"
     text: "cyan-300 (#53eafd)"
@@ -59,6 +59,7 @@ motion:
   reduced-motion: "no animation, no transitions, no smooth scroll"
 breakpoints:
   1sm: "320px"
+  xs: "360px"
   sm: "40rem"
   md: "48rem"
   lg: "64rem"
@@ -131,7 +132,9 @@ Computed styles are from https://n8builds.dev/ in headless Chromium at 390 and 1
 | Secondary text | slate-300 | Body copy | 130 uses in 67 files |
 | Supporting text | slate-400 | Labels, footer links, captions | 167 uses in 74 files |
 | Quiet text | `#8291a7` (slate-450), `#768399` (slate-475) | Small muted text that must still pass 4.5:1 | `app/globals.css` `@theme` |
-| Section intro | `#9cadc5` | The line under a section heading | `components/ui/SectionMark.tsx` (65 uses in 37 files) |
+| Section intro | `#9cadc5` (`text-muted-blue`) | The line under a section heading | `app/globals.css` `@theme`, `components/ui/SectionMark.tsx` |
+| Wire | `#22d3ee` (`wire`), `#67e8f9` (`wire-light`), `#38bdf8` (`wire-sky`) | Glows, the build loop, the card | `app/globals.css` `@theme static`; `rgb(var(--wire-rgb) / a)` for an alpha |
+| One page or product | `scribe-paper`, `scribe-accent`, `scribe-quiet`, `games-amber`, `tweet-blue`, `tweet-gray`, `tweet-ink`, `tweet-line` | The Scribe page, the n8games band, the X card | `app/globals.css` `@theme` |
 | Accent text | cyan-300 | Links on hover, icons, labels, focus outlines | 321 uses in 88 files |
 | Accent edge | cyan-400 at 20 to 40% | Accent chips, highlighted cards | `border-cyan-400/30` (16 uses) |
 | Accent tint | cyan-400 at 10% | Icon chips, accent pills | `bg-cyan-400/10` (29 uses) |
@@ -147,7 +150,7 @@ Computed styles are from https://n8builds.dev/ in headless Chromium at 390 and 1
 - Text on a light fill is slate-950 (OpenPing, Solara); text on a blue fill is white.
 - Contrast: `slate-450` and `slate-475` exist because stock slate-500 and slate-600 fall under 4.5:1 on the navy (comment in `app/globals.css`).
 - Glows and wires are cyan at low alpha.
-  They are drawn with `rgb(34 211 238 / a)`, the older cyan-400, in 133 places in 32 files (hero grid, build loop, wire components, `components/wire/wire.css`), which is a slightly different cyan from the Tailwind v4 `cyan-400` used in classes.
+  They are drawn with the wire color, the older cyan-400 (`var(--color-wire)`, or `rgb(var(--wire-rgb) / a)` with an alpha), which is a slightly different cyan from the Tailwind v4 `cyan-400` used in classes.
   Treat them as the same accent.
 
 ## Typography
@@ -172,12 +175,12 @@ Computed styles are from https://n8builds.dev/ in headless Chromium at 390 and 1
 | Card or part title (h3) | 24px, 700 | 28px, 700 | `text-2xl font-bold tracking-tight` |
 | Body | 14px, 400, 20px line | 14px | `text-sm` (307 uses in 107 files) |
 | Button | 14px, 600 | 14px, 600 | `text-sm font-semibold` |
-| Label | 11.2px mono | 11.2px mono | `font-mono text-[0.7rem]` |
+| Label | 11.2px mono | 11.2px mono | `font-mono text-[0.7rem]`, `tracking-label` (0.16em) when uppercase |
 | Small label | 12px | 12px | `text-xs` (131 uses) |
 
 - Headings are bold or extrabold with `tracking-tight`; nothing is set lighter than 400 (`app/layout.tsx` comment).
 - Weights in use: semibold 259, bold 188, extrabold 39, medium 23, normal 12 (`font-*` classes).
-- Small caps labels are uppercase with wide tracking: `uppercase tracking-widest text-slate-450` (78 `uppercase` uses in 49 files).
+- Small caps labels are uppercase with wide tracking: `uppercase tracking-label text-slate-450` (78 `uppercase` uses in 49 files).
 - Hero lines scale with the screen so they stay on one line on a phone (`HeroV2.tsx`).
 
 ## Spacing
@@ -239,16 +242,16 @@ Kinds that exist, and when each is used:
 
 - A card is `rounded-2xl border border-white/8` on `bg-white/[0.02]` to `bg-white/4`, or on a very dark navy panel with 70% opacity.
   Live: the build log card is 16px radius, a 1px border at white 8%, and a 70% navy fill, 342px wide at 390 and 1088px at 1366.
-- Cards with a link get `hover:border-cyan-300/30` and a `focus-visible:outline-2 outline-offset-2 outline-cyan-300` ring (`transition-colors duration-200`).
+- Cards with a link get `hover:border-cyan-300/30` and the `focus-visible:focus-ring` ring (`transition-colors duration-200`).
 - Tile hover is the shared lift (`components/ui/hoverLift.ts`): `hoverLift` for display tiles, `hoverLiftFocusable` for ones that take focus.
 - Tag pills: `rounded-md border border-white/8 bg-white/3 px-2 py-0.5 font-mono text-[0.68rem] text-slate-400`, 14px mark left of the text (`components/ui/TagPill.tsx`).
 - Accent pills: `rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 text-[0.62rem] font-bold text-cyan-300`.
 
 ## Section headings
 
-- Every home section opens with `SectionMark` (`components/ui/SectionMark.tsx`): a rounded icon chip (`h-11 w-11`, `rounded-2xl bg-cyan-400/10 text-cyan-300 ring-1 ring-cyan-300/30`) beside the name, centered, then one line of intro in `#9cadc5`, then an optional action.
+- Every home section opens with `SectionMark` (`components/ui/SectionMark.tsx`): a rounded icon chip (`h-11 w-11`, `rounded-2xl bg-cyan-400/10 text-cyan-300 ring-1 ring-cyan-300/30`) beside the name, centered, then one line of intro in `text-muted-blue`, then an optional action.
 - Part headings carry their part's color bar (`docs/DECISIONS.md`, "Brand and content").
-- Small uppercase eyebrows exist in some places (`text-xs font-bold uppercase tracking-widest`), but the part headings have no eyebrow by decision.
+- Small uppercase eyebrows exist in some places (`text-xs font-bold uppercase tracking-label`), but the part headings have no eyebrow by decision.
 
 ## Icons
 
@@ -282,7 +285,10 @@ Kinds that exist, and when each is used:
 
 ## Focus rings
 
-- The default is `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300` (116 uses in 71 files for `focus-visible:outline`; cyan-300 68, cyan-400 26).
+- The default is `focus-visible:focus-ring` (`@utility focus-ring` in `app/globals.css`: `outline-2 outline-offset-2 outline-cyan-300`).
+  A control with another offset writes the outline classes out, still in cyan-300.
+  Amber controls keep their orange ring.
+- A ring is `focus-visible`, never `focus`, so a mouse click does not flash it.
 - Form controls use `focus-visible:ring-2` (21 uses in 17 files).
 - `focus:outline-none` is used on the page `main` (the skip link's target) and on headings that take programmatic focus after a form finishes, where a ring would look wrong; it is not used to hide the ring from a control a visitor tabs to.
 - The skip link shows on focus (`app/layout.tsx`).
@@ -297,7 +303,7 @@ Kinds that exist, and when each is used:
 ## Breakpoints
 
 - Tailwind's: `sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem, `2xl` 96rem.
-- The site's own: `1sm` 320px, `3xl` 120rem, `4xl` 150rem (`@theme`, `app/globals.css`).
+- The site's own: `1sm` 320px, `xs` 360px, `3xl` 120rem, `4xl` 150rem (`@theme`, `app/globals.css`).
 - The `tight:` variant (under 40rem, only on a `[data-tight]` page) and the `lab-tight` container variant.
 - Phones are mobile-first: base classes are the phone and `sm:` and up are the additions.
   Most used: `sm:` 510 uses, `tight:` 395, `lg:` 293, `md:` 151, `xl:` 69.

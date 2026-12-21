@@ -22,6 +22,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
 - **Why it matters:** a color that is used once cannot be changed in one place, and nobody can tell if it was meant to match another.
   The single-use literals are mostly near-duplicates of a theme color (see 2 and 7).
 - **Fix:** name the repeated ones in `@theme` (`--color-muted-blue: #9cadc5`), move the single-use ones to the nearest theme color, and add a lint check that new hex in a `.tsx` file fails.
+- **Status:** Done 2026-12-21, naming only: `muted-blue`, `scribe-paper`, `scribe-accent`, `scribe-quiet`, `games-amber` and the four `tweet-*` colors are in `@theme` with the same values, and `tests/unit/hex-colors.test.ts` stops a `.tsx` file from gaining a new hex color. Remaining: the other literals, including the single-use ones (moving them would change pixels) and the panel navies (finding 2).
 
 ## 2. 88 different dark navy panel colors
 
@@ -88,6 +89,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
 - **Why it matters:** the two cyans sit next to each other in the hero (the text is v4, the loop wire is v3).
   They are close but not equal, and a change to one never reaches the other.
 - **Fix:** `--color-wire: #22d3ee` in `@theme` (or move the glows to `cyan-400`) and use that name in the CSS files.
+- **Status:** Done 2026-12-21, naming only: `wire`, `wire-light` and `wire-sky` in `@theme`, with `--wire-rgb` and `--wire-light-rgb` for an alpha. Remaining: canvas and script-drawn colors (`CardLights.tsx`, `DinoGame.tsx`, `Navbar.tsx` SVG stop), the generated images (`app/og.png`), the demo packs, the card shared with the portfolio (`components/build-log/`), `components/wire/` (pull request #394), and the two cyans are still two.
 
 ## 8. Label letter-spacing has seven values
 
@@ -95,6 +97,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
 - **Found:** 44 arbitrary tracking values in 7 distinct values: `0.16em` 23x, `0.22em` 8x, `0.18em` 4x, `0.14em` 4x, `0.2em` 2x, `0.12em` 1x, `-0.02em` 2x, next to 45 uses of the named `wide`, `wider` and `widest`.
 - **Why it matters:** six near-identical label trackings that cannot be seen to differ.
 - **Fix:** one `tracking-label` (0.16em, the most used) in `@theme`.
+- **Status:** Done 2026-12-21: `tracking-label` (0.16em). Remaining: the other six values, which would move letters.
 
 ## 9. Corner radius: 18 one-off values
 
@@ -135,6 +138,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
     Two overlay hit areas (`components/build-log/BuildLogCard.tsx`, `components/sections/FeaturedProjectIslands.tsx`) also hide the outline; whether they show another focus style was not checked.
 - **Why it matters:** the ring is the keyboard user's whole map; one control looks cyan-300 and the next cyan-400, and some show on click.
 - **Fix:** one `focus-ring` utility (the default above) and use it everywhere, with `focus-visible` only.
+- **Status:** Done 2026-12-21: `focus-ring` utility where that exact ring was written, the cyan-400 outlines are cyan-300, and the `focus:ring` uses are `focus-visible:`. The two overlay hit areas already show focus (the day column in the build log card, a cyan-300 ring on the arrow in the featured screenshots), so neither changed. Remaining: the `ring` form controls and their colors, the orange rings (on purpose), outlines with another offset or none, and `components/kit/`.
 
 ## 13. Arbitrary breakpoints and an unused one
 
@@ -145,6 +149,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
   - `min-[360px]` 14x and `max-[359px]` 2x are the same cut written two ways; `max-[340px]` and `max-[400px]` are two more phone cuts.
 - **Why it matters:** each phone cut is another layout to test, and the named one is never used.
 - **Fix:** decide the phone cuts (320, 360 and 400 look like the real ones), name them in `@theme`, and replace the rest.
+- **Status:** Done 2026-12-21: `min-[360px]` is `xs:`. Correction: `max-[20rem]` in `DinoGame.tsx` is a container query (`@max-[20rem]`), not the 320px screen cut, so it stays. `max-[359px]` is not the same query as below `xs` (it is `width < 359px`), so it stays, as do `max-[340px]` and `max-[400px]`. `1sm` still has 0 uses.
 
 ## 14. Section spacing has no rhythm
 
@@ -163,6 +168,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
   - `app/globals.css` still defines a light `:root` set (`--background: 0 0% 100%`) beside `.dark`.
 - **Why it matters:** the light half can never show, and it implies a mode that does not exist; it will confuse the next person editing the form.
 - **Fix:** delete the light classes and keep the `dark:` value as the plain class; keep `:root` only if something reads it.
+- **Status:** Done 2026-12-21: all 38 pairs keep the dark value as a plain class. `focus:border-transparent` (contact inputs) and `hover:text-cyan-300` (error page link) never showed, because the dark rule won, and went with them. `:root` stays: it paints the page before the theme script runs.
 
 ## 16. Violet and pink outside the Twitch exception
 
