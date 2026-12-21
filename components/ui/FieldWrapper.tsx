@@ -37,7 +37,7 @@ export const FieldWrapper = ({
       <div className="flex justify-between items-center">
         <label
           htmlFor={id}
-          className="text-sm font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1"
+          className="text-sm font-medium text-slate-200 flex items-center gap-1"
         >
           {emoji && <span>{emoji}</span>}
           {label}
@@ -47,8 +47,8 @@ export const FieldWrapper = ({
             className={cn(
               'text-xs',
               charCount && charCount > maxChars * 0.9
-                ? 'text-orange-600 dark:text-orange-400'
-                : 'text-slate-500 dark:text-slate-400'
+                ? 'text-orange-400'
+                : 'text-slate-400'
             )}
           >
             {charCount || 0}/{maxChars}
@@ -57,7 +57,7 @@ export const FieldWrapper = ({
       </div>
       {children}
       {error && (
-        <p id={id && errorId(id)} className="text-sm text-red-600 dark:text-red-400">
+        <p id={id && errorId(id)} className="text-sm text-red-400">
           {error}
         </p>
       )}

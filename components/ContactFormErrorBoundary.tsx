@@ -30,10 +30,10 @@ export class ContactFormErrorBoundary extends React.Component<Props, State> {
       return (
         <div className="text-center py-12">
           <div className="text-6xl mb-4">😅</div>
-          <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-2">
+          <h3 className="text-2xl font-bold text-slate-200 mb-2">
             Something went wrong
           </h3>
-          <p className="text-slate-600 dark:text-slate-400 mb-6">
+          <p className="text-slate-400 mb-6">
             Please refresh the page or email me directly at{' '}
             <a
               href="mailto:contact@n8builds.dev"

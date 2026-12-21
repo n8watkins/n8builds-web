@@ -53,7 +53,7 @@ function ContactFormLoadingScreen() {
       /> */}
 
       <m.h3
-        className="text-2xl font-bold text-slate-800 dark:text-slate-200"
+        className="text-2xl font-bold text-slate-200"
         initial={{ y: 10, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3, duration: 0.4 }}

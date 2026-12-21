@@ -15,13 +15,13 @@ export const ContactInput = forwardRef<HTMLInputElement, ContactInputProps>(
         <input
           ref={ref}
           className={cn(
-            'w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-600',
-            'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100',
-            'placeholder-slate-500 dark:placeholder-slate-400',
-            'focus-visible:ring-2 focus-visible:ring-cyan-500 focus:border-transparent',
+            'w-full px-4 py-2.5 rounded-lg border border-slate-600',
+            'bg-slate-800 text-slate-100',
+            'placeholder-slate-400',
+            'focus-visible:ring-2 focus-visible:ring-cyan-500',
             'transition-all duration-200',
-            'hover:border-slate-400 dark:hover:border-slate-500',
-            error && 'border-red-500 dark:border-red-400 focus-visible:ring-red-500',
+            'hover:border-slate-500',
+            error && 'border-red-400 focus-visible:ring-red-500',
             className
           )}
           {...controlProps(props.id, error)}

@@ -97,7 +97,7 @@ function ContactFormSuccessScreen({ showConfetti, confettiKey, onSendAnother }: 
         <m.h3
           ref={heading}
           tabIndex={-1}
-          className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-2 focus:outline-none"
+          className="text-2xl font-bold text-slate-200 mb-2 focus:outline-none"
           initial={{ y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.4, duration: 0.4 }}
@@ -105,7 +105,7 @@ function ContactFormSuccessScreen({ showConfetti, confettiKey, onSendAnother }: 
           Message sent successfully!
         </m.h3>
         <m.p
-          className="text-slate-600 dark:text-slate-400 mb-6"
+          className="text-slate-400 mb-6"
           initial={{ y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.6, duration: 0.4 }}

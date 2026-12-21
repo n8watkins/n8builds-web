@@ -35,7 +35,7 @@ export default function HeroPortraitPhoto({ sizes }: { sizes: string }) {
       className="relative w-full h-full rounded-full bg-cover bg-center"
       style={{ backgroundImage: `url("${PORTRAIT_BLUR}")` }}
     >
-      <div className="absolute inset-0 dark:bg-black/10 rounded-full z-10" />
+      <div className="absolute inset-0 bg-black/10 rounded-full z-10" />
       <Image
         src="/hero/portrait.jpg"
         className="hero-portrait-photo rounded-full object-cover ring-1 ring-white/10"

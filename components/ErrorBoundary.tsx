@@ -32,12 +32,12 @@ class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-blue-400 dark:bg-darkBlue flex items-center justify-center p-4">
+        <div className="min-h-screen bg-darkBlue flex items-center justify-center p-4">
           <div className="text-center max-w-md">
-            <h1 className="text-4xl font-bold text-darkBlue dark:text-white mb-4">
+            <h1 className="text-4xl font-bold text-white mb-4">
               Oops! Something went wrong
             </h1>
-            <p className="text-darkBlue dark:text-slate-300 mb-6">
+            <p className="text-slate-300 mb-6">
               The site hit an unexpected error. Please refresh the page to try again.
             </p>
             <div className="space-y-3">
@@ -53,17 +53,17 @@ class ErrorBoundary extends Component<Props, State> {
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a
                 href="/"
-                className="inline-flex items-center px-4 py-2 text-darkBlue dark:text-slate-300 hover:text-cyan-300 transition-colors"
+                className="inline-flex items-center px-4 py-2 text-slate-300 transition-colors"
               >
                 Return to Home
               </a>
             </div>
             {process.env.NODE_ENV === 'development' && this.state.error && (
               <details className="mt-6 text-left">
-                <summary className="cursor-pointer text-sm text-red-600 dark:text-red-400">
+                <summary className="cursor-pointer text-sm text-red-400">
                   Error Details (Dev Mode)
                 </summary>
-                <pre className="mt-2 text-xs bg-red-50 dark:bg-red-900/20 p-3 rounded-sm overflow-auto">
+                <pre className="mt-2 text-xs bg-red-900/20 p-3 rounded-sm overflow-auto">
                   {this.state.error.stack}
                 </pre>
               </details>

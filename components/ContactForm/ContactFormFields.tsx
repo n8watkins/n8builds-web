@@ -143,9 +143,9 @@ export function ContactFormFields({
 
       {submissionState === 'error' && (
         <div
-          className="fade-in bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4"
+          className="fade-in bg-red-900/20 border border-red-800 rounded-lg p-4"
         >
-          <p className="text-sm leading-relaxed text-red-800 dark:text-red-200 flex items-start gap-3">
+          <p className="text-sm leading-relaxed text-red-200 flex items-start gap-3">
             <span aria-hidden="true" className="text-base leading-snug">😅</span>
             <span>{errorMessage}</span>
           </p>
@@ -169,7 +169,7 @@ export function ContactFormFields({
             {isVerifying ? "Verifying... 🛡️" : isSubmitting ? "Sending... 🚀" : "Send Message 🚀"}
           </span>
         </button>
-        <p className="text-center text-sm text-balance text-slate-600 dark:text-slate-400">
+        <p className="text-center text-sm text-balance text-slate-400">
           Or email me at{' '}
           <a
             href="mailto:contact@n8builds.dev"
