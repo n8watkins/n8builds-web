@@ -68,6 +68,9 @@
   --color-tweet-ink: #e7e9ea;
   --color-tweet-line: #2f3336;
 
+  /* The letter-spacing of a small uppercase label (`tracking-label`). */
+  --tracking-label: 0.16em;
+
   --color-border: hsl(var(--border));
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));

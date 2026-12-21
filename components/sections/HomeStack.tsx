@@ -190,7 +190,7 @@ function TechStack({ stack }: { stack: BuildStack }) {
         ))}
       </ul>
       {/* What runs it, under its provider's name (round 12 of 2026-11-09). */}
-      <h5 className="mt-5 border-t border-white/8 pt-3 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-(--accent) uppercase tight:mt-3 tight:pt-2" data-stack-host>
+      <h5 className="mt-5 border-t border-white/8 pt-3 font-mono text-[0.68rem] font-bold tracking-label text-(--accent) uppercase tight:mt-3 tight:pt-2" data-stack-host>
         {stack.host ?? 'Runs on'}
       </h5>
       <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-5 tight:mt-2 tight:gap-y-2" aria-label={`${stack.name}: ${stack.host ?? 'where it runs'}`}>

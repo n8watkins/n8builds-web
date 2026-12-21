@@ -118,7 +118,7 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
               className={`col-start-1 row-start-1 min-w-0 transition-opacity duration-300 motion-reduce:transition-none ${on ? 'opacity-100' : 'invisible opacity-0'}`}
             >
               {/* Where it sits: from 640px only, where there is room for it. */}
-              <p className="mb-1 hidden font-mono text-[0.68rem] font-bold tracking-[0.16em] text-cyan-300 uppercase sm:block">{p.kind}</p>
+              <p className="mb-1 hidden font-mono text-[0.68rem] font-bold tracking-label text-cyan-300 uppercase sm:block">{p.kind}</p>
               {/* One run of text on a phone (the name leads it, in white), so the panel stays as short as the chips
                   it replaced; from 640px the name has a line of its own. The link to read more closes it. */}
               <p className="text-[0.8125rem] leading-snug text-pretty text-[#b4c2d6] sm:text-sm">
@@ -156,7 +156,7 @@ export default function DevSetupPicker({ picks }: { picks: SetupPick[] }) {
         >
           {picks[active].lists!.map((list) => (
             <div key={list.label} className="mt-2.5" data-setup-list={list.label}>
-              <p className="mb-1 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-cyan-300 uppercase">
+              <p className="mb-1 font-mono text-[0.68rem] font-bold tracking-label text-cyan-300 uppercase">
                 {list.label} <span className="text-muted-blue">({list.items.length})</span>
               </p>
               <ul className="flex flex-wrap gap-1.5" aria-label={list.label}>

@@ -109,7 +109,7 @@ const NowBuilding = ({ lively = false, unifiedHeading = false }: { lively?: bool
     <section id="now" aria-label="What I'm working on" className="pt-14 pb-4 md:pt-4 md:pb-6 tight:pt-4 tight:pb-2">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 tight:mb-3">
         <div>
-          <p className="mb-2 flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-cyan-400 tight:mb-1 tight:text-[0.65rem]">
+          <p className="mb-2 flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-label text-cyan-400 tight:mb-1 tight:text-[0.65rem]">
             <MdRadioButtonChecked className="h-3 w-3 animate-pulse text-green-400" /> Currently
             building
           </p>

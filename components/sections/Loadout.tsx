@@ -102,7 +102,7 @@ const Gear = ({ groups }: { groups: LoadoutGroup[] }) => (
             aria-labelledby={`${group.id}-title`}
             className="h-full scroll-mt-24 rounded-2xl border border-white/8 bg-white/[0.02] p-5 transition-[border-color,translate] duration-300 hover:-translate-y-1 hover:border-cyan-300/25 motion-reduce:hover:translate-y-0"
           >
-            <h3 id={`${group.id}-title`} className="font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase">
+            <h3 id={`${group.id}-title`} className="font-mono text-xs font-bold tracking-label text-cyan-300 uppercase">
               {group.title.replace(/^The /, '')}
             </h3>
             <ul className="mt-4 space-y-3.5">

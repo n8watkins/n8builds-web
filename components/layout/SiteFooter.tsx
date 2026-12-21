@@ -70,7 +70,7 @@ const SiteFooter = () => (
       <nav aria-label="Sitemap" className="grid grid-cols-2 gap-8 sm:grid-cols-4 tight:gap-x-4 tight:gap-y-5">
         {SITEMAP.map((group) => (
           <div key={group.heading}>
-            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-slate-450 tight:mb-1.5">{group.heading}</p>
+            <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-label text-slate-450 tight:mb-1.5">{group.heading}</p>
             <ul className="flex flex-col gap-0 sm:gap-2">
               {group.links.map((link) => (
                 <li key={link.href}>

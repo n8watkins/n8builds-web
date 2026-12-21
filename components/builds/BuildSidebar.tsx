@@ -74,7 +74,7 @@ export default function BuildSidebar({
         // The homepage rails' pattern (round 12 of 2026-11-09): an icon per part on a wire
         // that fills to the part being read, the current one lit and circled.
         <nav aria-label="On this page" className="mt-7 border-t border-white/[0.07] pt-5 [--chip:1.625rem] [--row:2.625rem]">
-          <p className="mb-2 font-mono text-[0.7rem] font-semibold tracking-[0.16em] text-slate-450 uppercase">On this page</p>
+          <p className="mb-2 font-mono text-[0.7rem] font-semibold tracking-label text-slate-450 uppercase">On this page</p>
           <RailRows parts={railParts} active={parts.findIndex((p) => p.id === active)} labels="inline" />
         </nav>
       ) : null}
@@ -102,7 +102,7 @@ export function BuildFactsPanel({ facts }: { facts: BuildFacts }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="py-2.5 first:pt-0">
-      <dt className="font-mono text-[0.7rem] font-semibold tracking-[0.16em] text-slate-450 uppercase">{label}</dt>
+      <dt className="font-mono text-[0.7rem] font-semibold tracking-label text-slate-450 uppercase">{label}</dt>
       <dd className="mt-1 text-sm text-slate-200">{children}</dd>
     </div>
   )

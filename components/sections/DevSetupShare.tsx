@@ -22,7 +22,7 @@ export default async function DevSetupShare({ className = '' }: { className?: st
   const download = await scribeDownload()
   return (
     <div className={className} data-setup-share>
-      <h4 className="font-mono text-[0.72rem] font-bold tracking-[0.16em] text-cyan-400 uppercase">Take it with you</h4>
+      <h4 className="font-mono text-[0.72rem] font-bold tracking-label text-cyan-400 uppercase">Take it with you</h4>
       <ul className="mt-2.5 divide-y divide-white/6 rounded-xl border border-white/8 bg-white/[0.02]">
         {setupShares.map((share) => {
           const url = `https://github.com/${share.repo}`

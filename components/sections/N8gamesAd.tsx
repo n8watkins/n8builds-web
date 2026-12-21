@@ -51,7 +51,7 @@ export default function N8gamesAd({ id = 'n8games-ad', priority = false }: { id?
         </picture>
       </div>
       <div className="flex flex-col justify-center p-6 sm:p-8">
-        <p className="font-mono text-[0.7rem] font-bold tracking-[0.16em] text-games-amber uppercase">{ad.eyebrow}</p>
+        <p className="font-mono text-[0.7rem] font-bold tracking-label text-games-amber uppercase">{ad.eyebrow}</p>
         <h2 id={headingId} className="mt-2 text-[1.65rem] leading-tight font-bold tracking-tight text-pretty text-slate-50 sm:text-3xl">
           {ad.heading}
         </h2>

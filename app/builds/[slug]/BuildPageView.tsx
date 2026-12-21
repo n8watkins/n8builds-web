@@ -147,7 +147,7 @@ export default async function BuildPageView({
                 "a box container that was kind of weird ... a flush container color"). */}
             <header className={`text-center ${split ? 'lg:text-left' : ''}`}>
               <FadeIn>
-                <p className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-300/90 uppercase">
+                <p className="font-mono text-xs font-semibold tracking-label text-cyan-300/90 uppercase">
                   {build.category}
                   {build.status ? <span className="text-slate-450"> · {build.status}</span> : null}
                 </p>

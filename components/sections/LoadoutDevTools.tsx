@@ -235,7 +235,7 @@ const BUILT_GROUPS: { id: 'apps' | BuiltTool['group']; title: string }[] = [
 /** `buildPhilosophy`, tighter, for the tight phone page (owner, 2026-12-17). */
 const BUILD_PHILOSOPHY_SHORT = 'Agents do most of my typing, so I build the rails they run on.'
 
-const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase tight:mb-2 tight:text-[0.65rem]'
+const subheading = 'mb-5 font-mono text-xs font-bold tracking-label text-cyan-300 uppercase tight:mb-2 tight:text-[0.65rem]'
 
 /**
  * "Apps and tools I've built", in its groups, each under a small subheading.
@@ -506,7 +506,7 @@ export const DevSetup = () => (
               <div className="flex flex-col gap-5">
                 {tile.groups.map((group) => (
                   <div key={group.id}>
-                    <h3 id={`setup-${group.id}-title`} className="font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase">
+                    <h3 id={`setup-${group.id}-title`} className="font-mono text-xs font-bold tracking-label text-cyan-300 uppercase">
                       {group.title}
                     </h3>
                     <ul className="mt-3 flex flex-wrap gap-2">
@@ -563,7 +563,7 @@ const SetupVideo = () => {
         </span>
       </span>
       <span className="min-w-0">
-        <span className="block font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase">Setting up your own?</span>
+        <span className="block font-mono text-xs font-bold tracking-label text-cyan-300 uppercase">Setting up your own?</span>
         <span className="mt-1.5 block text-lg leading-snug font-bold text-slate-50 group-hover:text-cyan-100">
           Watch {by.name} build his agentic dev environment from scratch
         </span>
@@ -637,7 +637,7 @@ const RecentActivity = ({ person }: { person: Person }) => {
   if (items.length === 0) return null
   return (
     <div className="border-t border-white/6 pt-4">
-      <h4 className="font-mono text-[0.68rem] font-bold tracking-[0.16em] text-cyan-300 uppercase">Recently shipped</h4>
+      <h4 className="font-mono text-[0.68rem] font-bold tracking-label text-cyan-300 uppercase">Recently shipped</h4>
       <ul className="mt-2.5 space-y-2" aria-label={`${person.name}'s recent public work`}>
         {items.map((item) => (
           <li key={item.href} className="flex items-start gap-2 text-sm">

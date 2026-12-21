@@ -7,7 +7,7 @@ import { THEME } from './theme'
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 py-4 lg:px-6 lg:first:pl-0 lg:last:pr-0">
-      <dt className={`font-mono text-[0.7rem] tracking-[0.16em] uppercase ${THEME.quiet}`}>{label}</dt>
+      <dt className={`font-mono text-[0.7rem] tracking-label uppercase ${THEME.quiet}`}>{label}</dt>
       <dd className="mt-1.5 text-[0.95rem] text-scribe-paper">{children}</dd>
     </div>
   )

@@ -47,7 +47,7 @@ function Download({ download, id, windowsOnly }: { download: AppIdentityProps['d
 function Head({ name, icon, kind, tagline, as: H }: Pick<AppIdentityProps, 'name' | 'icon' | 'kind' | 'tagline'> & { as: 'h1' | 'p' }) {
   return (
     <>
-      <p className="font-mono text-[0.7rem] font-semibold tracking-[0.16em] text-cyan-300/90 uppercase">{kind}</p>
+      <p className="font-mono text-[0.7rem] font-semibold tracking-label text-cyan-300/90 uppercase">{kind}</p>
       <div className="mt-2.5 flex items-center gap-3">
         {icon ? (
           <Image
@@ -148,4 +148,4 @@ export function AppIdentityPhone({ facts, ...props }: AppIdentityProps & { facts
   )
 }
 
-const factLabel = 'font-mono text-[0.65rem] font-semibold tracking-[0.16em] text-slate-450 uppercase'
+const factLabel = 'font-mono text-[0.65rem] font-semibold tracking-label text-slate-450 uppercase'

@@ -111,7 +111,7 @@ export function FeaturedPostCard({ post }: { post: Post }) {
 
       <div className="flex flex-col gap-3 p-5 sm:p-6 md:justify-center lg:px-8 lg:py-7">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-300">
+          <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-label text-cyan-300">
             Featured
           </span>
           <MetaLine post={post} className="text-[0.85rem]" />

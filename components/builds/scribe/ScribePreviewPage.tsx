@@ -252,7 +252,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                   {/* Built with: Slint's own badge, unchanged (its license asks for it; components/builds/BuiltWith.tsx). */}
                   {build.builtWith?.length ? (
                     <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3" data-built-with="">
-                      <h3 className={`font-mono text-[0.7rem] tracking-[0.16em] uppercase ${THEME.quiet}`}>Built with</h3>
+                      <h3 className={`font-mono text-[0.7rem] tracking-label uppercase ${THEME.quiet}`}>Built with</h3>
                       <ul className="flex items-center gap-4">
                         {build.builtWith.map((key) => {
                           const item = BUILT_WITH[key]
