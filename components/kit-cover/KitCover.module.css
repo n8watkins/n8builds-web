@@ -1,0 +1,42 @@
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus-wide) 100%;
+}
+/* The navy the picture comes out of: solid behind the title and buttons, gone by the picture's lower half, and back
+   behind the links at the bottom. Strong enough that the text passes 4.5:1 over any picture, a white one included. */
+.art::after {
+  --clear: 50%;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(5 8 18 / 0.88), rgb(5 8 18 / 0.8) 4rem, transparent 9rem),
+    linear-gradient(to bottom, #050812 var(--clear), rgb(5 8 18 / 0.6) calc(var(--clear) + 7%), transparent calc(var(--clear) + 20%));
+}
+@media (orientation: portrait) {
+  .art img {
+    object-position: var(--focus-tall) 100%;
+  }
+}
+/* A phone on its side: the title takes more of the screen, and there is less room for the bottom fade. */
+@media (max-height: 30rem) {
+  .art::after {
+    --clear: 54%;
+    background:
+      linear-gradient(to top, rgb(5 8 18 / 0.88), rgb(5 8 18 / 0.8) 3.25rem, transparent 5.5rem),
+      linear-gradient(to bottom, #050812 var(--clear), transparent calc(var(--clear) + 14%));
+  }
+}
+
+/* The name and its mark grow with the screen, by whichever of its sides is shorter. */
+.name {
+  font-size: clamp(2rem, min(10.6vw, 11svh), 5.25rem);
+}

@@ -1068,6 +1068,18 @@ Where these conflict with an older entry above, these win; the older entries are
   The unified home headings (finding 6) are at the unlisted preview `/preview/headings`, pending the owner's look; `/` is unchanged.
   Two of the four odd headings stay as they are because they are not section openers: the games card's and the waitlist dialog's.
 
+### The kit's cover (owner, 2026-12-21; preview at /preview/kit, pending his look)
+
+- **The owner wants the library to have a front door in the form of Manaburn's.**
+  His words: "ManaBurn has this cool image in the background", the page links in a bar "on the top left", and privacy, terms and the maker's name "on the right side".
+  He approved it with "yes, start on the cover with that layout".
+- **The layout:** one screen with no navbar, footer or floating buttons.
+  Page links at the top left, the name with one line and two buttons (Components, Motion) in the upper half, Privacy, Terms and "By n8builds" at the bottom right, over one picture that fades into the navy.
+  Only the form is Manaburn's: no art, mark, type, color or wording of theirs.
+- **The picture is a placeholder** until the owner's own art comes; `components/kit-cover/cover.ts` holds the two files (wide and tall), the part to keep when the sides are cropped, and the kit's working name, "n8builds kit".
+- **The terms** at `/preview/kit/terms` only restate the repo's MIT license and name the Manaburn dot field's own.
+- Unlisted and `noindex`; no other page links to it or changed for it.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
