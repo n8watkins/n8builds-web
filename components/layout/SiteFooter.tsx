@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import Reveal from '@/components/ui/Reveal'
@@ -6,16 +5,15 @@ import CookieSettingsButton from '@/components/consent/CookieSettingsButton'
 import { SOCIALS, isExternal, type Social } from '@/data/socials'
 import { isOutbound, refHref } from '@/lib/referrals'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
-import TechForProsMark from '@/components/ui/TechForProsMark'
 
 /**
  * The footer on every page: a sitemap (every page and section, so the build
  * log and the rest are always one click away), then the copyright and socials.
- * Its "Contact form" link opens the contact panel in place (ContactPanelLoader);
- * the homepage's "Shoot me a message" band sits just above it.
+ * Its "Send me a message" link opens the contact panel in place (ContactPanelLoader);
+ * the homepage's "Send me a message" band sits just above it.
  */
 
-const SITEMAP: { heading: string; links: { label: string; href: string; mark?: ReactNode }[]; cookieSettings?: boolean }[] = [
+const SITEMAP: { heading: string; links: { label: string; href: string; strong?: boolean }[]; cookieSettings?: boolean }[] = [
   {
     heading: 'The Lab',
     links: [
@@ -39,19 +37,19 @@ const SITEMAP: { heading: string; links: { label: string; href: string; mark?: R
     ],
   },
   {
-    heading: 'Work with me',
+    // The email address first and brighter than the rest, under a heading that says what it is (owner, 2026-12-21).
+    heading: 'Contact',
     links: [
-      // Counted, like the navbar's (lib/referrals.ts).
-      { label: 'Developer portfolio', href: refHref('portfolio', 'footer') },
-      // Counted, like the navbar's (lib/referrals.ts).
-      { label: TECH_FOR_PROS.domain, href: refHref('techforpros', 'footer'), mark: <TechForProsMark className="h-[18px] w-[18px]" sizes="18px" /> },
-      { label: 'Contact form', href: '/#contact' },
-      { label: 'contact@n8builds.dev', href: 'mailto:contact@n8builds.dev' },
+      { label: 'contact@n8builds.dev', href: 'mailto:contact@n8builds.dev', strong: true },
+      { label: 'Send me a message', href: '/#contact' },
     ],
   },
   {
-    heading: 'Site',
+    heading: 'More',
     links: [
+      // Both counted, like the navbar's (lib/referrals.ts). Words only, no icon in the text (owner, 2026-12-21).
+      { label: 'Developer portfolio', href: refHref('portfolio', 'footer') },
+      { label: TECH_FOR_PROS.domain, href: refHref('techforpros', 'footer') },
       { label: 'Source on GitHub', href: 'https://github.com/n8watkins/n8builds-web' },
       { label: 'Privacy', href: '/privacy' },
     ],
@@ -83,8 +81,6 @@ const SiteFooter = () => (
                       rel="noopener noreferrer"
                       className="flex h-11 w-fit items-center gap-1.5 text-sm sm:h-6 text-slate-300 transition-colors hover:text-cyan-200"
                     >
-                      {/* A 24px flex row, the height of the other links' lines, so an icon doesn't nudge the text off them. */}
-                      {link.mark}
                       {/* One text run, so a wrapped label keeps its arrow on the last line. */}
                       <span>
                         {link.label}
@@ -93,7 +89,12 @@ const SiteFooter = () => (
                       </span>
                     </a>
                   ) : link.href.startsWith('mailto:') ? (
-                    <a href={link.href} className="flex min-h-11 w-fit items-center text-sm sm:inline sm:min-h-0 text-slate-300 transition-colors hover:text-cyan-200">
+                    <a
+                      href={link.href}
+                      className={`flex min-h-11 w-fit items-center text-sm transition-colors hover:text-cyan-200 sm:inline sm:min-h-0 ${
+                        link.strong ? 'font-semibold text-cyan-300 max-[359px]:text-xs' : 'text-slate-300'
+                      }`}
+                    >
                       {link.label}
                     </a>
                   ) : (

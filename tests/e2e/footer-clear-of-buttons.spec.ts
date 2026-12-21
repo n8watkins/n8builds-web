@@ -79,6 +79,10 @@ for (const size of [
       const b = boxes[i]!
       if (Math.abs(a.x - b.x) < 2) expect(b.y, 'next link starts below the previous one').toBeGreaterThanOrEqual(a.y + a.height - 0.5)
     }
+    // The email address, the widest line, stays inside its own column.
+    const email = (await page.locator('footer[data-site-footer] nav[aria-label="Sitemap"] a[href^="mailto:"]').boundingBox())!
+    const nextColumn = (await page.locator('footer[data-site-footer] nav[aria-label="Sitemap"] > div').nth(3).boundingBox())!
+    expect(email.x + email.width, 'the email address clears the next column').toBeLessThanOrEqual(nextColumn.x - 8)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
 }

@@ -13,7 +13,7 @@ import type { ContactPanelProps, ContactPreset } from './ContactPanel'
  * so what was typed survives closing and reopening it.
  *
  * Every link to `#contact` on the site opens it in place (lib/contactPanel.ts):
- * the navbar, the footer, the sidebar, the homepage's "Shoot me a message",
+ * the navbar, the footer, the sidebar, the homepage's "Send me a message",
  * and `/?inquiry=<id>#contact` links, which also start the message
  * (lib/contactPresets.ts). A click with a modifier key (a new tab) is left alone.
  */

@@ -1068,6 +1068,17 @@ Where these conflict with an older entry above, these win; the older entries are
   The unified home headings (finding 6) are at the unlisted preview `/preview/headings`, pending the owner's look; `/` is unchanged.
   Two of the four odd headings stay as they are because they are not section openers: the games card's and the waitlist dialog's.
 
+## A clearer way to reach me (owner, 2026-12-21)
+
+- **Owner:** "shoot me a message is a little bit not really clear", "this contact email should just be available in the footer more clearly", and Tech for Pros "shouldn't have a picture in the text".
+- The home page's closing button says "Send me a message", and the line under it says where it goes: "It goes straight to my inbox. Or email me at contact@n8builds.dev".
+  The contact panel says the same: "This goes straight to my inbox."
+- The footer has a "Contact" column with the email address first, in cyan, then "Send me a message".
+  The portfolio and techforpros.com moved to the last column, now "More", with the source, privacy and cookie links.
+- techforpros.com is words only in the footer.
+  The navbar button keeps its icon, since that is a button and not a line of text.
+- This replaces "Shoot me a message", "Prefer email?", "Work with me" and the footer icon in the entries above.
+
 ## Operations
 
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
