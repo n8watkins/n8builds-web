@@ -51,3 +51,34 @@ test('the back-to-top button uses the dark navy surface with the cyan accent and
   await expect(top).toHaveCSS('background-color', 'rgb(10, 17, 34)')
   await expect(top).toHaveClass(/\btext-cyan-300\b/)
 })
+
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 320, height: 568 },
+]) {
+  test(`${size.width}px: every footer link and the home page's two stand-alone links are at least 44px tall, and nothing scrolls sideways`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    const footerLinks = page.locator('footer[data-site-footer] nav[aria-label="Sitemap"] a, footer[data-site-footer] nav[aria-label="Sitemap"] button')
+    const standAlone = [page.getByRole('link', { name: /^See all upcoming/ }), page.getByRole('link', { name: /^See my dev setup/ })]
+    const count = await footerLinks.count()
+    expect(count).toBeGreaterThanOrEqual(15)
+    const targets = [...(await footerLinks.all()), ...standAlone]
+    for (const target of targets) {
+      await target.scrollIntoViewIfNeeded()
+      const box = await target.boundingBox()
+      expect(box, 'rendered').not.toBeNull()
+      expect(box!.height, `${(await target.innerText()).trim()} is tall enough to tap`).toBeGreaterThanOrEqual(44)
+    }
+    // Neighbouring links in a column do not overlap.
+    const boxes = await Promise.all((await footerLinks.all()).map((l) => l.boundingBox()))
+    for (let i = 1; i < boxes.length; i++) {
+      const a = boxes[i - 1]!
+      const b = boxes[i]!
+      if (Math.abs(a.x - b.x) < 2) expect(b.y, 'next link starts below the previous one').toBeGreaterThanOrEqual(a.y + a.height - 0.5)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  })
+}

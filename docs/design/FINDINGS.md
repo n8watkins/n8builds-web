@@ -76,6 +76,8 @@ Not checked: pages other than the home page on the live site (counts cover the c
 - **Why it matters:** the section headings are the page's rhythm; equal-rank headings at 24px and 48px read as different levels.
 - **Fix:** put the other four through `SectionMark` or give them the same size classes.
   The Lab's larger heading is already documented as the one exception.
+- **Done (2026-12-20, owner approved):** "What I'm working on" and "Want to work together" take the shared heading in a preview at `/preview/headings`, pending the owner's look; `/` is unchanged.
+  "Come play what I've been building" (a heading inside the games card) and "Join the waitlist" (inside a dialog) are not section openers and were left alone.
 
 ## 7. The accent cyan exists in two versions
 
@@ -120,6 +122,7 @@ Not checked: pages other than the home page on the live site (counts cover the c
   - Under WCAG 2.2 AA (2.5.8) 24px is the floor for a target without enough space around it, so the 17px footer links are the ones to fix.
 - **Why it matters:** the footer is how a visitor on a phone reaches every page, and 17px is a hard tap.
 - **Fix:** `inline-flex min-h-11 items-center` on footer links, and the same on the two 20px controls.
+- **Done (2026-12-20, owner approved, live):** every footer link and the two stand-alone links are 44px tall on a phone (`min-h-11`, under 640px only; desktop spacing is unchanged).
 
 ## 12. Focus rings in three colors and two triggers
 
