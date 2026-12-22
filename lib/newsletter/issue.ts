@@ -129,7 +129,7 @@ export const sections = (body: readonly BodyBlock[]) => buildToc(body).filter((h
 const PREVIEW_MAX = 140
 
 /** Cut at the end of a clause when one is near, else at a word, with an ellipsis. */
-function clip(text: string, max: number): string {
+export function clip(text: string, max: number): string {
   if (text.length <= max) return text
   const cut = text.slice(0, max - 1)
   const clause = Math.max(cut.lastIndexOf(', '), cut.lastIndexOf('; '), cut.lastIndexOf('. '))
@@ -164,7 +164,7 @@ export function previewLine(content: IssueContent, visible: string): string {
 // ---------------------------------------------------------------------------
 
 /** Text for HTML. Braces too: Kit runs Liquid over the body, so a post that writes {{ this }} must not reach it. */
-const esc = (text: string) =>
+export const esc = (text: string) =>
   text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -212,24 +212,24 @@ export const THEMES: Record<IssueDesign, Theme> = { issue: NAVY, letter: LIGHT, 
 const BUTTON = '#155dfc'
 
 /** cyan-400, the light end of the site's gradient. */
-const BAR = '#00d3f2'
+export const BAR = '#00d3f2'
 
-const table = (rows: string, { width = '100%', style = '', attrs = '' } = {}) =>
+export const table = (rows: string, { width = '100%', style = '', attrs = '' } = {}) =>
   `<table role="presentation" width="${width}" cellspacing="0" cellpadding="0" border="0"${attrs} style="border-collapse:separate;${style}">${rows}</table>`
 
 /** A row with one cell. */
-const row = (inner: string, padding: string, extra = '') => `<tr><td style="padding:${padding};${extra}">${inner}</td></tr>`
+export const row = (inner: string, padding: string, extra = '') => `<tr><td style="padding:${padding};${extra}">${inner}</td></tr>`
 
-const type = (size: number, line: number, color: string, extra = '') => `font-family:${FONT};font-size:${size}px;line-height:${line}px;color:${color};${extra}`
+export const type = (size: number, line: number, color: string, extra = '') => `font-family:${FONT};font-size:${size}px;line-height:${line}px;color:${color};${extra}`
 
-const link = (href: string, inner: string, color: string, { underline = false, cls = '', style = '' } = {}) =>
+export const link = (href: string, inner: string, color: string, { underline = false, cls = '', style = '' } = {}) =>
   `<a href="${esc(href)}"${cls ? ` class="${cls}"` : ''} style="font-family:${FONT};color:${color};text-decoration:${underline ? 'underline' : 'none'};border-bottom:0;${style}">${inner}</a>`
 
-const label = (text: string, t: Theme, style = '') =>
+export const label = (text: string, t: Theme, style = '') =>
   `<span class="e-m" style="font-family:${MONO};font-size:13px;line-height:20px;color:${t.muted};${style}">${esc(text)}</span>`
 
 /** The section titles inside an email ("In this post"): the only h2s in it. */
-const subhead = (text: string, t: Theme, margin = '0 0 6px') =>
+export const subhead = (text: string, t: Theme, margin = '0 0 6px') =>
   `<h2 class="e-h" style="margin:${margin};${type(16, 24, t.heading, 'font-weight:700;')}">${esc(text)}</h2>`
 
 /**
@@ -243,14 +243,14 @@ const button = (href: string, text: string) =>
     { width: 'auto' }
   )
 
-const image = (src: string, alt: string, width: number, height: number | null, t: Theme, style: string) =>
+export const image = (src: string, alt: string, width: number, height: number | null, t: Theme, style: string) =>
   `<img src="${esc(src)}" alt="${esc(alt)}" width="${width}"${height ? ` height="${height}"` : ''} style="display:block;border:0;margin:0;font-family:${FONT};font-size:14px;line-height:20px;color:${t.muted};${style}">`
 
-const sanityImage = (url: string | null | undefined, params: string) => (url && /^https:\/\/cdn\.sanity\.io\/[^\s?#]+$/.test(url) ? `${url}?${params}&fm=jpg&q=80` : null)
+export const sanityImage = (url: string | null | undefined, params: string) => (url && /^https:\/\/cdn\.sanity\.io\/[^\s?#]+$/.test(url) ? `${url}?${params}&fm=jpg&q=80` : null)
 
-const asset = (file: string) => `${SITE}/email/${file}`
+export const asset = (file: string) => `${SITE}/email/${file}`
 
-const minutesLabel = (content: IssueContent) => (content.body.length > 0 ? `${postReadingMinutes({ body: content.body })} min read` : null)
+export const minutesLabel = (content: IssueContent) => (content.body.length > 0 ? `${postReadingMinutes({ body: content.body })} min read` : null)
 
 /** Only web links; one inside the site is made absolute. */
 function safeHref(href: string | undefined): string | null {
@@ -278,7 +278,7 @@ function spans(block: BodyBlock, t: Theme): string {
     .join('')
 }
 
-const paragraph = (html: string, t: Theme, margin = '0 0 18px') => `<p class="e-t" style="margin:${margin};${type(17, 28, t.text)}">${html}</p>`
+export const paragraph = (html: string, t: Theme, margin = '0 0 18px') => `<p class="e-t" style="margin:${margin};${type(17, 28, t.text)}">${html}</p>`
 
 /** Paragraphs and list items; a list is a table, since Outlook places real bullets badly. */
 function prose(blocks: readonly BodyBlock[], t: Theme): string {
@@ -319,7 +319,7 @@ function sectionList(content: IssueContent, t: Theme, max: number): string {
 }
 
 /** The full-width background, and in it one column 600px at most (Outlook needs the width as an attribute). */
-const column = (t: Theme, rows: string, padding = '0') =>
+export const column = (t: Theme, rows: string, padding = '0') =>
   table(
     `<tr><td align="center" class="e-page" bgcolor="${t.page}" style="padding:${padding};background:${t.page};">` +
       `<!--[if mso]><table role="presentation" width="600" align="center" cellspacing="0" cellpadding="0" border="0"><tr><td><![endif]-->\n` +
@@ -327,7 +327,7 @@ const column = (t: Theme, rows: string, padding = '0') =>
       `\n<!--[if mso]></td></tr></table><![endif]--></td></tr>`
   )
 
-const title = (post: NewsletterPost, t: Theme, size: number, line: number) =>
+export const title = (post: NewsletterPost, t: Theme, size: number, line: number) =>
   `<h1 class="e-title" style="margin:0;${type(size, line, t.heading, 'font-weight:800;letter-spacing:-0.6px;')}">${link(postUrl(post.slug), esc(post.title), t.heading, { cls: 'e-h' })}</h1>`
 
 /** The mark, the newsletter's name and the date. */
@@ -463,8 +463,13 @@ const RENDER: Record<IssueDesign, (content: IssueContent) => Rendered> = { issue
 
 /** A post's email in one of the designs: the same shape as renderPostEmail, ready for Kit. */
 export function renderIssueEmail(content: IssueContent, design: IssueDesign): PostEmail {
-  const { post } = content
   const { html, visible } = RENDER[design](content)
+  return asPostEmail(content, html, visible)
+}
+
+/** A design's HTML with everything Kit needs beside it. `visible` is the text the email opens with. */
+export function asPostEmail(content: IssueContent, html: string, visible: string): PostEmail {
+  const { post } = content
   const cover = sanityImage(post.coverUrl, 'w=1200&h=630&fit=crop')
   return {
     // Kit runs Liquid over the subject too; a title has no HTML to escape into, so the pair is split.
