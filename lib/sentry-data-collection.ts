@@ -7,15 +7,16 @@ type DataCollection = NonNullable<NonNullable<Parameters<typeof init>[0]>['dataC
  *
  * Sentry v11 replaced `sendDefaultPii` with `dataCollection`, and its defaults
  * depend on whether the option is set at all, so every category is set here:
- * the visitor's IP and user fields, cookies, headers and query parameters (as
- * with v10's `sendDefaultPii: true`, disclosed in the privacy policy), and no
- * HTTP bodies, stack frame locals, database query values, GraphQL data or AI
- * inputs and outputs unless a runtime asks for them.
+ * the visitor's IP and user fields, headers and query parameters (disclosed in
+ * the privacy policy), and no HTTP bodies, cookies, stack frame locals,
+ * database query values, GraphQL data or AI inputs and outputs. There is no way
+ * to ask for more per runtime, on purpose: a body is what a visitor typed in a
+ * form. lib/sentry-scrub.ts then takes the private codes out of addresses.
  */
-export function dataCollection(overrides: Partial<DataCollection> = {}): DataCollection {
+export function dataCollection(): DataCollection {
   return {
     userInfo: true,
-    cookies: true,
+    cookies: false,
     httpHeaders: true,
     urlQueryParams: true,
     httpBodies: [],
@@ -23,6 +24,5 @@ export function dataCollection(overrides: Partial<DataCollection> = {}): DataCol
     databaseQueryData: false,
     graphQL: { document: false, variables: false },
     genAI: { inputs: false, outputs: false },
-    ...overrides,
   }
 }

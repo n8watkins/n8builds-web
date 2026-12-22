@@ -220,7 +220,13 @@ describe('PostEmails.run', () => {
     w.later(15 * MIN)
     expect(await w.run()).toMatchObject({ state: 'idle' })
     expect(w.kit.broadcasts()).toEqual([])
-    expect(await rows()).toEqual([])
+    // All three are settled, so none of them can look new later; the admin's list leaves them out.
+    expect((await rows()).map((r) => [r.post_id, r.status, r.error])).toEqual([
+      ['old', 'skipped', 'existing'],
+      ['today', 'skipped', 'existing'],
+      ['while-off', 'skipped', 'existing'],
+    ])
+    expect(await w.service().recent()).toEqual([])
   })
 
   it('uses the start time even when the switch was turned on before this feature existed', async () => {
@@ -409,9 +415,12 @@ describe('PostEmails.run', () => {
       .bind(p._id, p.slug, p.title, p.publishedAt, w.at().toISOString(), w.at().toISOString())
       .run()
     w.later(15 * MIN)
-    expect(await w.run()).toMatchObject({ state: 'idle' })
+    expect(await w.run()).toMatchObject({ state: 'idle', stuck: [] })
+    // Reported as stuck once, after half an hour, and only once.
+    w.later(30 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle', stuck: ['post-p1'] })
     w.later(2 * DAY)
-    expect(await w.run()).toMatchObject({ state: 'idle' })
+    expect(await w.run()).toMatchObject({ state: 'idle', stuck: [] })
     expect(w.kit.broadcasts()).toEqual([])
     expect(await rows()).toEqual([expect.objectContaining({ post_id: 'p1', status: 'claimed', broadcast_id: null })])
     expect(await w.service().recent()).toEqual([expect.objectContaining({ post_id: 'p1', status: 'claimed' })])
@@ -425,7 +434,7 @@ describe('PostEmails.run', () => {
     w.posts.push(post('stale', new Date(w.at().getTime() - MIN)))
     // The cron did not run for days (an outage).
     w.later(MAX_POST_AGE_MS + HOUR)
-    expect(await w.run()).toMatchObject({ state: 'idle', skipped: ['stale'] })
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'stale', slug: 'post-stale', reason: 'too_old' }] })
     expect(await rows()).toEqual([expect.objectContaining({ post_id: 'stale', status: 'skipped', error: 'too_old', send_at: null })])
     w.later(15 * MIN)
     expect(await w.run()).toMatchObject({ state: 'idle', skipped: [] })
@@ -438,7 +447,7 @@ describe('PostEmails.run', () => {
     await w.run()
     w.later(20 * MIN)
     w.posts.push(post('p1', new Date(w.at().getTime() - MIN)))
-    expect(await w.run()).toMatchObject({ state: 'idle', skipped: ['p1'] })
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'p1', slug: 'post-p1', reason: 'no_audience' }] })
     expect(await rows()).toEqual([expect.objectContaining({ post_id: 'p1', status: 'skipped', error: 'no_audience' })])
     expect(w.kit.tags()).toEqual([])
     expect(w.kit.calls.filter((c) => c.method === 'POST')).toEqual([])
@@ -503,6 +512,248 @@ describe('PostEmails.run', () => {
   })
 })
 
+/**
+ * The change that reads a post's age from when it went live, on the site as it
+ * is: a newsletter that has been running for weeks (posts_since, some posts
+ * with a row and some without), and no baseline yet. Nothing that exists at
+ * that first run may ever be emailed, whatever is done to it later.
+ */
+describe('PostEmails.run on a site that already has posts', { timeout: 30_000 }, () => {
+  const SINCE = '2026-12-03T17:30:00.000Z'
+  const DEPLOY = new Date('2026-12-22T18:07:00.000Z') // a Tuesday
+
+  /** As live now: seven posts, all older than three days, two with a row from before. */
+  const LIVE = [
+    post('sample-1', new Date('2026-06-01T12:00:00Z'), { createdAt: '2026-11-01T00:00:00Z' }),
+    post('sample-2', new Date('2026-06-08T12:00:00Z'), { createdAt: '2026-11-01T00:00:00Z' }),
+    post('sample-3', new Date('2026-06-15T12:00:00Z'), { createdAt: null }),
+    post('sample-4', new Date('2026-06-22T12:00:00Z')),
+    post('artifacts', new Date('2026-11-30T17:00:00Z'), { createdAt: '2026-11-29T00:00:00Z' }),
+    post('native', new Date('2026-12-01T17:00:00Z'), { createdAt: '2026-12-01T00:00:00Z' }),
+    post('prompting', new Date('2026-12-03T17:00:00Z'), { createdAt: '2026-12-03T21:20:20Z' }),
+  ]
+
+  async function live(posts: NewsletterPost[] = LIVE, start = DEPLOY) {
+    const w = setup({ start })
+    await dbs.waitlist.batch([
+      dbs.waitlist.prepare("INSERT INTO newsletter_settings (k, v, updated_at, updated_by) VALUES ('switch', '1', ?, 'owner')").bind('2026-12-03T17:00:00.000Z'),
+      dbs.waitlist.prepare("INSERT INTO newsletter_settings (k, v, updated_at, updated_by) VALUES ('posts_since', ?, ?, 'cron')").bind(SINCE, SINCE),
+    ])
+    w.posts.push(...posts.map((p) => ({ ...p })))
+    return w
+  }
+  const known = (p: NewsletterPost, status: string, error: string | null) =>
+    dbs.waitlist
+      .prepare('INSERT INTO newsletter_post_emails (post_id, slug, title, published_at, status, claimed_at, error) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(p._id, p.slug, p.title, p.publishedAt, status, '2026-12-04T00:00:00.000Z', error)
+      .run()
+  /** Runs the cron for a while, every 15 minutes as live unless a longer step will do. */
+  const runFor = async (w: Awaited<ReturnType<typeof live>>, ms: number, step = 15 * MIN) => {
+    const reports = []
+    for (const end = w.at().getTime() + ms; w.at().getTime() < end; ) {
+      w.later(step)
+      reports.push(await w.run())
+    }
+    return reports
+  }
+  const edit = (w: { posts: NewsletterPost[] }, id: string, change: Partial<NewsletterPost>) => {
+    const i = w.posts.findIndex((p) => p._id === id)
+    w.posts[i] = { ...w.posts[i], ...change }
+  }
+
+  it('the first run after the deploy emails nothing and settles every post, with or without a row', async () => {
+    const w = await live()
+    await known(LIVE[5], 'scheduled', null)
+    await known(LIVE[6], 'skipped', 'too_old')
+    expect(await w.run()).toEqual({ state: 'idle', since: SINCE, skipped: [], stuck: [] })
+    const all = await rows()
+    expect(all).toHaveLength(7)
+    // The rows from before are as they were.
+    expect(all.find((r) => r.post_id === 'native')).toMatchObject({ status: 'scheduled', error: null })
+    expect(all.find((r) => r.post_id === 'prompting')).toMatchObject({ status: 'skipped', error: 'too_old' })
+    expect(all.filter((r) => r.error === 'existing')).toHaveLength(5)
+    await runFor(w, 2 * HOUR)
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it.each([
+    ['edited', { title: 'A new title' }],
+    ['given a date of today', { publishedAt: new Date(DEPLOY.getTime() + HOUR).toISOString() }],
+    ['given a new address and a date of today', { slug: 'moved', publishedAt: new Date(DEPLOY.getTime() + HOUR).toISOString() }],
+    ['given a new creation time and a date of today', { createdAt: new Date(DEPLOY.getTime() + HOUR).toISOString(), publishedAt: new Date(DEPLOY.getTime() + HOUR).toISOString() }],
+  ])('never emails a post from before that is later %s, nor after it is unpublished and published again', async (_, change) => {
+    const w = await live()
+    await known(LIVE[6], 'skipped', 'too_old')
+    await w.run()
+    w.later(2 * HOUR)
+    for (const p of LIVE) edit(w, p._id, change)
+    await runFor(w, HOUR)
+    const away = w.posts.splice(0)
+    await runFor(w, HOUR)
+    w.posts.push(...away)
+    await runFor(w, HOUR)
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it('never emails a post that was unpublished during the first run and comes back with its old date', async () => {
+    // Created before the per-post emails, since then, and at a time Sanity did not give.
+    const hidden = [
+      LIVE[0],
+      LIVE[3],
+      post('december', new Date('2026-12-10T12:00:00Z'), { createdAt: '2026-12-09T00:00:00Z' }),
+      post('late-created', new Date('2026-12-10T12:00:00Z'), { createdAt: new Date(DEPLOY.getTime() + HOUR).toISOString() }),
+    ]
+    const w = await live(LIVE.filter((p) => !hidden.includes(p)))
+    await w.run()
+    w.later(2 * HOUR)
+    w.posts.push(...hidden)
+    const [report] = await runFor(w, 15 * MIN)
+    // Told to the owner instead, each once.
+    expect((report as { skipped: unknown }).skipped).toEqual([
+      { postId: 'sample-1', slug: 'post-sample-1', reason: 'before_start' },
+      { postId: 'sample-4', slug: 'post-sample-4', reason: 'before_start' },
+      { postId: 'december', slug: 'post-december', reason: 'too_old' },
+      { postId: 'late-created', slug: 'post-late-created', reason: 'too_old' },
+    ])
+    expect(await w.run()).toMatchObject({ skipped: [] })
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it('never emails a post from before the per-post emails, even hidden during the first run and dated today', async () => {
+    const w = await live(LIVE.slice(1))
+    await w.run()
+    w.later(2 * HOUR)
+    w.posts.push({ ...LIVE[0], publishedAt: w.at().toISOString() })
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'sample-1', reason: 'before_start' }] })
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it('emails nothing old when Sanity answered the first run with no posts at all', async () => {
+    const w = await live([])
+    expect(await w.run()).toMatchObject({ state: 'idle' })
+    w.posts.push(...LIVE)
+    await runFor(w, HOUR)
+    expect(w.kit.calls).toEqual([])
+    expect((await rows()).every((r) => r.status === 'skipped')).toBe(true)
+  })
+
+  it('takes no baseline while Sanity is down', async () => {
+    const w = await live()
+    const failing = new PostEmails({
+      db: dbs.waitlist,
+      kit: kitClient({ apiKey: 'k', base: 'https://kit.test/v4', fetch: w.kit.fetch }),
+      posts: async () => {
+        throw new Error('sanity query 500')
+      },
+      now: w.at,
+    })
+    expect(await failing.run()).toMatchObject({ state: 'error' })
+    expect(await rows()).toEqual([])
+    await w.run()
+    expect(await rows()).toHaveLength(7)
+  })
+
+  it('tells the owner of a post from the last three days that the first run settled', async () => {
+    const recent = post('recent', new Date(DEPLOY.getTime() - HOUR), { createdAt: new Date(DEPLOY.getTime() - DAY).toISOString() })
+    const w = await live([...LIVE, recent])
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'recent', slug: 'post-recent', reason: 'existing' }] })
+    await runFor(w, HOUR)
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it('emails a new post whose typed date is days old, once, with the usual time to cancel', async () => {
+    const w = await live()
+    await w.run()
+    await runFor(w, 10 * DAY, 2 * DAY)
+    // Started five days ago, dated then, published just now.
+    const started = new Date(w.at().getTime() - 5 * DAY)
+    w.posts.push(post('slow', started, { createdAt: started.toISOString() }))
+    w.later(15 * MIN)
+    const report = await w.run()
+    expect(report).toMatchObject({ state: 'scheduled', postId: 'slow' })
+    expect(Date.parse((report as { sendAt: string }).sendAt) - w.at().getTime()).toBeGreaterThanOrEqual(MIN_GAP_MS)
+    edit(w, 'slow', { publishedAt: w.at().toISOString() })
+    await runFor(w, HOUR)
+    expect(w.kit.broadcasts()).toHaveLength(1)
+  })
+
+  it('skips a post dated before the first run, and says so, since it could be an old one', async () => {
+    const w = await live()
+    await w.run()
+    w.later(DAY)
+    w.posts.push(post('backdated', new Date(DEPLOY.getTime() - 5 * DAY), { createdAt: new Date(DEPLOY.getTime() + HOUR).toISOString() }))
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'backdated', reason: 'too_old' }] })
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it('after an outage of more than three days, skips the late posts instead of sending stale ones', async () => {
+    const w = await live()
+    await w.run()
+    await runFor(w, 10 * DAY, 2 * DAY)
+    const dated = new Date(w.at().getTime() - 4 * DAY)
+    w.posts.push(post('stale', dated, { createdAt: dated.toISOString() }))
+    w.later(MAX_POST_AGE_MS + HOUR)
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'stale', reason: 'too_old' }] })
+  })
+
+  it('a bulk publish of backdated posts goes out two a day and stops after three days', async () => {
+    const w = await live()
+    await w.run()
+    await runFor(w, 10 * DAY, 2 * DAY)
+    const dated = new Date(w.at().getTime() - 5 * DAY)
+    for (let i = 0; i < 12; i++) w.posts.push(post(`bulk-${i}`, new Date(dated.getTime() + i), { createdAt: dated.toISOString() }))
+    const reports = await runFor(w, 5 * DAY, 6 * HOUR)
+    // Three days of at most two a day, and the one that starts the fourth.
+    expect(w.kit.broadcasts().length).toBeGreaterThanOrEqual(3 * DAILY_CAP - 1)
+    expect(w.kit.broadcasts().length).toBeLessThanOrEqual(4 * DAILY_CAP)
+    const skipped = reports.flatMap((r) => (r.state === 'off' ? [] : r.skipped))
+    expect(skipped.length + w.kit.broadcasts().length).toBe(12)
+  })
+
+  it('emails a post dated in the future at its date, and never one that was already there at the first run', async () => {
+    const soon = (w: { at: () => Date }) => new Date(w.at().getTime() + 5 * HOUR)
+    const w = await live()
+    const waiting = post('waiting', soon(w), { createdAt: '2026-12-20T00:00:00Z' })
+    w.posts.push(waiting)
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'waiting', reason: 'existing' }] })
+    const next = post('next', soon(w), { createdAt: w.at().toISOString() })
+    w.posts.push(next)
+    const early = await runFor(w, 4 * HOUR)
+    expect(early.every((r) => r.state === 'idle')).toBe(true)
+    await runFor(w, 2 * HOUR)
+    expect(w.kit.broadcasts().map((b) => b.subject)).toEqual(['Post next'])
+  })
+
+  it('treats a copy under the address of an earlier post as that post again', async () => {
+    const w = await live()
+    await w.run()
+    w.later(DAY)
+    w.posts.splice(w.posts.findIndex((p) => p._id === 'native'), 1)
+    w.posts.push(post('copy', w.at(), { slug: 'post-native', createdAt: w.at().toISOString() }))
+    w.later(15 * MIN)
+    expect(await w.run()).toMatchObject({ state: 'idle', skipped: [{ postId: 'copy', reason: 'same_address' }] })
+    expect(w.kit.calls).toEqual([])
+  })
+
+  it('takes a new baseline when the newsletter is turned back on', async () => {
+    const w = await live()
+    await w.run()
+    w.later(DAY)
+    await w.off()
+    w.later(HOUR)
+    const created = w.at().toISOString()
+    w.posts.push(post('while-off', w.at(), { createdAt: created }))
+    w.later(HOUR)
+    await w.on()
+    w.later(15 * MIN)
+    await runFor(w, HOUR)
+    edit(w, 'while-off', { publishedAt: w.at().toISOString() })
+    await runFor(w, HOUR)
+    expect(w.kit.calls).toEqual([])
+  })
+})
+
 describe('kitClient.createBroadcast', () => {
   const client = (kit: FakeKit) => kitClient({ apiKey: 'k', base: 'https://kit.test/v4', fetch: kit.fetch })!
   const input = { subject: 's', content: '<p>c</p>', description: 'd', previewText: 'p', public: false, publishedAt: T0.toISOString(), sendAt: T0.toISOString() }
@@ -522,24 +773,27 @@ describe('kitClient.createBroadcast', () => {
 })
 
 describe('sanityPosts', () => {
-  it('asks the published perspective for posts between the two times and returns them', async () => {
+  it('asks the published perspective for every post, with its creation time and no limit, and returns them', async () => {
     let asked = ''
     const source = sanityPosts(async (url) => {
       asked = String(url)
       return json(200, { result: [post('p1', T0)] })
     })
-    expect(await source('2026-12-01T00:00:00.000Z', T0.toISOString())).toEqual([post('p1', T0)])
+    expect(await source()).toEqual([post('p1', T0)])
     const url = new URL(asked)
     expect(url.host).toBe('abgyc32w.api.sanity.io')
     expect(url.pathname).toBe('/v2024-07-01/data/query/production')
     expect(url.searchParams.get('perspective')).toBe('published')
-    expect(url.searchParams.get('$since')).toBe('"2026-12-01T00:00:00.000Z"')
-    expect(url.searchParams.get('query')).toContain('dateTime(publishedAt) > dateTime($since)')
+    const query = url.searchParams.get('query')!
+    expect(query).toMatch(/^\*\[_type == "post"\] \| order\(_createdAt asc\)\{/)
+    expect(query).toContain('"createdAt": _createdAt')
+    // A limit would leave posts out of the baseline, to look new later.
+    expect(query).not.toMatch(/\[0\.\.\.?\d+\]/)
   })
 
   it('throws on an error or an unexpected answer', async () => {
-    await expect(sanityPosts(async () => json(500, {}))('a', 'b')).rejects.toThrow('sanity query 500')
-    await expect(sanityPosts(async () => json(200, {}))('a', 'b')).rejects.toThrow('no result')
+    await expect(sanityPosts(async () => json(500, {}))()).rejects.toThrow('sanity query 500')
+    await expect(sanityPosts(async () => json(200, {}))()).rejects.toThrow('no result')
   })
 })
 

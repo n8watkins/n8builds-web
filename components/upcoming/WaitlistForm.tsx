@@ -139,13 +139,14 @@ export default function WaitlistForm({
           <FiMail className="h-5 w-5" aria-hidden="true" />
         </span>
         <h3 ref={doneHeading} tabIndex={-1} className="mt-4 text-xl font-bold text-slate-50 focus:outline-none">
-          Check your inbox
+          {onKit ? 'Got it' : 'Check your inbox'}
         </h3>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-300">
           {onKit ? (
             <>
-              Kit, the service that sends my emails, sent a link to <span className="font-semibold text-slate-100">{state.email}</span>.
-              Click it to confirm your spot. Nothing is sent until you do.
+              If <span className="font-semibold text-slate-100">{state.email}</span> is new here, check your inbox: Kit, the service that
+              sends my emails, is sending you a link to confirm your spot. If you already confirmed, you&rsquo;re added, with no email to
+              look for.
             </>
           ) : (
             <>
@@ -154,7 +155,7 @@ export default function WaitlistForm({
             </>
           )}
         </p>
-        <p className="mt-3 text-sm text-slate-450">No email in a few minutes? Check your spam folder.</p>
+        <p className="mt-3 text-sm text-slate-450">{onKit ? 'New here and no email in a few minutes?' : 'No email in a few minutes?'} Check your spam folder.</p>
       </div>
     )
   }

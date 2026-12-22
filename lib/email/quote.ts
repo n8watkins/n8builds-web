@@ -3,6 +3,7 @@ import { sendEmail } from '@/lib/email/send'
 import type { EmailResult } from '@/lib/email/sender'
 import { C, FONT, MONO, brandBar, button, countryFor, pacificTime, pill, sanitizeHtml, shell } from '@/lib/email/templates'
 import { logger } from '@/lib/logger'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 
 /**
  * A Tech for Pros quote request (round 5 of 2026-11-02): the Work with me
@@ -98,6 +99,7 @@ export async function sendQuoteEmail(email: string, { country }: { country?: str
     return { success: true, notificationId }
   } catch (error) {
     logger.error('❌ Quote request email error:', error)
+    alertOwner('A quote request did not reach you', { cause: alertCause(error) })
     return { success: false, error: 'Failed to send email. Please try again later.' }
   }
 }

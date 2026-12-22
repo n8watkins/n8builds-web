@@ -2,6 +2,7 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { EMAIL_CONFIG } from '@/lib/email/config'
 import { EMAIL_ICONS } from '@/lib/email/icons'
 import { recordTestEmail } from '@/lib/email/outbox'
+import { EmailRefusedError } from '@/lib/email/refused'
 import { isContactTestMode } from '@/lib/security/testMode'
 import { logger } from '@/lib/logger'
 
@@ -15,6 +16,8 @@ import { logger } from '@/lib/logger'
  * refuses (a cap, the rate limit, a suppressed address) is a failure here and
  * is never retried.
  */
+
+export { EmailRefusedError }
 
 export type EmailImage = keyof typeof EMAIL_ICONS
 
@@ -58,14 +61,6 @@ interface MailroomBinding {
     }[]
     key: string
   }): Promise<MailroomResult>
-}
-
-/** mailroom refused the send (`code`: cap_app_day, rate_limited, suppressed, ...). */
-export class EmailRefusedError extends Error {
-  constructor(readonly code: string) {
-    super(`mailroom refused the email: ${code}`)
-    this.name = 'EmailRefusedError'
-  }
 }
 
 function binding(): MailroomBinding {

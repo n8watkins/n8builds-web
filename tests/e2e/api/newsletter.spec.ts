@@ -55,6 +55,21 @@ test('answers 503 when Kit refuses', async ({ request }) => {
   expect((await response.json()).type).toBe('unavailable')
 })
 
+test('never answers with success while Kit is down, on the newsletter or the waitlist, however often it is tried', async ({ request }) => {
+  const email = uniqueEmail('kit-down.example')
+  const join = () =>
+    request.post('/api/waitlist', {
+      headers: { 'x-real-ip': uniqueIp(), cookie: ON },
+      data: { email, projects: ['feelium'], source: {}, turnstile: 'XXXX.DUMMY.TOKEN.XXXX', honeypot: '' },
+    })
+  for (const send of [() => subscribe(request, { email }), join]) {
+    for (let i = 0; i < 5; i++) expect((await send()).status(), `try ${i + 1}`).toBe(503)
+    const last = await send()
+    expect(last.status()).toBe(503)
+    expect((await last.json()).error).toMatch(/failed several times today/)
+  }
+})
+
 test('the self-sent confirm and unsubscribe APIs are gone', async ({ request }) => {
   expect((await request.post('/api/newsletter/confirm', { data: { token: 'y'.repeat(32) } })).status()).toBe(404)
   expect((await request.post(`/api/newsletter/unsubscribe?t=${'z'.repeat(32)}`)).status()).toBe(404)
