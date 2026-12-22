@@ -34,10 +34,10 @@ test.describe('/api/live', () => {
 
 test.describe('/live', () => {
   for (const [scenario, location] of [
-    ['twitch', 'https://twitch.tv/n8watkins'],
+    ['twitch', 'https://twitch.tv/n8builds'],
     ['youtube', 'https://www.youtube.com/watch?v=n8LiveTest1'],
     // Live on both: the preferred platform, Twitch.
-    ['both', 'https://twitch.tv/n8watkins'],
+    ['both', 'https://twitch.tv/n8builds'],
     ['x', 'https://x.com/n8watkins/status/1850000000000000000'],
   ] as const) {
     test(`redirects to the stream when live (${scenario})`, async ({ request }) => {
@@ -52,9 +52,15 @@ test.describe('/live', () => {
     expect(response.status()).toBe(200)
     const html = await response.text()
     expect(html).toContain('Not live right now')
-    expect(html).toContain('href="https://twitch.tv/n8watkins"')
+    expect(html).toContain('href="https://twitch.tv/n8builds"')
     expect(html).toContain('href="https://x.com/n8watkins"')
     expect(html).toContain('Next stream')
+    // "Latest builds" are the builds page's first three, not the first three in the data file.
+    const index = await (await request.get('/builds')).text()
+    const newest = [...index.matchAll(/<li[^>]* data-build="([^"]+)"/g)].map((m) => m[1]).slice(0, 3)
+    expect(newest).toHaveLength(3)
+    const latest = html.slice(html.indexOf('id="live-latest"'))
+    expect([...latest.matchAll(/href="\/builds\/([^"]+)"/g)].map((m) => m[1])).toEqual(newest)
     expect(html).toContain('<link rel="canonical" href="https://n8builds.dev/live"')
   })
 })

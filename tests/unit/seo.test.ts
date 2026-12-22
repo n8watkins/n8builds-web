@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PREVIEW, pageMetadata, shareSummary, summarize, windowsAppJsonLd } from '@/lib/seo'
+import { DEFAULT_PREVIEW, buildJsonLd, pageMetadata, shareSummary, summarize, windowsAppJsonLd } from '@/lib/seo'
 
 describe('summarize', () => {
   it('leaves short text alone, apart from whitespace', () => {
@@ -68,6 +68,25 @@ describe('windowsAppJsonLd', () => {
 
   it('names no version when GitHub could not say', () => {
     expect(windowsAppJsonLd(app)).not.toHaveProperty('softwareVersion')
+  })
+})
+
+describe('buildJsonLd', () => {
+  const build = { slug: 'x', name: 'X', tagline: 'Does x', category: 'Chrome extension', github: 'https://github.com/n8watkins/x' }
+
+  it('says what kind of thing a build is, with full addresses', () => {
+    expect(buildJsonLd(build)).toMatchObject({
+      '@type': 'SoftwareApplication',
+      operatingSystem: 'Chrome',
+      url: 'https://n8builds.dev/builds/x',
+      image: 'https://n8builds.dev/builds/x/og.png',
+      sameAs: ['https://github.com/n8watkins/x'],
+    })
+    expect(buildJsonLd({ ...build, category: 'Web app' })).toMatchObject({ '@type': 'WebApplication' })
+  })
+
+  it('calls anything else source code', () => {
+    expect(buildJsonLd({ ...build, category: 'Dev tool' })).toMatchObject({ '@type': 'SoftwareSourceCode', codeRepository: build.github })
   })
 })
 
