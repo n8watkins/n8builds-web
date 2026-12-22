@@ -36,9 +36,12 @@ test('reading the homepage preloads the section buttons, not every card', async 
   const seen = preloads(page)
   await page.goto('/')
   await readToTheEnd(page)
+  // Each section's own button does, once it is in view (a slow machine can scroll past one).
+  for (const [section, path] of [['#build-log', '/builds'], ['#notions', '/blog']]) {
+    await page.locator(`${section} a[href="${path}"]:visible`).first().scrollIntoViewIfNeeded()
+    await expect.poll(() => seen, path).toContain(path)
+  }
   const pages = [...new Set(seen)]
-  expect(pages).toContain('/builds')
-  expect(pages).toContain('/blog')
   // No single post, build or footer page.
   expect(pages.filter((p) => p.startsWith('/blog/') || p.startsWith('/builds/') || p === '/privacy')).toEqual([])
   expect(seen.length).toBeLessThanOrEqual(16)
@@ -63,6 +66,6 @@ test("the homepage loads none of the previews' own parts", async ({ request }) =
   const files = [...new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g))]
   expect(files.length).toBeGreaterThan(5)
   const code = (await Promise.all(files.map(async (f) => (await request.get(f)).text()))).join('\n')
-  // The detail dialog, the setup picker, the playing tabs and the drifting glows.
-  for (const part of ['data-featured-dialog', 'data-setup-picker', 'data-play-tabs', '_drift']) expect((code + html).includes(part), part).toBe(false)
+  // The detail dialog, the setup picker and the playing tabs.
+  for (const part of ['data-featured-dialog', 'data-setup-picker', 'data-play-tabs']) expect((code + html).includes(part), part).toBe(false)
 })

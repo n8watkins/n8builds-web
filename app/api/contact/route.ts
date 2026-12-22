@@ -15,6 +15,7 @@ import { sendQuoteEmail } from '@/lib/email/quote'
 import { placeFrom } from '@/lib/game/stats'
 import { countContactSent } from '@/lib/analyticsStore'
 import { analyticsDb } from '@/lib/db'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 
 const DIRECT_EMAIL = 'contact@n8builds.dev'
 
@@ -29,7 +30,7 @@ const DIRECT_EMAIL = 'contact@n8builds.dev'
  *    field to be empty)
  * 3. Cloudflare Turnstile verification
  * 4. Per-IP rate limit (5/hour; IPv6 counted per /64)
- * 5. Site-wide daily limit
+ * 5. The form's own site-wide daily limit
  * 6. Per-recipient auto-reply limit (1/day per address), so the form can't be
  *    used to mail one third party repeatedly. Over it, the owner notification
  *    still goes out; only the auto-reply is skipped.
@@ -117,6 +118,7 @@ export async function POST(request: NextRequest) {
     const globalLimit = await checkRateLimit('global', 'all')
     if (!globalLimit.allowed) {
       logger.warn('❌ Site-wide contact limit:', globalLimit.reason)
+      if (globalLimit.reason === 'limited') alertOwner('The contact form reached its daily limit and is turning people away', { level: 'warning' })
       return rateLimitResponse(globalLimit)
     }
 
@@ -158,6 +160,7 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     logger.error('❌ Contact form submission error:', error)
+    alertOwner('The contact form is failing', { cause: alertCause(error) })
     return NextResponse.json(
       { error: 'Failed to send message. Please try again.' },
       { status: 500 }

@@ -6,6 +6,7 @@ import { sendLeaveEmail } from '@/lib/email/waitlist'
 import { leaveRequestSchema, tokenSchema } from '@/lib/waitlist/schema'
 import { findByEmail, leaveWaitlist } from '@/lib/waitlist/service'
 import { waitlistStore } from '@/lib/waitlist/store'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 import { LEAVE_LINK_MESSAGE, closed, fail, limited, readJson, unavailable } from '@/lib/waitlist/http'
 
 /**
@@ -31,6 +32,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: 'Removed' })
     } catch (error) {
       logger.error('Waitlist one-click leave failed:', error instanceof Error ? error.message : error)
+      alertOwner('Leaving the waitlist is failing', { cause: alertCause(error) })
       return unavailable()
     }
   }
@@ -52,6 +54,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: 'Removed' })
     } catch (error) {
       logger.error('Waitlist leave failed:', error instanceof Error ? error.message : error)
+      alertOwner('Leaving the waitlist is failing', { cause: alertCause(error) })
       return unavailable()
     }
   }
@@ -76,6 +79,7 @@ export async function POST(request: NextRequest) {
       }
     } catch (error) {
       logger.error('Waitlist leave link failed:', error instanceof Error ? error.message : error)
+      alertOwner('Links to leave the waitlist are not being sent', { cause: alertCause(error) })
     }
   })
   return NextResponse.json({ message: LEAVE_LINK_MESSAGE })

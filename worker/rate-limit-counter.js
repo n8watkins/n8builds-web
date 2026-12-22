@@ -22,6 +22,12 @@ export class RateLimitCounter extends DurableObject {
     return allowed
   }
 
+  /** Gives back the latest counted request (lib/security/signupTries.ts). */
+  async release() {
+    const hits = (await this.ctx.storage.get('hits')) ?? []
+    if (hits.length > 0) await this.ctx.storage.put('hits', hits.slice(0, -1))
+  }
+
   async alarm() {
     await this.ctx.storage.deleteAll()
   }

@@ -13,13 +13,20 @@ import { testDatabases, type TestDatabases } from './d1'
  */
 
 const checkRateLimit = vi.fn()
+const releaseRateLimit = vi.fn()
 const verifyTurnstile = vi.fn()
+const alertOwner = vi.fn()
 const logged = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
 let db: TestDatabases['waitlist'] | null = null
 
 vi.mock('server-only', () => ({}))
+vi.mock('@/lib/sentry/alert', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/sentry/alert')>()),
+  alertOwner: (...args: unknown[]) => alertOwner(...args),
+}))
 vi.mock('@/lib/security/rateLimiter', () => ({
   checkRateLimit: (...args: unknown[]) => checkRateLimit(...args),
+  releaseRateLimit: (...args: unknown[]) => releaseRateLimit(...args),
   getClientIp: () => '1.2.3.4',
   rateLimitIpKey: (ip: string) => `key:${ip}`,
   recipientKey: (email: string) => `hash:${email}`,
@@ -52,6 +59,8 @@ beforeEach(async () => {
   vi.stubEnv('KIT_FORM_ID', FAKE_FORM_ID)
   vi.stubEnv('CONTACT_TEST_MODE', '')
   checkRateLimit.mockReset().mockResolvedValue({ allowed: true })
+  releaseRateLimit.mockReset().mockResolvedValue(undefined)
+  alertOwner.mockReset()
   verifyTurnstile.mockReset().mockResolvedValue(true)
   for (const fn of Object.values(logged)) fn.mockReset()
 })
@@ -219,6 +228,21 @@ async function post(body: unknown, { contentType = 'application/json', cookie }:
   return { status: response.status, json: await response.json() }
 }
 
+/** Counts for real in the given scopes (the others always allow); returns what is counted now. */
+function realCounts(max: Record<string, number>) {
+  const counts: Record<string, number> = Object.fromEntries(Object.keys(max).map((scope) => [scope, 0]))
+  checkRateLimit.mockImplementation(async (scope: string) => {
+    if (!(scope in max)) return { allowed: true }
+    if (counts[scope] >= max[scope]) return { allowed: false, reason: 'limited' }
+    counts[scope]++
+    return { allowed: true }
+  })
+  releaseRateLimit.mockImplementation(async (scope: string) => {
+    counts[scope]--
+  })
+  return () => counts
+}
+
 /** Every row of every table in the waitlist database, as text: where an address could be kept. */
 async function everythingStored(): Promise<string> {
   const { results } = await dbs.waitlist.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'").all<{ name: string }>()
@@ -244,8 +268,12 @@ describe('POST /api/newsletter', () => {
     expect(checkRateLimit.mock.calls).toEqual([
       ['newsletter-ip', 'key:1.2.3.4'],
       ['newsletter-global', 'all'],
+      ['newsletter-failed', 'hash:reader@example.com'],
       ['newsletter-recipient', 'hash:reader@example.com'],
     ])
+    // It worked, so it isn't one of the failed tries.
+    expect(releaseRateLimit.mock.calls).toEqual([['newsletter-failed', 'hash:reader@example.com']])
+    expect(alertOwner).not.toHaveBeenCalled()
     expect(await everythingStored()).not.toMatch(/reader@example\.com/i)
   })
 
@@ -310,6 +338,45 @@ describe('POST /api/newsletter', () => {
     expect(response).toMatchObject({ status: 503, json: { type: 'unavailable' } })
     expect(JSON.stringify(logged.error.mock.calls)).toContain('kit POST /subscribers 503')
     expect(JSON.stringify(logged.error.mock.calls)).not.toContain(KIT_DOWN_DOMAIN)
+    // The owner hears of it, with Kit's status and nothing about the visitor.
+    expect(alertOwner.mock.calls).toEqual([['Newsletter sign-ups are failing', { cause: 'Kit 503' }]])
+  })
+
+  it('never shows success while Kit is down, however often it is tried, and signs up once Kit is back', async () => {
+    const counts = realCounts({ 'newsletter-recipient': 2, 'newsletter-failed': 5 })
+    let down = true
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => (down ? Promise.resolve(new Response('{}', { status: 503 })) : kit.fetch(input, init)))
+
+    // The third try used to answer "check your inbox".
+    for (let i = 0; i < 4; i++) expect(await post(valid)).toMatchObject({ status: 503, json: { type: 'unavailable' } })
+
+    down = false
+    expect(await post(valid)).toEqual({ status: 200, json: { message: SUBSCRIBED_MESSAGE } })
+    expect(kit.subscriber('reader@example.com')?.state).toBe('inactive')
+    // Failed tries used up none of the day's sign-ups: one more goes to Kit, the next doesn't need to.
+    await post(valid)
+    const calls = kit.calls.length
+    expect(await post(valid)).toEqual({ status: 200, json: { message: SUBSCRIBED_MESSAGE } })
+    expect(kit.calls).toHaveLength(calls)
+    expect(counts()).toEqual({ 'newsletter-recipient': 2, 'newsletter-failed': 4 })
+  })
+
+  it('stops asking Kit after five failed tries for an address, and says so', async () => {
+    realCounts({ 'newsletter-recipient': 2, 'newsletter-failed': 5 })
+    const asked = vi.fn(async () => new Response('{}', { status: 503 }))
+    vi.stubGlobal('fetch', asked)
+    for (let i = 0; i < 5; i++) await post(valid)
+    const before = asked.mock.calls.length
+    const sixth = await post(valid)
+    expect(sixth.status).toBe(503)
+    expect(sixth.json.error).toMatch(/failed several times today.*contact@n8builds\.dev/)
+    expect(asked.mock.calls).toHaveLength(before)
+  })
+
+  it.each(['newsletter-failed', 'newsletter-recipient'])('answers 503, never success, when the %s counter is down', async (scope) => {
+    checkRateLimit.mockImplementation(async (s: string) => (s === scope ? { allowed: false, reason: 'unavailable' } : { allowed: true }))
+    expect((await post(valid)).status).toBe(503)
+    expect(kit.calls).toEqual([])
   })
 
   it("uses the account's only form when KIT_FORM_ID isn't set", async () => {

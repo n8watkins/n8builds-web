@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { forwardEnvelope } from '@/lib/sentry/tunnel'
+import { MAX_ENVELOPE_BYTES, forwardEnvelope } from '@/lib/sentry/tunnel'
 
 const DSN = 'https://publickey@o111.ingest.us.sentry.io/222'
 
@@ -21,6 +21,29 @@ const upstream = vi.fn(async (_url: string, _init?: RequestInit) => new Response
 beforeEach(() => {
   upstream.mockClear()
   vi.stubGlobal('fetch', upstream)
+})
+
+describe('the size limit', () => {
+  it('refuses an envelope over it by its Content-Length, unread', async () => {
+    const request = new Request('https://n8builds.dev/monitoring', { method: 'POST', body: 'x', headers: { 'content-length': String(MAX_ENVELOPE_BYTES + 1) } })
+    expect((await forwardEnvelope(request, DSN)).status).toBe(413)
+    expect(upstream).not.toHaveBeenCalled()
+  })
+
+  it('stops reading one that never said how large it is', async () => {
+    const chunk = new Uint8Array(1024 * 1024)
+    let sent = 0
+    const body = new ReadableStream({
+      pull(controller) {
+        sent++
+        controller.enqueue(chunk)
+      },
+    })
+    const request = new Request('https://n8builds.dev/monitoring', { method: 'POST', body, duplex: 'half' } as RequestInit)
+    expect((await forwardEnvelope(request, DSN)).status).toBe(413)
+    expect(sent).toBeLessThan(25)
+    expect(upstream).not.toHaveBeenCalled()
+  })
 })
 
 describe('/monitoring Sentry tunnel', () => {
