@@ -142,6 +142,7 @@
         "tests/e2e/build-log-stats-preview.spec.ts",
         "tests/e2e/build-log-compact-preview.spec.ts",
         "tests/e2e/build-log-4-preview.spec.ts",
+        "tests/e2e/build-log-5-preview.spec.ts",
         "tests/e2e/api/build-log.spec.ts"
       ],
       "sources": [
@@ -149,6 +150,7 @@
         "app/preview/build-log-stats/**",
         "app/preview/build-log/**",
         "app/preview/build-log-4/**",
+        "app/preview/build-log-5/**",
         "app/builds/og.png/**",
         "app/builds/months.json/**",
         "app/api/build-log/**",

@@ -1554,6 +1554,24 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The token:** the numbers depend on what the Worker's `GITHUB_TOKEN` may read.
   When it sees no private commits the card says it counts public repos only; `data-commit-scope` on the card says which reading it is (`all`, `partial`, `public`, `followed`).
 
+### Round 5 (owner, 2026-12-21; preview, pending his look)
+
+- **Owner, 2026-12-21**, on round 4: "I don't like the changes you've made to the commits. What I want to do is display my activity on private commits, and I want there to just be a color differentiation between private commits and public commits. So I don't mind the legend on the bottom."
+  "I think that it being as tall as it is for the year is a bit much. Maybe we could just do it for six months, and then we can make it so that the other one on the left is not as tall."
+- Previewed at `/preview/build-log-5` (unlisted, `noindex`); `/builds` and the earlier rounds are unchanged.
+  The width of "Latest activity" is undecided and stays as in round 4; the pill is round 4's ring until he picks.
+- **Color:** green (`#10b981`) is public, blue (`#3b82f6`) is private, and a day with both is split, green over blue, by how much of each it had.
+  Brighter is busier, in three steps; a dimmer fourth made the two too alike.
+- **Six months** to the day, in one row of weeks, and both cards the same height (about 300px beside each other).
+- **What is counted:** GitHub contributions, so the card says contributions, not commits: commits on a main branch, pull requests, issues, reviews and new repos.
+  His GitHub profile shares private work as an anonymous daily count, so private is the day's total less its public rows, and the token needs no wider access.
+  The private part can't be split into commits and the rest, so it is never called commits.
+- **Sources:** GitHub's API first, checked against his public contributions page, which stands in when the API's totals leave private work out.
+  When GitHub's counts can't be read, the card is the log's own public commits and says so.
+  `data-activity-counts` (`all`, `public`, `commits`) and `data-activity-totals` (`api`, `page`) on the card say which reading it is.
+  Turning off "Include private contributions on my profile" on GitHub would end the private counts here too.
+- Round 4's privacy rule stands: only numbers per day leave the server (`tests/unit/contributions.test.ts`).
+
 ## N8's Notions: posts open fast, and the band becomes a newsletter (owner, 2026-12-17)
 
 - **Owner, 2026-12-17**, on the homepage's N8's Notions band and the blog: "we can't see how many articles we have, it doesn't feel like a true upsell. I want it to be a newsletter people can be engaged with. 'Read all notes' makes it feel not like a blog. I want to be able to go to the blog instances much quicker; assess if they are loading quickly, they seem to not be."
