@@ -55,7 +55,8 @@ This was needed on 2026-11-30: the secret had never been set on the Worker, so n
 
 1. Open `/blog` and the post.
    If the lists do not show it, run the signed refresh from "When a publish does not show" above.
-2. Run the post check against the live site:
+2. If the post shows X posts, run `npm run x-post -- check` ("X posts in a post" below).
+3. Run the post check against the live site:
 
 ```bash
 npm run check:post -- <slug>
@@ -165,33 +166,51 @@ If that fetch fails, the route falls back to the normal generated card.
 ## X posts in a post
 
 A post body can hold an "X post" block (`_type` `tweet`, fields `url`, `caption`, `hideMedia`, `autoplay` and `hideQuote`), added in the Studio next to text, images and videos.
-The site reads the post id from an x.com or twitter.com status link (`lib/tweet.ts`) and renders the card on the server (`components/blog/tweet-card.tsx`), with no X script on the page.
-Only the data comes from `react-tweet/api` (`getTweet`); the card markup is our own and copies how a post looks on x.com today: black card, avatar, name with the verified badge, handle, the X logo, the text, a quoted post in a bordered box, the date and a stats row.
+The site reads the post id from an x.com or twitter.com status link (`lib/tweet.ts`) and draws the card on the server (`components/blog/tweet-card.tsx`), with no X script on the page.
+The card copies how a post looks on x.com: black card, avatar, name with the verified badge, handle, the X logo, the text, a quoted post in a bordered box, and the date.
 The card is black in both site themes, and the whole card links to the post on X in a new tab.
-The text comes from X's public syndication endpoint when the page is built or refreshed (posts refresh every 6 hours with the page).
-The request sends a User-Agent, because the endpoint answers 400 without one, which is what a Worker's fetch sends by default.
-The stats row shows only what the endpoint returns, which is replies and likes; reposts, bookmarks and views are not in the payload and are not shown.
-The date has no clock time, because the server does not know the reader's time zone.
+
+**Every post needs a saved copy**, because the page never asks X for its text or pictures.
+The cards used to be built from X's public syndication endpoint, which X closed to us between 2026-12-17 and 2026-12-20 (403 for every post, on GitHub's build servers too).
+The copies are in `data/x-posts.json`, and their pictures in `media/x-posts/<post id>/`.
+
+To add a post:
+
+1. Open it on X in your browser, and save the author's picture and the post's photo or video still.
+2. Run the script, which takes the name, handle, text and date from X's official oEmbed endpoint (it has no pictures):
+
+```bash
+npm run x-post -- add https://x.com/name/status/123 --avatar face.jpg --verified blue --photo shot.jpg --alt "What the photo shows"
+# a video: --poster still.jpg --alt "..." --duration 0:54 --video https://video.twimg.com/....mp4
+# all options: the top of scripts/x-post.mjs
+npm run x-post -- check   # lists published posts that use an X post with no saved copy; exits 1 if any
+```
+
+3. Compare the printed text with the post on X, then land `data/x-posts.json` and `media/x-posts/` in a pull request.
+
+A post with no saved copy still gets a small card in the same look, with the handle, the caption and a link to X.
+The site then sends one Sentry warning per post, grouped so it never becomes more than one issue per post (`lib/x-posts.ts`).
+There are no like or reply counts, because a saved number goes stale.
+The date has no clock time.
 "Hide photos and video" (`hideMedia`, off by default) shows only the text of the post and of the quoted post.
 "Hide the quoted post" (`hideQuote`, off by default) leaves the quoted post out of the card completely: no box and no gap, and its photos or video are not shown or counted (the card's own media, the autoplay choice and the stats are unchanged).
+A quoted post that should show needs its own saved copy; without one the card says "Quotes another post on X".
 With "Hide photos and video" off, photos show, and a video shows as its poster with a duration pill; it does not play on the page and links to X.
-"Autoplay video, muted and looping" (`autoplay`, off by default) turns a lone video or GIF in the post (not the quoted post, not a grid of several items) into a real `<video>` (`components/blog/tweet-video.tsx`): muted, looping, inline, poster kept.
+"Autoplay video, muted and looping" (`autoplay`, off by default) turns a lone video in the post (not the quoted post, not a grid of several items) into a real `<video>` (`components/blog/tweet-video.tsx`): muted, looping, inline, poster kept.
 It plays only while at least half of it is in view and pauses when it leaves (the same rule as the YouTube block), and never plays under `prefers-reduced-motion` (the poster stays).
 It has the browser's controls so the reader can unmute or pause, and tapping it does not open the post; the rest of the card still links to X.
-The file is the MP4 rendition with the highest bitrate at or under 2 Mbps, else the lightest one (`pickVideoVariant` in `lib/tweet-video.ts`); X usually offers about 0.26, 0.83 and 2.18 Mbps, so the pick is usually the 0.83 Mbps one, roughly 100 KB per second of video.
+The file is the `video` address in the saved copy, still on X's own video host; of the sizes X offers, the one near 0.83 Mbps is about right (roughly 100 KB per second of video).
 X's video host answers 403 to a request that carries another site's Referer, and a `<video>` cannot omit it (`referrerpolicy` is ignored on media elements), so the card downloads the file with `fetch` and `referrerPolicy: 'no-referrer'` when it is within 400px of the screen and plays it from a blob address (the CSP allows `video.twimg.com` in `connect-src` and `blob:` in `media-src`).
 Until the file is there the card shows the poster and the whole card links to X; if the download or the player fails, it stays the plain card with the poster and its duration pill.
 With "Hide photos and video" on, or no video in the post, the card is as before.
 A link that is not a post renders nothing.
 "Show as" (`variant`, `card` by default) can be `comment`, for a post cited as a reaction to the block above it.
-A comment shows only the author's avatar, name, verified badge, handle and own words, with likes and replies, and one small X mark.
+A comment shows only the author's avatar, name, verified badge, handle and own words, and one small X mark.
 It has no quoted post, no photos or video, no date and no caption, and "Hide photos and video" has nothing left to hide.
 Consecutive comment blocks render as one thread under a "Comments from X" label (`groupTweetComments` in `lib/tweet.ts`), and each still links to its post on X.
-X's public data cuts long posts off mid-sentence and flags them with `note_tweet`; the shown text then ends with an ellipsis.
-A post that cannot be loaded (deleted, protected, endpoint down or slow) shows a plain link to it, using the caption as the link text.
+X's public data cuts long posts off mid-sentence; the shown text then ends with an ellipsis.
 The feed (`/blog/rss.xml`) shows the block as a plain link to the post.
-The Content Security Policy allows only what the card needs: images from `pbs.twimg.com` (avatars, photos, video posters) (`X_MEDIA` in `lib/security/headers.mjs`).
-Video is allowed only from `video.twimg.com` (`media-src` and `connect-src`, plus `blob:` in `media-src`) and used only when "Autoplay video" is on (`X_MEDIA.video`).
+The Content Security Policy allows only `video.twimg.com` from X (`media-src` and `connect-src`, plus `blob:` in `media-src`), used only when "Autoplay video" is on (`X_VIDEO` in `lib/security/headers.mjs`).
 
 ## Draft previews
 
