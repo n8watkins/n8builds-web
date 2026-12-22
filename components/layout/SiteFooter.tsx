@@ -69,8 +69,7 @@ const SiteFooter = () => (
     <Reveal className="mx-auto max-w-site px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-12 sm:px-8 tight:pt-6 tight:pb-[calc(6rem+env(safe-area-inset-bottom))]">
       <nav aria-label="Sitemap" className="grid grid-cols-2 gap-8 sm:grid-cols-4 tight:gap-x-4 tight:gap-y-5">
         {SITEMAP.map((group) => (
-          // A label too long for its column (large text on a small phone) breaks instead of pushing the page sideways.
-          <div key={group.heading} className="wrap-anywhere">
+          <div key={group.heading}>
             <p className="mb-3 text-[0.7rem] font-bold uppercase tracking-label text-slate-450 tight:mb-1.5">{group.heading}</p>
             <ul className="flex flex-col gap-0 sm:gap-2">
               {group.links.map((link) => (
@@ -82,8 +81,9 @@ const SiteFooter = () => (
                       rel="noopener noreferrer"
                       className="flex min-h-11 w-fit items-center gap-1.5 text-sm sm:min-h-6 text-slate-300 transition-colors hover:text-cyan-200"
                     >
-                      {/* One text run, so a wrapped label keeps its arrow on the last line. */}
-                      <span>
+                      {/* One text run, so a wrapped label keeps its arrow on the last line. With large text on a
+                          small phone a long label breaks instead of pushing the page sideways. */}
+                      <span className="wrap-anywhere">
                         {link.label}
                         <span aria-hidden="true" className="ml-1.5 text-slate-500">↗</span>
                         <span className="sr-only"> (opens in a new tab)</span>
