@@ -1600,3 +1600,12 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Owner, 2026-12-20**, on the live homepage: "I see the video for Scribe, I don't see the video for Pulse and Traybay", then "yes put pulse and traybay videos on the homepage in a preview".
 - `/preview/app-tours` (unlisted, `noindex`) is the live homepage with Pulse's and Traybay's cards showing their tour clips above their names at every width, the way Scribe's row shows Scribe: the full 16:10 clip, muted, looping and inline, loading nothing but its poster until it is on screen, pausing off screen, with its pause button, and only the poster under reduced motion.
   `/` is unchanged; making it live is HomePage's `appTours` prop on `app/page.tsx`.
+
+### Round 2: only the app, filling the frame (owner, 2026-12-21; preview at /preview/app-tours-2, pending his look)
+
+- **Owner, 2026-12-21**, on Scribe's homepage video: "the entire component is the video and it's full screen. I like that ... I'm previewing the app", and "I don't want extra space."
+  Then, on new Pulse and Traybay clips that show only their windows: "yes, build the homepage preview with these videos".
+- **The rule for app videos:** the video is the app's own window, edge to edge at its own shape, with no bars, stage, padding, caption or feature list.
+- `/preview/app-tours-2` (unlisted, `noindex`) is the live homepage with the three desktop apps as one block (`components/sections/DesktopAppsClips.tsx`).
+  From 1024px, Scribe sits over Traybay on the left and Pulse's tall window fills the right, both sides ending level; from 640px Scribe runs across the top with the other two at one height under it; a phone stacks them.
+- `/` is unchanged; making it live is HomePage's `appClips` prop on `app/page.tsx`.
