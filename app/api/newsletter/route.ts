@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { signupPage } from '@/lib/actionCounts'
+import { countSignup } from '@/lib/analyticsStore'
+import { countAfter } from '@/lib/countAction'
 import { logger } from '@/lib/logger'
 import { checkRateLimit, getClientIp, rateLimitIpKey, recipientKey } from '@/lib/security/rateLimiter'
 import { verifyTurnstile } from '@/lib/security/turnstile'
@@ -20,6 +23,7 @@ import { topicTags } from '@/lib/newsletter/topics'
  * 4. Per-IP limit, then the site-wide daily limit
  * 5. Per-address daily limit: past it, the same answer and no call to Kit
  * 6. Kit: the address, tagged with its topics, on the double opt-in form (Kit sends the confirm email)
+ * 7. After the answer: one more on the day's count for the page it came from (nothing about the person)
  * The answer is the same for a new, pending or subscribed address.
  */
 export async function POST(request: NextRequest) {
@@ -51,6 +55,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!(await signUpWithKit(address, topicTags(input.topics), 'https://n8builds.dev/blog'))) return unavailable()
+    countAfter((db) => countSignup(db, signupPage(input.page)))
 
     return NextResponse.json({ message: SUBSCRIBED_MESSAGE }, { status: 200 })
   } catch (error) {

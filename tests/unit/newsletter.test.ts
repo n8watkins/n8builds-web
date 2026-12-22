@@ -17,6 +17,7 @@ const verifyTurnstile = vi.fn()
 const logged = { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
 let db: TestDatabases['waitlist'] | null = null
 
+vi.mock('server-only', () => ({}))
 vi.mock('@/lib/security/rateLimiter', () => ({
   checkRateLimit: (...args: unknown[]) => checkRateLimit(...args),
   getClientIp: () => '1.2.3.4',
@@ -27,7 +28,9 @@ vi.mock('@/lib/security/turnstile', () => ({
   verifyTurnstile: (...args: unknown[]) => verifyTurnstile(...args),
 }))
 vi.mock('@/lib/logger', () => ({ logger: logged }))
-vi.mock('@/lib/db', () => ({ waitlistDb: async () => db }))
+vi.mock('@/lib/db', () => ({ waitlistDb: async () => db, analyticsDb: async () => null }))
+// The count of sign-ups by page (tests/unit/actionCounts.test.ts) runs after the response.
+vi.mock('next/server', async (original) => ({ ...(await original<typeof import('next/server')>()), after: () => {} }))
 
 const subscribe = (await import('@/app/api/newsletter/route')).POST
 const status = (await import('@/app/api/newsletter/status/route')).GET

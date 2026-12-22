@@ -188,13 +188,23 @@ Anonymous counts only: no IP address, user agent, cookie or email is ever writte
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `metric` | `TEXT NOT NULL` | `ref:appturnity`, `ref:techforpros`, `ref:portfolio`, `contact:sent`, `game:rounds`, `game:scores`, `game:countries`, `game:regions` |
+| `metric` | `TEXT NOT NULL` | `ref:appturnity`, `ref:techforpros`, `ref:portfolio`, `contact:sent`, `signup:newsletter`, `download`, `out:github`, `out:linkedin`, `game:rounds`, `game:scores`, `game:countries`, `game:regions` |
 | `day` | `TEXT NOT NULL` | UTC `YYYY-MM-DD` |
 | `field` | `TEXT NOT NULL DEFAULT ''` | the link placement (`navbar`, `footer`...), `start:<site>`/`end:<site>`, a score, a country or region code; `''` for a plain count |
 | `count` | `INTEGER NOT NULL` | `CHECK (count >= 0)` |
 
 `PRIMARY KEY (metric, day, field)`, `WITHOUT ROWID`; index on `day` for the cleanup.
 Every increment is one upsert: `INSERT ... VALUES (?, ?, ?, 1) ON CONFLICT DO UPDATE SET count = count + 1`, so concurrent clicks never lose a count.
+
+The counts of the actions that matter (`lib/actionCounts.ts`, `lib/countAction.ts`), each added after the answer has gone out, so a count can't slow or fail what it counts:
+
+- `signup:newsletter`: newsletter sign-ups Kit accepted, before the person confirms.
+  `field` is the page: `home`, `blog`, `blog/<slug>`, `builds/<slug>` (cut to 40 characters), another part of the site, or `other`.
+- `download`: opens of `/download/<app>`; `field` is the app.
+- `out:github`, `out:linkedin`: clicks on links to those sites; `field` is the part of the site (`home`, `blog`, `builds`, `card`... or `other`).
+  The page sends them to `POST /api/count` with a beacon, which only answers this site's own pages.
+
+Crawlers are skipped, and one connection adds at most 20 downloads and 20 clicks out an hour.
 
 ### The dino game
 
