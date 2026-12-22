@@ -15,6 +15,19 @@ import {
   type MonthWindow,
   type SplitActivity,
 } from '@/lib/commit-heatmap'
+import {
+  activityFrom,
+  activityMonths,
+  activityQuery,
+  dailyActivity,
+  followedCommits,
+  monthWindows,
+  pageTotals,
+  type ActivityAnswer,
+  type ActivityMonth,
+  type ActivityWindow,
+  type DailyActivity,
+} from '@/lib/contributions'
 
 /**
  * The /builds log: what shipped across the builds, fed automatically from
@@ -805,6 +818,51 @@ async function fetchContributions(first: string): Promise<MonthWindow[]> {
   return months.map((month, i) => ({ month, window: data.user?.[`m${i}`] ?? null }))
 }
 
+/**
+ * The owner's contributions, a request per month (lib/contributions.ts), in the log's cache. As above, the
+ * query asks nothing about a repo but `isPrivate`, and a failure says only its status.
+ */
+async function fetchActivity(months: string[]): Promise<ActivityMonth[]> {
+  const token = process.env.GITHUB_TOKEN
+  if (!token) throw new Error('GitHub counts contributions only for a token')
+  return Promise.all(
+    months.map(async (month) => {
+      const res = await fetch(`${GITHUB_API}/graphql`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'n8builds-web', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ query: activityQuery(OWNER, month) }),
+        next: { revalidate: REVALIDATE, tags: ['build-log'] },
+        signal: AbortSignal.timeout(20_000),
+      })
+      if (!res.ok) throw new Error(`GitHub ${res.status} for the contributions`)
+      const { data } = (await res.json()) as { data?: { user?: ActivityAnswer | null } | null }
+      if (!data?.user) throw new Error('GitHub sent no contributions')
+      return { month, answer: data.user }
+    }),
+  )
+}
+
+/** Daily totals from GitHub's public contributions page, a year at a time and with no token; null when it can't be read. */
+async function fetchPageTotals(years: string[]): Promise<Record<string, number> | null> {
+  try {
+    const pages = await Promise.all(
+      years.map(async (year) => {
+        const res = await fetch(`https://github.com/users/${OWNER}/contributions?from=${year}-01-01&to=${year}-12-31`, {
+          headers: { 'User-Agent': 'n8builds-web', 'X-Requested-With': 'XMLHttpRequest' },
+          next: { revalidate: REVALIDATE, tags: ['build-log'] },
+          signal: AbortSignal.timeout(10_000),
+        })
+        if (!res.ok) throw new Error(`GitHub ${res.status} for the contributions page`)
+        return pageTotals(await res.text())
+      }),
+    )
+    return Object.assign({}, ...pages)
+  } catch (error) {
+    logger.warn('[build-log] the public contributions page is unavailable:', error)
+    return null
+  }
+}
+
 const HIGHLIGHTS_QUERY = `*[_type == "logEntry" && defined(date) && defined(build) && defined(title)] | order(date desc)[0...200]{
   "id": _id, date, build, title, note, link,
   "kind": coalesce(kind, "shipped"),
@@ -835,6 +893,10 @@ type Source = {
   now: () => Promise<Date>
   /** Commit counts per day for the 12 months from a `YYYY-MM` month (`getAllCommits`). */
   contributions: (first: string) => Promise<MonthWindow[]>
+  /** Contributions for each `YYYY-MM` month (`getActivity`). */
+  activity: (months: string[]) => Promise<ActivityMonth[]>
+  /** Daily totals from GitHub's public page for each year, to check the API's against. */
+  pageTotals: (years: string[]) => Promise<Record<string, number> | null>
 }
 
 /** The recorded fixture as a source: no GitHub, no Sanity, and "now" is when it was captured. */
@@ -866,13 +928,43 @@ const fixtureSource: Source = {
       },
     }))
   },
+  // The same made-up counts as contributions: the private ones only in the daily totals, as a limited token sees them.
+  activity: async (months) => {
+    const { default: counts } = await import('@/tests/fixtures/commit-counts.json')
+    const open: Record<string, number> = counts.public
+    const hidden: Record<string, number> = counts.private
+    const inWindow = (w: { from: string; to: string }): ActivityWindow => ({
+      commitContributionsByRepository: [
+        {
+          repository: { isPrivate: false },
+          contributions: {
+            nodes: Object.entries(open)
+              .filter(([day]) => day >= w.from && day <= w.to)
+              .map(([day, commitCount]) => ({ occurredAt: `${day}T00:00:00Z`, commitCount })),
+          },
+        },
+      ],
+      issueContributionsByRepository: [],
+      pullRequestContributionsByRepository: [],
+      pullRequestReviewContributionsByRepository: [],
+      repositoryContributions: null,
+    })
+    return months.map((month) => {
+      const days = [...new Set([...Object.keys(open), ...Object.keys(hidden)])].filter((day) => day.startsWith(month))
+      const contributionDays = days.map((date) => ({ date, contributionCount: (open[date] ?? 0) + (hidden[date] ?? 0) }))
+      const answer: ActivityAnswer = { calendar: { contributionCalendar: { weeks: [{ contributionDays }] } } }
+      monthWindows(month).forEach((w, i) => (answer[`w${i}`] = inWindow(w)))
+      return { month, answer }
+    })
+  },
+  pageTotals: async () => null,
 }
 
 /** The fetchers, swapped for the recorded fixture under BUILD_LOG_FIXTURE=1. */
 const fetchers = (): Source =>
   usesFixtures()
     ? fixtureSource
-    : { snapshot: fetchRepoSnapshot, highlights: fetchHighlights, now: async () => new Date(), contributions: fetchContributions }
+    : { snapshot: fetchRepoSnapshot, highlights: fetchHighlights, now: async () => new Date(), contributions: fetchContributions, activity: fetchActivity, pageTotals: fetchPageTotals }
 
 /**
  * The whole log. Never fails a build: a repo GitHub can't serve is left out
@@ -933,6 +1025,27 @@ export async function getAllCommits(fallback: CommitActivity): Promise<SplitActi
     logger.warn('[build-log] commit counts unavailable, showing the followed repos only:', error)
   }
   return followedActivity(fallback)
+}
+
+/**
+ * The last six months of GitHub contributions per day, public and private apart (lib/contributions.ts): numbers
+ * only. When GitHub's counts can't be read it is the log's own commits to the public repos it follows.
+ */
+export async function getActivity(fallback: CommitActivity): Promise<DailyActivity> {
+  const source = fetchers()
+  try {
+    const to = dayKey((await source.now()).toISOString())
+    const from = activityFrom(to)
+    const [months, page] = await Promise.all([
+      source.activity(activityMonths(from, to)),
+      source.pageTotals([...new Set([from.slice(0, 4), to.slice(0, 4)])]),
+    ])
+    const activity = dailyActivity(months, { from, to, dayOf: dayKey, page })
+    if (Object.keys(activity.public).length || Object.keys(activity.private).length) return activity
+  } catch (error) {
+    logger.warn('[build-log] contributions unavailable, showing the followed repos only:', error)
+  }
+  return followedCommits(fallback)
 }
 
 /** One build's newest entries, for its page's "Recent activity". */
