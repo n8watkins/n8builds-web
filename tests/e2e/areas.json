@@ -103,7 +103,7 @@
     },
     "kit-cover": {
       "specs": ["tests/e2e/kit-cover.spec.ts"],
-      "sources": ["app/preview/kit/**", "components/kit-cover/**", "public/kit-cover/**"]
+      "sources": ["app/preview/kit/**", "components/kit-cover/**"]
     },
     "chrome": {
       "specs": [

@@ -1,16 +1,16 @@
 import type { CSSProperties } from 'react'
 import { getImageProps } from 'next/image'
-import { COVER_ART } from './cover'
+import type { CoverPicture, CoverPictures } from './cover'
 import styles from './KitCover.module.css'
 
-const imageProps = ({ src, width, height }: (typeof COVER_ART)['wide']) =>
+const imageProps = ({ src, width, height }: CoverPicture) =>
   getImageProps({ src, width, height, alt: '', sizes: '100vw', unoptimized: src.endsWith('.svg') }).props
 
 /** The cover's picture and the navy it fades into. Decoration only, so it is hidden from screen readers. */
-export default function CoverArt() {
-  const { alt, ...wide } = imageProps(COVER_ART.wide)
-  const tall = imageProps(COVER_ART.tall)
-  const focus = { '--focus-wide': COVER_ART.wide.focusX, '--focus-tall': COVER_ART.tall.focusX } as CSSProperties
+export default function CoverArt({ art }: { art: CoverPictures }) {
+  const { alt, ...wide } = imageProps(art.wide)
+  const tall = imageProps(art.tall)
+  const focus = { '--focus-wide': art.wide.focusX, '--focus-tall': art.tall.focusX } as CSSProperties
   return (
     <div aria-hidden="true" data-cover-art="" className={styles.art} style={focus}>
       <picture>
