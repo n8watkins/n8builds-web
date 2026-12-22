@@ -89,11 +89,13 @@ export default function NewsletterSignup({
             <FiMail className="h-5 w-5" aria-hidden="true" />
           </span>
           <h2 id={`${id}-title`} ref={doneHeading} tabIndex={-1} className="mt-4 text-xl font-bold text-slate-50 focus:outline-none">
-            Check your inbox
+            Got it
           </h2>
+          {/* Kit emails a link only to an address that is new to it, and the answer never says which one this is. */}
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
-            If <span className="font-semibold text-slate-100">{state.email}</span> isn&rsquo;t subscribed yet, a link to confirm is on its
-            way from Kit, the service that sends the newsletter. Nothing is sent until you click it.
+            If <span className="font-semibold text-slate-100">{state.email}</span> is new here, check your inbox: Kit, the service that sends
+            the newsletter, is sending you a link to confirm, and nothing else comes until you click it. If you already confirmed,
+            you&rsquo;re all set, with no email to look for.
           </p>
         </div>
       ) : (

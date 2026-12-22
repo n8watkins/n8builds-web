@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
   path: '/privacy',
 })
 
-const UPDATED = 'December 1, 2026'
+const UPDATED = 'December 22, 2026'
 
 export default function PrivacyPolicy() {
   return (
@@ -56,6 +56,13 @@ export default function PrivacyPolicy() {
                     on the homepage, only your email address is sent, to me, by email, with your
                     approximate country as above, so I can reply with the quote. This site doesn&rsquo;t
                     store it, and no automatic email goes back to you.
+                  </li>
+                  <li id="card" className="scroll-mt-24">
+                    <span className="text-slate-100">My digital card.</span> If you use &ldquo;Send me
+                    yours&rdquo; on my card, your name, your email address or phone number (or both) and
+                    your note, if you write one, are sent to me by email, with how you opened the card and
+                    your approximate country as above, so I can get back to you. This site doesn&rsquo;t
+                    store them, and no automatic email goes back to you.
                   </li>
                   <li id="waitlist" className="scroll-mt-24">
                     <span className="text-slate-100">Waitlist.</span> If you join the waitlist for
@@ -121,8 +128,9 @@ export default function PrivacyPolicy() {
                     location.
                   </li>
                   <li>
-                    <span className="text-slate-100">Bot protection.</span> The contact form, the
-                    quote request and the waitlist are protected by Cloudflare Turnstile, which collects limited device and interaction
+                    <span className="text-slate-100">Bot protection.</span> Every form on this site
+                    (contact, quote request, waitlist, newsletter and &ldquo;Send me yours&rdquo; on my card) is
+                    protected by Cloudflare Turnstile, which collects limited device and interaction
                     signals to confirm you are a human and to block automated abuse. It runs only once you start filling in one of
                     those forms, not when you just read a page.
                   </li>
@@ -183,6 +191,21 @@ export default function PrivacyPolicy() {
                     browser&rsquo;s built-in speech recognition, which may send audio to the
                     browser&rsquo;s maker (Google for Chrome, Apple for Safari). The game itself
                     receives and keeps no audio.
+                  </li>
+                  <li>
+                    <span className="text-slate-100">Who Am I? pictures.</span> The pictures of the people
+                    to guess are loaded by your device from Wikimedia, the foundation behind Wikipedia, which
+                    sees your IP address and browser when it sends them, under the{' '}
+                    <a
+                      href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                    >
+                      Wikimedia Privacy Policy
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                    .
                   </li>
                   <li>
                     <span className="text-slate-100">Settings.</span> Your nickname, sound and similar
@@ -353,6 +376,27 @@ export default function PrivacyPolicy() {
                   you scroll down to the comments. Signing in is with GitHub, it is optional, and you
                   only need it to write a comment or react; GitHub&rsquo;s privacy statement covers
                   what it does with your account.
+                </p>
+              </section>
+            </Reveal>
+
+            <Reveal>
+              <section id="videos" className="scroll-mt-24 space-y-3">
+                <h2 className="text-xl font-bold text-slate-100">Videos in notes</h2>
+                <p>
+                  Some notes include a YouTube video, in YouTube&rsquo;s privacy-enhanced (no-cookie)
+                  player. It is loaded from YouTube once you scroll near it, and YouTube may collect
+                  viewing data under the{' '}
+                  <a
+                    href="https://policies.google.com/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                  >
+                    Google Privacy Policy
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  .
                 </p>
               </section>
             </Reveal>

@@ -4,6 +4,7 @@ import { slide } from '../../worker/sliding-window.js'
 // The Durable Object counters (RATE_LIMIT_COUNTERS) as the Worker sees them:
 // `limit` answers for the counter named `names[i]`.
 const counterLimit = vi.fn<(max: number, windowMs: number) => Promise<boolean>>()
+const counterRelease = vi.fn<() => Promise<void>>()
 const counterNames: string[] = []
 let counters: object | undefined
 vi.mock('@opennextjs/cloudflare', () => ({
@@ -17,7 +18,7 @@ const fakeCounters = {
     counterNames.push(name)
     return name
   },
-  get: () => ({ limit: counterLimit }),
+  get: () => ({ limit: counterLimit, release: counterRelease }),
 }
 
 /** Fresh module per test: the limiter picks its backend once, on first use. */
@@ -42,6 +43,7 @@ function clearBackendEnv() {
 beforeEach(() => {
   clearBackendEnv()
   counterLimit.mockReset()
+  counterRelease.mockReset().mockResolvedValue(undefined)
   counterNames.length = 0
   counters = undefined
 })
@@ -114,6 +116,30 @@ describe('checkRateLimit backend selection', () => {
     expect(await checkRateLimit('global', 'all')).toEqual({ allowed: false, reason: 'limited' })
   })
 
+  it("counts the card's form apart from the contact form's daily limit, with a limit of the same size", async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('CONTACT_TEST_MODE', '1')
+    vi.stubEnv('CONTACT_DAILY_LIMIT', '2')
+    const { checkRateLimit } = await loadLimiter()
+
+    // The card form used up: the contact form still takes messages.
+    for (let i = 0; i < 2; i++) expect(await checkRateLimit('card-global', 'all')).toEqual({ allowed: true })
+    expect(await checkRateLimit('card-global', 'all')).toEqual({ allowed: false, reason: 'limited' })
+    expect(await checkRateLimit('global', 'all')).toEqual({ allowed: true })
+  })
+
+  it('gives a counted request back', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('CONTACT_TEST_MODE', '1')
+    const { checkRateLimit, releaseRateLimit } = await loadLimiter()
+
+    await releaseRateLimit('newsletter-recipient', 'a') // nothing counted yet: nothing to give back
+    for (let i = 0; i < 2; i++) expect(await checkRateLimit('newsletter-recipient', 'a')).toEqual({ allowed: true })
+    await releaseRateLimit('newsletter-recipient', 'a')
+    expect(await checkRateLimit('newsletter-recipient', 'a')).toEqual({ allowed: true })
+    expect(await checkRateLimit('newsletter-recipient', 'a')).toEqual({ allowed: false, reason: 'limited' })
+  })
+
   it('falls back to the default daily limit for invalid values', async () => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('CONTACT_TEST_MODE', '1')
@@ -167,6 +193,15 @@ describe('Durable Object counters', () => {
     counterLimit.mockRejectedValue(new Error('Durable Object reset'))
     const { checkRateLimit } = await loadLimiter()
     expect(await checkRateLimit('ip', '1.2.3.4')).toEqual({ allowed: false, reason: 'unavailable' })
+  })
+
+  it('gives a request back to its own counter, and shrugs off a counter that is down', async () => {
+    const { releaseRateLimit } = await loadLimiter()
+    await releaseRateLimit('newsletter-failed', 'hash')
+    expect(counterRelease).toHaveBeenCalledTimes(1)
+    expect(counterNames).toEqual(['contact:local:newsletter-failed:hash'])
+    counterRelease.mockRejectedValue(new Error('Durable Object reset'))
+    await expect(releaseRateLimit('newsletter-failed', 'hash')).resolves.toBeUndefined()
   })
 
   it('fails closed when the counter takes longer than 3 seconds', async () => {

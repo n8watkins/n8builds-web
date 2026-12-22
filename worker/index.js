@@ -5,10 +5,11 @@ import * as Sentry from '@sentry/nextjs/cloudflare'
 import { WorkerEntrypoint } from 'cloudflare:workers'
 import openNext from '../.open-next/worker.js'
 import { dataCollection } from '../lib/sentry-data-collection'
-import { scrubContactBody } from '../lib/sentry-scrub'
+import { scrubEvent, scrubSpan } from '../lib/sentry-scrub'
 import { MEDIA, fetchWithRanges } from './range.js'
 import { COOKIE_PAGES, forCache, forEdge, mayUseEdgeCache, withImageCacheControl } from './edge-cache.js'
 import { refuseGameOrigin } from './game-gate.js'
+import { announcementAlerts, postEmailAlerts } from './alerts.js'
 import { missingFileResponse } from './missing-file.js'
 import { TUNNEL_PATH, forwardEnvelope } from '../lib/sentry/tunnel'
 import { purgeExpired } from '../lib/retention'
@@ -16,6 +17,7 @@ import { WaitlistStore } from '../lib/waitlist/store'
 import { kitClient } from '../lib/newsletter/kit'
 import { readSwitch, setSwitch, switchLog } from '../lib/newsletter/switch'
 import { PostEmails, sanityPosts } from '../lib/newsletter/posts'
+import { rateLimitIpKey } from '../lib/security/ipKey'
 import { Announcements as AnnouncementService } from '../lib/announce/service'
 import { EMAIL_CONFIG } from '../lib/email/config'
 
@@ -80,6 +82,7 @@ function forBrowsers(request, response) {
  * @typedef {{
  *   ASSETS: { fetch: (request: Request) => Promise<Response> },
  *   CONTACT_RATE_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> },
+ *   SENTRY_RELAY_RATE_LIMITER: { limit: (options: { key: string }) => Promise<{ success: boolean }> },
  *   WAITLIST_DB: import('../lib/db').D1Database,
  *   ANALYTICS_DB: import('../lib/db').D1Database,
  *   KIT_API_KEY?: string,
@@ -247,9 +250,7 @@ async function runAnnouncements(env) {
   const reports = await announcements(env).run()
   for (const report of reports) {
     console.log(JSON.stringify({ message: 'announcement run', ...report }))
-    if (report.stoppedAt && !report.stoppedAt.startsWith('budget_')) {
-      Sentry.captureMessage(`Announcement ${report.id} paused: ${report.stoppedAt}`, 'warning')
-    }
+    for (const message of announcementAlerts(report)) Sentry.captureMessage(message, 'warning')
   }
 }
 
@@ -258,15 +259,14 @@ const postEmails = (env) => new PostEmails({ db: env.WAITLIST_DB, kit: kitClient
 
 /**
  * Schedules the newsletter email of a new blog post, if there is one
- * (lib/newsletter/posts.ts). A refusal from Kit, or a post left claimed,
- * goes to Sentry as a warning, so the owner sees it.
+ * (lib/newsletter/posts.ts). Anything but a post scheduled or nothing to do
+ * goes to Sentry as a warning, so the owner sees it (worker/alerts.js).
  * @param {Env} env
  */
 async function runPostEmails(env) {
   const report = await postEmails(env).run()
   console.log(JSON.stringify({ message: 'newsletter post run', ...report }))
-  if (report.state === 'failed') Sentry.captureMessage(`Newsletter post ${report.slug} not scheduled: ${report.error}`, 'warning')
-  if (report.state === 'error') Sentry.captureMessage(`Newsletter post run failed: ${report.error}`, 'warning')
+  for (const message of postEmailAlerts(report)) Sentry.captureMessage(message, 'warning')
 }
 
 /**
@@ -328,6 +328,10 @@ const worker = {
     // The browser's Sentry envelopes (lib/sentry/tunnel.ts), forwarded here
     // rather than through Next: about 200 ms of CPU each there, next to none here.
     if (pathname === TUNNEL_PATH && request.method === 'POST' && env.SENTRY_DSN) {
+      // Far above what one visitor's browser sends (a replay part every five seconds, and the odd error);
+      // the SDK takes a 429 as "wait a minute".
+      const { success } = await env.SENTRY_RELAY_RATE_LIMITER.limit({ key: rateLimitIpKey(request.headers.get('cf-connecting-ip') ?? 'unknown') })
+      if (!success) return new Response(null, { status: 429, headers: { 'Retry-After': '60' } })
       return forwardEnvelope(request, env.SENTRY_DSN)
     }
     // File-like paths that are not routes (scanners: /config.json, /.s3cfg,
@@ -356,8 +360,10 @@ const worker = {
     if (controller.cron === ANNOUNCE_CRON) {
       // Each runs whatever happens to the other; a failure still fails the run.
       const results = await Promise.allSettled([runAnnouncements(env), runPostEmails(env)])
-      const failed = results.find((r) => r.status === 'rejected')
-      if (failed) throw failed.reason
+      const [first, ...others] = results.filter((r) => r.status === 'rejected').map((r) => r.reason)
+      // Sentry reports the one thrown; the other one is reported here.
+      for (const error of others) Sentry.captureException(error)
+      if (first) throw first
       return
     }
     const deleted = await purgeExpired({ waitlist: env.WAITLIST_DB, analytics: env.ANALYTICS_DB })
@@ -372,9 +378,10 @@ export default Sentry.withSentry(
   (/** @type {{ SENTRY_DSN?: string }} */ env) => ({
     dsn: env.SENTRY_DSN,
     enabled: !!env.SENTRY_DSN,
-    dataCollection: dataCollection({ httpBodies: ['incomingRequest'] }),
+    dataCollection: dataCollection(),
     tracesSampleRate: 0.1,
-    beforeSend: scrubContactBody,
+    beforeSend: scrubEvent,
+    beforeSendSpan: scrubSpan,
   }),
   worker,
 )

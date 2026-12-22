@@ -7,7 +7,9 @@ import type { RateLimitResult } from '@/lib/security/rateLimiter'
 export const DIRECT_EMAIL = 'contact@n8builds.dev'
 
 export const JOINED_MESSAGE = 'Almost there: check your inbox and click the link to confirm your spot.'
-export const LEAVE_LINK_MESSAGE = 'If that address is on the waitlist, a link to manage it is on its way.'
+/** The same while Kit keeps the waitlist (app/api/waitlist): Kit emails a link only to an address that is new to it. */
+export const JOINED_KIT_MESSAGE = "If you're new here, check your inbox and click the link to confirm your spot. If you already confirmed, you're added."
+export const LEAVE_LINK_MESSAGE = `If that address is on the older waitlist, a link to manage it is on its way. If you joined more recently, use the unsubscribe link in any email from me, or email me at ${DIRECT_EMAIL}.`
 
 export const fail = (status: number, error: string, type?: string) =>
   NextResponse.json(type ? { error, type } : { error }, { status })

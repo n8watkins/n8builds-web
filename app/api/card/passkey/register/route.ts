@@ -1,6 +1,6 @@
 import { generateRegistrationOptions, verifyRegistrationResponse, type RegistrationResponseJSON } from '@simplewebauthn/server'
 import type { NextRequest } from 'next/server'
-import { RP_NAME, hasSession, json, readChallenge, readJson, rememberChallenge, spendChallenge, startSession } from '@/lib/card-app-server'
+import { RP_NAME, hasSession, json, passkeyLimit, readChallenge, readJson, rememberChallenge, spendChallenge, startSession } from '@/lib/card-app-server'
 import { CardPasskeys, relyingParty } from '@/lib/card-passkeys'
 import { isEnrollCode } from '@/lib/card-token'
 import { waitlistDb } from '@/lib/db'
@@ -16,6 +16,8 @@ export const dynamic = 'force-dynamic'
  * one. A passkey added starts a session at once.
  */
 export async function POST(request: NextRequest) {
+  const limited = await passkeyLimit(request, 'register')
+  if (limited) return limited
   const body = await readJson(request)
   if ('refused' in body) return body.refused
   const { step, code, response } = body.data

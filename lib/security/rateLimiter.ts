@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { logger } from '@/lib/logger'
 import { isContactTestMode } from '@/lib/security/testMode'
+import { alertOwner } from '@/lib/sentry/alert'
+
+export { rateLimitIpKey } from '@/lib/security/ipKey'
 
 /**
  * Rate limiting: the contact form, the waitlist, and the counters
@@ -11,7 +14,9 @@ import { isContactTestMode } from '@/lib/security/testMode'
  * - Per IP: 5 submissions per hour (50 in `next dev`); IPv6 per /64, since
  *   one subscriber usually holds a whole /64
  * - Site-wide: CONTACT_DAILY_LIMIT verified submissions per day (default 50),
- *   a backstop for the inbox and Gmail's sending quota
+ *   a backstop for the inbox. The card's "Send me yours" form (app/api/card)
+ *   has a daily count of its own, of the same size, so neither form can use up
+ *   the other's; they share the per-IP limit
  * - Per recipient: 1 auto-reply per address per day, keyed by a hash of the
  *   address (no plain email stored)
  *
@@ -37,6 +42,8 @@ const DEFAULT_GLOBAL_LIMIT = 50
 const WAITLIST_IP_LIMIT = process.env.NODE_ENV === 'development' ? 50 : 5
 // Confirmation and removal-link emails to one address per day.
 const WAITLIST_RECIPIENT_LIMIT = 3
+// Failed sign-ups for one address a day, on each list (lib/security/signupTries.ts).
+const FAILED_TRIES_LIMIT = 5
 const NEWSLETTER_IP_LIMIT = process.env.NODE_ENV === 'development' ? 50 : 5
 // Sign-ups sent to Kit a day site-wide (Kit sends each new address one confirm email).
 const DEFAULT_NEWSLETTER_DAILY_LIMIT = 100
@@ -53,32 +60,41 @@ const GAME_PLAYER_LIMIT = 12
 const GAME_IP_LIMIT = 60
 // Short-link clicks counted per IP an hour.
 const REF_IP_LIMIT = 20
+// The card app's passkey requests per IP an hour: unlocking takes two, and lasts 30 days.
+const PASSKEY_IP_LIMIT = 60
 
 /**
  * - 'ip', 'global', 'recipient': the contact form (above)
+ * - 'card-global': the card form's messages per day site-wide, as many as the contact form's
  * - 'waitlist-ip': waitlist requests per IP (5/hour, IPv6 per /64)
  * - 'waitlist-global': waitlist emails per day site-wide (WAITLIST_DAILY_LIMIT,
  *   default 100), so the waitlist can't use up Gmail's sending quota
  * - 'waitlist-recipient': waitlist emails per address per day (3)
+ * - 'waitlist-failed', 'newsletter-failed': sign-ups that failed, per address a day (5)
  * - 'newsletter-ip', 'newsletter-global', 'newsletter-recipient': the blog
  *   newsletter's sign-ups per IP an hour (5), sign-ups sent to Kit a day
  *   site-wide (NEWSLETTER_DAILY_LIMIT, default 100) and per address a day (2)
  * - 'game-player', 'game-ip': dino game events per player hash and per IP a minute (12, 60)
  * - 'ref-ip': short-link clicks counted per IP an hour (20)
+ * - 'passkey-ip': the card app's passkey requests per IP an hour (60)
  */
 export type RateLimitScope =
   | 'ip'
   | 'global'
   | 'recipient'
+  | 'card-global'
   | 'waitlist-ip'
   | 'waitlist-global'
   | 'waitlist-recipient'
+  | 'waitlist-failed'
   | 'newsletter-ip'
   | 'newsletter-global'
   | 'newsletter-recipient'
+  | 'newsletter-failed'
   | 'game-player'
   | 'game-ip'
   | 'ref-ip'
+  | 'passkey-ip'
 
 export type RateLimitResult =
   | { allowed: true }
@@ -86,6 +102,8 @@ export type RateLimitResult =
 
 interface Limiter {
   limit(key: string): Promise<RateLimitResult>
+  /** Gives back one counted request. */
+  release(key: string): Promise<void>
 }
 
 function positiveInt(value: string | undefined, fallback: number): number {
@@ -134,6 +152,11 @@ export class MemoryLimiter implements Limiter {
     return { allowed: true }
   }
 
+  async release(key: string): Promise<void> {
+    const entry = this.entries.get(key)
+    if (entry && entry.count > 0) entry.count--
+  }
+
   private prune(now: number) {
     if (this.entries.size < 10_000) return
     this.entries.forEach((entry, key) => {
@@ -145,7 +168,7 @@ export class MemoryLimiter implements Limiter {
 /** The part of the RATE_LIMIT_COUNTERS Durable Object namespace this file uses. */
 export interface CounterNamespace {
   idFromName(name: string): unknown
-  get(id: unknown): { limit(max: number, windowMs: number): Promise<boolean> }
+  get(id: unknown): { limit(max: number, windowMs: number): Promise<boolean>; release(): Promise<void> }
 }
 
 const COUNTER_TIMEOUT_MS = 3000
@@ -162,20 +185,36 @@ export class DurableObjectLimiter implements Limiter {
     private readonly prefix: string
   ) {}
 
-  async limit(key: string): Promise<RateLimitResult> {
+  private async ask<T>(key: string, question: (counter: ReturnType<CounterNamespace['get']>) => Promise<T>): Promise<T> {
     let timer: ReturnType<typeof setTimeout> | undefined
     try {
       const counter = this.counters.get(this.counters.idFromName(`${this.prefix}:${key}`))
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error('rate-limit counter timed out')), COUNTER_TIMEOUT_MS)
       })
-      const allowed = await Promise.race([counter.limit(this.max, this.windowMs), timeout])
+      return await Promise.race([question(counter), timeout])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  async limit(key: string): Promise<RateLimitResult> {
+    try {
+      const allowed = await this.ask(key, (counter) => counter.limit(this.max, this.windowMs))
       return allowed ? { allowed: true } : { allowed: false, reason: 'limited' }
     } catch (error) {
       logger.error('Rate limiter error:', error)
+      alertOwner('The rate-limit counters are not answering, so forms are turning people away')
       return { allowed: false, reason: 'unavailable' }
-    } finally {
-      clearTimeout(timer)
+    }
+  }
+
+  /** Not given back when the counter fails: the count then errs on the strict side. */
+  async release(key: string): Promise<void> {
+    try {
+      await this.ask(key, (counter) => counter.release())
+    } catch (error) {
+      logger.warn('Rate limiter: a count was not given back:', error)
     }
   }
 }
@@ -184,6 +223,7 @@ const unavailable: Limiter = {
   async limit() {
     return { allowed: false, reason: 'unavailable' }
   },
+  async release() {},
 }
 
 /** The counters' binding on Cloudflare, or undefined elsewhere (next dev, next start, tests). */
@@ -206,15 +246,19 @@ function memoryLimiters(): Record<RateLimitScope, Limiter> {
     ip: new MemoryLimiter(IP_LIMIT, IP_WINDOW_MS),
     global: new MemoryLimiter(globalLimit(), GLOBAL_WINDOW_MS),
     recipient: new MemoryLimiter(RECIPIENT_LIMIT, RECIPIENT_WINDOW_MS),
+    'card-global': new MemoryLimiter(globalLimit(), GLOBAL_WINDOW_MS),
     'waitlist-ip': new MemoryLimiter(WAITLIST_IP_LIMIT, IP_WINDOW_MS),
     'waitlist-global': new MemoryLimiter(waitlistDailyLimit(), GLOBAL_WINDOW_MS),
     'waitlist-recipient': new MemoryLimiter(WAITLIST_RECIPIENT_LIMIT, RECIPIENT_WINDOW_MS),
+    'waitlist-failed': new MemoryLimiter(FAILED_TRIES_LIMIT, RECIPIENT_WINDOW_MS),
     'newsletter-ip': new MemoryLimiter(NEWSLETTER_IP_LIMIT, IP_WINDOW_MS),
     'newsletter-global': new MemoryLimiter(newsletterDailyLimit(), GLOBAL_WINDOW_MS),
     'newsletter-recipient': new MemoryLimiter(NEWSLETTER_RECIPIENT_LIMIT, RECIPIENT_WINDOW_MS),
+    'newsletter-failed': new MemoryLimiter(FAILED_TRIES_LIMIT, RECIPIENT_WINDOW_MS),
     'game-player': new MemoryLimiter(GAME_PLAYER_LIMIT, MINUTE_MS),
     'game-ip': new MemoryLimiter(GAME_IP_LIMIT, MINUTE_MS),
     'ref-ip': new MemoryLimiter(REF_IP_LIMIT, IP_WINDOW_MS),
+    'passkey-ip': new MemoryLimiter(PASSKEY_IP_LIMIT, IP_WINDOW_MS),
   }
 }
 
@@ -229,34 +273,43 @@ function createLimiters(): Record<RateLimitScope, Limiter> {
       ip: new DurableObjectLimiter(counters, IP_LIMIT, IP_WINDOW_MS, `${prefix}:ip`),
       global: new DurableObjectLimiter(counters, globalLimit(), GLOBAL_WINDOW_MS, `${prefix}:global`),
       recipient: new DurableObjectLimiter(counters, RECIPIENT_LIMIT, RECIPIENT_WINDOW_MS, `${prefix}:recipient`),
+      'card-global': new DurableObjectLimiter(counters, globalLimit(), GLOBAL_WINDOW_MS, `${prefix}:card-global`),
       'waitlist-ip': new DurableObjectLimiter(counters, WAITLIST_IP_LIMIT, IP_WINDOW_MS, `${prefix}:waitlist-ip`),
       'waitlist-global': new DurableObjectLimiter(counters, waitlistDailyLimit(), GLOBAL_WINDOW_MS, `${prefix}:waitlist-global`),
       'waitlist-recipient': new DurableObjectLimiter(counters, WAITLIST_RECIPIENT_LIMIT, RECIPIENT_WINDOW_MS, `${prefix}:waitlist-recipient`),
+      'waitlist-failed': new DurableObjectLimiter(counters, FAILED_TRIES_LIMIT, RECIPIENT_WINDOW_MS, `${prefix}:waitlist-failed`),
       'newsletter-ip': new DurableObjectLimiter(counters, NEWSLETTER_IP_LIMIT, IP_WINDOW_MS, `${prefix}:newsletter-ip`),
       'newsletter-global': new DurableObjectLimiter(counters, newsletterDailyLimit(), GLOBAL_WINDOW_MS, `${prefix}:newsletter-global`),
       'newsletter-recipient': new DurableObjectLimiter(counters, NEWSLETTER_RECIPIENT_LIMIT, RECIPIENT_WINDOW_MS, `${prefix}:newsletter-recipient`),
+      'newsletter-failed': new DurableObjectLimiter(counters, FAILED_TRIES_LIMIT, RECIPIENT_WINDOW_MS, `${prefix}:newsletter-failed`),
       'game-player': new DurableObjectLimiter(counters, GAME_PLAYER_LIMIT, MINUTE_MS, `${prefix}:game-player`),
       'game-ip': new DurableObjectLimiter(counters, GAME_IP_LIMIT, MINUTE_MS, `${prefix}:game-ip`),
       'ref-ip': new DurableObjectLimiter(counters, REF_IP_LIMIT, IP_WINDOW_MS, `${prefix}:ref-ip`),
+      'passkey-ip': new DurableObjectLimiter(counters, PASSKEY_IP_LIMIT, IP_WINDOW_MS, `${prefix}:passkey-ip`),
     }
   }
 
   if (process.env.NODE_ENV === 'development') return memoryLimiters()
 
   logger.error('The rate-limit counters (RATE_LIMIT_COUNTERS) are missing - contact form and waitlist are disabled')
+  alertOwner('The rate-limit counters are missing, so every form is turning people away')
   return {
     ip: unavailable,
     global: unavailable,
     recipient: unavailable,
+    'card-global': unavailable,
     'waitlist-ip': unavailable,
     'waitlist-global': unavailable,
     'waitlist-recipient': unavailable,
+    'waitlist-failed': unavailable,
     'newsletter-ip': unavailable,
     'newsletter-global': unavailable,
     'newsletter-recipient': unavailable,
+    'newsletter-failed': unavailable,
     'game-player': unavailable,
     'game-ip': unavailable,
     'ref-ip': unavailable,
+    'passkey-ip': unavailable,
   }
 }
 
@@ -275,6 +328,12 @@ export function checkRateLimit(scope: RateLimitScope, key: string): Promise<Rate
   return limiters[scope].limit(key)
 }
 
+/** Gives back one request counted with checkRateLimit, for a limit on things that worked (or that failed). */
+export function releaseRateLimit(scope: RateLimitScope, key: string): Promise<void> {
+  limiters ??= createLimiters()
+  return limiters[scope].release(key)
+}
+
 /**
  * Client IP for rate limiting. On Cloudflare, CF-Connecting-IP is set by the
  * edge and overwrites anything the client sent, so it can't be spoofed there
@@ -290,29 +349,6 @@ export function getClientIp(headers: Headers): string {
 
   const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim()
   return forwarded || 'unknown'
-}
-
-/**
- * Rate-limit key for a client IP: IPv4 as is, IPv6 reduced to its /64 prefix.
- * ISPs hand each subscriber a /64 (or larger), so per-address IPv6 limits are
- * trivially bypassed by rotating the low 64 bits.
- */
-export function rateLimitIpKey(ip: string): string {
-  if (!ip.includes(':')) return ip
-  // Drop a zone index, and an IPv4-mapped tail (::ffff:1.2.3.4 is just IPv4).
-  const address = ip.split('%')[0].toLowerCase()
-  const mapped = address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
-  if (mapped) return mapped[1]
-
-  const [head, tail] = address.split('::')
-  const headParts = head ? head.split(':') : []
-  const tailParts = tail ? tail.split(':') : []
-  const groups =
-    tail === undefined ? headParts : [...headParts, ...Array(8 - headParts.length - tailParts.length).fill('0'), ...tailParts]
-  return `${groups
-    .slice(0, 4)
-    .map((g) => (parseInt(g, 16) || 0).toString(16))
-    .join(':')}::/64`
 }
 
 /** Rate-limit key for an auto-reply recipient: a hash of the normalized address. */
