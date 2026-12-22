@@ -34,6 +34,9 @@ const SITEMAP: { heading: string; links: { label: string; href: string; strong?:
       { label: 'Live', href: '/live' },
       { label: 'People I follow', href: '/#people' },
       { label: 'Loadout', href: '/#loadout' },
+      // The two builds with no card anywhere: /builds dropped its list of every build on 2026-12-22.
+      { label: 'How I built this site', href: '/builds/n8builds' },
+      { label: 'How I built my portfolio', href: '/builds/portfolio' },
     ],
   },
   {

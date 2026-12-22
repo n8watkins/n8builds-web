@@ -218,7 +218,8 @@ test('temporary redirects: builds on hold (so they can come back at the same URL
 // A page that is only in the sitemap, with no link from the site, is an
 // orphan: crawlers rank it poorly and visitors can never reach it. Every build
 // page is linked from the homepage or from /builds, which the homepage links to
-// (Portfolio Rank is linked from both and from two build pages).
+// (Portfolio Rank is linked from both and from two build pages; this site's and
+// the portfolio's pages from the footer).
 // n8games' own games have pages under its build page (/builds/n8games/<game>), linked from it.
 test('every build page in the sitemap is linked from the homepage, /builds or its build page', async ({ request }) => {
   const builds = (await sitemapUrls(request)).filter((url) => url.includes('/builds/')).map(local)
@@ -227,10 +228,7 @@ test('every build page in the sitemap is linked from the homepage, /builds or it
   const html = home + (await (await request.get('/builds')).text()) + (await (await request.get('/builds/n8games')).text())
   const linked = new Set([...html.matchAll(/href="(\/builds\/[^"#?]+)"/g)].map((m) => m[1]))
   expect(builds.length).toBeGreaterThan(5)
-  // Known, waiting on the owner: the portfolio's page had its only link in the builds index that
-  // /builds dropped on 2026-12-22. Take it out of this list once something links it.
-  const orphans = ['/builds/portfolio']
-  expect(builds.filter((path) => !linked.has(path)), 'build pages with no link from the homepage or /builds').toEqual(orphans)
+  expect(builds.filter((path) => !linked.has(path)), 'build pages with no link from the homepage or /builds').toEqual([])
 })
 
 test("Appturnity's old build page goes to appturnity.com", async ({ request }) => {
