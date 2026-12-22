@@ -119,7 +119,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # A Safari third of the full run takes 17 to 25 minutes (one worker, about 4s a test): at 25 two were
+    # cut off on 2026-12-22 while still going. More room costs nothing; a fourth shard costs a start-up.
+    timeout-minutes: 40
     # Playwright's image has every browser and the libraries they need, so no
     # job waits on Ubuntu's package mirrors (on 2026-10-25 they crawled at
     # about 100 KB/s and held installs for 10 to 20 minutes).
