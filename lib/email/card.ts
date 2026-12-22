@@ -5,6 +5,7 @@ import { C, FONT, MONO, brandBar, button, card, countryFor, pacificTime, pill, s
 import type { CardMessage } from '@/lib/validations/card'
 import type { CardSource } from '@/lib/card'
 import { logger } from '@/lib/logger'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 
 /**
  * "Send me yours" from the networking card (/card): one email to the owner
@@ -123,6 +124,7 @@ export async function sendCardMessage(message: CardMessage, { country }: { count
     return { success: true, notificationId }
   } catch (error) {
     logger.error('❌ Card message email error:', error)
+    alertOwner('A message from your card did not reach you', { cause: alertCause(error) })
     return { success: false, error: 'Failed to send. Please try again later.' }
   }
 }

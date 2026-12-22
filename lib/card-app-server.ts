@@ -2,6 +2,7 @@ import 'server-only'
 import { NextResponse, type NextRequest } from 'next/server'
 import { CARD } from '@/lib/card'
 import { mintSession, openShortLived, sealShortLived, SESSION_COOKIE, validSession } from '@/lib/card-token'
+import { checkRateLimit, getClientIp, rateLimitIpKey } from '@/lib/security/rateLimiter'
 import { parseJsonBody, validateRequestSize } from '@/lib/security/validation'
 
 /**
@@ -26,6 +27,19 @@ export async function readJson(request: NextRequest): Promise<{ data: Record<str
   const parsed = parseJsonBody(text)
   if (!parsed.success || !parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) return { refused: json({ error: 'Expected a JSON object.' }, 400) }
   return { data: parsed.data as Record<string, unknown> }
+}
+
+/**
+ * The passkey routes' per-IP limit, counted before anything else is looked at:
+ * a response that refuses the request, or null to go on. While the counters
+ * can't be reached, unlocking still works (a passkey can't be guessed) and
+ * adding one doesn't (it starts with a typed code).
+ */
+export async function passkeyLimit(request: NextRequest, ceremony: 'register' | 'login'): Promise<NextResponse | null> {
+  const result = await checkRateLimit('passkey-ip', rateLimitIpKey(getClientIp(request.headers)))
+  if (result.allowed) return null
+  if (result.reason === 'limited') return json({ error: 'Too many tries. Please wait an hour and try again.' }, 429)
+  return ceremony === 'login' ? null : json({ error: 'Unavailable.' }, 503)
 }
 
 /** Whether the request comes from the unlocked card app. */

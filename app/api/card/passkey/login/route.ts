@@ -1,6 +1,6 @@
 import { generateAuthenticationOptions, verifyAuthenticationResponse, type AuthenticationResponseJSON } from '@simplewebauthn/server'
 import type { NextRequest } from 'next/server'
-import { json, readChallenge, readJson, rememberChallenge, spendChallenge, startSession } from '@/lib/card-app-server'
+import { json, passkeyLimit, readChallenge, readJson, rememberChallenge, spendChallenge, startSession } from '@/lib/card-app-server'
 import { CardPasskeys, relyingParty } from '@/lib/card-passkeys'
 import { waitlistDb } from '@/lib/db'
 import { logger } from '@/lib/logger'
@@ -13,6 +13,8 @@ export const dynamic = 'force-dynamic'
  * `{ step: 'verify', response }`). A good passkey starts a 30-day session.
  */
 export async function POST(request: NextRequest) {
+  const limited = await passkeyLimit(request, 'login')
+  if (limited) return limited
   const body = await readJson(request)
   if ('refused' in body) return body.refused
   const { step, response } = body.data

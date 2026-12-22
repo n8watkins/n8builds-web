@@ -7,12 +7,19 @@ import { setSwitch } from '@/lib/newsletter/switch'
 import { testDatabases, type TestDatabases } from './d1'
 
 const checkRateLimit = vi.fn()
+const releaseRateLimit = vi.fn()
 const verifyTurnstile = vi.fn()
 const sendConfirmEmail = vi.fn()
 const sendLeaveEmail = vi.fn()
+const alertOwner = vi.fn()
 
+vi.mock('@/lib/sentry/alert', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/sentry/alert')>()),
+  alertOwner: (...args: unknown[]) => alertOwner(...args),
+}))
 vi.mock('@/lib/security/rateLimiter', () => ({
   checkRateLimit: (...args: unknown[]) => checkRateLimit(...args),
+  releaseRateLimit: (...args: unknown[]) => releaseRateLimit(...args),
   getClientIp: () => '1.2.3.4',
   rateLimitIpKey: (ip: string) => `key:${ip}`,
   recipientKey: (email: string) => `hash:${email}`,
@@ -46,7 +53,7 @@ vi.mock('@/lib/db', () => ({ waitlistDb: async () => switchDb }))
 const join = (await import('@/app/api/waitlist/route')).POST
 const confirm = (await import('@/app/api/waitlist/confirm/route')).POST
 const leave = (await import('@/app/api/waitlist/leave/route')).POST
-const { JOINED_MESSAGE, LEAVE_LINK_MESSAGE } = await import('@/lib/waitlist/http')
+const { JOINED_KIT_MESSAGE, JOINED_MESSAGE, LEAVE_LINK_MESSAGE } = await import('@/lib/waitlist/http')
 const { entryId } = await import('@/lib/waitlist/store')
 
 const valid = {
@@ -94,6 +101,8 @@ const leaveToken = (): string => sendLeaveEmail.mock.calls.at(-1)![1]
 
 beforeEach(async () => {
   checkRateLimit.mockReset().mockResolvedValue({ allowed: true })
+  releaseRateLimit.mockReset().mockResolvedValue(undefined)
+  alertOwner.mockReset()
   verifyTurnstile.mockReset().mockResolvedValue(true)
   sendConfirmEmail.mockReset().mockResolvedValue(undefined)
   sendLeaveEmail.mockReset().mockResolvedValue(undefined)
@@ -118,7 +127,7 @@ describe('POST /api/waitlist while the newsletter is on (Kit)', () => {
 
   it('sends the sign-up to Kit with one tag per project, and keeps nothing here', async () => {
     const response = await call(join, { ...valid, projects: ['feelium', 'pivot'] })
-    expect(response).toEqual({ status: 200, json: { message: JOINED_MESSAGE } })
+    expect(response).toEqual({ status: 200, json: { message: JOINED_KIT_MESSAGE } })
     expect(kit.subscriber('visitor@example.com')).toEqual({
       email: 'visitor@example.com',
       state: 'inactive',
@@ -132,8 +141,10 @@ describe('POST /api/waitlist while the newsletter is on (Kit)', () => {
     expect(checkRateLimit.mock.calls).toEqual([
       ['waitlist-ip', 'key:1.2.3.4'],
       ['waitlist-global', 'all'],
+      ['waitlist-failed', 'hash:visitor@example.com'],
       ['waitlist-recipient', 'hash:visitor@example.com'],
     ])
+    expect(releaseRateLimit.mock.calls).toEqual([['waitlist-failed', 'hash:visitor@example.com']])
   })
 
   it('works without the waitlist store: Kit is all it needs', async () => {
@@ -151,7 +162,15 @@ describe('POST /api/waitlist while the newsletter is on (Kit)', () => {
 
   it('answers the same past the per-address limit, without calling Kit', async () => {
     checkRateLimit.mockImplementation(async (s: string) => (s === 'waitlist-recipient' ? { allowed: false, reason: 'limited' } : { allowed: true }))
-    expect(await call(join, valid)).toEqual({ status: 200, json: { message: JOINED_MESSAGE } })
+    expect(await call(join, valid)).toEqual({ status: 200, json: { message: JOINED_KIT_MESSAGE } })
+    expect(kit.calls).toEqual([])
+  })
+
+  it('says it is not working, without calling Kit, once an address had its failed tries for today', async () => {
+    checkRateLimit.mockImplementation(async (s: string) => (s === 'waitlist-failed' ? { allowed: false, reason: 'limited' } : { allowed: true }))
+    const response = await call(join, valid)
+    expect(response.status).toBe(503)
+    expect(response.json.error).toMatch(/failed several times today/)
     expect(kit.calls).toEqual([])
   })
 
@@ -159,6 +178,9 @@ describe('POST /api/waitlist while the newsletter is on (Kit)', () => {
     const response = await call(join, { ...valid, email: `visitor@${KIT_DOWN_DOMAIN}` })
     expect(response).toMatchObject({ status: 503, json: { type: 'unavailable' } })
     expect(await rows()).toBe(0)
+    // Counted as a failed try, not as one of the address's sign-ups, and the owner hears of it.
+    expect(releaseRateLimit.mock.calls).toEqual([['waitlist-recipient', `hash:visitor@${KIT_DOWN_DOMAIN}`]])
+    expect(alertOwner.mock.calls).toEqual([['Waitlist sign-ups are failing', { cause: 'Kit 503' }]])
   })
 
   it('goes back to its own double opt-in when the switch is off', async () => {
@@ -190,6 +212,7 @@ describe('POST /api/waitlist', () => {
     expect(checkRateLimit.mock.calls).toEqual([
       ['waitlist-ip', 'key:1.2.3.4'],
       ['waitlist-global', 'all'],
+      ['waitlist-failed', 'hash:visitor@example.com'],
       ['waitlist-recipient', 'hash:visitor@example.com'],
     ])
   })
@@ -288,6 +311,8 @@ describe('POST /api/waitlist', () => {
     const response = await call(join, valid)
     expect(response.status).toBe(500)
     expect(response.json.error).toMatch(/confirmation email/)
+    expect(releaseRateLimit.mock.calls).toEqual([['waitlist-recipient', 'hash:visitor@example.com']])
+    expect(alertOwner.mock.calls).toEqual([['Waitlist confirmation emails are not being sent', { cause: 'Error' }]])
   })
 
   it('skips the email, but still saves, once an address had its emails for today', async () => {
