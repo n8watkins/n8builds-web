@@ -1526,6 +1526,26 @@ Where these conflict with an older entry above, these win; the older entries are
   It runs the cron's own builder (`renderPostEmail`) on the same Sanity fields, shows the subject, preview text and audience above, and frames the HTML like Kit's Classic template (a 600px white column and Kit's footer, approximated).
   Nothing is sent and Kit is never called.
 
+### Round 4 (owner, 2026-12-21; preview, pending his look)
+
+- **Owner, 2026-12-21**, on round 3: "The build log should be wider. The latest activity is not taking up the full width that I want."
+  "I like the idea of this two day streak best ... I don't really like the style. I want something that's like this, but more on point for the design. And maybe there could be some visual indicator for it going to be moving to the next thing."
+  "This should be a replication of commits; there should be commits that are private versus commits that I've been working on that are available for projects on the build log, so there's a distinction between private and public. I don't want all this empty space on the commits day by day."
+- Previewed at `/preview/build-log-4` (unlisted, `noindex`); `/builds` and round 3 are unchanged.
+- **The list** runs the page's full width, on the same edges as the charts.
+  From 1024px an entry reads across in columns: build, what changed, what else that day, date; a phone stacks them.
+  The builds' chips are one row, with "All N builds" for the rest.
+- **The pill** still moves through the figures and holds as before, in the site's own type with an icon a figure.
+  Its indicator is its clock: a fill that ends as the next figure arrives and stops when the pill holds.
+  Three styles to pick from: a ring of arcs round the icon (`/a`, recommended and at the main address), a panel with bars along its top (`/b`), and a rail of every figure's icon that can be tapped (`/c`).
+- **The commit card** counts every commit GitHub credits to him on a main branch in the last 12 months, in two groups by GitHub visibility.
+  A day's shade is its private commits; a bright square inside it, bigger with more, is its public ones, so the two differ in shape as well as color.
+  The year is two rows of six months, so the days are big enough to fill the card and fit a phone whole.
+- **Privacy rule:** only numbers per day leave the server.
+  A private repo's name, description, commit messages, or how many there are never reach the page, the logs or a fixture; the GitHub query asks only whether a repo is private (`tests/unit/commit-split.test.ts` guards it).
+- **The token:** the numbers depend on what the Worker's `GITHUB_TOKEN` may read.
+  When it sees no private commits the card says it counts public repos only; `data-commit-scope` on the card says which reading it is (`all`, `partial`, `public`, `followed`).
+
 ## N8's Notions: posts open fast, and the band becomes a newsletter (owner, 2026-12-17)
 
 - **Owner, 2026-12-17**, on the homepage's N8's Notions band and the blog: "we can't see how many articles we have, it doesn't feel like a true upsell. I want it to be a newsletter people can be engaged with. 'Read all notes' makes it feel not like a blog. I want to be able to go to the blog instances much quicker; assess if they are loading quickly, they seem to not be."

@@ -141,12 +141,14 @@
         "tests/e2e/build-log-card.spec.ts",
         "tests/e2e/build-log-stats-preview.spec.ts",
         "tests/e2e/build-log-compact-preview.spec.ts",
+        "tests/e2e/build-log-4-preview.spec.ts",
         "tests/e2e/api/build-log.spec.ts"
       ],
       "sources": [
         "app/builds/page.tsx",
         "app/preview/build-log-stats/**",
         "app/preview/build-log/**",
+        "app/preview/build-log-4/**",
         "app/builds/og.png/**",
         "app/builds/months.json/**",
         "app/api/build-log/**",
@@ -160,6 +162,7 @@
         "lib/log-card-months.ts",
         "data/logBuilds.ts",
         "tests/fixtures/build-log-github.json",
+        "tests/fixtures/commit-counts.json",
         "public/log/**"
       ]
     },
