@@ -100,7 +100,7 @@ The build repos don't yet, so the build log still shows filtered commits for mos
 **Other projects**
 - Portfolio Rank: a new Gemini API key, so grading and AI reviews work again.
 - Subdomains: `rank.n8builds.dev`, `trailers.n8builds.dev` and `echo.n8builds.dev` (DNS on Cloudflare, domains on Vercel and Render), then Claude updates the links.
-- Scribe: approve the site preview; code signing for the installer (a certificate).
+- Scribe: code signing for the installer (a certificate).
 
 ## 6. Optional
 

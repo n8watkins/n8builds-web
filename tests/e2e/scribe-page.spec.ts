@@ -1,30 +1,25 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * Scribe's page in a new direction, on its preview only (/preview/builds/scribe;
- * owner, 2026-12-16), pending his look: a promise and Download beside Play
+ * Scribe's page (/builds/scribe), in its own layout (owner, 2026-12-16; the real
+ * page since 2026-12-21): a promise and Download beside Play
  * sample, what you said and what Scribe pastes, a working copy of the window
  * beside what it does (hover, focus or tap a feature to play it), one privacy
  * sentence, why and how it is built, a short build log, one closing call to
- * action and three more builds, all on dark (owner, 2026-12-20 and 21). /builds/scribe stays as it is.
+ * action and three more builds, all on dark (owner, 2026-12-20 and 21). Its metadata and
+ * its old preview's redirect are checked in api/seo.spec.ts.
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024
 
-test('/builds/scribe keeps its live layout', async ({ page }) => {
-  await page.goto('/builds/scribe')
-  await expect(page.locator('main#main-content')).toBeVisible()
-  await expect(page.locator('[data-scribe-preview]')).toHaveCount(0)
-  await expect(page.locator('[data-said-pasted]')).toHaveCount(0)
-})
-
-test.describe('Scribe preview', () => {
+test.describe("Scribe's page", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/preview/builds/scribe')
+    await page.goto('/builds/scribe')
   })
 
-  test('is unlisted, and leads with a promise, Download and Play sample', async ({ page }) => {
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  test('is indexable, and leads with a promise, Download and Play sample', { tag: ['@smoke', '@cross-browser'] }, async ({ page }) => {
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
+    await expect(page).toHaveTitle('Scribe | n8builds')
     const hero = page.locator('[data-scribe-hero]')
     await expect(hero.getByRole('heading', { level: 1, name: 'Scribe' })).toBeVisible()
     await expect(hero.locator('[data-headline]')).toHaveText('Talk in any app. It types for you.')
@@ -37,12 +32,36 @@ test.describe('Scribe preview', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   })
 
-  test('has the live page’s facts at a glance, right under the promise', async ({ page }) => {
+  // Links from before 2026-12-21, when the page had the shared build layout and its sidebar.
+  test('keeps every anchor of its old layout', async ({ page }) => {
+    for (const [id, words] of [
+      ['features', 'What Scribe does.'],
+      ['story', 'Why I built it.'],
+      ['built', "How it's built."],
+      // Process notes are gone; the link lands on the parts it is made of.
+      ['process', 'scribe-core · Rust'],
+      ['log', 'Build log.'],
+      ['more', 'More that runs on your PC.'],
+    ]) {
+      await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1)
+      await expect(page.locator(`[id="${id}"]`), id).toContainText(words)
+    }
+    await page.goto('/builds/scribe#process')
+    await expect(page.locator('#process')).toBeInViewport()
+  })
+
+  test('lists what it does with a mark each: six features and one to come', async ({ page }) => {
+    const items = page.getByRole('region', { name: 'What Scribe does' }).getByRole('listitem')
+    await expect(items).toHaveCount(7)
+    for (const item of await items.all()) await expect(item.locator('svg').first()).toBeAttached()
+  })
+
+  test('has the build’s facts at a glance, right under the promise', async ({ page }) => {
     const glance = page.getByRole('region', { name: 'Scribe at a glance' })
     await expect(glance).toBeVisible()
     await expect(glance).toContainText('Desktop app')
     // The license is GitHub's (MIT on the live site); the test server's recorded repo facts have none, so it is left out.
-    // The version and date of the release the Download fetches (the test fixture's), as the live page's sidebar.
+    // The version and date of the release the Download fetches (the test fixture's), as other build pages' sidebars.
     await expect(glance).toContainText('v0.8.0')
     await expect(glance).toContainText('last shipped')
     await expect(glance.getByRole('link', { name: /n8watkins\/scribe/ })).toHaveAttribute('href', 'https://github.com/n8watkins/scribe')

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiDownload, FiGithub } from 'react-icons/fi'
+import JsonLd from '@/components/JsonLd'
 import Navbar from '@/components/layout/Navbar'
 import type { Build } from '@/data/builds'
 import { shelfMeta, getShelf } from '@/data/shelves'
@@ -22,6 +23,7 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 import { buildFacts } from '@/lib/build-facts'
 import { getRecentActivity } from '@/lib/build-log'
 import { desktopDownloads } from '@/lib/downloads'
+import { windowsAppJsonLd } from '@/lib/seo'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import {
   SCRIBE_BUILT,
@@ -30,19 +32,16 @@ import {
   SCRIBE_HEADLINE,
   SCRIBE_PRIVACY,
   SCRIBE_SMARTSCREEN,
-  SCRIBE_STACK_DETAILS,
   SCRIBE_SUBLINE,
-  SCRIBE_WHY,
-  withScribeLogLines,
 } from '@/data/scribe-page'
 import './page.css'
 
 /**
- * Scribe's page in a new direction, on its preview only (/preview/builds/scribe;
- * owner, 2026-12-16: "I just don't like our build page. I like the aesthetics
- * and the delivery of Cantrip's information", then "like Cantrip,
- * aesthetic-wise"), pending his look. The live page (/builds/scribe) is
- * unchanged, and Pulse and Traybay keep the desktop app layout (DesktopAppPage).
+ * Scribe's page, /builds/scribe (app/builds/[slug]/BuildPageView.tsx). Its own
+ * layout (owner, 2026-12-16: "I just don't like our build page. I like the
+ * aesthetics and the delivery of Cantrip's information", then "like Cantrip,
+ * aesthetic-wise"), worked out on a preview and made the real page on
+ * 2026-12-21 (owner: "yes make the preview the real Scribe page").
  *
  * Calm and editorial, and dark (owner, 2026-12-20: "the redesign is improved
  * but its light themed"; the paper look became Cantrip's dark mode, ./theme.ts):
@@ -58,7 +57,7 @@ import './page.css'
  * Owner, 2026-12-20: the window sits on the page's own color with a shadow,
  * not on a band of its own; a small "Try it" line says it is usable; no
  * screenshots section; voice paste is listed as coming, with nothing to try.
- * Then: the live page's facts at a glance just under the promise; the sample
+ * Then: the build's facts at a glance just under the promise; the sample
  * to play with, landing in a message box; the Slint badge under How it's
  * built; and the site's own build log.
  *
@@ -72,7 +71,7 @@ import './page.css'
  * this page only (./page.css), so the header, the page and the footer share
  * their edges at every width.
  */
-export default async function ScribePreviewPage({ build }: { build: Build }) {
+export default async function ScribePage({ build }: { build: Build }) {
   const slug = build.slug
   const shelf = shelfMeta[getShelf(build)]
   const icon = BUILD_ICONS[slug]
@@ -80,7 +79,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
   const activity = await getRecentActivity(slug, Infinity)
   const windows = (await desktopDownloads(build.tryIt!.download!)).windows
   const download = { href: build.tryIt!.href, label: build.tryIt!.label, facts: windows?.facts }
-  // The live page's facts (lib/build-facts.ts), with Slint's mark first: the native window is drawn with it (build.builtWith).
+  // The same facts as every build page's sidebar (lib/build-facts.ts), with Slint's mark first: the native window is drawn with it (build.builtWith).
   const facts = await buildFacts(build, activity)
   const glance = build.builtWith?.includes('slint') ? { ...facts, tech: ['slint' as const, ...facts.tech.filter((t) => t !== 'slint')] } : facts
 
@@ -90,18 +89,32 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
   const split = 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16'
   const h2 = `${serifHeading} text-[2.6rem] leading-none sm:text-6xl`
   // Each part of the stack with its marks: its own `tech`, and Slint's mark for the native window,
-  // which data/builds.tsx files under Rust for the live page's pills.
+  // which data/builds.tsx files under Rust.
   const marks = (item: Build['stack'][number]): TechKey[] => [
     ...(item.name.startsWith('Slint') ? (['slint'] as const) : []),
     ...(item.tech ?? []),
   ]
 
+  const app = windowsAppJsonLd({
+    name: build.name,
+    description: build.solution,
+    path: `/builds/${slug}`,
+    image: `/builds/${slug}/og.png`,
+    download: download.href,
+    version: facts.version,
+    category: 'UtilitiesApplication',
+    systems: 'Windows 10, Windows 11',
+    license: `${build.github}/blob/main/LICENSE`,
+    source: build.github!,
+  })
+
   return (
     <>
+      <JsonLd data={app} />
       <Navbar />
       <StickyAppBar name={build.name} icon={icon} href={download.href} buttonClassName={primaryButton} />
       {/* The page's own dark runs up under the site's bar, which is clear at the top and turns to its own dark, with a hairline, once scrolled. */}
-      <main id="main-content" tabIndex={-1} className={`${newsreader.variable} relative min-h-screen ${THEME.bg} pt-[68px] focus:outline-none`} data-scribe-preview>
+      <main id="main-content" tabIndex={-1} className={`${newsreader.variable} relative min-h-screen ${THEME.bg} pt-[68px] focus:outline-none`} data-scribe-page>
         <div className={`${THEME.bg} ${THEME.ink}`}>
           <div className={`${wrap} pt-6`}>
             <Link href={shelf.href} className={`-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold ${THEME.quiet} transition-colors hover:text-scribe-accent`}>
@@ -153,7 +166,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
               </header>
             </FadeIn>
 
-            {/* 1b. At a glance: the live page's facts, in context right under the promise */}
+            {/* 1b. At a glance: the build's facts, in context right under the promise */}
             <div className="mb-24 sm:mb-32">
               <AtAGlance facts={glance} />
             </div>
@@ -214,7 +227,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                 <h2 id="story-heading" className={h2}>
                   Why I <em className="text-scribe-accent">built it.</em>
                 </h2>
-                <p className={`mt-7 max-w-[38rem] text-lg leading-relaxed text-pretty sm:text-xl lg:mt-1 ${THEME.body}`}>{SCRIBE_WHY}</p>
+                <p className={`mt-7 max-w-[38rem] text-lg leading-relaxed text-pretty sm:text-xl lg:mt-1 ${THEME.body}`}>{build.problem}</p>
               </section>
             </Reveal>
 
@@ -275,7 +288,8 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                     </div>
                   ) : null}
                 </div>
-                <dl className={`mt-10 self-start border-t ${THEME.line} lg:mt-2`}>
+                {/* `process`: old links to this page's Process notes (until 2026-12-21) land on the parts it is made of. */}
+                <dl id="process" className={`mt-10 scroll-mt-28 self-start border-t ${THEME.line} lg:mt-2`}>
                   {build.stack.map((item) => (
                     <div key={item.name} className={`grid gap-1.5 border-b ${THEME.line} py-4 sm:grid-cols-[14.5rem_minmax(0,1fr)] sm:gap-6`} data-stack-row>
                       <dt className="flex items-start gap-2.5 text-sm font-semibold">
@@ -287,7 +301,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
                         </span>
                         <span className="min-w-0">{item.name}</span>
                       </dt>
-                      <dd className={`text-sm leading-relaxed ${THEME.body}`}>{SCRIBE_STACK_DETAILS[item.name] ?? item.detail}</dd>
+                      <dd className={`text-sm leading-relaxed ${THEME.body}`}>{item.detail}</dd>
                     </div>
                   ))}
                 </dl>
@@ -298,7 +312,7 @@ export default async function ScribePreviewPage({ build }: { build: Build }) {
             <div id="log" className={`scroll-mt-28 border-t ${THEME.line} pb-24 sm:pb-32`}>
               <BuildPageLog
                 name={build.name}
-                entries={withScribeLogLines(activity)}
+                entries={activity}
                 slug={slug}
                 limit={4}
                 intro={`The latest shipped to ${build.name}, pulled from GitHub.`}

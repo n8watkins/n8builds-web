@@ -76,7 +76,7 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
   // A scene the page's feature list asks for (components/builds/demos/scene.tsx). It puts the demo
   // in that state without taking the focus (the visitor is pointing at the list, not the window),
   // and a scene seen already is not replayed.
-  // A hands-on scene (Scribe's preview page) is set up for the visitor to do, with a prompt at the control to use (coach.ts).
+  // A hands-on scene (a click on a feature on Scribe's page) is set up for the visitor to do, with a prompt at the control to use (coach.ts).
   const sceneSeen = useRef(0)
   const landing = useRef(false)
   // The prompt shows for the latest hands-on request until the visitor takes over (`dropped`).

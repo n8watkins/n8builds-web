@@ -192,6 +192,21 @@ describe('setup guides for coding agents', () => {
   })
 })
 
+// 2026-12-21: what the site serves about Scribe is true of the app people download.
+describe("Scribe's Markdown", () => {
+  const text = buildMarkdown(builds.find((b) => b.slug === 'scribe')!)
+
+  it('says what is true of the download', () => {
+    expect(text).toContain("Today's download is the earlier Tauri build")
+    expect(text).toMatch(/not code signed/i)
+    expect(text).toContain('30 days')
+  })
+
+  it('makes no claim the app does not keep, and announces nothing that has not shipped', () => {
+    for (const wrong of [/built and signed/i, /as long as you choose/i, /voice paste/i, /audio paste/i, /\bbeta\b/i]) expect(text).not.toMatch(wrong)
+  })
+})
+
 describe('Open in ChatGPT and Claude', () => {
   it('passes only the public address and a short prompt', () => {
     const prompt = askPrompt(`${SITE}/agents/devguard.md`, 'help me set up devguard.')

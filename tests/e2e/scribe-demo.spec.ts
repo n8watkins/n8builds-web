@@ -2,8 +2,8 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 
 /**
  * Scribe's live demo on /builds/scribe (owner, 2026-12-12: "a working web app
- * version ... on the build page"): Scribe's window on sample data, beside the
- * page's header (components/builds/demos/scribe). It loads without moving the
+ * version ... on the build page"): Scribe's window on sample data, beside
+ * "What Scribe does" (components/builds/demos/scribe). It loads without moving the
  * page, a scripted dictation plays through the pill into History and Home,
  * its pages work by mouse and keyboard, the theme restyles it, controls that
  * would act on a PC only say so, and nothing in it reaches the network.
@@ -197,8 +197,9 @@ test.describe("Scribe's live demo", () => {
   })
 
   // As Pulse's (owner, 2026-12-12): hovering a feature beside the demo "literally does it".
-  // Owner, 2026-12-12: a chosen feature sticks; nothing reverts when the pointer leaves.
-  test('hovering a feature previews its scene; a chosen one stays until another is chosen or Reset', async ({ page }) => {
+  // Owner, 2026-12-12: nothing reverts when the pointer leaves. Owner, 2026-12-20: a click sets the
+  // feature up for the visitor to do, and holds it until the pointer has left the list.
+  test('hovering a feature previews its scene; a clicked one stays while the pointer goes to the window', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     const { app } = await openDemo(page)
     const feature = (name: RegExp) => page.getByRole('region', { name: 'What Scribe does' }).getByRole('button', { name })
@@ -215,19 +216,26 @@ test.describe("Scribe's live demo", () => {
     await expect(app.getByRole('heading', { level: 1, name: 'Appearance' })).toBeVisible()
     await expect(app).toHaveAttribute('data-theme-name', 'midnight')
     await expect(feature(/^Seven themes/)).toHaveAttribute('aria-pressed', 'true')
-    // Chosen, it stays: leaving it or pointing at another feature changes nothing.
-    await page.mouse.move(5, 5)
+    // The click hands the window over: the focus is on the control to use.
+    await expect(app.locator(':focus')).toHaveCount(1)
+    // Clicked, it holds: crossing another feature on the way to the window changes nothing
+    // (well past the short rest a preview waits for), nor does leaving the list.
     await feature(/^Searchable history/).hover()
-    await page.waitForTimeout(200)
+    await page.waitForTimeout(400)
+    await expect(app.getByRole('heading', { level: 1, name: 'Appearance' })).toBeVisible()
+    await page.mouse.move(5, 5)
     await expect(app.getByRole('heading', { level: 1, name: 'Appearance' })).toBeVisible()
     await expect(feature(/^Seven themes/)).toHaveAttribute('aria-pressed', 'true')
-    // The visitor's focus stays where it was: a scene never takes it.
-    await expect(app.locator(':focus')).toHaveCount(0)
-    // Reset lets pointing preview again.
-    await page.getByRole('button', { name: /^Reset/ }).click()
-    await page.mouse.move(5, 5)
+    // Back on the list, pointing previews again, and a preview never takes the focus.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
     await feature(/^Notes and export/).hover()
     await expect(app.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true')
+    await expect(app.locator(':focus')).toHaveCount(0)
+    // Reset puts the window back on Home, and pointing still previews.
+    await page.getByRole('button', { name: /^Reset/ }).click()
+    await expect(app.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible()
+    await feature(/^Searchable history/).hover()
+    await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
   })
 
   test('Reset puts the sample data back', async ({ page }) => {

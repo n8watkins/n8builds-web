@@ -1,5 +1,5 @@
 /**
- * Hands-on prompts for the Scribe demo (Scribe's preview page, owner,
+ * Hands-on prompts for the Scribe demo (Scribe's page, owner,
  * 2026-12-20: each feature should put the visitor into the demo doing that
  * thing, "Seven themes: the visitor clicks through the themes themselves").
  * A click on a feature sets its scene up and the demo points at the control

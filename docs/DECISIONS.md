@@ -1405,12 +1405,12 @@ Where these conflict with an older entry above, these win; the older entries are
 ## A desktop app's page: identity in the sidebar, a short story and log (owner, 2026-12-16; preview, pending his look)
 
 - **Owner, 2026-12-16:** "the left side of what it is (stack, license, version, source) should all be on the left side, no matter what. As I scroll down I should see Traybay with the icon in a sticky bar ... with a simple download button. Currently the hero is cannibalizing what should be sidebar-only."
-  On `/preview/builds/traybay`, `/pulse` and `/scribe` only (the `desktopLayout` prop of `BuildPageView`), the app's icon, name, one line and a plain Download sit at the top of the sticky sidebar with its stack, license, version and source; below 1024px they head the page and a slim sticky bar (icon, name, Download) takes over once they scroll away.
+  On `/preview/builds/traybay` and `/pulse` only, since Scribe has its own page below (the `desktopLayout` prop of `BuildPageView`), the app's icon, name, one line and a plain Download sit at the top of the sticky sidebar with its stack, license, version and source; below 1024px they head the page and a slim sticky bar (icon, name, Download) takes over once they scroll away.
 - "The why and the build should be simpler and on brand": the why is two sentences in his words, the build one line and a few measured figures (the build's `pitch`).
 - "The build log is way too long; it should be way shorter, closer to the build.log on the n8builds.dev home page": the homepage's build log card for the one build, beside that month's days (what shipped, how many changes, any release), in a list that scrolls on its own and follows the day picked on the card.
 - This is a preview: `/builds/traybay` and `/builds/pulse` are unchanged until he approves it.
 
-## Scribe's page in Cantrip's spirit (owner, 2026-12-16; preview, pending his look)
+## Scribe's page in Cantrip's spirit (owner, 2026-12-16; live since 2026-12-21)
 
 - **Owner, 2026-12-16:** "I just don't like our build page. I like the aesthetics and the delivery of Cantrip's information." Cantrip (cantrip.mistystep.io, a friend's MIT dictation app) is the reference for its calm look and the way it delivers information; nothing of its brand, words, art or assets is used.
 - `/preview/builds/scribe` replaces the desktop app layout above for Scribe only (`components/builds/scribe/`, words in `data/scribe-page.ts`): a promise under the name, Download beside Play sample, a "What you said / What Scribe pastes" block with a labelled synthetic sample voice, the live window beside what it does, captioned screens, Ships / Coming / Paused cards, one privacy sentence, a short build log and one closing call to action. Pulse and Traybay keep the layout above.
@@ -1442,7 +1442,15 @@ Where these conflict with an older entry above, these win; the older entries are
   - "How it runs" is part of "How it's built", and the Tauri-to-native line appears once.
   - The page's column, the header and the footer share their edges, on this page only: `components/builds/scribe/page.css` widens `--container-site` to 100vw less 7rem, up to 100rem.
   - "More that runs on your PC" replaces More builds: Pulse, Traybay and VoiceDock (no OpenPing), each led by the app itself filling the frame. Pulse and Traybay show stills until they have clips of the app in use; a card takes one through `clip` in `SCRIBE_MORE`.
-- No "Voice" tab in the sample block until voice paste ships. `/builds/scribe` is unchanged until he approves the preview.
+- No "Voice" tab in the sample block until voice paste ships.
+- **Live** (owner, 2026-12-21): "yes make the preview the real Scribe page".
+  `/builds/scribe` is this page now (`components/builds/scribe/ScribePage.tsx`), and `/preview/builds/scribe` redirects to it for good (`next.config.mjs`).
+  The look and the words are the ones he approved; the Pulse and Traybay previews are unchanged.
+  - Its facts have one source: the preview's own copies of the reason, the stack details and the v0.21.2 log line moved into Scribe's entry in `data/builds.tsx`, so the page, its Markdown version, the build log and the cards say the same.
+  - Corrected on the way: the Windows installer is not code signed (only updates are signed), history is kept 30 days by default, and many dictation tools, not all, stream your voice to the cloud.
+  - The Markdown version, metadata and structured data (`SoftwareApplication`, `windowsAppJsonLd` in `lib/seo.ts`) describe the app people download today, and announce neither the native beta nor voice paste.
+  - Every anchor of the old layout still lands somewhere; `#process`, whose notes are gone, lands on the parts under How it's built.
+  - The old layout's Scribe-only pieces (the wide demo stage, the four app stills and their capture script) are removed.
 
 ## Case studies for some builds, Scribe's first, as a preview (owner, 2026-12-16; pending his look)
 

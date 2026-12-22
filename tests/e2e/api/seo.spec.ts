@@ -160,6 +160,37 @@ test('retired routes redirect permanently', async ({ request }) => {
   }
 })
 
+// Owner, 2026-12-21: "yes make the preview the real Scribe page".
+test("Scribe's old preview redirects to its page; the other builds' previews are still there, unlisted", async ({ request }) => {
+  const response = await request.get('/preview/builds/scribe', { maxRedirects: 0 })
+  expect(response.status()).toBe(308)
+  expect(response.headers().location).toBe('/builds/scribe')
+  for (const slug of ['pulse', 'traybay']) {
+    const preview = await request.get(`/preview/builds/${slug}`, { maxRedirects: 0 })
+    expect(preview.status(), slug).toBe(200)
+    expect(meta(await preview.text(), 'name', 'robots'), slug).toContain('noindex')
+  }
+})
+
+test("Scribe's page is indexable, and describes the app truthfully to search engines", async ({ request }) => {
+  const html = await (await request.get('/builds/scribe')).text()
+  expect(meta(html, 'name', 'robots') ?? '').not.toContain('noindex')
+  expect(canonical(html)).toBe(`${SITE}/builds/scribe`)
+  expect(html).toContain('<title>Scribe | n8builds</title>')
+  expect(meta(html, 'property', 'og:image')).toMatch(/\/builds\/scribe\/og\.png/)
+  expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${SITE}/builds/scribe</loc>`)
+  const app = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'SoftwareApplication')
+  expect(app).toMatchObject({
+    name: 'Scribe',
+    url: `${SITE}/builds/scribe`,
+    operatingSystem: 'Windows 10, Windows 11',
+    // The release its Download fetches (the test fixture's).
+    softwareVersion: '0.8.0',
+    downloadUrl: `${SITE}/download/scribe`,
+    offers: { price: 0 },
+  })
+})
+
 test("Wren's old page lands on the portfolio projects page (it left this site on 2026-11-11)", async ({ request }) => {
   const response = await request.get('/builds/wren', { maxRedirects: 0 })
   expect(response.status()).toBe(308)

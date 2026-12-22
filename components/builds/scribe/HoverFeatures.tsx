@@ -11,7 +11,7 @@ import { serifHeading } from './theme'
 const DWELL = 140
 
 /**
- * "What Scribe does" beside its live demo, on the preview page. Narrower,
+ * "What Scribe does" beside its live demo, on Scribe's page. Narrower,
  * lighter rows with no "Show me" buttons (owner, 2026-12-16: "just hover over
  * it and you'll see what happens"), and each row hands-on (owner, 2026-12-20:
  * "Seven themes: the visitor clicks through the themes themselves"):

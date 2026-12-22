@@ -8,9 +8,10 @@ import { hasDesktopLayout } from '@/lib/downloads'
 // Unlisted: no link leads here and search engines are told to skip it.
 // - A build with a `previewDemo`: its live demo, not on the live page yet (Traybay's real
 //   window built for the browser, 2026-12-13, until it went live 2026-12-16).
-// - A desktop app with a live demo (Scribe, Pulse, Traybay): the new desktop app layout
+// - A desktop app with a live demo (Pulse, Traybay): the new desktop app layout
 //   (owner, 2026-12-16: the app's identity in a sticky sidebar, a short why and build, a
 //   short build log), pending his look. /builds/<slug> stays as it is meanwhile.
+// Scribe's preview became its live page (owner, 2026-12-21): next.config.mjs redirects it.
 export const dynamicParams = false
 export const revalidate = 21600
 

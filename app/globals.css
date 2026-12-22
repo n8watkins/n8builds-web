@@ -83,7 +83,7 @@
      slate-400). */
   --color-muted-blue: #9cadc5;
 
-  /* The Scribe build page's paper look (components/builds/scribe/). */
+  /* The Scribe page's own ink, accent and small print (components/builds/scribe/). */
   --color-scribe-paper: #ece8de;
   --color-scribe-accent: #8ea2ff;
   --color-scribe-quiet: #9c988e;

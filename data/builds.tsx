@@ -140,7 +140,7 @@ export interface Build {
    */
   pitch?: { why: string; lead: string; facts: { value: string; label: string }[] }
   stack: BuildStackItem[]
-  /** One short line under "How it's built", for what the stack alone would leave untrue (Scribe's download is still its earlier Tauri build). */
+  /** One short line under "How it's built" in the page's Markdown copy, for what the stack alone would leave untrue (Scribe's download is still its earlier Tauri build). */
   stackNote?: string
   process: string[]
   images: BuildImage[]
@@ -369,7 +369,7 @@ export const builds: Build[] = [
     ],
     color: 'from-slate-500/20 to-blue-600/20',
     problem:
-      'Dictation tools stream your voice to the cloud and charge a subscription, for something you use all day.',
+      'Many dictation tools stream your voice to the cloud and charge a subscription, for something you use all day. I wanted one that does neither.',
     solution:
       'Hold a hotkey, talk, let go: whisper.cpp transcribes on your PC and the words land at your cursor. No audio leaves the machine.',
     // The native Windows app (Scribe's native/, checked on its main 2026-12-16; owner, same day:
@@ -380,8 +380,9 @@ export const builds: Build[] = [
       { name: 'scribe-core · Rust', layer: 'Backend', detail: 'The shared engine: global hotkeys, audio capture with cpal, and text typed at your cursor through Win32, with your clipboard put back', tech: ['rust'] },
       { name: 'whisper.cpp', layer: 'Backend', detail: 'Speech to text on your PC: whisper-server keeps the model loaded, on your graphics card through Vulkan or on the CPU', tech: ['whispercpp'] },
       { name: 'NVIDIA Parakeet v3', layer: 'Backend', detail: 'A second speech engine: fast on a CPU, with punctuation built in, for 25 European languages', tech: ['nvidia'] },
-      { name: 'SQLite (rusqlite)', layer: 'Backend', detail: 'History, notes and stats, kept for as long as you choose', tech: ['sqlite'] },
-      { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Installers built and signed in CI; the app installs signed updates when it starts', tech: ['actions'] },
+      { name: 'SQLite (rusqlite)', layer: 'Backend', detail: 'History, notes and stats. Dictations are kept for 30 days unless you change it; notes keep their text until you delete them', tech: ['sqlite'] },
+      // Only the updates are signed (with the updater's key); the installer has no code-signing certificate (Scribe's docs/install/windows.md).
+      { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Installers built and tested in CI. Updates are signed, and the app checks the signature; the installer itself is not code signed', tech: ['actions'] },
     ],
     // The release workflow's windows_shell still defaults to tauri: v0.21.2 is the Tauri app (owner, 2026-12-16).
     stackNote: "Today's download is the earlier Tauri build; the native app replaces it from 0.22.",
@@ -394,24 +395,11 @@ export const builds: Build[] = [
       // transform and note analysis: off by default, and they send text, never audio.
       'Privacy is mechanical, not a promise: speech is transcribed on your PC and the audio is never uploaded. Scribe goes online only to download the speech models you choose and to check GitHub for updates. Two extras are off until you turn them on: GitHub backup, which copies your notes (and, if you choose, every transcript) as text to a private repo you own, and the AI tools (rewrite selected text, summarize a note), which send that text to the AI server you set, by default LM Studio on your own PC. No telemetry, no account.',
     ],
-    // The app's own screens (captured from its UI by scripts/scribe-tour/), not its landing page (round 4 of 2026-11-02).
-    images: [
-      { src: '/builds/scribe/app-home.webp', alt: "Scribe's home screen: ready for dictation, today's stats, the last transcript and the main hotkeys" },
-      { src: '/builds/scribe/app-history.webp', alt: 'Scribe history: searchable dictations, each with playback, copy and delete' },
-      { src: '/builds/scribe/app-models-language.webp', alt: 'Scribe models and language: the active Whisper model, the model catalog, language and GPU acceleration' },
-      { src: '/builds/scribe/app-appearance-emerald.webp', alt: 'Scribe appearance: seven color themes, here switched to Emerald' },
-    ],
-    // The app in use (owner, 2026-12-10: "the picture of scribe should preferably be a video"): the
-    // same screen recording as its Loadout row (scripts/scribe-tour/), 30 s, 1280x800.
-    clip: {
-      webm: '/builds/scribe/tour.webm',
-      mp4: '/builds/scribe/tour.mp4',
-      poster: '/builds/scribe/tour-poster.webp',
-      alt: 'A tour of the Scribe app, recorded as someone uses it: starting a dictation and watching the words appear live, then History, the Dictation, Words, Models and Hotkeys settings, and switching to the Emerald theme',
-    },
+    // Its page shows the app through the demo below, with no screenshots section (owner, 2026-12-20).
+    images: [],
     builtWith: ['slint'],
-    // The window itself, working on sample data, beside the header in place of the clip
-    // (owner, 2026-12-12: "a working web app version ... on the build page").
+    // A working copy of the window on sample data (owner, 2026-12-12: "a working web app
+    // version ... on the build page").
     demo: {
       id: 'scribe',
       width: 800,
@@ -432,8 +420,10 @@ export const builds: Build[] = [
       // scribe page to say windows only now"). Windows still installs the Tauri app; the native
       // (Slint) Windows app is coming. Say "native" once a stable release ships it.
       windows: { short: 'Tauri build, native coming', works: true },
-      mac: { short: 'Not available', works: false, here: 'Scribe is Windows only.' },
-      linux: { short: 'Not available', works: false, here: 'Scribe is Windows only.' },
+      mac: { short: 'Paused: the last version, 0.21.2, still works but gets no updates for now', works: false, here: 'Scribe is Windows only.' },
+      linux: { short: 'Paused: the last version, 0.21.2, still works but gets no updates for now', works: false, here: 'Scribe is Windows only.' },
+      // Only the Markdown copy shows this: the page says it beside its download (data/scribe-page.ts).
+      note: "The Windows installer isn't code signed, so SmartScreen warns on the first install: choose More info, then Run anyway. Copies installed with the regular Windows setup update themselves; MSI copies do not.",
     },
     repo: 'n8watkins/scribe',
     // Scribe publishes a GitHub Release for every version; those tell its story.
@@ -441,6 +431,9 @@ export const builds: Build[] = [
     // Releases whose GitHub page has no readable notes, in words from Scribe's CHANGELOG
     // (origin/main, 2026-12-16), and a note under the Linux release now that it is Windows only.
     logReleases: {
+      // Its GitHub page reads "no user-facing changes", but it is the first published release with
+      // 0.21.0's changes (that tag never got a release), so its line is from 0.21.0's CHANGELOG.
+      'v0.21.2': { line: "Scribe pastes into the app you're in when you stop talking, and pressing the key without speaking no longer types phantom text" },
       'v0.11.0': { aside: 'The Mac and Linux builds are paused: Scribe is Windows only for now.' },
       'v0.7.0': { line: 'Other apps can see when you are dictating, through a local server, a small command-line client and an MCP server' },
       'v0.6.0': { line: 'Whisper runs on your graphics card, with the CPU as the fallback, and a silent recording no longer pastes made-up text' },

@@ -7,13 +7,14 @@ import { FiDownload } from 'react-icons/fi'
 const NAV = 68
 
 /**
- * Below 1024px, a desktop app's preview page keeps the app in view once its
- * Download (AppIdentityPhone, `#app-download-phone`) has scrolled up under
+ * Below 1024px, Scribe's page and the desktop app layout (Pulse's and
+ * Traybay's previews) keep the app in view once its Download
+ * (`#app-download-phone`; AppIdentityPhone in the layout) has scrolled up under
  * the site's bar (owner, 2026-12-16: "as I scroll down I should see Traybay
  * with the icon in a sticky bar of what this is"): a slim bar under the
  * site's own with the icon, the name and a Download. It slides in and out;
- * while hidden it is inert and out of the accessibility tree. From 1024px the
- * sidebar holds the same, so it never shows there.
+ * while hidden it is inert and out of the accessibility tree. It never
+ * shows from 1024px, where the layout's sidebar holds the same.
  */
 export default function StickyAppBar({
   name,
@@ -24,7 +25,7 @@ export default function StickyAppBar({
   name: string
   icon?: string
   href: string
-  /** The Download's look, for a page with buttons of its own (Scribe's preview). */
+  /** The Download's look, for a page with buttons of its own (Scribe's). */
   buttonClassName?: string
 }) {
   const [shown, setShown] = useState(false)

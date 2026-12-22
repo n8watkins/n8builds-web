@@ -317,7 +317,7 @@ export function reducer(s: DemoState, a: Action): DemoState {
  */
 export function sceneState(from: DemoState, scene: SceneId, hands = false): DemoState {
   const s: DemoState = { ...initialState(), theme: from.theme, custom: from.custom, pill: from.pill }
-  // Hands-on (the preview page's click on a feature): the dictation is the visitor's to start.
+  // Hands-on (a click on a feature on Scribe's page): the dictation is the visitor's to start.
   if (hands && (scene === 'dictate' || scene === 'live')) return s
   switch (scene) {
     case 'home':

@@ -23,7 +23,7 @@ const WAVE = Array.from({ length: BARS }, (_, i) => {
 type Phase = 'ready' | 'listening' | 'paused' | 'pasted'
 
 /**
- * "What you said / What Scribe pastes" (Scribe's preview page), to play with
+ * "What you said / What Scribe pastes" (Scribe's page), to play with
  * rather than read (owner, 2026-12-20): press play and the sample's words light
  * up as they are spoken, while a mock message box listens; when the clip ends,
  * the clean text Whisper made of it lands in the box, the way Scribe pastes at

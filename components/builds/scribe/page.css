@@ -1,10 +1,10 @@
-/* Scribe's preview widens the site's column (`max-w-site`, app/globals.css) for
+/* Scribe's page widens the site's column (`max-w-site`, app/globals.css) for
    itself, and with it the site's header and footer while this page is up, so
    all three share their edges (owner, 2026-12-21). At 1440px the column holds
    the demo's window at its full 800px beside the feature list; it stops at
    100rem. Below 1280px it is the site's own 72rem. */
 @media (width >= 80rem) {
-  body:has([data-scribe-preview]) {
+  body:has([data-scribe-page]) {
     --container-site: clamp(72rem, 100vw - 7rem, 100rem);
   }
 }

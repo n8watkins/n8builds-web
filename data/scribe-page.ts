@@ -1,13 +1,13 @@
 /**
- * The words of Scribe's redesigned page, on its preview only
- * (/preview/builds/scribe; owner, 2026-12-16: "I like the aesthetics and the
- * delivery of Cantrip's information"), pending his look. Kept apart from
- * data/builds.tsx so the live page (/builds/scribe) is untouched.
+ * The words only Scribe's page has (/builds/scribe,
+ * components/builds/scribe/ScribePage.tsx; owner, 2026-12-16: "I like the
+ * aesthetics and the delivery of Cantrip's information"). What the page shares
+ * with the rest of the site (why, features, stack, log lines) is Scribe's
+ * entry in data/builds.tsx.
  *
  * Every fact here comes from Scribe's README and CHANGELOG (origin/main,
  * 2026-12-16) or from the sample below; nothing is copied from Cantrip.
  */
-import type { LogEntry } from '@/lib/build-log'
 import type { HighlightIcon } from '@/lib/highlight-icons'
 
 /**
@@ -75,10 +75,6 @@ export const SCRIBE_PRIVACY = {
 /** Beside the download's version and size, since Windows asks (Scribe's docs/install/windows.md: no code-signing certificate). */
 export const SCRIBE_SMARTSCREEN = "The installer isn't code signed, so Windows SmartScreen warns on the first install: choose More info, then Run anyway."
 
-/** Why it exists: only what the promise and the privacy sentence don't already say. */
-export const SCRIBE_WHY =
-  'Many dictation tools stream your voice to the cloud and charge a subscription, for something you use all day. I wanted one that does neither.'
-
 /**
  * How it's built and what that means for a download (it took in "How it runs",
  * owner, 2026-12-21). The Tauri-to-native line is said here and nowhere else
@@ -95,29 +91,6 @@ export const SCRIBE_BUILT = {
     href: 'https://github.com/n8watkins/scribe/releases/tag/v0.21.2',
   },
 } as const
-
-/** Parts of the stack said more exactly here than on the live page, by their name in data/builds.tsx. */
-export const SCRIBE_STACK_DETAILS: Record<string, string> = {
-  'SQLite (rusqlite)': 'History, notes and stats. Dictations are kept for 30 days unless you change it; notes keep their text until you delete them',
-  'GitHub Actions · Releases': 'Installers built and tested in CI. Updates are signed, and the app checks the signature; the installer itself is not code signed',
-}
-
-/**
- * A line for a release whose GitHub page says nothing to a reader. v0.21.2's
- * reads "no user-facing changes", but it is the first published release with
- * 0.21.0's changes (that tag never got a release), so its line is from
- * 0.21.0's part of Scribe's CHANGELOG.
- */
-export const SCRIBE_LOG_LINES: Record<string, string> = {
-  'v0.21.2': "Scribe pastes into the app you're in when you stop talking, and pressing the key without speaking no longer types phantom text",
-}
-
-/** The log entries with those lines in place of the release's own notes. */
-export const withScribeLogLines = (entries: LogEntry[]): LogEntry[] =>
-  entries.map((entry) => {
-    const line = entry.kind === 'release' ? SCRIBE_LOG_LINES[entry.title.replace(/^Shipped /, '')] : undefined
-    return line ? { ...entry, detail: line, notes: undefined } : entry
-  })
 
 export type MoreBuild = {
   slug: string

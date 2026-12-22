@@ -25,7 +25,6 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import ProductStage from '@/components/builds/ProductStage'
 import AppDemoFrame from '@/components/builds/demos/AppDemoFrame'
-import demoStyles from '@/components/builds/demos/AppDemoFrame.module.css'
 import { DemoSceneProvider } from '@/components/builds/demos/scene'
 import FeatureScenes from '@/components/builds/FeatureScenes'
 import BuildSidebar, { BuildFactsPanel, type BuildFacts, type PagePart } from '@/components/builds/BuildSidebar'
@@ -37,7 +36,7 @@ import { AppIdentityPhone, AppIdentitySidebar } from '@/components/builds/deskto
 import StickyAppBar from '@/components/builds/desktop/StickyAppBar'
 import BuildPitch from '@/components/builds/desktop/BuildPitch'
 import BuildDayLog from '@/components/builds/desktop/BuildDayLog'
-import ScribePreviewPage from '@/components/builds/scribe/ScribePreviewPage'
+import ScribePage from '@/components/builds/scribe/ScribePage'
 import CopyMenu from '@/components/agents/CopyMenu'
 import { buildMarkdownPath, buildPath } from '@/lib/agents/build-markdown'
 import { askPrompt } from '@/lib/agents/open-in'
@@ -64,12 +63,11 @@ export default async function BuildPageView({
   copyMenu?: boolean
 }) {
   const build = previewDemo && listed.previewDemo ? { ...listed, demo: listed.previewDemo } : listed
-  if (desktopLayout && hasDesktopLayout(build)) {
-    // Scribe's preview tries a new direction (owner, 2026-12-16: "I like the aesthetics and the
-    // delivery of Cantrip's information"); Pulse and Traybay keep the desktop app layout.
-    return build.slug === 'scribe' ? <ScribePreviewPage build={build} /> : <DesktopAppPage build={build} />
-  }
+  if (desktopLayout && hasDesktopLayout(build)) return <DesktopAppPage build={build} />
   const slug = build.slug
+
+  // Scribe has its own page (owner, 2026-12-21: "yes make the preview the real Scribe page").
+  if (slug === 'scribe') return <ScribePage build={build} />
 
   // n8games has its own page in the games' own look, with a page per game
   // under it (owner, 2026-11-16: "fun and light ... on brand to the thing that we built").
@@ -97,8 +95,6 @@ export default async function BuildPageView({
   const facts = await buildFacts(build, activity)
   // A demo, clip or picture to put beside the header from 1024px.
   const split = !!build.demo || !!build.clip || build.images.length > 0
-  // A demo of a whole window (Scribe's) gets more of the row, so it shows nearer its real size.
-  const wideDemo = (build.demo?.width ?? 0) > 700
 
   // This site's own page is its own layout: a case study for developers
   // deciding whether to fork it (linked from the homepage's "Use as a template").
@@ -139,7 +135,7 @@ export default async function BuildPageView({
                 fold, so it fades in with CSS on load (FadeIn), never Reveal. */}
             <DemoSceneProvider>
             <div
-              className={`mt-6 md:mt-8 ${split ? `lg:grid ${wideDemo ? demoStyles.wideStage : 'lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]'} lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
+              className={`mt-6 md:mt-8 ${split ? `lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-x-10 ${onDemo ? 'lg:grid-rows-[auto_1fr]' : ''} ${build.demo ? 'lg:items-start' : 'lg:items-center'}` : ''}`}
               data-build-hero={split ? 'split' : 'centred'}
             >
             {/* Beside a tall live demo the text starts level with the demo's label, not centered on it.
@@ -407,11 +403,6 @@ function StoryParts({
                 How it&apos;s{' '}
                 <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">built</span>
               </h2>
-              {build.stackNote ? (
-                <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-slate-400" data-stack-note>
-                  {build.stackNote}
-                </p>
-              ) : null}
               <div className="mt-4">
                 <StackTabs
                   tabs={layers.map((layer) => ({
@@ -512,7 +503,6 @@ async function DesktopAppPage({ build }: { build: Build }) {
   const icon = BUILD_ICONS[slug]
   const demo = build.demo!
   const features = build.highlights ?? []
-  const wideDemo = demo.width > 700
   const perOs = await desktopDownloads(build.tryIt!.download!)
   const identity = {
     name: build.name,
@@ -556,23 +546,20 @@ async function DesktopAppPage({ build }: { build: Build }) {
                   1023px, and from 1280px beside the sidebar), the demo first otherwise. */}
               <DemoSceneProvider>
                 <div
-                  className={`mt-10 lg:mt-0 ${wideDemo ? '' : 'md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-8 lg:block xl:grid xl:gap-10'}`}
+                  className="mt-10 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-8 lg:mt-0 lg:block xl:grid xl:gap-10"
                   data-build-hero="desktop"
                 >
                   <FadeIn
                     delay={0.12}
                     // Below 1024px a "Show me" scrolls the demo clear of the site's bar and the app's (StickyAppBar).
-                    className={`[&_[data-build-demo]]:scroll-mt-36 lg:[&_[data-build-demo]]:scroll-mt-24 ${wideDemo ? '' : 'md:sticky md:top-36 md:col-start-2 md:row-start-1 lg:static xl:sticky xl:top-24'}`}
+                    className="md:sticky md:top-36 md:col-start-2 md:row-start-1 lg:static xl:sticky xl:top-24 [&_[data-build-demo]]:scroll-mt-36 lg:[&_[data-build-demo]]:scroll-mt-24"
                     data-build-picture=""
                   >
                     <AppDemoFrame id={demo.id} name={build.name} width={demo.width} height={demo.height} still={demo.still} watch={demo.watch} />
                     {demo.notices && <DemoNotices fonts={demo.notices.fonts} />}
                   </FadeIn>
                   {features.length > 0 && (
-                    <FadeIn
-                      delay={0.2}
-                      className={`mt-10 ${wideDemo ? '' : 'md:col-start-1 md:row-start-1 md:mt-0 lg:mt-10 xl:mt-0'}`}
-                    >
+                    <FadeIn delay={0.2} className="mt-10 md:col-start-1 md:row-start-1 md:mt-0 lg:mt-10 xl:mt-0">
                       <FeatureScenes name={build.name} features={features} />
                     </FadeIn>
                   )}
@@ -688,7 +675,7 @@ async function BuildActions({ build, caption, left = false }: { build: Build; ca
   const sameAs = (a: string, b: string) => a.replace(/\/$/, '') === b.replace(/\/$/, '')
   const live =
     build.liveSite && !(main && sameAs(main.href, build.liveSite)) ? build.liveSite : undefined
-  // A desktop app with a build per OS (Scribe, Pulse, Traybay) leads with the visitor's OS, the others quiet under it.
+  // A desktop app with a build per OS (Pulse, Traybay) leads with the visitor's OS, the others quiet under it.
   const perOs = isDesktopApp(main?.download) ? await desktopDownloads(main.download) : null
   const windowsOnly = build.availableOn ? isWindowsOnly(build.availableOn) : false
   return (
@@ -768,7 +755,7 @@ async function BuildActions({ build, caption, left = false }: { build: Build; ca
 /**
  * Which systems the app runs on (owner, 2026-11-29; made compact 2026-12-10:
  * "just say windows only"). An app that runs only on Windows gets one chip,
- * "Windows only", beside Star | GitHub (Scribe, Pulse, Traybay); one with
+ * "Windows only", beside Star | GitHub (Pulse, Traybay); one with
  * real support elsewhere would get one line with each system's mark and a few words, wrapping on
  * a phone. "Planned" is not available, and says so.
  */

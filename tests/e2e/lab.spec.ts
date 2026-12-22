@@ -254,7 +254,7 @@ test('every row and its build page lead with the same one action, to the live th
   await expect(page.locator('#cta-heading')).toHaveCount(0)
 })
 
-test('Scribe downloads the newest installer through a stable link, and its page takes Mac and Linux requests', { tag: '@smoke' }, async ({ page, request }) => {
+test('Scribe downloads the newest installer through a stable link, from its row and its page', { tag: '@smoke' }, async ({ page, request }) => {
   // On Windows, where the download leads.
   await page.addInitScript(asWindows)
   const row = await rowOf(page, 'Scribe')
@@ -286,11 +286,9 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   expect(response.headers().location).toMatch(/^https:\/\/github\.com\/n8watkins\/scribe\/releases\/download\/v[\d.]+\/Scribe_[\d.]+_x64-setup\.exe$/)
   expect((await request.get('/download/nothing', { maxRedirects: 0 })).status()).toBe(404)
 
-  // The build page offers the same download, says what it fetches, and links the Mac and Linux betas.
+  // The build page offers the same download and says what it fetches.
   await page.goto('/builds/scribe')
   const header = page.locator('main header')
-  // Every system's version is in the page; the visitor's is the one shown (lib/platform.ts).
-  await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', 'windows')
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
   await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAccessibleDescription('Windows 10 and 11, 64-bit · v0.8.0 · 12 MB')
   await expect(row.getByRole('link', { name: /Mac or Linux/ })).toHaveCount(0)
@@ -298,37 +296,28 @@ test('Scribe downloads the newest installer through a stable link, and its page 
   await expect(header.getByRole('link', { name: /Mac or Linux/ })).toHaveCount(0)
   await expect(header.locator('a[href*="scribe-mac"], a[href*="scribe-linux"], a[href*="scribe-deb"]')).toHaveCount(0)
 
-  // "Windows only" chip (owner, 2026-12-13), as Pulse's and Traybay's pages.
-  const availableOn = header.locator('[data-available-on]')
-  await expect(availableOn).toHaveText('Windows only')
-  await expect(availableOn).toHaveAttribute('data-windows-only')
+  // It says it is a Windows app beside the name (owner, 2026-12-13: "say windows only now").
+  await expect(header.getByText('for Windows', { exact: true }).first()).toBeVisible()
 })
 
 /**
- * Scribe is Windows only (owner, 2026-12-13): its build page offers the Windows
- * download to everyone, and tells a Mac or Linux visitor plainly, with no
- * download for their system.
+ * Scribe is Windows only (owner, 2026-12-13): its page offers the Windows
+ * download to everyone, script or not, says what it is for beside the name, and
+ * says plainly that Mac and Linux are paused, with no download for them.
  */
-test("Scribe's build page offers only the Windows download, and tells a Mac or Linux visitor it is Windows only", async ({ browser }) => {
-  for (const [as, platform, line] of [
-    [asWindows, 'windows', null],
-    [asMac, 'mac', "You're on macOS. Scribe is Windows only."],
-    [asLinux, 'linux', "You're on Linux. Scribe is Windows only."],
-    [asPhone, 'other', 'Scribe is a desktop app for Windows.'],
-  ] as const) {
-    const context = await browser.newContext()
+test("Scribe's build page offers only the Windows download on every system, and says Mac and Linux are paused", async ({ browser }) => {
+  for (const as of [asWindows, asMac, asLinux, asPhone, null]) {
+    const context = await browser.newContext({ javaScriptEnabled: as !== null })
     const page = await context.newPage()
-    await page.addInitScript(as)
+    if (as) await page.addInitScript(as)
     await page.goto('/builds/scribe')
     const header = page.locator('main header')
-    await expect(header.locator('[data-build-platform]:visible')).toHaveAttribute('data-build-platform', platform)
+    await expect(header.getByText('for Windows', { exact: true }).first()).toBeVisible()
     const main = header.getByRole('link', { name: 'Download for Windows', exact: true })
     await expect(main).toHaveAttribute('href', '/download/scribe')
-    // The facts sit under the main button; on Mac and Linux the Windows link is the quiet one.
-    if (platform === 'windows' || platform === 'other') await expect(main).toHaveAccessibleDescription(/^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB/)
-    if (line) await expect(header.locator('[data-os-line]:visible')).toHaveText(line)
-    else await expect(header.locator('[data-os-line]:visible')).toHaveCount(0)
+    await expect(main).toHaveAccessibleDescription(/^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB/)
     await expect(header.getByRole('link', { name: /macOS|Linux|Mac \(/ })).toHaveCount(0)
+    await expect(page.locator('[data-runs]')).toContainText('Mac and LinuxPaused.')
     await context.close()
   }
 })
