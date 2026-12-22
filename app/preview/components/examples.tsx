@@ -16,6 +16,7 @@ import PlayTabs, { type PlayTab } from '@/components/wire/PlayTabs'
 import ToolCardLights from '@/components/wire/ToolCardLights'
 import type { CreatureName } from '@/components/wire/creatures'
 import { EXAMPLES, type Example } from './catalog'
+import { BlockProgressStage, EmptyResultStage, MainButtonStage, NotFoundStage, PressStage, RecoveryStage, SendingStage } from './waits'
 
 /*
  * The stages: each runs the component the site itself uses, imported from its own file,
@@ -235,6 +236,13 @@ const STAGES: Record<string, Pick<KitExample, 'Stage' | 'flush' | 'wide'>> = {
   'live-dots': { Stage: DotsStage, flush: true },
   'working-icons': { Stage: IconsStage },
   'fade-up': { Stage: FadeStage },
+  'main-button': { Stage: MainButtonStage },
+  'empty-result': { Stage: EmptyResultStage },
+  'not-found': { Stage: NotFoundStage },
+  press: { Stage: PressStage },
+  sending: { Stage: SendingStage },
+  recovery: { Stage: RecoveryStage },
+  'block-progress': { Stage: BlockProgressStage },
 }
 
 const KIT: KitExample[] = EXAMPLES.map((e: Example) => ({ ...e, ...STAGES[e.id] }))

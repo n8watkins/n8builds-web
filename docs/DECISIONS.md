@@ -1493,6 +1493,15 @@ Where these conflict with an older entry above, these win; the older entries are
 - Every stage imports the component the site itself uses; prop additions for the variations keep their defaults, so `/`, the hero and `/preview/wire` look the same.
 - The page is unlisted (`noindex`, linked from nowhere) and carries no preview notes.
 
+### Buttons, waits and errors (owner, 2026-12-21; in the library, pending his picks)
+
+- **Owner, 2026-12-21**, after a comparison with Manaburn's list of components: "yes, start with the buttons and the loading and error states".
+- Seven new examples: Main button, Empty result, Not found, Press, Sending, Wait and recovery, Block progress (`components/kit-parts/`).
+  No real page uses them until he marks them Keep; each one kept then replaces what the site has today in its own change.
+- Each uses one thing only this site has: the lit edge, the build loop's light, the dino, or the build log's blocks.
+- Hover lifts a control off its lit edge, for a mouse only; a press goes down and lights the rim, for a finger, a mouse and the keyboard alike.
+- A wait of unknown length (Sending) loops and never shows a percentage; a known amount (Block progress) shows one block per percent.
+
 ## A much tighter home page on phones (owner, 2026-12-16; preview at /preview/tight, pending his look)
 
 - **Owner, 2026-12-16**, after johnrush.me: "I like a little bit of a tighter experience for mobile", the home page "dramatically tighter" on phones.
