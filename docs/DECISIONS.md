@@ -1200,6 +1200,7 @@ Where these conflict with an older entry above, these win; the older entries are
   Off: no newsletter form anywhere, the newsletter API answers "closed", and the waitlist keeps its own double opt-in and mailroom emails, as before.
   On (and `KIT_API_KEY` set): the forms show on /blog and at the end of every post, and waitlist sign-ups go to Kit with their project tags instead of the waitlist database and mailroom; the waitlist form says Kit sends the email.
   Both forms keep Turnstile, the honeypot and their rate limits; past the per-address limit the answer is the same and Kit isn't called.
+  Only a sign-up Kit accepted counts toward that limit; failed tries have their own (five a day per address), past which the form says it isn't working and to try tomorrow (2026-12-22).
   The site creates one kind of broadcast only, the per-post email below; the owner writes any other broadcast in Kit.
   The old `/newsletter/confirm` and `/newsletter/unsubscribe` pages redirect to /blog, without their token.
   _Note (2026-12-03): the owner turned the switch on on 2026-12-03, so the newsletter is live. The form in use is Kit form id 10272595 ("n8builds", double opt-in), set as the `KIT_FORM_ID` var in `wrangler.jsonc`._
@@ -1216,6 +1217,9 @@ Where these conflict with an older entry above, these win; the older entries are
   At most one broadcast per cron run, two claimed in any 24 hours and two sent on any one day, so a bulk publish or a bug cannot flood subscribers.
   Posts held over a weekend share Monday: two at most, and a third moves on to Tuesday.
   A post that waited more than three days before the cron could take it is skipped; the three days count to when it is taken, not to when it is sent, so Monday's posts from Friday still go.
+  _Note (2026-12-22): the three days now count from when a post went live, not from the date typed in it, and a skipped post raises an alert.
+  The first run after that change marks every post already on the site as settled, so none of them is ever emailed, also after an edit or a republish.
+  When the site can't tell a new post from an old one that came back, it doesn't email it._
 - **The per-post email, redesigned: waiting for the owner's pick** (owner, 2026-12-21, on the email preview: "These emails and the newsletters suck. Make them better.").
   Three designs of the same post are at the unlisted `/preview/newsletter-email-2` (`lib/newsletter/issue.ts`): `/a` an issue in the site's navy (recommended), `/b` a letter that opens with the post's own first paragraphs, `/c` a short digest with the post before it.
   What they say comes from the post in Sanity (opening paragraphs, TL;DR or excerpt, sections, reading time, date); the few fixed words are `COPY` in that file.

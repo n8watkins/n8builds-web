@@ -13,11 +13,21 @@ import { topicTags } from '@/lib/newsletter/topics'
  *
  * The rules, in the order they protect subscribers:
  *
- * - Only new posts. The first run with the newsletter on writes a start time
- *   (newsletter_settings 'posts_since'); a post qualifies only if its
- *   publishedAt is after that and after the switch was last turned on, and
- *   not in the future. Every post live before the feature is never emailed,
- *   and neither is one published while the newsletter was off.
+ * - Only posts that newly go live, never one that was there before. The
+ *   first run with the newsletter on (and the first after each time it is
+ *   turned back on) is a baseline: every post published at that moment gets a
+ *   settled row ('existing') and nothing is sent. From then on a published
+ *   post without a row is one that went live since the run before
+ *   (SETTLED_KEY), which is how the site knows when that was: Sanity keeps no
+ *   such time, and the typed publishedAt can be days off.
+ * - When in doubt, no email. An unpublished post can't be seen, so one that
+ *   comes back may look new. The typed date is only overruled for a post that
+ *   was both created and dated after the baseline (judge); any other has to
+ *   be dated within MAX_POST_AGE_MS, and one created or dated before the
+ *   feature began ('posts_since') never goes. A post under an address that
+ *   already had its row is the same post again.
+ * - A skipped post is reported to the owner (worker/index.js), once: he can
+ *   still send it by hand in Kit.
  * - Exactly once. A post is claimed in newsletter_post_emails (unique on its
  *   Sanity _id) before Kit is called, and Kit's broadcast id is stored after.
  *   A claimed post is never tried again: not after a crash between the two
@@ -29,8 +39,8 @@ import { topicTags } from '@/lib/newsletter/topics'
  * - No flood. At most one broadcast per run, DAILY_CAP claimed in any 24
  *   hours, and DAILY_CAP sent on any one day: posts from a weekend all wait
  *   for Monday, so a third one for the same morning moves to the next
- *   weekday. A post older than MAX_POST_AGE_MS when its turn comes (when it
- *   would be claimed, not when it is sent) is skipped.
+ *   weekday. A post that went live more than MAX_POST_AGE_MS before its turn
+ *   comes (when it would be claimed, not when it is sent) is skipped.
  * - Only to those who asked for posts: subscribers tagged "Everything" or
  *   "n8 Notions posts". Neither tag in Kit yet means no one could want it:
  *   the post is skipped (no_audience), never sent to the whole list.
@@ -62,12 +72,18 @@ export const SEND_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5]
  * for a full day moves on to the next slot).
  */
 export const DAILY_CAP = 2
-/** A qualifying post older than this when its turn comes is skipped (an outage or a bulk publish never sends stale posts). */
+/** A post live for longer than this when its turn comes is skipped (an outage or a bulk publish never sends stale posts). */
 export const MAX_POST_AGE_MS = 3 * 24 * 60 * 60 * 1000
 /** The Kit tags whose subscribers get a post: the "Everything" and "n8 Notions" topics. */
 export const POST_TAGS = topicTags(['everything', 'notions'])
 /** The newsletter_settings key holding the start time. */
 export const SINCE_KEY = 'posts_since'
+/** The key holding when the last baseline was taken. */
+export const BASELINE_KEY = 'posts_baseline'
+/** The key holding the last run that left no published post without a row: a post without one went live after it. */
+export const SETTLED_KEY = 'posts_settled'
+/** A post still 'claimed' after this long is stuck: the run that claimed it never heard back from Kit. */
+export const STUCK_AFTER_MS = 30 * 60 * 1000
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -91,10 +107,12 @@ export type NewsletterPost = {
   excerpt?: string | null
   coverUrl?: string | null
   coverAlt?: string | null
+  /** When the document was created in the Studio, as a draft. Kept when it is published, unpublished and published again. */
+  createdAt?: string | null
 }
 
-/** The published posts with publishedAt in (since, until], oldest first. */
-export type PostSource = (since: string, until: string) => Promise<NewsletterPost[]>
+/** Every published post, whatever its date. */
+export type PostSource = () => Promise<NewsletterPost[]>
 
 export type PostEmailStatus = 'claimed' | 'scheduled' | 'failed' | 'skipped'
 
@@ -111,13 +129,28 @@ export type PostEmailRow = {
   done_at: string | null
 }
 
+/**
+ * Why a post was not emailed:
+ * - existing: it was live at a baseline
+ * - before_start: created or dated before the per-post emails began (or dated before the switch was last turned on)
+ * - too_old: it waited, or is dated, too long ago
+ * - same_address: another post had this address before
+ * - no_audience: no one has picked posts in Kit yet
+ */
+export type SkipReason = 'existing' | 'before_start' | 'too_old' | 'same_address' | 'no_audience'
+export type SkippedPost = { postId: string; slug: string; reason: SkipReason }
+
+type PostRunOutcome =
+  | { state: 'capped' }
+  | { state: 'error'; error: string }
+  | { state: 'idle' }
+  | { state: 'scheduled'; postId: string; slug: string; broadcastId: string; sendAt: string }
+  | { state: 'failed'; postId: string; slug: string; error: string }
+
 export type PostRunReport =
   | { state: 'off'; reason: 'no_key' | 'switch_off' | 'switch_unreadable' }
-  | { state: 'capped'; since: string }
-  | { state: 'error'; since: string; error: string }
-  | { state: 'idle'; since: string; skipped: string[] }
-  | { state: 'scheduled'; since: string; skipped: string[]; postId: string; slug: string; broadcastId: string; sendAt: string }
-  | { state: 'failed'; since: string; skipped: string[]; postId: string; slug: string; error: string }
+  /** `skipped` and `stuck` (slugs) hold only what this run found: each post is in one report, once. */
+  | (PostRunOutcome & { since: string; skipped: SkippedPost[]; stuck: string[] })
 
 /** A zone's wall clock at an instant, read as if it were UTC (so wall - instant is the zone's offset). */
 function wallClockMs(instant: number, zone: string): number {
@@ -253,9 +286,8 @@ export const POST_FIELDS = `{
     "coverAlt": coverImage.alt
   }`
 
-const POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publishedAt)
-  && dateTime(publishedAt) > dateTime($since) && dateTime(publishedAt) <= dateTime($until)]
-  | order(publishedAt asc)[0...20]${POST_FIELDS}`
+// Every published post, with no filter and no limit: a post left out here would look new once it showed up.
+const POSTS_QUERY = `*[_type == "post"] | order(_createdAt asc)${POST_FIELDS.replace('_id,', '_id, "createdAt": _createdAt,')}`
 
 const RECENT_POSTS_QUERY = `*[_type == "post" && defined(slug.current) && defined(publishedAt)]
   | order(publishedAt desc)[0...50]${POST_FIELDS}`
@@ -286,18 +318,22 @@ export async function sanityRecentPosts(f: typeof globalThis.fetch = (input, ini
  * import outside the build; the field names are the same as its POST_CARD.
  */
 export function sanityPosts(f: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init)): PostSource {
-  return (since, until) => sanityQuery(f, POSTS_QUERY, { since, until })
+  return () => sanityQuery(f, POSTS_QUERY)
 }
 
+type Published = Pick<NewsletterPost, '_id'> & Partial<NewsletterPost>
+
+/** A published document: a draft or a release version never is one. */
+const isPublished = (p: unknown): p is Published => {
+  const id = (p as Published | null)?._id
+  return typeof id === 'string' && id.length > 0 && id.length <= 200 && !id.startsWith('drafts.') && !id.startsWith('versions.')
+}
+
+/** A published post with everything an email needs. */
 const isPost = (p: unknown): p is NewsletterPost => {
   const post = p as NewsletterPost
   return (
-    typeof post?._id === 'string' &&
-    post._id.length > 0 &&
-    post._id.length <= 200 &&
-    // A draft or a release version is never a published post.
-    !post._id.startsWith('drafts.') &&
-    !post._id.startsWith('versions.') &&
+    isPublished(post) &&
     typeof post.title === 'string' &&
     post.title.trim().length > 0 &&
     typeof post.slug === 'string' &&
@@ -305,6 +341,28 @@ const isPost = (p: unknown): p is NewsletterPost => {
     typeof post.publishedAt === 'string' &&
     Number.isFinite(Date.parse(post.publishedAt))
   )
+}
+
+const latest = (a: string, b: string | null): string => (b && Date.parse(b) > Date.parse(a) ? b : a)
+
+/**
+ * Whether a published post without a row gets its email: null for yes, or why
+ * not. It reached the site after `settled`; the question is whether it is new
+ * or an older post that was unpublished and is back.
+ */
+export function judge(
+  post: Pick<NewsletterPost, 'publishedAt' | 'createdAt'>,
+  { now, start, since, baseline, settled }: { now: Date; start: string; since: string; baseline: string; settled: string }
+): 'before_start' | 'too_old' | null {
+  const dated = Date.parse(post.publishedAt)
+  // NaN when unknown, and so never after anything below.
+  const created = Date.parse(post.createdAt ?? '')
+  const recent = (time: number) => now.getTime() - time <= MAX_POST_AGE_MS
+  if (dated <= Date.parse(since) || created <= Date.parse(start)) return 'before_start'
+  if (recent(dated)) return null
+  // Dated further back than that: only a post that can't have existed at the baseline counts from when it went live.
+  const isNew = created > Date.parse(baseline) && dated > Date.parse(baseline)
+  return isNew && recent(Date.parse(settled)) ? null : 'too_old'
 }
 
 export type PostEmailDeps = {
@@ -325,8 +383,6 @@ export class PostEmails {
 
   /** One cron run: schedules at most one new post's email. */
   async run(): Promise<PostRunReport> {
-    const kit = this.deps.kit
-    if (!kit) return { state: 'off', reason: 'no_key' }
     let switchState
     try {
       switchState = await readSwitch(this.db)
@@ -335,48 +391,68 @@ export class PostEmails {
       return { state: 'off', reason: 'switch_unreadable' }
     }
     if (!switchState.on) return { state: 'off', reason: 'switch_off' }
+    const kit = this.deps.kit
+    if (!kit) return { state: 'off', reason: 'no_key' }
 
     const now = this.now()
+    const start = await this.startOrNow(now.toISOString())
+    const since = latest(start, switchState.at)
+    const stuck = await this.newlyStuck(now)
+    const skipped: SkippedPost[] = []
+    const outcome = await this.next(kit, { now, start, since }, skipped)
+    return { ...outcome, since, skipped, stuck }
+  }
+
+  private async next(kit: KitClient, { now, start, since }: { now: Date; start: string; since: string }, skipped: SkippedPost[]): Promise<PostRunOutcome> {
     const nowIso = now.toISOString()
-    const since = await this.since(nowIso, switchState.at)
-
-    if ((await this.claimsInLastDay(now)) >= DAILY_CAP) return { state: 'capped', since }
-
-    let found: unknown[]
+    let found: Published[]
     try {
-      found = await this.deps.posts(since, nowIso)
+      found = ((await this.deps.posts()) as unknown[]).filter(isPublished)
     } catch (error) {
       const message = error instanceof Error ? error.message : 'error'
       logger.error('Newsletter posts: reading the posts failed:', message)
-      return { state: 'error', since, error: message.slice(0, 200) }
+      return { state: 'error', error: message.slice(0, 200) }
     }
 
-    // Checked here again, whatever the source returned: only published posts after the start, none from the future.
-    const sinceMs = Date.parse(since)
-    const candidates = found
+    const known = await this.known()
+    const baseline = await this.setting(BASELINE_KEY)
+    if (!baseline || Date.parse(baseline) < Date.parse(since)) {
+      // No run was watching before this one, so nothing live now can be told from an older post.
+      const existing = found.filter((p) => !known.ids.has(p._id))
+      await this.takeBaseline(existing, nowIso)
+      logger.notice('Newsletter posts: baseline', JSON.stringify({ posts: existing.length, at: nowIso }))
+      // The ones he may have expected an email for.
+      const oldest = Math.max(Date.parse(since), now.getTime() - MAX_POST_AGE_MS)
+      for (const p of existing) if (isPost(p) && Date.parse(p.publishedAt) > oldest) skipped.push({ postId: p._id, slug: p.slug, reason: 'existing' })
+      return { state: 'idle' }
+    }
+
+    // A post dated in the future waits for its date: it is on the site at once, but its email never goes before that.
+    const fresh = found
       .filter(isPost)
-      .filter((p) => Date.parse(p.publishedAt) > sinceMs && Date.parse(p.publishedAt) <= now.getTime())
+      .filter((p) => !known.ids.has(p._id) && Date.parse(p.publishedAt) <= now.getTime())
       .sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt))
-    if (candidates.length === 0) return { state: 'idle', since, skipped: [] }
 
-    const known = await this.knownIds(candidates.map((p) => p._id))
-    const fresh = candidates.filter((p) => !known.has(p._id))
-    if (fresh.length === 0) return { state: 'idle', since, skipped: [] }
-
-    const skipped: string[] = []
-    const skip = async (post: NewsletterPost, reason: 'too_old' | 'no_audience') => {
+    const skip = async (post: NewsletterPost, reason: SkipReason) => {
       if (await this.record(post, 'skipped', { error: reason, doneAt: nowIso })) {
-        skipped.push(post._id)
+        skipped.push({ postId: post._id, slug: post.slug, reason })
         logger.notice('Newsletter posts: skipped', JSON.stringify({ postId: post._id, slug: post.slug, reason }))
       }
     }
 
-    const current = []
+    const times = { now, start, since, baseline, settled: (await this.setting(SETTLED_KEY)) ?? baseline }
+    const current: NewsletterPost[] = []
     for (const post of fresh) {
-      if (now.getTime() - Date.parse(post.publishedAt) > MAX_POST_AGE_MS) await skip(post, 'too_old')
+      const reason = known.slugs.has(post.slug) ? 'same_address' : judge(post, times)
+      if (reason) await skip(post, reason)
       else current.push(post)
     }
-    if (current.length === 0) return { state: 'idle', since, skipped }
+    if (current.length === 0) {
+      await this.settle(nowIso)
+      return { state: 'idle' }
+    }
+
+    if ((await this.claimsInLastDay(now)) >= DAILY_CAP) return { state: 'capped' }
 
     // Who gets it: read-only, the tags are never created here.
     let tagIds: string[]
@@ -386,21 +462,22 @@ export class PostEmails {
     } catch (error) {
       const message = error instanceof KitError ? error.message : 'error'
       logger.error('Newsletter posts: reading the Kit tags failed:', message)
-      return { state: 'error', since, error: message.slice(0, 200) }
+      return { state: 'error', error: message.slice(0, 200) }
     }
     if (tagIds.length === 0) {
       // No one has picked posts or everything yet: a later subscriber must not get these, so they are settled now.
       for (const post of current) await skip(post, 'no_audience')
-      return { state: 'idle', since, skipped }
+      await this.settle(nowIso)
+      return { state: 'idle' }
     }
 
     for (const post of current) {
       const slot = await this.openSlot(sendAtFor(post.publishedAt, now))
-      if (!slot) return { state: 'capped', since }
+      if (!slot) return { state: 'capped' }
       const sendAt = slot.toISOString()
       const claim = await this.claim(post, nowIso, slot, now)
       if (claim === 'taken') continue
-      if (claim === 'capped') return { state: 'capped', since }
+      if (claim === 'capped') return { state: 'capped' }
       logger.notice('Newsletter posts: claimed', JSON.stringify({ postId: post._id, slug: post.slug, sendAt }))
 
       const email = await postEmail(post)
@@ -423,7 +500,7 @@ export class PostEmails {
           .bind(broadcast.id, this.now().toISOString(), post._id)
           .run()
         logger.notice('Newsletter posts: scheduled', JSON.stringify({ postId: post._id, slug: post.slug, broadcastId: broadcast.id, sendAt }))
-        return { state: 'scheduled', since, skipped, postId: post._id, slug: post.slug, broadcastId: broadcast.id, sendAt }
+        return { state: 'scheduled', postId: post._id, slug: post.slug, broadcastId: broadcast.id, sendAt }
       } catch (error) {
         // KitError messages carry no address (lib/newsletter/kit.ts).
         const message = (error instanceof KitError ? error.message : error instanceof Error ? error.message : 'error').slice(0, 300)
@@ -432,34 +509,78 @@ export class PostEmails {
           .bind(message, this.now().toISOString(), post._id)
           .run()
         logger.error('Newsletter posts: Kit refused the broadcast:', JSON.stringify({ postId: post._id, slug: post.slug, error: message }))
-        return { state: 'failed', since, skipped, postId: post._id, slug: post.slug, error: message }
+        return { state: 'failed', postId: post._id, slug: post.slug, error: message }
       }
     }
-    return { state: 'idle', since, skipped }
+    return { state: 'idle' }
   }
 
-  /** The newest rows first, for the admin. */
+  /** The newest rows first, for the admin, without the posts a baseline settled. */
   async recent(limit = 20): Promise<PostEmailRow[]> {
     const n = Math.max(1, Math.min(100, Math.floor(Number(limit) || 20)))
-    const { results } = await this.db.prepare('SELECT * FROM newsletter_post_emails ORDER BY claimed_at DESC, post_id LIMIT ?').bind(n).all<PostEmailRow>()
+    const { results } = await this.db.prepare("SELECT * FROM newsletter_post_emails WHERE error IS NOT 'existing' ORDER BY claimed_at DESC, post_id LIMIT ?").bind(n).all<PostEmailRow>()
     return results
   }
 
   /** The start time, written once (the first run with the newsletter on); null before that. */
-  async start(): Promise<string | null> {
-    const row = await this.db.prepare('SELECT v FROM newsletter_settings WHERE k = ?').bind(SINCE_KEY).first<{ v: string }>()
-    return row?.v ?? null
+  start(): Promise<string | null> {
+    return this.setting(SINCE_KEY)
   }
 
-  /** The later of the start time (written now if missing) and the last time the switch was turned on. */
-  private async since(nowIso: string, switchedOnAt: string | null): Promise<string> {
+  /** A time kept in newsletter_settings, or null. */
+  private async setting(key: string): Promise<string | null> {
+    const row = await this.db.prepare('SELECT v FROM newsletter_settings WHERE k = ?').bind(key).first<{ v: string }>()
+    return row && Number.isFinite(Date.parse(row.v)) ? row.v : null
+  }
+
+  /** The start time, written now if it isn't yet. */
+  private async startOrNow(nowIso: string): Promise<string> {
     await this.db
       .prepare("INSERT INTO newsletter_settings (k, v, updated_at, updated_by) VALUES (?, ?, ?, 'cron') ON CONFLICT (k) DO NOTHING")
       .bind(SINCE_KEY, nowIso, nowIso)
       .run()
-    const start = (await this.start()) ?? nowIso
-    const times = [start, switchedOnAt].filter((t): t is string => Boolean(t) && Number.isFinite(Date.parse(t!)))
-    return new Date(Math.max(...times.map((t) => Date.parse(t)))).toISOString()
+    return (await this.start()) ?? nowIso
+  }
+
+  /** Sets a time that only ever moves forward, so a slower run at the same moment can't take it back. */
+  private forward(key: string, iso: string) {
+    return this.db
+      .prepare(
+        `INSERT INTO newsletter_settings (k, v, updated_at, updated_by) VALUES (?, ?, ?, 'cron')
+         ON CONFLICT (k) DO UPDATE SET v = excluded.v, updated_at = excluded.updated_at WHERE excluded.v > newsletter_settings.v`
+      )
+      .bind(key, iso, iso)
+  }
+
+  /** Notes that every post published up to this run has its row, or waits for its future date. */
+  private async settle(nowIso: string): Promise<void> {
+    await this.forward(SETTLED_KEY, nowIso).run()
+  }
+
+  /** Gives every post live now its settled row and notes the time: all of it or, if anything fails, nothing. */
+  private async takeBaseline(existing: Published[], nowIso: string): Promise<void> {
+    const text = (value: unknown) => (typeof value === 'string' ? value : '')
+    await this.db.batch([
+      ...existing.map((p) =>
+        this.db
+          .prepare(
+            `INSERT INTO newsletter_post_emails (post_id, slug, title, published_at, status, claimed_at, error, done_at)
+             VALUES (?, ?, ?, ?, 'skipped', ?, 'existing', ?) ON CONFLICT (post_id) DO NOTHING`
+          )
+          .bind(p._id, text(p.slug), text(p.title).slice(0, 300), text(p.publishedAt), nowIso, nowIso)
+      ),
+      this.forward(BASELINE_KEY, nowIso),
+      this.forward(SETTLED_KEY, nowIso),
+    ])
+  }
+
+  /** The posts left 'claimed' for too long, marked so that each is reported once. Still never tried again. */
+  private async newlyStuck(now: Date): Promise<string[]> {
+    const { results } = await this.db
+      .prepare("UPDATE newsletter_post_emails SET error = 'stuck' WHERE status = 'claimed' AND error IS NULL AND claimed_at < ? RETURNING slug")
+      .bind(new Date(now.getTime() - STUCK_AFTER_MS).toISOString())
+      .all<{ slug: string }>()
+    return results.map((r) => r.slug)
   }
 
   /** Claims in the last 24 hours that may have reached Kit (every status but skipped). */
@@ -486,13 +607,10 @@ export class PostEmails {
     return null
   }
 
-  private async knownIds(ids: string[]): Promise<Set<string>> {
-    if (ids.length === 0) return new Set()
-    const { results } = await this.db
-      .prepare(`SELECT post_id FROM newsletter_post_emails WHERE post_id IN (${ids.map(() => '?').join(', ')})`)
-      .bind(...ids)
-      .all<{ post_id: string }>()
-    return new Set(results.map((r) => r.post_id))
+  /** Every post that has its row, by id and by address. */
+  private async known(): Promise<{ ids: Set<string>; slugs: Set<string> }> {
+    const { results } = await this.db.prepare('SELECT post_id, slug FROM newsletter_post_emails').all<{ post_id: string; slug: string }>()
+    return { ids: new Set(results.map((r) => r.post_id)), slugs: new Set(results.map((r) => r.slug)) }
   }
 
   /**

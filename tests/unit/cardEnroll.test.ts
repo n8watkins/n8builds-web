@@ -20,9 +20,16 @@ const fakeDb = {
   }),
 }
 vi.mock('@/lib/db', () => ({ waitlistDb: async () => fakeDb }))
+const checkRateLimit = vi.fn()
+vi.mock('@/lib/security/rateLimiter', () => ({
+  checkRateLimit: (...args: unknown[]) => checkRateLimit(...args),
+  getClientIp: () => '1.2.3.4',
+  rateLimitIpKey: (ip: string) => `key:${ip}`,
+}))
 
 const { NextRequest } = await import('next/server')
 const { POST: register } = await import('@/app/api/card/passkey/register/route')
+const { POST: login } = await import('@/app/api/card/passkey/login/route')
 const { mintSession, SESSION_COOKIE } = await import('@/lib/card-token')
 
 const ENV = {
@@ -33,6 +40,7 @@ const ENV = {
 beforeEach(() => {
   for (const [name, value] of Object.entries(ENV)) vi.stubEnv(name, value)
   rows = 0
+  checkRateLimit.mockReset().mockResolvedValue({ allowed: true })
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -43,6 +51,31 @@ async function ask(code: string, cookie?: string) {
 }
 
 const session = async () => `${SESSION_COOKIE}=${(await mintSession({ env: ENV }))!.value}`
+
+describe("the passkey routes' limit", () => {
+  const unlock = () => login(new NextRequest('http://localhost:3771/api/card/passkey/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ step: 'options' }) }))
+
+  it('counts every request to both per IP, a wrong code included', async () => {
+    expect((await unlock()).status).toBe(200)
+    expect((await ask('not-the-code')).status).toBe(403)
+    expect(checkRateLimit.mock.calls).toEqual([
+      ['passkey-ip', 'key:1.2.3.4'],
+      ['passkey-ip', 'key:1.2.3.4'],
+    ])
+  })
+
+  it('answers 429 past it, right code or not', async () => {
+    checkRateLimit.mockResolvedValue({ allowed: false, reason: 'limited' })
+    expect((await unlock()).status).toBe(429)
+    expect((await ask(ENV.CARD_ENROLL_CODE)).status).toBe(429)
+  })
+
+  it('while the counters are down, still unlocks but adds no passkey', async () => {
+    checkRateLimit.mockResolvedValue({ allowed: false, reason: 'unavailable' })
+    expect((await unlock()).status).toBe(200)
+    expect((await ask(ENV.CARD_ENROLL_CODE)).status).toBe(503)
+  })
+})
 
 describe('adding a passkey', () => {
   it('with no passkey yet, the right code alone is enough', async () => {

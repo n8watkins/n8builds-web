@@ -9,14 +9,15 @@ import { placeFrom } from '@/lib/game/stats'
 import { countContactSent } from '@/lib/analyticsStore'
 import { analyticsDb } from '@/lib/db'
 import { CARD } from '@/lib/card'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 
 /**
  * POST /api/card - "Send me yours" on the networking card (/card).
  *
  * The contact form's layers, in the same order (app/api/contact/route.ts):
  * size and JSON content type, the schema (honeypot included), Turnstile, the
- * per-IP limit and the site-wide daily limit, which it shares with the
- * contact form. Then one email to the owner (lib/email/card.ts): no
+ * per-IP limit, which it shares with the contact form, and a site-wide daily
+ * limit of its own. Then one email to the owner (lib/email/card.ts): no
  * auto-reply, so no per-recipient limit, and nothing stored.
  */
 async function countSent() {
@@ -51,8 +52,11 @@ export async function POST(request: NextRequest) {
     const ipLimit = await checkRateLimit('ip', rateLimitIpKey(clientIp))
     if (!ipLimit.allowed) return rateLimitResponse(ipLimit)
 
-    const globalLimit = await checkRateLimit('global', 'all')
-    if (!globalLimit.allowed) return rateLimitResponse(globalLimit)
+    const globalLimit = await checkRateLimit('card-global', 'all')
+    if (!globalLimit.allowed) {
+      if (globalLimit.reason === 'limited') alertOwner("The card's message form reached its daily limit and is turning people away", { level: 'warning' })
+      return rateLimitResponse(globalLimit)
+    }
 
     const { country } = placeFrom(request.headers)
     const sent = await sendCardMessage(message, { country })
@@ -62,6 +66,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: 'Sent' }, { status: 200 })
   } catch (error) {
     logger.error('❌ Card message error:', error)
+    alertOwner("The card's message form is failing", { cause: alertCause(error) })
     return NextResponse.json({ error: 'Failed to send. Please try again.' }, { status: 500 })
   }
 }

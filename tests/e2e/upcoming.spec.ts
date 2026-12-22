@@ -314,10 +314,13 @@ test('the leave page without a link offers to email one', async ({ page }) => {
   await expect(send).toBeEnabled() // hydrated
   // No challenge for a visitor who only reads the page.
   expect(challenged).toBe(false)
+  // Newer sign-ups are with Kit, which this form can't reach: they get pointed to their emails' own link.
+  await expect(page.locator('main')).toContainText('the unsubscribe link at the bottom of any email from me')
   await page.getByRole('textbox', { name: 'Email' }).fill(uniqueEmail())
   // Sent at once: the send waits for Turnstile's token if it isn't ready yet.
   await send.click()
-  await expect(page.locator('main').getByRole('status')).toContainText('If that address is on the waitlist')
+  await expect(page.locator('main').getByRole('status')).toContainText('If that address is on the older waitlist')
+  await expect(page.locator('main').getByRole('status')).toContainText('use the unsubscribe link in any email from me')
 })
 
 test('is linked from the footer, and the privacy page explains the waitlist', async ({ page }) => {

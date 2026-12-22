@@ -5,6 +5,7 @@ import { projectList } from '@/lib/email/waitlist'
 import { tokenSchema } from '@/lib/waitlist/schema'
 import { confirmWaitlist } from '@/lib/waitlist/service'
 import { waitlistStore } from '@/lib/waitlist/store'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 import { closed, fail, limited, readJson, unavailable } from '@/lib/waitlist/http'
 
 /**
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: 'Confirmed', projects: projectList(entry.projects) })
   } catch (error) {
     logger.error('Waitlist confirm failed:', error instanceof Error ? error.message : error)
+    alertOwner('Waitlist confirm links are failing', { cause: alertCause(error) })
     return unavailable()
   }
 }

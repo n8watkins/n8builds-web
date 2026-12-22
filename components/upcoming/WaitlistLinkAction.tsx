@@ -190,7 +190,8 @@ function LeaveByEmail({ turnstileSiteKey }: { turnstileSiteKey: string }) {
       }}
     >
       <p className="leading-relaxed text-slate-300">
-        Enter the address you signed up with, and I&rsquo;ll email it a link to manage it or leave the waitlist.
+        The quickest way to leave is the unsubscribe link at the bottom of any email from me. If you joined the older waitlist, enter the
+        address you signed up with, and I&rsquo;ll email it a link to manage it or leave.
       </p>
       <div className="hidden">
         <input

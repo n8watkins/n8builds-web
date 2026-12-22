@@ -25,6 +25,38 @@ function parseDsn(value: unknown) {
 }
 
 /**
+ * The most one envelope may hold. A session replay's part is at most 20 MB
+ * before it is compressed, so nothing the browser SDK sends comes near this.
+ */
+export const MAX_ENVELOPE_BYTES = 20 * 1024 * 1024
+
+/** The body, or null once it is larger than an envelope may be (whatever its Content-Length says). */
+async function readEnvelope(request: Request): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (Number(request.headers.get('content-length')) > MAX_ENVELOPE_BYTES) return null
+  if (!request.body) return new Uint8Array()
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > MAX_ENVELOPE_BYTES) {
+      await reader.cancel().catch(() => {})
+      return null
+    }
+    chunks.push(value)
+  }
+  const body = new Uint8Array(size)
+  let at = 0
+  for (const chunk of chunks) {
+    body.set(chunk, at)
+    at += chunk.byteLength
+  }
+  return body
+}
+
+/**
  * Forwards one envelope to this site's own Sentry project.
  * @param request the browser's POST
  * @param dsn this site's DSN; without one the tunnel is off (404)
@@ -35,7 +67,8 @@ export async function forwardEnvelope(request: Request, dsn: string | undefined)
 
   // An envelope is a JSON header line followed by items, which may be binary
   // (compressed replays), so only the first line is decoded.
-  const body = new Uint8Array(await request.arrayBuffer())
+  const body = await readEnvelope(request)
+  if (!body) return new Response(null, { status: 413 })
   const newline = body.indexOf(0x0a)
   let target
   try {

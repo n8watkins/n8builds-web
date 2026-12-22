@@ -50,7 +50,7 @@ Change a finding's status line to `fixed in #N` when it lands.
 #### 1. The contact form can say "failed" when your message arrived
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #428.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -94,7 +94,7 @@ Until then, put a warning on the admin's announcement page.
 #### 3. A new blog post can go live and never be emailed
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #428.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -364,7 +364,7 @@ The exact rule is recorded privately.
 #### 15. After two failed tries, the newsletter form says it worked when it did not
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #428.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -385,7 +385,7 @@ Not triggered on the live site.
 #### 16. When a form or an email fails, nobody is told
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #428, except the alarm for jobs that stop running, which waits for the owner.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -450,7 +450,7 @@ Count a section once it fills part of the screen, not when 30% of it fits.
 #### 19. Some people are told to look for an email that will not come
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #428.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 

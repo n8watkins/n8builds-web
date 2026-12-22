@@ -1,5 +1,6 @@
 import { logger } from '@/lib/logger'
 import { isContactTestMode } from '@/lib/security/testMode'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 
 /**
  * Cloudflare Turnstile Verification
@@ -64,6 +65,7 @@ export async function verifyTurnstile(token: string, remoteIp?: string): Promise
   const secret = process.env.TURNSTILE_SECRET_KEY
   if (!secret) {
     logger.error('❌ TURNSTILE_SECRET_KEY is not set - rejecting submission')
+    alertOwner('The bot check has no key, so every form is turning people away')
     return false
   }
 
@@ -82,6 +84,10 @@ export async function verifyTurnstile(token: string, remoteIp?: string): Promise
     const hostnameAllowed = hostname !== undefined && allowedHostnames().has(hostname)
     const isValid = data.success === true && hostnameAllowed
 
+    // Cloudflare refusing our own key, not the visitor's answer.
+    const ourFault = data['error-codes']?.find((code) => /secret|internal-error/.test(code))
+    if (ourFault) alertOwner('The bot check is refusing every form', { cause: ourFault })
+
     if (data.success && !hostnameAllowed) {
       logger.warn('❌ Turnstile token issued on unexpected hostname:', data.hostname)
     }
@@ -96,6 +102,7 @@ export async function verifyTurnstile(token: string, remoteIp?: string): Promise
     return isValid
   } catch (error) {
     logger.error('❌ Turnstile verification error:', error)
+    alertOwner('The bot check is not answering, so forms are turning people away', { cause: alertCause(error) })
     return false
   }
 }
