@@ -163,10 +163,14 @@ While the switch is on, waitlist sign-ups go to Kit as well (tagged per project)
   `claimed` is written before Kit is called and replaced by `scheduled` (with the broadcast id) or `failed` (with Kit's error) once Kit answers.
   A row left `claimed` means a run stopped in between: Kit may or may not have the broadcast, so check Kit's broadcasts (the description names the post's slug and id) before doing anything.
   `failed` after a timeout can also mean Kit has it.
-  Neither is retried on its own; to send a post again by hand, check Kit first, then delete its row (`wrangler d1 execute`), and the next cron run picks it up if it is still under three days old.
-  `skipped` (`too_old`, `no_audience`) is final.
-  Only posts with `publishedAt` after the later of `posts_since` and the switch's last turn on qualify; the rows are kept (they are what stops a resend), and the daily cleanup leaves them alone.
-  The admin's `NewsletterAdmin.status()` returns `posts_since` and the latest 20 rows.
+  Neither is retried on its own, and a row still `claimed` after 30 minutes is reported to the owner through Sentry.
+  To send such a post after all, check Kit first, then send it from Kit by hand; never delete rows, since a row is what stops a second email.
+  `skipped` is final, with the reason in `error`: `existing` (already on the site at a baseline), `before_start` (created or dated before the feature began), `too_old`, `same_address` (another post already had that address) or `no_audience`.
+  Every skip but `existing` is reported to the owner once.
+  A baseline is the first run with the newsletter on, after the change of 2026-12-22 and after each time the switch is turned back on: it gives every post on the site an `existing` row and sends nothing.
+  Two more settings hold it: `posts_baseline` (when it was taken) and `posts_settled` (the last run that left no published post without a row, so a post without one went live after it).
+  The daily cleanup leaves the rows alone.
+  The admin's `NewsletterAdmin.status()` returns `posts_since` and the latest 20 rows, without the `existing` ones.
 
 The self-sent newsletter's tables (`newsletter_subscribers`, `newsletter_digests`, `newsletter_deliveries`, `migrations/waitlist/0002_newsletter.sql`) are no longer written.
 They stay until the admin's Newsletter page stops reading them; the daily cleanup still purges their expired rows, and a later migration drops them.
@@ -302,4 +306,4 @@ It holds no visitor data.
 | SQL injection | Prepared statements with bound parameters only. |
 | Reading or deleting someone else's entry (IDOR) | No public route takes an entry id: the public ones take a secret token. The admin's list and delete sit behind its GitHub sign-in, and the delete is an RPC on a service binding. |
 | Bulk export of personal data | Only the owner's Cloudflare account and the admin dashboard (behind sign-in) can read `n8builds-waitlist`; exports are a deliberate wrangler command. |
-| Personal data in logs | Routes log error messages only, never addresses, notes or tokens; Sentry scrubs request bodies (`lib/sentry-scrub.ts`). |
+| Personal data in logs | Routes log error messages only, never addresses, notes or tokens; Sentry gets no request bodies or cookies, and private codes are taken out of addresses (`lib/sentry-scrub.ts`). Alerts to the owner carry a fixed sentence and an error code only (`lib/sentry/alert.ts`). |

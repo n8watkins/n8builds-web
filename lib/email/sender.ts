@@ -10,6 +10,7 @@ import {
 } from '@/lib/email/templates'
 import type { ContactFormData } from '@/lib/validations/contact'
 import { logger } from '@/lib/logger'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 
 /**
  * Email sending result
@@ -23,7 +24,12 @@ export interface EmailResult {
 
 /**
  * Send contact form notification and auto-reply emails
- * Handles both notification (to site owner) and auto-reply (to submitter)
+ * Handles both notification (to site owner) and auto-reply (to submitter).
+ *
+ * The notification is the message: once it is sent, the visitor's message has
+ * arrived and this succeeds, whether or not the auto-reply goes out. A failed
+ * auto-reply is reported to the owner, not to the visitor, who would
+ * otherwise send the same message again.
  *
  * @param data - Validated contact form data
  * @param options.autoReply - false sends only the owner notification (the
@@ -44,6 +50,7 @@ export async function sendContactEmails(
   data: ContactFormData,
   { autoReply = true, country }: { autoReply?: boolean; country?: string } = {}
 ): Promise<EmailResult> {
+  let notificationId: string
   try {
     const receivedAt = new Date()
 
@@ -56,7 +63,7 @@ export async function sendContactEmails(
 
     // The emails' images ride along as inline CID attachments, so they render
     // without depending on the deployed site or on remote-image loading.
-    const notificationId = await sendEmail({
+    notificationId = await sendEmail({
       kind: 'contact-notice',
       to: EMAIL_CONFIG.to,
       replyTo: data.email,
@@ -67,11 +74,18 @@ export async function sendContactEmails(
     })
 
     logger.info('✅ Notification email sent successfully')
-
-    if (!autoReply) {
-      return { success: true, notificationId }
+  } catch (error) {
+    logger.error('❌ Email sending error:', error)
+    alertOwner('A contact form message did not reach you', { cause: alertCause(error) })
+    return {
+      success: false,
+      error: 'Failed to send email. Please try again later.',
     }
+  }
 
+  if (!autoReply) return { success: true, notificationId }
+
+  try {
     // ========================================
     // STEP 2: Send auto-reply email to submitter
     // ========================================
@@ -93,10 +107,8 @@ export async function sendContactEmails(
 
     return { success: true, notificationId, autoReplyId }
   } catch (error) {
-    logger.error('❌ Email sending error:', error)
-    return {
-      success: false,
-      error: 'Failed to send email. Please try again later.',
-    }
+    logger.error('❌ Auto-reply email error:', error)
+    alertOwner("A contact form auto-reply was not sent (the visitor's message did reach you)", { cause: alertCause(error), level: 'warning' })
+    return { success: true, notificationId }
   }
 }

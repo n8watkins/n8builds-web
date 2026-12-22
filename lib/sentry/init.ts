@@ -2,6 +2,7 @@
 // (never import this module statically from client code).
 import * as Sentry from '@sentry/nextjs'
 import { dataCollection } from '@/lib/sentry-data-collection'
+import { hasPrivateCode, scrubEvent, scrubSpan, stripCodes } from '@/lib/sentry-scrub'
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -12,19 +13,28 @@ Sentry.init({
   // NOTE: sends the visitor's IP and request headers to Sentry, and Session
   // Replay records sessions (text masked by default). Disclose this in the
   // privacy policy, or turn userInfo off / drop the replay integration if you'd
-  // rather not. Set explicitly: what this site sent with v10's
-  // sendDefaultPii: true, and no request or response bodies.
+  // rather not. No request or response bodies, and no cookies.
   dataCollection: dataCollection(),
   tracesSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.1,
+  beforeSend: scrubEvent,
+  beforeSendSpan: scrubSpan,
   replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1.0,
 })
 
-// Session Replay is a further chunk of its own, added once the SDK is up.
-import('@sentry/replay')
-  .then(({ replayIntegration }) => Sentry.addIntegration(replayIntegration()))
-  .catch(() => {
-    // Offline or blocked: errors are still reported, just without a replay.
-  })
+// A recording lists the addresses it visited: `beforeSend` doesn't see that list, an event processor does.
+Sentry.getClient()?.addEventProcessor((event) => ((event.type as string | undefined) === 'replay_event' ? stripCodes(event) : event))
+
+// Session Replay is a further chunk of its own, added once the SDK is up. It
+// copies the page itself, links included, so it stays out of a page opened
+// with a private code in its address (a card link), where every copy would
+// hold the code.
+if (!hasPrivateCode(window.location.href)) {
+  import('@sentry/replay')
+    .then(({ replayIntegration }) => Sentry.addIntegration(replayIntegration({ beforeAddRecordingEvent: (event) => stripCodes(event) })))
+    .catch(() => {
+      // Offline or blocked: errors are still reported, just without a replay.
+    })
+}
 
 export { Sentry }

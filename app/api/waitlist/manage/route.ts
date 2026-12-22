@@ -3,6 +3,7 @@ import { UPCOMING } from '@/data/upcoming'
 import { logger } from '@/lib/logger'
 import { manageSchema } from '@/lib/waitlist/schema'
 import { waitlistStore, type WaitlistEntry } from '@/lib/waitlist/store'
+import { alertCause, alertOwner } from '@/lib/sentry/alert'
 import { closed, fail, readJson, unavailable } from '@/lib/waitlist/http'
 
 /** What the manage page shows: each project the address is on, confirmed or waiting on its confirm link. */
@@ -49,6 +50,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(entry ? { ...view(entry), message: 'Saved' } : { projects: [], message: 'Removed' })
   } catch (error) {
     logger.error('Waitlist manage failed:', error instanceof Error ? error.message : error)
+    alertOwner('Leaving the waitlist is failing', { cause: alertCause(error) })
     return unavailable()
   }
 }

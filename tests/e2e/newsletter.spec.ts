@@ -75,8 +75,10 @@ test('a reader picks topics on /blog and is signed up in Kit, which sends the co
   // Turnstile runs on the first input (hooks/useTurnstileOnIntent.tsx).
   await expect(section.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, { timeout: SEND_TIMEOUT })
   await section.getByRole('button', { name: 'Subscribe' }).click()
-  await expect(section.getByRole('heading', { name: 'Check your inbox' })).toBeVisible({ timeout: SEND_TIMEOUT })
-  await expect(section).toContainText('from Kit')
+  // The answer covers an address Kit won't email again too.
+  await expect(section.getByRole('heading', { name: 'Got it' })).toBeVisible({ timeout: SEND_TIMEOUT })
+  await expect(section).toContainText('is new here, check your inbox: Kit')
+  await expect(section).toContainText('If you already confirmed, you’re all set')
 
   expect(await inKit(page, email)).toEqual({
     email,
@@ -126,8 +128,9 @@ test('while it is on, the waitlist signs people up in Kit with a tag per project
   await form.getByRole('textbox', { name: 'Email' }).fill(email)
   await expect(form.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, { timeout: SEND_TIMEOUT })
   await form.getByRole('button', { name: 'Join the waitlist' }).click()
-  await expect(form.getByRole('heading', { name: 'Check your inbox' })).toBeVisible({ timeout: SEND_TIMEOUT })
+  await expect(form.getByRole('heading', { name: 'Got it' })).toBeVisible({ timeout: SEND_TIMEOUT })
   await expect(form).toContainText('Kit, the service that sends my emails')
+  await expect(form).toContainText('If you already confirmed, you’re added')
 
   expect(await inKit(page, email)).toMatchObject({ state: 'inactive', tags: ['Waitlist: Feelium'], forms: ['4242'] })
   expect(await outbox(page, email)).toEqual([])

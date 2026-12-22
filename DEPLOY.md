@@ -45,7 +45,7 @@ The site runs on Cloudflare Workers as the `n8builds-web` Worker in the owner's 
 - Announcements to the waitlist send through `MAILROOM` as the kind `announce`: the admin's Announcements page starts one over the `Announcements` RPC entrypoint (a service binding), and a cron every 15 minutes (`*/15 * * * *`) sends the next batch (`lib/announce/`, `docs/DATABASE.md`).
 - Cloudflare Web Analytics replaces Vercel Analytics and Speed Insights (`components/WebAnalytics.tsx`), once `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` is set at build time.
 - `APP_ENV=production` (a `wrangler.jsonc` var) replaces `VERCEL_ENV`: it keeps production's rate-limit counter names and switches off the test modes.
-- The contact form's and waitlist's rate limits are sliding windows in Durable Objects (`RATE_LIMIT_COUNTERS`, `worker/rate-limit-counter.js`), one per limit and key; a Workers rate limit binding (`CONTACT_RATE_LIMITER`) also turns away floods of contact posts before Next runs.
+- The contact form's and waitlist's rate limits are sliding windows in Durable Objects (`RATE_LIMIT_COUNTERS`, `worker/rate-limit-counter.js`), one per limit and key; a Workers rate limit binding (`CONTACT_RATE_LIMITER`) also turns away floods of contact posts before Next runs, and a second one (`SENTRY_RELAY_RATE_LIMITER`) limits the error relay at `/monitoring`.
 - The site's data is in two Cloudflare D1 databases that this Worker owns: `n8builds-waitlist` (`WAITLIST_DB`, the waitlist's personal data) and `n8builds-analytics` (`ANALYTICS_DB`, anonymous counts and the dino game).
   A daily Cron Trigger (03:30 UTC) deletes what has expired, and the admin dashboard reads both, read-only.
   [docs/DATABASE.md](docs/DATABASE.md) has the tables, retention, migrations, backups and threats.
@@ -57,7 +57,7 @@ Secrets are set once with `npx wrangler secret put <NAME>` (it reads the value f
 
 | Secret | Used for |
 | --- | --- |
-| `TURNSTILE_SECRET_KEY` | Turnstile on the contact, quote and waitlist forms |
+| `TURNSTILE_SECRET_KEY` | Turnstile on every form |
 | `GITHUB_TOKEN` | the build log, stars and downloads when pages revalidate |
 | `SANITY_WEBHOOK_SECRET` | checks the signature on Sanity's publish webhook ([docs/SANITY.md](docs/SANITY.md)) |
 | `SANITY_VIEWER_TOKEN` | a Sanity robot token (Viewer role) that checks Studio preview links and reads drafts during a preview; without it previews are off ([docs/SANITY.md](docs/SANITY.md)) |
