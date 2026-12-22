@@ -86,7 +86,7 @@ function ProjectCard({ project, index, wide = false }: { project: UpcomingProjec
             {project.summary}
           </p>
           {/* Side by side, and under each other where the two don't fit (a small phone, or zoomed in far). */}
-          <div className="mt-auto flex flex-wrap gap-2 pt-5 *:min-w-fit *:flex-1">
+          <div className="mt-auto flex flex-wrap gap-2 pt-5 *:min-w-fit *:grow *:basis-[calc(50%-0.25rem)]">
             <LandingButton project={project} />
             <JoinButton slug={project.slug} name={project.name} accent={project.accent} compact />
           </div>
