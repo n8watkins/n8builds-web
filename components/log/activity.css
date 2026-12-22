@@ -1,0 +1,115 @@
+/* Six months of activity, private and public told apart (components/log/ActivityGrid.tsx). */
+
+/* The log cards' navy. */
+.activity-card {
+  background-color: rgb(10 21 38 / 0.7);
+}
+.activity {
+  --activity-gap: 2px;
+  display: grid;
+  grid-template-columns: 0.9rem repeat(var(--activity-cols), minmax(0, 1fr));
+  gap: var(--activity-gap);
+  /* A finger drawn across reads the days; up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+@media (width >= 40rem) {
+  .activity {
+    --activity-gap: 3px;
+    grid-template-columns: 1.75rem repeat(var(--activity-cols), minmax(0, 1fr));
+  }
+}
+.activity-month,
+.activity-weekday {
+  font-size: 0.6875rem;
+  color: var(--color-slate-400);
+  white-space: nowrap;
+}
+/* A month's name starts over its first week and runs on over the next ones. */
+.activity-month {
+  grid-row: 1;
+  width: 0;
+  line-height: 1rem;
+}
+/* No height of its own: a label never makes its row taller than the days beside it. */
+.activity-weekday {
+  grid-column: 1;
+  align-self: center;
+  height: 0;
+  line-height: 0;
+}
+
+/* The pair, #10b981 and #3b82f6, passes the dataviz color checks on the card's navy: 25 apart for red-green
+   color blindness, 8 for blue-yellow. Two dimmer steps toward the navy keep it at least 15 apart at every step. */
+.activity-day,
+.activity-key {
+  --activity-public: #10b981;
+  --activity-private: #3b82f6;
+  background: rgb(148 163 184 / 0.11);
+}
+.activity-day[data-level='1'] {
+  --activity-public: #16725c;
+  --activity-private: #27539c;
+}
+.activity-day[data-level='2'] {
+  --activity-public: #15956f;
+  --activity-private: #316ac8;
+}
+:is(.activity-day, .activity-key)[data-kind='public'] {
+  background: var(--activity-public);
+}
+:is(.activity-day, .activity-key)[data-kind='private'] {
+  background: var(--activity-private);
+}
+/* A day with both: public over private, a thin dark seam between. */
+:is(.activity-day, .activity-key)[data-kind='both'] {
+  background: linear-gradient(
+    var(--activity-public) calc(var(--activity-share, 50%) - 0.5px),
+    #0a1526 calc(var(--activity-share, 50%) - 0.5px) calc(var(--activity-share, 50%) + 0.5px),
+    var(--activity-private) calc(var(--activity-share, 50%) + 0.5px)
+  );
+}
+
+.activity-day {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 22%;
+}
+/* The gap belongs to the days beside it, so a finger or pointer between two still finds one. */
+.activity-day::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--activity-gap) / -2);
+}
+.activity-day[data-picked] {
+  outline: 1.5px solid var(--color-slate-100);
+}
+.activity-key {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 3px;
+}
+
+.activity-tip {
+  position: absolute;
+  z-index: 10;
+  width: max-content;
+  min-width: 8.5rem;
+  max-width: 160px;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.5rem;
+  background: #0d1b30;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.4);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+/* The build log card beside it, its bars sized so both cards come out the same height with nothing left over. */
+.log-chart-short .logcard {
+  --logcard-block: 5px;
+  --logcard-pitch: 7px;
+}

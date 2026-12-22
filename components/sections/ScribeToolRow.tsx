@@ -6,7 +6,7 @@ import Reveal from '@/components/ui/Reveal'
 import { scribeDownload } from '@/lib/downloads'
 
 /** The tour of the app itself (scripts/scribe-tour/), the same one as the Lab's Scribe row. */
-const TOUR: ProjectTourVideo = {
+export const SCRIBE_TOUR: ProjectTourVideo = {
   webm: '/builds/scribe/tour.webm',
   mp4: '/builds/scribe/tour.mp4',
   poster: '/builds/scribe/tour-poster.webp',
@@ -27,7 +27,7 @@ export default async function ScribeToolRow() {
       <Reveal className="flex flex-col items-center gap-6 md:flex-row md:gap-12 tight:gap-3">
         <ProjectTour
           title="Scribe"
-          tour={TOUR}
+          tour={SCRIBE_TOUR}
           frameClassName="rounded-2xl border border-white/8 transition-colors duration-200 group-hover/scribe:border-sky-300/30"
           // A shorter window on the tight phone page.
           aspect="aspect-16/10 tight:aspect-[2/1]"
