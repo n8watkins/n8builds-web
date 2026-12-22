@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import HomePage from '@/components/HomePage'
+import HomeSectionRow from '@/components/sections/HomeSectionRow'
 import { getRecentPosts, type Post } from '@/lib/sanity'
 
 // The live homepage with one change to look at (owner, 2026-12-21, on the desktop sidebar: "maybe it should
@@ -22,5 +23,5 @@ async function recentPosts(): Promise<Post[]> {
 }
 
 export default async function SectionRowPreview() {
-  return <HomePage posts={await recentPosts()} sectionRow />
+  return <HomePage posts={await recentPosts()} parts={{ SectionRow: HomeSectionRow }} />
 }

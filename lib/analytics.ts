@@ -125,15 +125,17 @@ export const trackWebVital = (metric: {
   delta?: number
   navigationType?: string
 }) => {
+  // Whole numbers: milliseconds, and for the layout-shift score, which is mostly under 1, thousandths.
+  const whole = (value: number) => Math.round(metric.name === 'CLS' ? value * 1000 : value)
   trackEvent('web_vital', {
     event_category: 'Performance',
     metric_name: metric.name,
-    metric_value: Math.round(metric.value),
+    metric_value: whole(metric.value),
     metric_rating: metric.rating,
     event_label: metric.name,
-    value: Math.round(metric.value),
+    value: whole(metric.value),
     // Only include optional fields if they exist (GA doesn't handle undefined well)
-    ...(metric.delta !== undefined && { metric_delta: Math.round(metric.delta) }),
+    ...(metric.delta !== undefined && { metric_delta: whole(metric.delta) }),
     ...(metric.navigationType && { navigation_type: metric.navigationType }),
   })
 }

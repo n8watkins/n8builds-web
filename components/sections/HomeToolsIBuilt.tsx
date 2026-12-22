@@ -1,7 +1,7 @@
+import type { ReactNode } from 'react'
 import { BuiltToolsGrid, TOOLS_I_BUILT_BLURB, TOOLS_I_BUILT_TITLE } from '@/components/sections/LoadoutDevTools'
-import ScribeToolRow from '@/components/sections/ScribeToolRow'
-import DesktopAppsEven from '@/components/sections/DesktopAppsEven'
 import DesktopAppsClips from '@/components/sections/DesktopAppsClips'
+import ScribeToolRow from '@/components/sections/ScribeToolRow'
 import { HammerIcon } from '@/components/ui/PartIcons'
 import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/LoadoutPartHeading'
 
@@ -16,11 +16,12 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
  * in the heading every Loadout part shares (LoadoutPartHeading, round 9).
  */
 export default function HomeToolsIBuilt({
-  appsEven = false,
+  apps,
   tight = false,
   appTours = false,
 }: {
-  appsEven?: boolean
+  /** A preview's own desktop apps in place of the three videos (HomePage's `parts`). */
+  apps?: ReactNode
   /** The tight phone page keeps the desktop apps the owner had shaped for it (2026-12-17): Scribe's row and "Try it out". */
   tight?: boolean
   /** /preview/app-tours: Scribe's row over Pulse's and Traybay's cards with their tours (DesktopAppCard's `tours`). */
@@ -37,9 +38,8 @@ export default function HomeToolsIBuilt({
         accent={HOME_PART_ACCENTS.tools}
       />
       <div className="mt-6 tight:mt-3">
-        {/* The three app videos, else a preview's own: three equal cards (2026-12-13), or Scribe's row over Pulse and Traybay. */}
-        {appsEven ? (
-          <BuiltToolsGrid heading="h4" apps={<DesktopAppsEven heading="h5" />} />
+        {apps ? (
+          <BuiltToolsGrid heading="h4" apps={apps} />
         ) : tight || appTours ? (
           <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} tight={tight} appTours={appTours} />
         ) : (

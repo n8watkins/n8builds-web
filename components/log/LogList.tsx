@@ -1,7 +1,7 @@
 'use client'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FiSearch, FiX } from 'react-icons/fi'
 import { HIDDEN_UNTIL_FILTERED, setFilter, UrlFilter, useFilterListener, useShowFiltered } from '@/components/log/logFilter'
 import { useLogDayFocus } from '@/components/log/LogDayFocus'

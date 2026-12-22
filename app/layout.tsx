@@ -15,6 +15,7 @@ import { EARLY_TAP_SCRIPT } from '@/lib/contactPanel'
 import { PLATFORM_SCRIPT } from '@/lib/platform'
 import ConsentLoader from '@/components/consent/ConsentLoader'
 import { WebAnalytics } from '@/components/WebAnalytics'
+import ClickCounts from '@/components/ClickCounts'
 import PartIconClock from '@/components/ui/PartIconClock'
 
 // Inter, bundled (variable weight, Latin subset, from @fontsource-variable/inter
@@ -132,6 +133,8 @@ export default function RootLayout({
           <WebVitals />
           <WebVitalsHUD />
           <WebAnalytics />
+          {/* Anonymous daily counts of clicks out to GitHub and LinkedIn. */}
+          <ClickCounts />
           {/* Keeps twin part icons (the hammer in its heading and in the rail) on one beat. */}
           <PartIconClock />
         </ThemeProvider>

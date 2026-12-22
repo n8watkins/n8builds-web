@@ -1,11 +1,10 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { LuNotebookPen } from 'react-icons/lu'
-import LitButton from '@/components/wire/LitButton'
+import type { ButtonPart } from '@/components/ui/buttonPart'
 import SectionMark from '@/components/ui/SectionMark'
 import PostCard, { FeaturedPostCard, PostRow } from '@/components/blog/PostCard'
-import NewsletterSignup from '@/components/blog/NewsletterSignup'
-import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import type { Post } from '@/lib/sanity'
 
 // Homepage "Latest from N8's Notions" strip: the newest post featured (round 3
@@ -15,11 +14,10 @@ import type { Post } from '@/lib/sanity'
 // the title and excerpt (owner, 2026-11-08); the cards are hidden there.
 // Vertically tighter since 2026-12-12 (owner): less padding, a 2:1 cover on the
 // compact cards and on the featured one below 768px, and no "read" foot.
-// `cta` (the home page preview's notionsCta, owner 2026-12-13: "I'm not really
-// seeing any call to actions to join the newsletter") ends the band with the
-// newsletter's one-line sign-up; like every sign-up it hides while the switch is off.
-// `lively` is the preview's button, which lifts off a lit edge (owner, 2026-12-16).
-const NotionsStrip = ({ posts, cta = false, lively = false }: { posts: Post[]; cta?: boolean; lively?: boolean }) => {
+// `cta` (a preview's notionsCta, owner 2026-12-13: "I'm not really seeing any
+// call to actions to join the newsletter") ends the band.
+// `Button` is a preview's own button (HomePage's `parts`).
+const NotionsStrip = ({ posts, cta, Button }: { posts: Post[]; cta?: ReactNode; Button?: ButtonPart }) => {
   if (posts.length === 0) return null
   const [featured, ...rest] = posts
 
@@ -29,8 +27,8 @@ const NotionsStrip = ({ posts, cta = false, lively = false }: { posts: Post[]; c
         icon={<LuNotebookPen aria-hidden="true" />}
         title={<>N8&apos;s Notions</>}
         action={
-          lively ? (
-            <LitButton href="/blog">Read all notes</LitButton>
+          Button ? (
+            <Button href="/blog">Read all notes</Button>
           ) : (
           <Link
             href="/blog"
@@ -67,7 +65,7 @@ const NotionsStrip = ({ posts, cta = false, lively = false }: { posts: Post[]; c
         )}
       </div>
 
-      {cta && <NewsletterSignup variant="strip" turnstileSiteKey={turnstileSiteKey()} />}
+      {cta}
     </section>
   )
 }

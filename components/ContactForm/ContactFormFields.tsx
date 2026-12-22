@@ -34,6 +34,8 @@ export function ContactFormFields({
   const {
     register,
     watch,
+    getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = form
 
@@ -45,6 +47,14 @@ export function ContactFormFields({
 
   const handleFieldFocus = (fieldName: string) => {
     trackContactEvent('field_focus', fieldName)
+  }
+
+  // A mistyped address says so on leaving the field, not first after Send. An empty one stays
+  // quiet: the visitor may still be on the way to it. On the way to a button, Send checks every
+  // field itself, and a message appearing now would move the button from under the click.
+  const checkEmail = (e: React.FocusEvent<HTMLInputElement>) => {
+    if (e.relatedTarget instanceof HTMLButtonElement) return
+    if (getValues('email').trim()) void trigger('email')
   }
 
   return (
@@ -92,7 +102,7 @@ export function ContactFormFields({
 
         <FadeIn delay={0.25}>
           <ContactInput
-            {...register('email')}
+            {...register('email', { onBlur: checkEmail })}
             id="email"
             type="email"
             label="Email"

@@ -686,6 +686,25 @@ test.describe('on the homepage', () => {
   })
 })
 
+test('the longest month name fits its heading at every width', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.goto('/')
+  const month = page.locator('#build-log [data-month]')
+  await expect(month).toBeAttached()
+  for (const width of [1024, 1100, 1280, 1440, 1920, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    const cut = await month.evaluate((el) => {
+      const shown = el.textContent
+      const over = ['September 2026', 'December 2026', 'November 2028'].filter((name) => {
+        el.textContent = name
+        return el.scrollWidth > el.clientWidth
+      })
+      el.textContent = shown
+      return over
+    })
+    expect(cut, `cut off at ${width}px`).toEqual([])
+  }
+})
+
 test.describe('on /builds', () => {
   test('leads the page over the list, at the size of the homepage card', async ({ page }) => {
     await page.goto('/builds')
