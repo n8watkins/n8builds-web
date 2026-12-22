@@ -1,0 +1,53 @@
+/* LookingDino.tsx. One 4.8s look round, three animations on one clock: where it is, which way it
+   faces, and its two walking frames, which change only while it walks. */
+.dino,
+.turn {
+  display: block;
+}
+.dino svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stepB {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dino {
+    animation: walk 4.8s linear;
+  }
+  .turn {
+    animation: turn 4.8s step-end;
+  }
+  .stepA {
+    animation: step-a 4.8s step-end;
+  }
+  .stepB {
+    animation: step-b 4.8s step-end;
+  }
+  .dino[data-still],
+  .dino[data-still] * {
+    animation-play-state: paused;
+  }
+}
+@keyframes walk {
+  0%, 8% { transform: none; }
+  28%, 46% { transform: translateX(var(--range)); }
+  78%, 88% { transform: translateX(calc(-1 * var(--range))); }
+  100% { transform: none; }
+}
+@keyframes turn {
+  0% { transform: none; }
+  38% { transform: scaleX(-1); }
+  84% { transform: none; }
+}
+@keyframes step-a {
+  0% { opacity: 1; }
+  8%, 16%, 24%, 46%, 54%, 62%, 70%, 88%, 96% { opacity: 0; }
+  12%, 20%, 28%, 50%, 58%, 66%, 74%, 92% { opacity: 1; }
+}
+@keyframes step-b {
+  0% { opacity: 0; }
+  8%, 16%, 24%, 46%, 54%, 62%, 70%, 88%, 96% { opacity: 1; }
+  12%, 20%, 28%, 50%, 58%, 66%, 74%, 92% { opacity: 0; }
+}

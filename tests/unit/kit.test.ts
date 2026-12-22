@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXAMPLES } from '@/app/preview/components/catalog'
+import { columnFill } from '@/components/kit-parts/BlockProgress'
+import { advance, BACK, dwell, SETTLE_MS, SHIP, type Answer } from '@/components/kit-parts/lightSteps'
 import { describeValues, exampleHash, formatQuery, mixHash, parseHash, readValue, type Control, type ExampleMeta } from '@/lib/kit/address'
 import { loadNotes, notesText, NOTES_KEY, parseNotes, saveNotes, withNote, type Note } from '@/lib/kit/notes'
 
@@ -85,6 +87,51 @@ describe("the site's catalog", () => {
         else expect(readValue(c, String(c.initial))).toBe(String(c.initial))
       }
     }
+  })
+})
+
+describe('the light while something is sent', () => {
+  /** Every spot it visits from `from`, until it settles or `max` steps. */
+  const walk = (from: number, answer: Answer, max = 20) => {
+    const seen = [from]
+    let now = { spot: from, settled: false }
+    while (!now.settled && seen.length <= max) {
+      now = advance(now.spot, answer)
+      seen.push(now.spot)
+    }
+    return { seen, settled: now.settled }
+  }
+
+  it('goes round for as long as the wait takes, and never settles by itself', () => {
+    const { seen, settled } = walk(0, 'waiting', 12)
+    expect(seen).toEqual([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0])
+    expect(settled).toBe(false)
+  })
+
+  it('runs on to ship and settles there once the answer is in, from wherever it is', () => {
+    for (const answer of ['sent', 'failed'] as const)
+      for (let from = 0; from <= BACK; from++) {
+        const { seen, settled } = walk(from, answer)
+        expect(settled).toBe(true)
+        expect(seen.at(-1)).toBe(SHIP)
+        expect(seen).not.toContain(from === BACK ? 0 : BACK)
+      }
+  })
+
+  it('settles within a second, however early the answer came', () => {
+    expect(SETTLE_MS).toBeLessThan(1000)
+    for (let spot = 0; spot <= BACK; spot++) expect(dwell(spot, 'sent')).toBeLessThan(dwell(spot, 'waiting'))
+  })
+})
+
+describe('the progress blocks', () => {
+  const total = (n: number) => columnFill(n).reduce((a, b) => a + b, 0)
+  it('lights one block per percent, a column at a time', () => {
+    expect(columnFill(7).slice(0, 3)).toEqual([5, 2, 0])
+    expect([0, 1, 42, 99, 100].map(total)).toEqual([0, 1, 42, 99, 100])
+  })
+  it('never rounds up to done, and holds to its ends', () => {
+    expect([99.9, 140, -3, Number.NaN].map(total)).toEqual([99, 100, 0, 0])
   })
 })
 
