@@ -3,8 +3,9 @@
 // - affected: a pull request. The @smoke tests, plus the spec files of the
 //          areas the pull request changes (tests/e2e/areas.json), on
 //          Chromium; the API specs among them; and their @cross-browser
-//          tests on Firefox, WebKit and the two phones.
-// - pr:    a pull request that changes a shared file (the layout, the global
+//          tests on Firefox, WebKit and the two phones. A change to the map
+//          itself runs the areas whose entries changed (mapChange()).
+// - pr:   a pull request that changes a shared file (the layout, the global
 //          CSS, the Next or Playwright config, package.json...), or one whose
 //          changes can't be listed. The API tests and the whole suite on
 //          Chromium, plus every @cross-browser test on the other browsers.
@@ -14,10 +15,16 @@
 //          is unticked) and a pull request labelled full-e2e: every test on
 //          every project.
 //
+// GitHub runs 20 jobs at once across all the owner's repos, and every job
+// spends about 1.7 minutes starting up, so a job that would test for only a
+// few seconds shares another's: the API specs run with Chromium, and Firefox's
+// @cross-browser tests with mobile Chrome's.
+//
 // Prints `tier=...` and `matrix=...` lines for $GITHUB_OUTPUT:
-//   node scripts/e2e-matrix.mjs <event> <full> [changed-files.txt]
+//   node scripts/e2e-matrix.mjs <event> <full> [changed-files.txt] [base-areas.json]
 // <full> is "true" (the `full` input, or the full-e2e label), "false" or "".
 // [changed-files.txt] lists the pull request's changed paths, one per line.
+// [base-areas.json] is tests/e2e/areas.json as it was before the pull request.
 //
 // `node scripts/e2e-matrix.mjs --explain <path>...` shows what each path
 // selects, for checking the map by hand.
@@ -31,15 +38,16 @@ export const AREAS_FILE = 'tests/e2e/areas.json'
 const E2E_DIR = 'tests/e2e/'
 
 /**
- * One job: a project, optionally a shard of it, one worker where the browser
- * is slow enough to overload the runner with two, a title filter, and the
- * spec files to run (all of them when empty).
+ * One job: a project (or several, space-separated, in one Playwright run),
+ * optionally a shard of it, one worker where the browser is slow enough to
+ * overload the runner with two, a title filter, and the spec files to run
+ * (all of them when empty).
  * @param {string} project
  * @param {{ shard?: string, workers?: number, grep?: string, files?: string[], label?: string }} [options]
  */
 const job = (project, { shard, workers, grep, files, label } = {}) => ({
-  id: [project, (label ?? grep?.slice(1))?.replace(/[^a-z0-9]+/g, '-'), shard?.replace('/', 'of')].filter(Boolean).join('-'),
-  name: [project, label ?? grep, shard].filter(Boolean).join(' '),
+  id: [project.replaceAll(' ', '-'), (label ?? grep?.slice(1))?.replace(/[^a-z0-9]+/g, '-'), shard?.replace('/', 'of')].filter(Boolean).join('-'),
+  name: [project.replaceAll(' ', '+'), label ?? grep, shard].filter(Boolean).join(' '),
   project,
   shard: shard ?? '',
   workers: workers ?? '',
@@ -64,20 +72,19 @@ export const MATRIX = {
   // in thirds (as halves, the first half took 20 to 24 of its 25 minutes).
   // Chromium, Firefox and mobile Chrome in halves: whole, at about 870 tests,
   // they took 19 minutes and then ran out of the 25 on 2026-12-21.
+  // Firefox and mobile Chrome fill their halves, so sharing a job would save
+  // nothing here.
   full: [
-    job('api'),
-    ...sharded('chromium', 2),
+    ...sharded('api chromium', 2),
     ...sharded('firefox', 2),
     ...sharded('webkit', 3, { workers: 1 }),
     ...sharded('mobile-chrome', 2),
     ...sharded('mobile-safari', 3, { workers: 1 }),
   ],
   pr: [
-    job('api'),
-    ...sharded('chromium', 2),
-    job('firefox', { grep: '@cross-browser' }),
+    ...sharded('api chromium', 2),
+    job('firefox mobile-chrome', { grep: '@cross-browser' }),
     ...sharded('webkit', 2, { workers: 1, grep: '@cross-browser' }),
-    job('mobile-chrome', { grep: '@cross-browser' }),
     ...sharded('mobile-safari', 2, { workers: 1, grep: '@cross-browser' }),
   ],
   smoke: [job('chromium', { grep: '@smoke' })],
@@ -107,6 +114,61 @@ export function tierFor(event, full) {
 /** @returns {Areas} */
 export function loadAreas(root = ROOT) {
   return JSON.parse(readFileSync(join(root, AREAS_FILE), 'utf8'))
+}
+
+/** A map file's contents, or null when there is no such file or it isn't JSON. */
+export function readMap(file) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
+const isStrings = (v) => Array.isArray(v) && v.every((s) => typeof s === 'string')
+const isGroup = (g) => isObject(g) && Object.keys(g).sort().join() === 'sources,specs' && isStrings(g.specs) && isStrings(g.sources)
+
+/** What is wrong with a map's shape, or null when every entry reads as the types above say. */
+function malformed(areas) {
+  if (!isObject(areas)) return 'it could not be read'
+  for (const key of ['shared', 'none', 'inherit', 'always']) if (!isStrings(areas[key])) return `"${key}" is not a list`
+  const { lighthouse, groups } = areas
+  if (!isObject(lighthouse) || !isObject(lighthouse.pages) || !isStrings(lighthouse.run) || !isStrings(lighthouse.skip)) return '"lighthouse" is not understood'
+  if (!isObject(groups)) return '"groups" is not understood'
+  for (const [name, group] of Object.entries(groups)) if (!isGroup(group)) return `the "${name}" area is not understood`
+  for (const name of areas.always) if (!Object.hasOwn(groups, name)) return `"always" names no area: ${name}`
+  return null
+}
+
+/**
+ * What a change to the map itself selects: the specs of the areas that were
+ * added or whose entry changed. Everything outside "groups" (but the comment)
+ * decides for other areas too, and an area that is gone or renamed leaves
+ * nothing to run in its place, so those run the whole suite, as does any map
+ * this can't read.
+ * @param {any} before the map before the change, or null when unknown
+ * @param {any} after
+ * @returns {{ kind: 'none' } | { kind: 'full', why: string } | { kind: 'specs', specs: string[], groups: string[] }}
+ */
+export function mapChange(before, after) {
+  for (const [version, map] of [['old', before], ['new', after]]) {
+    const wrong = malformed(map)
+    if (wrong) return { kind: 'full', why: `the ${version} map: ${wrong}` }
+  }
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (key === 'groups' || key === '$comment') continue
+    if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) return { kind: 'full', why: `the map's "${key}" changed` }
+  }
+  const gone = Object.keys(before.groups).filter((g) => !Object.hasOwn(after.groups, g))
+  if (gone.length) return { kind: 'full', why: `the map lost an area: ${gone.join(', ')}` }
+  const groups = Object.keys(after.groups)
+    .filter((g) => !Object.hasOwn(before.groups, g) || JSON.stringify(before.groups[g]) !== JSON.stringify(after.groups[g]))
+    .sort()
+  if (groups.length === 0) return { kind: 'none' }
+  const empty = groups.filter((g) => after.groups[g].specs.length === 0)
+  if (empty.length) return { kind: 'full', why: `a changed area has no specs: ${empty.join(', ')}` }
+  return { kind: 'specs', specs: [...new Set(groups.flatMap((g) => after.groups[g].specs))].sort(), groups }
 }
 
 /**
@@ -257,14 +319,15 @@ export function explain(path, areas, importers) {
  * @param {string[]} changed repo-relative paths
  * @param {Areas} areas
  * @param {Map<string, Set<string>>} importers
+ * @param {any} [before] the map before the change; without it, a changed map runs everything
  */
-export function selectFor(changed, areas, importers) {
+export function selectFor(changed, areas, importers, before = null) {
   const specs = new Set()
   /** @type {Record<string, ReturnType<typeof explain>>} */
   const reasons = {}
   let full = false
   for (const path of changed) {
-    const result = explain(path, areas, importers)
+    const result = path === AREAS_FILE ? mapChange(before, areas) : explain(path, areas, importers)
     reasons[path] = result
     if (result.kind === 'full') full = true
     if (result.kind === 'specs') for (const s of result.specs) specs.add(s)
@@ -276,10 +339,12 @@ export function selectFor(changed, areas, importers) {
 // ---------------------------------------------------------------------------
 // The affected tier's jobs.
 
-// About how many tests one Chromium job (two workers) clears in the time the
-// slowest cross-browser job takes, and one WebKit job (one worker) the same.
-const CHROMIUM_PER_SHARD = 150
-const WEBKIT_PER_SHARD = 60
+// A second shard costs a second start-up, so a selection is split only when it
+// is large: about 7 minutes of tests on Chromium (two workers), and about 10 on
+// each Safari project (one worker; the weight counts every test of a file that
+// has a @cross-browser one, so 300 is about 145 tests).
+const CHROMIUM_PER_SHARD = 300
+const WEBKIT_PER_SHARD = 300
 
 /** A rough test count for a spec: its test( calls (loops make it low). */
 function weightOf(root, spec, tag) {
@@ -291,24 +356,25 @@ function weightOf(root, spec, tag) {
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * The jobs for the affected tier: @smoke plus the selected Chromium specs in
- * one job (sharded when large), the selected API specs, and the selected
- * specs' @cross-browser tests on each other browser that has any.
+ * The jobs for the affected tier: @smoke plus the selected Chromium and API
+ * specs in one job (sharded when large), and the selected specs'
+ * @cross-browser tests on each other browser that has any, Firefox and mobile
+ * Chrome together.
  * @param {string[]} specs repo-relative spec paths
  */
 export function affectedMatrix(specs, root = ROOT) {
-  const api = specs.filter((s) => s.startsWith(`${E2E_DIR}api/`))
   const browser = specs.filter((s) => !s.startsWith(`${E2E_DIR}api/`))
   const jobs = []
-  if (api.length) jobs.push(job('api', { files: api, label: 'affected' }))
 
   // One --grep: a test runs if it is @smoke or in a selected file. Playwright
   // matches --grep against "<project> <file> <titles> <tags>", the file
-  // relative to tests/e2e, so " hero\.spec\.ts " names one file exactly.
-  const names = browser.map((s) => escapeRe(s.slice(E2E_DIR.length)))
+  // relative to tests/e2e, so " hero\.spec\.ts " names one file exactly. The
+  // API project joins only when one of its files is selected.
+  const names = specs.map((s) => escapeRe(s.slice(E2E_DIR.length)))
   const grep = names.length ? `@smoke|(^| )(${names.join('|')}) ` : '@smoke'
-  const chromiumWeight = 60 + browser.reduce((n, s) => n + weightOf(root, s), 0)
-  jobs.push(...sharded('chromium', Math.min(2, Math.ceil(chromiumWeight / CHROMIUM_PER_SHARD)), { grep, label: names.length ? 'smoke+affected' : 'smoke' }))
+  const project = browser.length < specs.length ? 'api chromium' : 'chromium'
+  const chromiumWeight = 60 + specs.reduce((n, s) => n + weightOf(root, s), 0)
+  jobs.push(...sharded(project, Math.min(2, Math.ceil(chromiumWeight / CHROMIUM_PER_SHARD)), { grep, label: names.length ? 'smoke+affected' : 'smoke' }))
 
   const crossBrowser = browser.filter((s) => weightOf(root, s, '@cross-browser') > 0)
   if (crossBrowser.length) {
@@ -316,9 +382,8 @@ export function affectedMatrix(specs, root = ROOT) {
     const slowShards = Math.min(2, Math.ceil(weight / WEBKIT_PER_SHARD))
     const options = { grep: '@cross-browser', files: crossBrowser, label: 'cross-browser affected' }
     jobs.push(
-      job('firefox', options),
+      job('firefox mobile-chrome', options),
       ...sharded('webkit', slowShards, { ...options, workers: 1 }),
-      job('mobile-chrome', options),
       ...sharded('mobile-safari', slowShards, { ...options, workers: 1 }),
     )
   }
@@ -330,13 +395,18 @@ export function affectedMatrix(specs, root = ROOT) {
  * @param {string} event
  * @param {string} full
  * @param {string[] | null} changed the pull request's paths, or null if unknown
+ * @param {any} [before] the area map before the pull request, or null if unknown
+ * @param {string} [mapFile] the area map
  */
-export function planFor(event, full, changed, root = ROOT) {
+export function planFor(event, full, changed, before = null, mapFile = join(ROOT, AREAS_FILE)) {
+  const root = ROOT
   const tier = tierFor(event, full)
-  if (tier !== 'pr' || event !== 'pull_request' || !changed) return { tier, jobs: MATRIX[tier], selection: null, lighthouse: { pages: 'all', reasons: {} } }
-  const areas = loadAreas(root)
+  // A map that can't be read selects nothing it could be trusted with, so
+  // everything runs (and tests/unit/e2e-matrix.test.ts says what is wrong).
+  const areas = tier === 'pr' && event === 'pull_request' && changed ? readMap(mapFile) : null
+  if (malformed(areas)) return { tier, jobs: MATRIX[tier], selection: null, lighthouse: { pages: 'all', reasons: {} } }
   const importers = buildImporters(root)
-  const selection = selectFor(changed, areas, importers)
+  const selection = selectFor(changed, areas, importers, before)
   const lighthouse = lighthouseFor(changed, areas, importers)
   if (selection.full) return { tier: 'pr', jobs: MATRIX.pr, selection, lighthouse }
   return { tier: 'affected', jobs: affectedMatrix(selection.specs, root), selection, lighthouse }
@@ -446,10 +516,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const importers = buildImporters()
     for (const path of args.slice(1)) console.log(path, JSON.stringify(explain(relative(ROOT, join(process.cwd(), path)), areas, importers)))
   } else {
-    const [event = '', full = '', changedFile = ''] = args
+    const [event = '', full = '', changedFile = '', baseMapFile = ''] = args
     let changed = null
     if (changedFile && existsSync(changedFile)) changed = readFileSync(changedFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)
-    const plan = planFor(event, full, changed)
+    const plan = planFor(event, full, changed, readMap(baseMapFile))
     console.log(`tier=${plan.tier}`)
     console.log(`matrix=${JSON.stringify({ include: plan.jobs })}`)
     console.log(`lighthouse=${lighthouseOutput(plan.lighthouse)}`)

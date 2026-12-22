@@ -114,6 +114,7 @@ CI (`.github/workflows/`):
   One key still may, the deploy key "release-kit train", which only the retired release train used: the owner can delete it, its bypass and the `RELEASE_TRAIN_KEY` secret.
 - Work goes through pull requests (see `docs/BUILD_PLAN.md`); full browser runs happen in Actions, not on the dev machine.
 - `nightly.yml` at 09:00 UTC and on demand: the full `ci.yml` (called as a reusable workflow, so every browser project runs sharded exactly as on pull requests, plus the Lighthouse budgets), and the build log's repo check (`scripts/check-build-repos.mjs`, see "Build log").
+  When a scheduled run fails, it opens an issue named "Nightly run failed", or comments on the one still open; close it once a run passes.
 
 ## Build log (`/builds`)
 
