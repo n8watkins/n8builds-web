@@ -6,6 +6,7 @@ The public builder lab of Nathan Watkins: a Next.js site for building software i
 
 Current project state, decisions and conventions live in [`docs/HANDOFF.md`](docs/HANDOFF.md).
 The owner to-do list (what only the owner can do: keys, accounts, links) is Part 1 of [`docs/NEXT_STEPS.md`](docs/NEXT_STEPS.md); [`docs/OWNER_TODO.md`](docs/OWNER_TODO.md) keeps the detailed records of past and pending setup steps.
+Last full analysis of the site: 2026-12-21, by Claude Opus 5.6 ([record](docs/audits/2026-12-21-full-analysis.md)).
 
 ## Stack
 
