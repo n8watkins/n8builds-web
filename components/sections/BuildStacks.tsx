@@ -18,9 +18,9 @@ import { buildStacks, hosts, layers, stackToolIcons, type BuildStack } from '@/d
 
 // Each stack's accent, for its tagline, its glow and its hover border.
 const ACCENT: Record<BuildStack['accent'], string> = {
-  cyan: '#22d3ee',
+  cyan: 'var(--color-wire)',
   blue: '#60a5fa',
-  sky: '#38bdf8',
+  sky: 'var(--color-wire-sky)',
   teal: '#2dd4bf',
   orange: '#fb923c',
 }
@@ -32,7 +32,7 @@ const Chips = ({ label, tools }: { label: string; tools: string[] }) => (
       <li
         key={tool}
         data-lift-tile
-        className={`${hoverLift} hover:border-[var(--accent,#22d3ee)] inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-sm font-semibold text-slate-100`}
+        className={`${hoverLift} hover:border-[var(--accent,var(--color-wire))] inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-sm font-semibold text-slate-100`}
       >
         {stackToolIcons[tool] && (
           <span
@@ -116,7 +116,7 @@ function AcrossStacks() {
                 >
                   {stackToolIcons[host.name]}
                 </span>
-                <span className="leading-snug text-[#9cadc5]">
+                <span className="leading-snug text-muted-blue">
                   <span className="font-semibold text-slate-100">{host.name}</span> - {host.what}
                 </span>
               </li>

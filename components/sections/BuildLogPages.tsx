@@ -142,7 +142,7 @@ function Waiting({
         </ul>
         {failed && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center" data-rows-error>
-            <p className="text-sm text-[#9cadc5]">This month&apos;s updates couldn&apos;t be loaded.</p>
+            <p className="text-sm text-muted-blue">This month&apos;s updates couldn&apos;t be loaded.</p>
             <button
               type="button"
               onClick={() => onRetry?.()}

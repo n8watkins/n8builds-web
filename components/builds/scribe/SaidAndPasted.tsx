@@ -93,14 +93,14 @@ export default function SaidAndPasted() {
         {/* What you said: the clip, with its words lighting up as they are spoken */}
         <div>
           <h2 className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
-            What you <em className="text-[#8EA2FF]">said.</em>
+            What you <em className="text-scribe-accent">said.</em>
           </h2>
           <div className="mt-8 flex items-center gap-4">
             <button
               type="button"
               onClick={toggle}
               aria-label={playing ? 'Pause the sample' : phase === 'pasted' ? 'Play the sample again' : 'Play the sample'}
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#ECE8DE] text-[#0A0D14] shadow-[0_0_0_6px_rgba(142,162,255,0.12)] transition-colors hover:bg-[#8EA2FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8EA2FF]"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-scribe-paper text-[#0A0D14] shadow-[0_0_0_6px_rgba(142,162,255,0.12)] transition-colors hover:bg-scribe-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-scribe-accent"
               data-sample-toggle
             >
               {playing ? (
@@ -115,24 +115,24 @@ export default function SaidAndPasted() {
               {WAVE.map((h, i) => (
                 <span
                   key={i}
-                  className={`w-full rounded-full ${i / BARS < progress ? 'bg-[#8EA2FF]' : 'bg-[#ECE8DE]/45'}`}
+                  className={`w-full rounded-full ${i / BARS < progress ? 'bg-scribe-accent' : 'bg-scribe-paper/45'}`}
                   style={{ height: `${Math.round(h * 100)}%` }}
                 />
               ))}
             </div>
-            <p className="shrink-0 font-mono text-xs text-[#9C988E] tabular-nums">
+            <p className="shrink-0 font-mono text-xs text-scribe-quiet tabular-nums">
               {time(at)} / {time(SCRIBE_SAMPLE.seconds)}
             </p>
           </div>
           <audio ref={audio} src={SCRIBE_SAMPLE.src} preload="none" />
-          <blockquote className="mt-7 text-xl leading-[1.55] text-pretty text-[#ECE8DE] sm:text-[1.4rem]" data-said-words>
+          <blockquote className="mt-7 text-xl leading-[1.55] text-pretty text-scribe-paper sm:text-[1.4rem]" data-said-words>
             “
             {SCRIBE_SAMPLE.said.map((w, i) => {
               const lit = fresh || at >= w.start
               return (
                 <span key={i}>
                   <span
-                    className={`transition-colors duration-150 motion-reduce:transition-none ${w.filler ? 'text-[#8EA2FF]/80 line-through decoration-[#8EA2FF]/50' : lit ? 'text-[#ECE8DE]' : 'text-[#ECE8DE]/35'}`}
+                    className={`transition-colors duration-150 motion-reduce:transition-none ${w.filler ? 'text-scribe-accent/80 line-through decoration-scribe-accent/50' : lit ? 'text-scribe-paper' : 'text-scribe-paper/35'}`}
                   >
                     {i === SCRIBE_SAMPLE.said.length - 1 ? `${w.text}”` : w.text}
                   </span>
@@ -141,46 +141,46 @@ export default function SaidAndPasted() {
               )
             })}
           </blockquote>
-          <p className="mt-5 text-sm text-[#9C988E]">{SCRIBE_SAMPLE.label}</p>
+          <p className="mt-5 text-sm text-scribe-quiet">{SCRIBE_SAMPLE.label}</p>
         </div>
 
         {/* What Scribe pastes: a mock message box the clean text lands in when the clip ends */}
         <div>
           <h2 className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
-            What Scribe <em className="text-[#8EA2FF]">pastes.</em>
+            What Scribe <em className="text-scribe-accent">pastes.</em>
           </h2>
           <div
-            className={`mt-8 rounded-2xl border bg-[#ECE8DE]/[0.03] p-4 transition-colors duration-500 motion-reduce:transition-none sm:p-5 ${
-              phase === 'pasted' ? 'border-[#8EA2FF]/45' : 'border-[#ECE8DE]/12'
+            className={`mt-8 rounded-2xl border bg-scribe-paper/[0.03] p-4 transition-colors duration-500 motion-reduce:transition-none sm:p-5 ${
+              phase === 'pasted' ? 'border-scribe-accent/45' : 'border-scribe-paper/12'
             }`}
             data-message-box
           >
-            <div className="flex items-center justify-between gap-3 font-mono text-[0.7rem] tracking-wider text-[#9C988E] uppercase">
+            <div className="flex items-center justify-between gap-3 font-mono text-[0.7rem] tracking-wider text-scribe-quiet uppercase">
               <span>Message</span>
               {phase === 'listening' ? (
-                <span className="flex items-center gap-1.5 text-[#8EA2FF]" data-listening>
-                  <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#8EA2FF] motion-reduce:animate-none" />
+                <span className="flex items-center gap-1.5 text-scribe-accent" data-listening>
+                  <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-scribe-accent motion-reduce:animate-none" />
                   Scribe is listening
                 </span>
               ) : phase === 'pasted' ? (
-                <span className="text-[#8EA2FF]">Pasted by Scribe</span>
+                <span className="text-scribe-accent">Pasted by Scribe</span>
               ) : null}
             </div>
             <p className="mt-3 min-h-[6.5rem] text-lg leading-relaxed text-pretty sm:text-xl" aria-live="polite" data-pasted>
               {phase === 'pasted' ? (
-                <span className="block text-[#ECE8DE] transition-[opacity,translate] duration-500 starting:translate-y-1.5 starting:opacity-0 motion-reduce:transition-none">
+                <span className="block text-scribe-paper transition-[opacity,translate] duration-500 starting:translate-y-1.5 starting:opacity-0 motion-reduce:transition-none">
                   {/* It lands as a paste does: all at once, with a short settle (@starting-style). */}
                   {SCRIBE_SAMPLE.pasted}
-                  <span aria-hidden className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.2em] animate-pulse bg-[#8EA2FF] motion-reduce:animate-none" />
+                  <span aria-hidden className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.2em] animate-pulse bg-scribe-accent motion-reduce:animate-none" />
                 </span>
               ) : (
-                <span className="text-[#ECE8DE]/35">
+                <span className="text-scribe-paper/35">
                   {phase === 'listening' ? 'Talking…' : phase === 'paused' ? 'Paused. Press play to finish.' : 'Press play. The text lands here when you stop talking.'}
                 </span>
               )}
             </p>
             <div className="mt-3 flex justify-end">
-              <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ECE8DE]/[0.06] text-[#ECE8DE]/60">
+              <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full bg-scribe-paper/[0.06] text-scribe-paper/60">
                 <FiSend className="h-4 w-4" />
               </span>
             </div>

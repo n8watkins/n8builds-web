@@ -51,7 +51,7 @@ export default function BuildDayLog({ name, slug, log }: { name: string; slug: s
         <h2 id="build-log-heading" className="text-2xl font-bold tracking-tight md:text-[1.75rem]">
           Build <span className="bg-linear-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">log</span>
         </h2>
-        <p className="text-sm text-[#9cadc5]">
+        <p className="text-sm text-muted-blue">
           {plural(log.changes, 'change', 'changes')}
           {log.releases ? `, ${plural(log.releases, 'release', 'releases')}` : ''} on {plural(log.days.length, 'day', 'days')}, from GitHub
         </p>
@@ -132,7 +132,7 @@ export default function BuildDayLog({ name, slug, log }: { name: string; slug: s
                               href={row.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="group -mx-1 flex items-start justify-between gap-2 rounded-md px-1 py-0.5 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-400/60"
+                              className="group -mx-1 flex items-start justify-between gap-2 rounded-md px-1 py-0.5 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
                             >
                               {text}
                               <span className="sr-only"> (opens in a new tab)</span>

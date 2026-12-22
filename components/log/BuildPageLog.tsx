@@ -88,7 +88,7 @@ export default function BuildPageLog({
               Build <span className="bg-linear-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">log</span>
             </h2>
           )}
-          <p className="mt-1.5 text-sm text-[#9cadc5]">
+          <p className="mt-1.5 text-sm text-muted-blue">
             {intro ?? (
               <>
                 {limit ? `The latest shipped to ${name}, of ` : `Everything shipped to ${name}, month by month: `}

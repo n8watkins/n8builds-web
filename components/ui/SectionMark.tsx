@@ -32,7 +32,7 @@ export default function SectionMark({
         </h2>
       </div>
       {children && (
-        <p className="mt-4 max-w-[560px] text-balance text-[#9cadc5] sm:text-lg tight:col-span-2 tight:row-start-2 tight:mt-1 tight:max-w-none tight:text-[13px] tight:leading-snug tight:text-pretty">
+        <p className="mt-4 max-w-[560px] text-balance text-muted-blue sm:text-lg tight:col-span-2 tight:row-start-2 tight:mt-1 tight:max-w-none tight:text-[13px] tight:leading-snug tight:text-pretty">
           {children}
         </p>
       )}

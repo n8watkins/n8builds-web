@@ -89,7 +89,7 @@ export const SectionHead = ({
           </h2>
         </div>
       </div>
-      {children && <p className="mt-4 max-w-[640px] leading-relaxed text-pretty text-[#9cadc5] md:mt-5 md:text-lg">{children}</p>}
+      {children && <p className="mt-4 max-w-[640px] leading-relaxed text-pretty text-muted-blue md:mt-5 md:text-lg">{children}</p>}
     </div>
   )
 }
@@ -106,11 +106,11 @@ const External = ({ link }: { link: NamedLink }) => (
 
 // A secondary button: a person's links, a tool's live demo.
 const linkButton =
-  'inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-3.5 py-2 text-sm font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&_svg]:h-3.5 [&_svg]:w-3.5'
+  'inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-3.5 py-2 text-sm font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:focus-ring [&_svg]:h-3.5 [&_svg]:w-3.5'
 
 /** A person's link: a smaller linkButton, so four fit two columns of a card (PersonCard). */
 const personLink =
-  'inline-flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/4 px-2 py-1.5 text-xs leading-tight font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 min-[360px]:px-2.5 @max-[17rem]:justify-center [&_svg]:h-3.5 [&_svg]:w-3.5'
+  'inline-flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-white/12 bg-white/4 px-2 py-1.5 text-xs leading-tight font-semibold text-slate-300 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-100 focus-visible:focus-ring xs:px-2.5 @max-[17rem]:justify-center [&_svg]:h-3.5 [&_svg]:w-3.5'
 
 const iconChip =
   'flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#081427] text-cyan-300 transition-transform duration-200 group-hover:scale-105'
@@ -150,7 +150,7 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </Heading>
-        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5] tight:text-[13px]">{tool.pitch}</p>
+        <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-blue tight:text-[13px]">{tool.pitch}</p>
       </div>
     </div>
     {/* A fork's credit, in an inset tile like a card's parts below (2026-12-13), so
@@ -196,7 +196,7 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
               {part.name}
               <span className="sr-only"> in {tool.name} on GitHub (opens in a new tab)</span>
             </a>
-            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-[#9cadc5]">{part.text}</p>
+            <p className="mt-0.5 text-[0.8rem] leading-snug text-pretty text-muted-blue">{part.text}</p>
           </li>
         ))}
       </ul>
@@ -235,7 +235,7 @@ const BUILT_GROUPS: { id: 'apps' | BuiltTool['group']; title: string }[] = [
 /** `buildPhilosophy`, tighter, for the tight phone page (owner, 2026-12-17). */
 const BUILD_PHILOSOPHY_SHORT = 'Agents do most of my typing, so I build the rails they run on.'
 
-const subheading = 'mb-5 font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase tight:mb-2 tight:text-[0.65rem]'
+const subheading = 'mb-5 font-mono text-xs font-bold tracking-label text-cyan-300 uppercase tight:mb-2 tight:text-[0.65rem]'
 
 /**
  * "Apps and tools I've built", in its groups, each under a small subheading.
@@ -397,7 +397,7 @@ const ToolItem = ({ tool }: { tool: UsedTool }) => {
             </>
           )}
         </h3>
-        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5]">{tool.whatFor}</p>
+        <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-blue">{tool.whatFor}</p>
         {/* Pinned to the card's foot, so the buttons line up across a row. */}
         <div className="mt-auto flex flex-wrap gap-2 pt-3">
           <RepoButtons href={tool.github} name={tool.name} className="w-full sm:w-auto" />
@@ -506,7 +506,7 @@ export const DevSetup = () => (
               <div className="flex flex-col gap-5">
                 {tile.groups.map((group) => (
                   <div key={group.id}>
-                    <h3 id={`setup-${group.id}-title`} className="font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase">
+                    <h3 id={`setup-${group.id}-title`} className="font-mono text-xs font-bold tracking-label text-cyan-300 uppercase">
                       {group.title}
                     </h3>
                     <ul className="mt-3 flex flex-wrap gap-2">
@@ -551,7 +551,7 @@ const SetupVideo = () => {
       target="_blank"
       rel="noopener noreferrer"
       data-setup-video
-      className="group mt-6 grid items-center gap-4 rounded-2xl border border-white/8 bg-linear-to-r from-cyan-400/[0.06] via-white/[0.02] to-transparent p-4 transition-colors duration-200 hover:border-cyan-300/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:gap-6 sm:p-5"
+      className="group mt-6 grid items-center gap-4 rounded-2xl border border-white/8 bg-linear-to-r from-cyan-400/[0.06] via-white/[0.02] to-transparent p-4 transition-colors duration-200 hover:border-cyan-300/30 focus-visible:focus-ring sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] sm:gap-6 sm:p-5"
     >
       <span className="relative block aspect-video overflow-hidden rounded-xl ring-1 ring-white/10">
         <Image src={devSetupVideo.thumbnail} alt="" fill sizes="(min-width: 640px) 256px, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
@@ -563,11 +563,11 @@ const SetupVideo = () => {
         </span>
       </span>
       <span className="min-w-0">
-        <span className="block font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase">Setting up your own?</span>
+        <span className="block font-mono text-xs font-bold tracking-label text-cyan-300 uppercase">Setting up your own?</span>
         <span className="mt-1.5 block text-lg leading-snug font-bold text-slate-50 group-hover:text-cyan-100">
           Watch {by.name} build his agentic dev environment from scratch
         </span>
-        <span className="mt-1.5 block text-sm leading-relaxed text-pretty text-[#9cadc5]">
+        <span className="mt-1.5 block text-sm leading-relaxed text-pretty text-muted-blue">
           The video I point people to: {devSetupVideo.covers.slice(0, -1).join(', ')} and {devSetupVideo.covers.at(-1)}, step by step, all reproducible.
         </span>
         <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 group-hover:text-cyan-200">
@@ -637,7 +637,7 @@ const RecentActivity = ({ person }: { person: Person }) => {
   if (items.length === 0) return null
   return (
     <div className="border-t border-white/6 pt-4">
-      <h4 className="font-mono text-[0.68rem] font-bold tracking-[0.16em] text-cyan-300 uppercase">Recently shipped</h4>
+      <h4 className="font-mono text-[0.68rem] font-bold tracking-label text-cyan-300 uppercase">Recently shipped</h4>
       <ul className="mt-2.5 space-y-2" aria-label={`${person.name}'s recent public work`}>
         {items.map((item) => (
           <li key={item.href} className="flex items-start gap-2 text-sm">
@@ -689,7 +689,7 @@ export const PersonCard = ({ person }: { person: Person }) => (
     </div>
     {/* The same shape on every card (round 8 of 2026-11-09): a short note, then a
         second short paragraph a line apart, four or five lines in all with the role. */}
-    <p className="text-[15px] leading-relaxed text-pretty text-[#9cadc5] tight:text-[13px] tight:leading-snug" data-person-note>
+    <p className="text-[15px] leading-relaxed text-pretty text-muted-blue tight:text-[13px] tight:leading-snug" data-person-note>
       {person.note}
     </p>
     {person.more && (
@@ -810,7 +810,7 @@ export const PrPostCard = () => (
       </p>
       {/* Much smaller on the tight phone page (owner, 2026-12-17): the name, the one line and the
           buttons; this paragraph and the live page's window are left out (Live demo opens it). */}
-      <p className="text-[15px] leading-relaxed text-[#9cadc5] tight:hidden">
+      <p className="text-[15px] leading-relaxed text-muted-blue tight:hidden">
         Their merged pull requests, releases and new repos become a front page, with back issues to browse. The engine is{' '}
         <span className="whitespace-nowrap">pr-post</span>: give it your own list of builders, and GitHub Actions prints a new edition twice a week.
       </p>

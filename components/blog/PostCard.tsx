@@ -68,7 +68,7 @@ export default function PostCard({ post, priority = false, compact = false }: { 
         <div>
           <h3 className={`font-bold leading-tight text-slate-50 ${compact ? 'text-base transition-colors group-hover:text-cyan-100' : 'text-lg'}`}>{post.title}</h3>
           {post.excerpt && (
-            <p className={`mt-1.5 line-clamp-2 text-sm text-[#9cadc5] ${compact ? 'leading-snug' : 'leading-relaxed'}`}>
+            <p className={`mt-1.5 line-clamp-2 text-sm text-muted-blue ${compact ? 'leading-snug' : 'leading-relaxed'}`}>
               {post.excerpt}
             </p>
           )}
@@ -111,7 +111,7 @@ export function FeaturedPostCard({ post }: { post: Post }) {
 
       <div className="flex flex-col gap-3 p-5 sm:p-6 md:justify-center lg:px-8 lg:py-7">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-cyan-300">
+          <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-label text-cyan-300">
             Featured
           </span>
           <MetaLine post={post} className="text-[0.85rem]" />
@@ -119,7 +119,7 @@ export function FeaturedPostCard({ post }: { post: Post }) {
 
         <div>
           <h3 className="text-2xl font-bold leading-tight tracking-tight text-balance text-slate-50 lg:text-[1.75rem]">{post.title}</h3>
-          {post.excerpt && <p className="mt-2 text-pretty leading-relaxed text-[#9cadc5]">{post.excerpt}</p>}
+          {post.excerpt && <p className="mt-2 text-pretty leading-relaxed text-muted-blue">{post.excerpt}</p>}
         </div>
 
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-300 transition-colors group-hover:text-cyan-200">
@@ -161,7 +161,7 @@ export function PostRow({ post }: { post: Post }) {
           <ReadingTime post={post} />
         </div>
         <h3 className="mt-0.5 line-clamp-2 font-bold leading-snug text-balance text-slate-50 group-hover:text-cyan-100 tight:text-[15px] tight:leading-tight">{post.title}</h3>
-        {post.excerpt && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-[#9cadc5] tight:mt-0.5 tight:line-clamp-1">{post.excerpt}</p>}
+        {post.excerpt && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted-blue tight:mt-0.5 tight:line-clamp-1">{post.excerpt}</p>}
       </div>
     </Link>
   )

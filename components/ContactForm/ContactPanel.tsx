@@ -160,7 +160,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-white/8 hover:text-white focus-visible:focus-ring"
         >
           <FiX aria-hidden="true" className="h-5 w-5" />
         </button>
@@ -177,7 +177,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
           Want to work together or{' '}
           <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
         </h2>
-        <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-[#9cadc5] sm:flex">
+        <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-muted-blue sm:flex">
           {/* The form's foot carries the email address ("Or email me at"). */}
           <p>This goes straight to my inbox.</p>
           <p>

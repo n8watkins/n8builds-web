@@ -205,7 +205,7 @@ export default function LogFeed({ entries, builds, months }: FeedProps) {
         <div className="mt-6 flex flex-col gap-3">
           {/* The counts are entries (a build's day, a release or a note), said in full for screen
               readers and on hover: never "updates" or "changes", which the card above counts. */}
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-400">Entries by kind</p>
+          <p className="font-mono text-xs uppercase tracking-label text-slate-400">Entries by kind</p>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter entries by kind">
             <button
               type="button"

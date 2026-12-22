@@ -40,7 +40,7 @@ export default function StackTabs({ tabs }: { tabs: { label: string; panel: Reac
               e.preventDefault()
               go(to)
             }}
-            className={`rounded-full border px-5 py-2.5 text-base font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+            className={`rounded-full border px-5 py-2.5 text-base font-semibold transition-colors duration-200 focus-visible:focus-ring ${
               i === active
                 ? 'border-blue-400/40 bg-blue-500/15 text-blue-200'
                 : 'border-white/10 bg-white/5 text-slate-400 hover:bg-white/8 hover:text-slate-200'

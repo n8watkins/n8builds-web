@@ -7,8 +7,8 @@ import { THEME } from './theme'
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0 py-4 lg:px-6 lg:first:pl-0 lg:last:pr-0">
-      <dt className={`font-mono text-[0.7rem] tracking-[0.16em] uppercase ${THEME.quiet}`}>{label}</dt>
-      <dd className="mt-1.5 text-[0.95rem] text-[#ECE8DE]">{children}</dd>
+      <dt className={`font-mono text-[0.7rem] tracking-label uppercase ${THEME.quiet}`}>{label}</dt>
+      <dd className="mt-1.5 text-[0.95rem] text-scribe-paper">{children}</dd>
     </div>
   )
 }
@@ -24,7 +24,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 export default function AtAGlance({ facts }: { facts: BuildFacts }) {
   return (
     <section aria-label={`${facts.name} at a glance`} className={`mx-auto max-w-5xl border-y ${THEME.line}`} data-at-a-glance>
-      <dl className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-0 lg:divide-x lg:divide-[#ECE8DE]/12">
+      <dl className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-0 lg:divide-x lg:divide-scribe-paper/12">
         <Fact label="What it is">
           {facts.category}
           {facts.status ? <span className={THEME.quiet}>, {facts.status}</span> : null}
@@ -58,7 +58,7 @@ export default function AtAGlance({ facts }: { facts: BuildFacts }) {
               href={facts.repo.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-1.5 font-semibold text-[#8EA2FF] transition-colors hover:text-[#ECE8DE]"
+              className="inline-flex max-w-full items-center gap-1.5 font-semibold text-scribe-accent transition-colors hover:text-scribe-paper"
             >
               <FiGithub aria-hidden className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{facts.repo.label}</span>

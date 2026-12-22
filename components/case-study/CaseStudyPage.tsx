@@ -62,7 +62,7 @@ export default function CaseStudyPage({ study }: { study: CaseStudy }) {
 
             {study.problems.map((problem, i) => (
               <section key={problem.id} id={problem.id} aria-labelledby={`${problem.id}-heading`} className="mt-16 scroll-mt-24 md:mt-20">
-                <p className="font-mono text-xs font-semibold tracking-[0.16em] text-cyan-300/90 uppercase" aria-hidden>
+                <p className="font-mono text-xs font-semibold tracking-label text-cyan-300/90 uppercase" aria-hidden>
                   Problem {i + 1} of {study.problems.length}
                 </p>
                 <h2 id={`${problem.id}-heading`} className="mt-2 max-w-3xl text-2xl font-bold tracking-tight text-balance text-slate-50 md:text-[2rem]">

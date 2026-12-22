@@ -42,7 +42,7 @@ const LOOK: Record<string, { shot: string; alt: string; line: string; glow: stri
 
 /** The same box as ScribeActions' buttons, so the three cards' buttons line up. */
 const button =
-  'inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 min-[360px]:px-4'
+  'inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition-colors duration-200 focus-visible:focus-ring xs:px-4'
 const outline = `${button} border border-white/12 bg-white/4 text-slate-200 hover:border-white/20 hover:bg-white/8 hover:text-white`
 
 /**
@@ -121,7 +121,7 @@ async function AppCard({ app, heading: Heading }: { app: Build; heading: 'h4' | 
               <p className="text-sm font-semibold text-blue-300">{app.tagline}</p>
             </div>
           </div>
-          <p className="px-2 pt-3 text-sm leading-relaxed text-pretty text-[#9cadc5] sm:px-3" data-app-row="line">
+          <p className="px-2 pt-3 text-sm leading-relaxed text-pretty text-muted-blue sm:px-3" data-app-row="line">
             {look.line}
           </p>
           <p className="flex items-center gap-1.5 self-start px-2 pt-2 text-xs font-semibold text-slate-300 sm:px-3" data-windows-only>

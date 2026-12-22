@@ -216,7 +216,7 @@ const ProjectRow = async ({ project, flipped }: { project: FeaturedProject; flip
             <p className="text-sm font-semibold text-blue-300">{project.subtitle}</p>
           </div>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-[#9cadc5] sm:text-[0.95rem]">{project.description}</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted-blue sm:text-[0.95rem]">{project.description}</p>
 
         {/* One button rule for every row (owner, 2026-11-08): the primary
             action to the live thing, in the product's colour, then "Full
@@ -306,7 +306,7 @@ const FeaturedCard = ({ project, slot }: { project: FeaturedProject; slot: numbe
                 <p className="text-sm font-semibold text-balance text-[rgb(var(--lab-from))] tight:text-xs">{project.subtitle}</p>
               </div>
             </div>
-            <p className="mt-3 text-[0.95rem] leading-relaxed text-pretty text-[#9cadc5] tight:mt-1.5 tight:text-[13px] tight:leading-snug">{project.description}</p>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-pretty text-muted-blue tight:mt-1.5 tight:text-[13px] tight:leading-snug">{project.description}</p>
           </div>
           {/* The same buttons as every row: one line where they fit, else the primary over the other two. */}
           <div className="@container/lab-actions mt-auto w-full">

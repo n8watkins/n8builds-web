@@ -31,7 +31,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
           className="group/site flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300"
         >
           {now.mark && <span className="h-9 w-9 shrink-0 sm:h-10 sm:w-10">{now.mark}</span>}
-          <h3 className="flex items-center gap-1.5 text-[1.25rem] font-extrabold tracking-tight text-slate-50 underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover/site:decoration-cyan-300/60 min-[360px]:text-[1.4rem] sm:text-2xl">
+          <h3 className="flex items-center gap-1.5 text-[1.25rem] font-extrabold tracking-tight text-slate-50 underline decoration-transparent decoration-2 underline-offset-4 transition-colors group-hover/site:decoration-cyan-300/60 xs:text-[1.4rem] sm:text-2xl">
             {now.title ?? now.project}
             <FiArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover/site:text-cyan-200 sm:h-5 sm:w-5" aria-hidden />
           </h3>
@@ -55,7 +55,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
           {now.headline.accent}
         </span>
       </p>
-      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-[#9cadc5] md:text-lg">
+      <p className="mt-4 max-w-xl leading-relaxed text-pretty text-muted-blue md:text-lg">
         {now.pitch}
       </p>
     </div>
@@ -109,7 +109,7 @@ const NowBuilding = ({ lively = false, unifiedHeading = false }: { lively?: bool
     <section id="now" aria-label="What I'm working on" className="pt-14 pb-4 md:pt-4 md:pb-6 tight:pt-4 tight:pb-2">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4 tight:mb-3">
         <div>
-          <p className="mb-2 flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-cyan-400 tight:mb-1 tight:text-[0.65rem]">
+          <p className="mb-2 flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-label text-cyan-400 tight:mb-1 tight:text-[0.65rem]">
             <MdRadioButtonChecked className="h-3 w-3 animate-pulse text-green-400" /> Currently
             building
           </p>

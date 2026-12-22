@@ -13,7 +13,7 @@ const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
 const looksLikePhone = (v: string) => /^\+?[\d\s().-]{7,25}$/.test(v) && (v.match(/\d/g)?.length ?? 0) >= 7
 
 const field =
-  'w-full rounded-xl border border-slate-600 bg-slate-900/80 px-4 text-base text-slate-100 placeholder-slate-450 transition-colors hover:border-slate-500 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-cyan-400 disabled:opacity-70'
+  'w-full rounded-xl border border-slate-600 bg-slate-900/80 px-4 text-base text-slate-100 placeholder-slate-450 transition-colors hover:border-slate-500 focus:border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 disabled:opacity-70'
 
 /**
  * "Send me yours": the visitor leaves their name, an email address, a phone
@@ -191,7 +191,7 @@ export default function SendMeYours({ source, turnstileSiteKey, email }: { sourc
       <button
         type="submit"
         disabled={busy}
-        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-cyan-300 text-[0.95rem] font-bold text-slate-950 transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-wait disabled:opacity-75"
+        className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-cyan-300 text-[0.95rem] font-bold text-slate-950 transition-[filter] hover:brightness-110 focus-visible:focus-ring disabled:cursor-wait disabled:opacity-75"
       >
         {busy ? 'Sending...' : 'Email my details to Nathan'}
       </button>

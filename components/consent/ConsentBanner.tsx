@@ -105,7 +105,7 @@ export default function ConsentBanner({
 
   const choose = (choice: ConsentChoice) => close(choice)
 
-  const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  const focusRing = 'focus-visible:focus-ring'
 
   return (
     <div

@@ -64,7 +64,7 @@ export default function MoreBuilds({
               <Reveal delay={i * 0.08} className="h-full">
                 <Link
                   href={`/builds/${build.slug}`}
-                  className="group flex h-full items-center gap-3.5 rounded-2xl border border-white/8 bg-white/3 p-4 transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="group flex h-full items-center gap-3.5 rounded-2xl border border-white/8 bg-white/3 p-4 transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/5 focus-visible:focus-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   {icon && (
                     <Image

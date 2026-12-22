@@ -109,7 +109,7 @@ export default function UpcomingPage() {
               What&rsquo;s{' '}
               <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">cookin&rsquo;</span>
             </h1>
-            <p className="mt-4 max-w-[640px] text-base leading-relaxed text-[#9cadc5] sm:text-lg/7">
+            <p className="mt-4 max-w-[640px] text-base leading-relaxed text-muted-blue sm:text-lg/7">
               Things I&rsquo;m building in public, each with its own landing page and most of them ones you can already try.
               Join a waitlist and I&rsquo;ll email you when there&rsquo;s news.
             </p>

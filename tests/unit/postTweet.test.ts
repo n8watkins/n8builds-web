@@ -220,10 +220,10 @@ describe('TweetCard', () => {
 
   it('leaves out the stats row (and its hairline) when there are no counts, and a zero count', async () => {
     getTweet.mockResolvedValue(post({ quoted_tweet: undefined, conversation_count: 0, favorite_count: 0 }))
-    expect(await html()).not.toContain('border-t')
+    expect(await html()).not.toMatch(/border-t[\s"]/)
     getTweet.mockResolvedValue(post({ quoted_tweet: undefined, conversation_count: 0 }))
     const out = await html()
-    expect(out).toContain('border-t')
+    expect(out).toMatch(/border-t[\s"]/)
     expect(out).not.toContain('replies')
   })
 
@@ -240,7 +240,7 @@ describe('TweetCard', () => {
       }),
     )
     const out = await html()
-    expect(out).toContain('<span class="text-[#1d9bf0]">@sama</span>')
+    expect(out).toContain('<span class="text-tweet-blue">@sama</span>')
     expect(out).toContain('example.com/x')
     expect(out.match(/<a /g)).toHaveLength(1)
   })

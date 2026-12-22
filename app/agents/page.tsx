@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 }
 
 const textLink =
-  'inline-flex min-h-11 items-center gap-1.5 font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 transition-colors hover:text-cyan-200 hover:decoration-cyan-200/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&_svg]:h-4 [&_svg]:w-4'
+  'inline-flex min-h-11 items-center gap-1.5 font-semibold text-cyan-300 underline decoration-cyan-300/30 underline-offset-4 transition-colors hover:text-cyan-200 hover:decoration-cyan-200/60 focus-visible:focus-ring [&_svg]:h-4 [&_svg]:w-4'
 
 export default function AgentsPage() {
   return (
@@ -40,7 +40,7 @@ export default function AgentsPage() {
             <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-balance text-slate-50 sm:text-5xl">
               Set up my tools with your coding agent
             </h1>
-            <p className="mt-5 max-w-[640px] leading-relaxed text-pretty text-[#9cadc5] sm:text-lg">
+            <p className="mt-5 max-w-[640px] leading-relaxed text-pretty text-muted-blue sm:text-lg">
               Each of my open-source dev tools has a short guide written for coding agents: what it is for, how to install it,
               how to check that it worked, and the rules the agent has to follow. Copy a prompt into Claude Code, Codex or
               whichever agent you use, and it reads the guide and sets the tool up with you.
@@ -75,14 +75,14 @@ export default function AgentsPage() {
                             href={guide.repo}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&_svg]:h-3.5 [&_svg]:w-3.5"
+                            className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-200 focus-visible:focus-ring [&_svg]:h-3.5 [&_svg]:w-3.5"
                           >
                             GitHub
                             <FiArrowUpRight aria-hidden="true" />
                             <span className="sr-only"> repository of {guide.name} (opens in a new tab)</span>
                           </a>
                         </div>
-                        <p className="mt-0.5 text-sm leading-snug text-pretty text-[#9cadc5] sm:text-[0.95rem]">
+                        <p className="mt-0.5 text-sm leading-snug text-pretty text-muted-blue sm:text-[0.95rem]">
                           {tool?.pitch ?? guide.summary}
                         </p>
                         {tool?.credit && (

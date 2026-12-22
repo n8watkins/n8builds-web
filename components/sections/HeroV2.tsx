@@ -65,7 +65,7 @@ export default function HeroV2() {
       <div className="relative mx-auto flex w-full max-w-site flex-col items-center px-5 pt-24 pb-16 text-center sm:px-8 md:pt-[5.5rem] md:pb-10 tight:pt-[5.25rem] tight:pb-5">
         {/* The nameplate: the portrait in its turning ring, beside the name from md up, above it on phones. */}
         <div data-card-block="" className="flex flex-col items-center gap-5 md:flex-row md:gap-9 tight:gap-3">
-          <div className="hero-portrait-in relative size-44 shrink-0 min-[360px]:size-[196px] md:size-36 lg:size-40 tight:size-32">
+          <div className="hero-portrait-in relative size-44 shrink-0 xs:size-[196px] md:size-36 lg:size-40 tight:size-32">
             <PortraitRing />
             <div className="absolute inset-0 rounded-full bg-darkBlue p-[3px]">
               <HeroPortraitPhoto sizes={PORTRAIT_SIZES} />
@@ -94,7 +94,7 @@ export default function HeroV2() {
             its title, then its two lines typing themselves out (whoami-type, app/globals.css). */}
         <div data-card-block="" className="mt-9 md:mt-11 tight:mt-5">
           <FadeIn delay={0.1} data-terminal="" className="font-mono">
-            <p data-terminal-title="" className="text-[0.7rem] tracking-wide text-slate-400 min-[360px]:text-[0.75rem] sm:text-[0.8rem]">
+            <p data-terminal-title="" className="text-[0.7rem] tracking-wide text-slate-400 xs:text-[0.75rem] sm:text-[0.8rem]">
               <span className="text-cyan-400/80">{whoamiTitle.path}</span>
               <span className="text-slate-475"> :: </span>
               <span className="text-slate-200">{whoamiTitle.name}</span>
@@ -130,7 +130,7 @@ export default function HeroV2() {
           <FadeIn
             effect="in"
             delay={0.45}
-            className="relative w-fit font-mono text-[0.66rem] select-none [--n8wire:280px] min-[360px]:text-[0.74rem] sm:text-[0.9rem] sm:[--n8wire:335px]"
+            className="relative w-fit font-mono text-[0.66rem] select-none [--n8wire:280px] xs:text-[0.74rem] sm:text-[0.9rem] sm:[--n8wire:335px]"
           >
             <BuildLoop />
           </FadeIn>
@@ -145,7 +145,7 @@ export default function HeroV2() {
               href={refHref('portfolio', 'hero')}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${styles.hire} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300`}
+              className={`${styles.hire} focus-visible:focus-ring`}
             >
               <span className={`${styles.hireFace} min-h-10 px-4 text-sm font-semibold text-cyan-100`}>
                 <FiBriefcase className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />

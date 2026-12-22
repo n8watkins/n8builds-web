@@ -1071,6 +1071,12 @@ Where these conflict with an older entry above, these win; the older entries are
 - **It cannot drift quietly:** `tests/unit/design-tokens.test.ts` checks every color and font token against `app/globals.css`, Tailwind's `theme.css` and `app/layout.tsx`, or against a count in the code.
   A change to the theme means changing `tokens.json` in the same pull request.
 - **No page changed with it.** The findings are a list of fixes to choose from, not applied.
+- **2026-12-21, the fixes that change nothing on screen:** repeated colors, the label letter-spacing, the focus ring and the 360px phone cut have one name each, and the light-mode halves of the dark-only site are gone.
+  No value moved to a nearer one.
+  The one approved difference is for keyboard use: every outline ring is the same cyan, and a mouse click no longer flashes a ring.
+  `tests/unit/hex-colors.test.ts` fails when a `.tsx` file gains a new hex color.
+  Each finding's status is in `docs/design/FINDINGS.md`.
+
 - **First two fixes approved (owner, 2026-12-20: "yes, add the footer links and headings").**
   Footer tap heights (finding 11) are live: every footer link and the two stand-alone links are 44px tall under 640px.
   The unified home headings (finding 6) are at the unlisted preview `/preview/headings`, pending the owner's look; `/` is unchanged.

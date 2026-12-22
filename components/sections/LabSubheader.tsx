@@ -30,7 +30,7 @@ export default function LabSubheader({
   return (
     <div className="relative mb-8 pl-4 tight:mb-3 tight:min-w-0 tight:pl-3">
       <span aria-hidden="true" className="lab-sub-bar absolute inset-y-0.5 left-0 w-[3px] rounded-full" />
-      {eyebrow && <p className={`mb-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] tight:hidden ${eyebrowClass ?? ''}`}>{eyebrow}</p>}
+      {eyebrow && <p className={`mb-1.5 text-[0.68rem] font-bold uppercase tracking-label tight:hidden ${eyebrowClass ?? ''}`}>{eyebrow}</p>}
       {icon ? (
         <div className="flex items-center gap-3 tight:gap-2">
           {/* data-part-icon: the side rail lights this part as this icon passes the middle of the window. */}
@@ -43,7 +43,7 @@ export default function LabSubheader({
         <h3 id={id} className="text-2xl font-bold tracking-tight text-slate-50 sm:text-[1.75rem] tight:text-lg">{title}</h3>
       )}
       {kicker && <p className="mt-0.5 text-base font-semibold sm:text-lg">{kicker}</p>}
-      {blurb && <p className="mt-1.5 max-w-[560px] text-pretty text-[#9cadc5] tight:mt-0.5 tight:text-[13px] tight:leading-snug">{blurb}</p>}
+      {blurb && <p className="mt-1.5 max-w-[560px] text-pretty text-muted-blue tight:mt-0.5 tight:text-[13px] tight:leading-snug">{blurb}</p>}
     </div>
   )
 }

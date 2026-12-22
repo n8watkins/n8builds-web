@@ -76,7 +76,7 @@ function write(how: 'push' | 'replace', slug: string | null) {
 const SWIPE = 60
 
 const control =
-  'flex shrink-0 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'flex shrink-0 items-center justify-center rounded-xl text-slate-300 transition-colors hover:bg-white/8 hover:text-white focus-visible:focus-ring'
 
 export function FeaturedDetails({
   items,

@@ -124,7 +124,7 @@ export default function CommitHeatmap({ weeks, thresholds, minScale = 1 }: Props
         }}
         onBlur={() => keyboard && setPicked(null)}
         onPointerLeave={(e) => e.pointerType === 'mouse' && setPicked(null)}
-        className="overflow-x-auto overscroll-x-contain rounded-lg pb-1 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+        className="overflow-x-auto overscroll-x-contain rounded-lg pb-1 [-webkit-tap-highlight-color:transparent] focus-visible:focus-ring"
       >
         <svg
           viewBox={`0 0 ${width} ${height}`}

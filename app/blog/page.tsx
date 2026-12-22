@@ -40,7 +40,7 @@ export default async function BlogIndexPage() {
                 N8&apos;s Notions
               </span>
             </h1>
-            <p className="mt-4 max-w-[600px] text-base leading-relaxed text-[#9cadc5] sm:text-lg/7">
+            <p className="mt-4 max-w-[600px] text-base leading-relaxed text-muted-blue sm:text-lg/7">
               Notes, essays, and lessons from building software in public.
             </p>
             {/* A real button, in RSS orange (round 8 of 2026-11-09: the quiet mono link was easy to miss). */}

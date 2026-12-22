@@ -122,7 +122,7 @@ export function DesktopAppCard({
           <Link
             // Its page opens on the live demo (on a phone, a tap on it starts it).
             href={`/builds/${app.slug}`}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg whitespace-nowrap bg-linear-to-r from-cyan-500 to-blue-600 px-3 text-[13px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg whitespace-nowrap bg-linear-to-r from-cyan-500 to-blue-600 px-3 text-[13px] font-semibold text-white focus-visible:focus-ring"
           >
             <FiPlay aria-hidden="true" className="h-3.5 w-3.5 fill-current" />
             Try it out
@@ -169,7 +169,7 @@ export default function DesktopBuilds() {
         Desktop apps{' '}
         <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">I&apos;ve built</span>
       </h2>
-      <p className="mt-2 max-w-[640px] text-sm text-[#9cadc5]">
+      <p className="mt-2 max-w-[640px] text-sm text-muted-blue">
         Apps that run on your computer. Each says which systems it runs on.
       </p>
       <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Desktop apps I've built">

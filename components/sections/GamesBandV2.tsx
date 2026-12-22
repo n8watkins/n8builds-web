@@ -88,7 +88,7 @@ function GameChip({ game, decor, index }: { game: (typeof PLAYABLE)[number]; dec
         rel="noopener noreferrer"
         data-game-chip={game.slug}
         aria-label={`Play ${game.name} (opens in a new tab)`}
-        className="group/chip relative flex flex-col items-center gap-1.5 rounded-lg pb-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#f0a24b]"
+        className="group/chip relative flex flex-col items-center gap-1.5 rounded-lg pb-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-games-amber"
       >
         {/* The pool of light it stands in when picked. */}
         <span
@@ -159,7 +159,7 @@ export default function GamesBandV2({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="relative grid overflow-hidden rounded-2xl border border-[#f0a24b]/20 bg-[#0a1120] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+      className="relative grid overflow-hidden rounded-2xl border border-games-amber/20 bg-[#0a1120] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
     >
       {/* The room's warm light, spilling out of the window onto the wall around it. */}
       <div
@@ -192,7 +192,7 @@ export default function GamesBandV2({
         <h2 id={headingId} className="text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance text-slate-50 sm:text-[2.1rem] lg:text-[1.85rem] xl:text-[2.3rem] tight:text-xl">
           Come play what I&apos;ve been building.
         </h2>
-        <p className="mt-3 max-w-xl leading-relaxed text-pretty text-[#9cadc5] lg:text-[0.94rem] xl:text-base tight:mt-1 tight:text-[13px] tight:leading-snug">
+        <p className="mt-3 max-w-xl leading-relaxed text-pretty text-muted-blue lg:text-[0.94rem] xl:text-base tight:mt-1 tight:text-[13px] tight:leading-snug">
           Party games on your friends&apos; phones, nothing to install. Share a code, walk into the room and stand in a game&apos;s light to play it.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-5 tight:mt-2.5">
@@ -201,7 +201,7 @@ export default function GamesBandV2({
             target="_blank"
             rel="noopener noreferrer"
             data-band-primary
-            className="inline-flex h-11 tight:h-10 items-center gap-2 rounded-xl bg-[#f0a24b] px-4 text-sm sm:px-5 font-bold text-slate-950 transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0a24b]"
+            className="inline-flex h-11 tight:h-10 items-center gap-2 rounded-xl bg-games-amber px-4 text-sm sm:px-5 font-bold text-slate-950 transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-games-amber"
           >
             See the games
             <FiArrowUpRight aria-hidden className="h-4 w-4 shrink-0" />
@@ -209,7 +209,7 @@ export default function GamesBandV2({
           </a>
           <Link
             href={N8GAMES_PAGE}
-            className="group/more inline-flex h-11 tight:h-10 items-center gap-1.5 rounded-lg text-sm font-semibold text-slate-300 transition-colors duration-150 hover:text-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f0a24b]"
+            className="group/more inline-flex h-11 tight:h-10 items-center gap-1.5 rounded-lg text-sm font-semibold text-slate-300 transition-colors duration-150 hover:text-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-games-amber"
           >
             How it&apos;s made<span className="sr-only"> (n8games)</span>
             <FiArrowRight aria-hidden className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover/more:translate-x-0.5 motion-reduce:group-hover/more:translate-x-0" />

@@ -140,9 +140,9 @@ const SETUP_PICKS: SetupPick[] = [
 const defaults = buildStacks.filter((s) => s.id === 'quick' || s.id === 'production')
 
 const ACCENT: Record<BuildStack['accent'], string> = {
-  cyan: '#22d3ee',
+  cyan: 'var(--color-wire)',
   blue: '#60a5fa',
-  sky: '#38bdf8',
+  sky: 'var(--color-wire-sky)',
   teal: '#2dd4bf',
   orange: '#fb923c',
 }
@@ -160,7 +160,7 @@ function StackPiece({ name, role, icon }: { name: string; role?: string; icon?: 
       <span className="min-w-0 leading-tight">
         <span className={`block font-semibold text-slate-100 ${hoverLiftName}`}>{name}</span>
         {/* The tight phone page shows the names only (owner, 2026-12-17: "less description"). */}
-        {role && <span className="block text-[0.8rem] text-[#9cadc5] tight:hidden">{role}</span>}
+        {role && <span className="block text-[0.8rem] text-muted-blue tight:hidden">{role}</span>}
       </span>
     </li>
   )
@@ -190,7 +190,7 @@ function TechStack({ stack }: { stack: BuildStack }) {
         ))}
       </ul>
       {/* What runs it, under its provider's name (round 12 of 2026-11-09). */}
-      <h5 className="mt-5 border-t border-white/8 pt-3 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-(--accent) uppercase tight:mt-3 tight:pt-2" data-stack-host>
+      <h5 className="mt-5 border-t border-white/8 pt-3 font-mono text-[0.68rem] font-bold tracking-label text-(--accent) uppercase tight:mt-3 tight:pt-2" data-stack-host>
         {stack.host ?? 'Runs on'}
       </h5>
       <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-x-5 tight:mt-2 tight:gap-y-2" aria-label={`${stack.name}: ${stack.host ?? 'where it runs'}`}>
@@ -304,7 +304,7 @@ export default function HomeStack({
         </ul>
         )}
         {/* The video I recommend for setting up your own (round 8 of 2026-11-09), also under /loadout's setup. */}
-        <p className="mt-4 border-t border-white/6 pt-3 text-sm text-[#9cadc5] tight:mt-3 tight:pt-2 tight:text-[13px]">
+        <p className="mt-4 border-t border-white/6 pt-3 text-sm text-muted-blue tight:mt-3 tight:pt-2 tight:text-[13px]">
           Setting up your own?{' '}
           <a
             href={devSetupVideo.href}

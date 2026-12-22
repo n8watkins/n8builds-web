@@ -53,7 +53,7 @@ const ICONS: Record<FeatureIcon, IconType> = {
 const vars = (v: Record<string, string | number>) => v as CSSProperties
 
 function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-cyan-400">{children}</p>
+  return <p className="text-[0.7rem] font-bold uppercase tracking-label text-cyan-400">{children}</p>
 }
 
 function SectionHeading({ id, eyebrow, title, lead }: { id: string; eyebrow: string; title: ReactNode; lead?: ReactNode }) {
@@ -305,7 +305,7 @@ export default function CaseStudy({ build, activity }: { build: Build; activity:
         <header className="mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
           <div>
             <Eyebrow>Open source · MIT · fork it</Eyebrow>
-            <h1 className="mt-3 text-[2.6rem] font-bold tracking-tight min-[360px]:text-5xl md:text-6xl">
+            <h1 className="mt-3 text-[2.6rem] font-bold tracking-tight xs:text-5xl md:text-6xl">
               <Accent>{build.name}</Accent>
             </h1>
             <p className="mt-3 text-xl font-semibold text-slate-200">{build.tagline}</p>
@@ -390,7 +390,7 @@ export default function CaseStudy({ build, activity }: { build: Build; activity:
                       <p className="mt-2 leading-relaxed text-slate-300">{f.body}</p>
                       {f.how && (
                         <>
-                          <p className="mt-5 font-mono text-[0.68rem] font-bold tracking-[0.16em] text-cyan-400/90 uppercase">How it works</p>
+                          <p className="mt-5 font-mono text-[0.68rem] font-bold tracking-label text-cyan-400/90 uppercase">How it works</p>
                           <ol className="mt-2 space-y-2">
                             {f.how.map((step, n) => (
                               <li key={step} className="flex gap-3 text-sm leading-relaxed text-slate-400">

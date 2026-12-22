@@ -7,7 +7,7 @@
 
 .figure {
   --flow-line: rgb(100 116 139 / 0.7);
-  --flow-lit: #67e8f9;
+  --flow-lit: var(--color-wire-light);
   --flow-good: #34d399;
   --flow-fallback: #fbbf24;
   --flow-neutral: #94a3b8;

@@ -14,7 +14,7 @@ const USER_AGENT = 'n8builds.dev (blog X post card)'
 
 // The card looks like a post on x.com in its dark theme, in both site themes.
 const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
-const BORDER = 'border-[#2f3336]'
+const BORDER = 'border-tweet-line'
 
 /** A post as a plain link, for when the card cannot be shown. */
 function TweetLink({ url, caption }: { url: string; caption: string }) {
@@ -73,7 +73,7 @@ function Badges({ user, size }: { user: User; size: 'md' | 'sm' }) {
   return (
     <>
       {verified && (
-        <Icon d={VERIFIED} className={`${px} shrink-0 ${gold ? 'text-[#e2b719]' : 'text-[#1d9bf0]'}`} />
+        <Icon d={VERIFIED} className={`${px} shrink-0 ${gold ? 'text-[#e2b719]' : 'text-tweet-blue'}`} />
       )}
       {affiliate && (
         // eslint-disable-next-line @next/next/no-img-element -- X's CDN image
@@ -92,7 +92,7 @@ function PostText({ tweet, quotedId, size = 'card' }: { tweet: Tweet | QuotedTwe
     <p className={`whitespace-pre-wrap break-words [overflow-wrap:anywhere] ${size === 'comment' ? 'text-[15px] leading-[1.4]' : ''}`}>
       {segments.map((s, i) =>
         s.link ? (
-          <span key={i} className="text-[#1d9bf0]">
+          <span key={i} className="text-tweet-blue">
             {s.text}
           </span>
         ) : (
@@ -159,9 +159,9 @@ function QuotedPost({ quote, hideMedia }: { quote: QuotedTweet; hideMedia: boole
       <div className="p-3">
         <div className="flex items-center gap-1.5 text-[15px] leading-5">
           <Avatar user={quote.user} size="sm" />
-          <span className="max-w-[60%] flex-none truncate font-bold text-[#e7e9ea]">{quote.user.name}</span>
+          <span className="max-w-[60%] flex-none truncate font-bold text-tweet-ink">{quote.user.name}</span>
           <Badges user={quote.user} size="sm" />
-          <span className="min-w-0 truncate text-[#71767b]">
+          <span className="min-w-0 truncate text-tweet-gray">
             @{quote.user.screen_name}
             {date && <> &middot; {date}</>}
           </span>
@@ -177,7 +177,7 @@ function QuotedPost({ quote, hideMedia }: { quote: QuotedTweet; hideMedia: boole
 
 function Stat({ d, count, label, hover = '' }: { d: string; count: number; label: string; hover?: string }) {
   return (
-    <span className={`flex items-center gap-2 text-[13px] text-[#71767b] transition-colors ${hover}`}>
+    <span className={`flex items-center gap-2 text-[13px] text-tweet-gray transition-colors ${hover}`}>
       <Icon d={d} className="size-[18.75px]" />
       <span aria-hidden="true">{formatCount(count)}</span>
       <span className="sr-only">
@@ -214,7 +214,7 @@ export function TweetCardView({
   return (
     <figure className="post-tweet my-7">
       <article
-        className={`relative rounded-2xl border ${BORDER} bg-black p-4 text-[17px] leading-6 text-[#e7e9ea] focus-within:outline-2 focus-within:outline-[#1d9bf0]`}
+        className={`relative rounded-2xl border ${BORDER} bg-black p-4 text-[17px] leading-6 text-tweet-ink focus-within:outline-2 focus-within:outline-tweet-blue`}
         style={{ fontFamily: FONT }}
       >
         {/* One link covers the whole card; the text inside is not nested links. */}
@@ -230,16 +230,16 @@ export function TweetCardView({
               <span className="min-w-0 truncate font-bold">{tweet.user.name}</span>
               <Badges user={tweet.user} size="md" />
             </div>
-            <div className="truncate text-[#71767b]">@{tweet.user.screen_name}</div>
+            <div className="truncate text-tweet-gray">@{tweet.user.screen_name}</div>
           </div>
-          <Icon d={X_LOGO} className="size-[22px] shrink-0 text-[#e7e9ea]" />
+          <Icon d={X_LOGO} className="size-[22px] shrink-0 text-tweet-ink" />
         </header>
         <div className="mt-3">
           <PostText tweet={tweet} quotedId={tweet.quoted_tweet?.id_str} />
         </div>
         {media.length > 0 && <Media items={media} autoplaySrc={autoplaySrc} className={`mt-3 rounded-2xl border ${BORDER}`} />}
         {tweet.quoted_tweet && !hideQuote && <QuotedPost quote={tweet.quoted_tweet} hideMedia={hideMedia} />}
-        {date && <div className="mt-3 text-[15px] leading-5 text-[#71767b]">{date}</div>}
+        {date && <div className="mt-3 text-[15px] leading-5 text-tweet-gray">{date}</div>}
         {(replies > 0 || likes > 0) && (
           <div className={`mt-3 flex gap-6 border-t ${BORDER} pt-3`}>
             {replies > 0 && <Stat d={REPLY} count={replies} label="replies" />}
@@ -264,30 +264,30 @@ function CommentRow({ tweet, url, connect, joined }: { tweet: Data; url: string;
   const replies = replyCount(tweet)
   const likes = likeCount(tweet)
   return (
-    <article className="group/comment relative flex gap-3 px-4 pt-3 pb-3 text-[#e7e9ea] transition-colors duration-200 focus-within:bg-white/[0.04] focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-[#1d9bf0] hover:bg-white/[0.03]">
+    <article className="group/comment relative flex gap-3 px-4 pt-3 pb-3 text-tweet-ink transition-colors duration-200 focus-within:bg-white/[0.04] focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-tweet-blue hover:bg-white/[0.03]">
       <a href={url} target="_blank" rel="noopener noreferrer" className="absolute inset-0 z-10 focus:outline-none">
         <span className="sr-only">
           View the comment by {tweet.user.name} (@{tweet.user.screen_name}) on X<span> (opens in a new tab)</span>
         </span>
       </a>
       <div className="relative flex flex-col items-center">
-        {joined && <span aria-hidden="true" className="absolute -top-3 h-2 w-0.5 bg-[#2f3336]" />}
+        {joined && <span aria-hidden="true" className="absolute -top-3 h-2 w-0.5 bg-tweet-line" />}
         <Avatar user={tweet.user} size="md" />
-        {connect && <span aria-hidden="true" className="mt-1 -mb-3 w-0.5 flex-1 bg-[#2f3336]" />}
+        {connect && <span aria-hidden="true" className="mt-1 -mb-3 w-0.5 flex-1 bg-tweet-line" />}
       </div>
       <div className="min-w-0 flex-1 text-[15px] leading-5">
         <div className="flex items-center gap-1">
           <span className="min-w-0 truncate font-bold">{tweet.user.name}</span>
           <Badges user={tweet.user} size="sm" />
-          <span className="min-w-0 truncate text-[#71767b]">@{tweet.user.screen_name}</span>
-          <Icon d={X_LOGO} className="ml-auto size-4 shrink-0 text-[#71767b] transition-colors group-hover/comment:text-[#e7e9ea]" />
+          <span className="min-w-0 truncate text-tweet-gray">@{tweet.user.screen_name}</span>
+          <Icon d={X_LOGO} className="ml-auto size-4 shrink-0 text-tweet-gray transition-colors group-hover/comment:text-tweet-ink" />
         </div>
         <div className="mt-0.5">
           <PostText tweet={tweet} quotedId={tweet.quoted_tweet?.id_str} size="comment" />
         </div>
         {(replies > 0 || likes > 0) && (
           <div className="mt-2 flex gap-5">
-            {replies > 0 && <Stat d={REPLY} count={replies} label="replies" hover="group-hover/comment:text-[#1d9bf0]" />}
+            {replies > 0 && <Stat d={REPLY} count={replies} label="replies" hover="group-hover/comment:text-tweet-blue" />}
             {likes > 0 && <Stat d={LIKE} count={likes} label="likes" hover="group-hover/comment:text-[#f91880]" />}
           </div>
         )}
@@ -300,7 +300,7 @@ function CommentRow({ tweet, url, connect, joined }: { tweet: Data; url: string;
 function CommentLink({ url }: { url: string }) {
   return (
     <p className="px-4 py-3 text-sm">
-      <a href={url} target="_blank" rel="noopener noreferrer" className="text-[#1d9bf0] underline underline-offset-4 hover:text-[#6cc4f7]">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="text-tweet-blue underline underline-offset-4 hover:text-[#6cc4f7]">
         View this post on X
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
@@ -317,11 +317,11 @@ export function TweetThreadView({ items }: { items: { tweet: Data | null; url: s
   return (
     <section
       aria-label="Comments from X"
-      className="post-tweet post-tweet-thread my-7 overflow-hidden rounded-2xl border border-[#2f3336] bg-black"
+      className="post-tweet post-tweet-thread my-7 overflow-hidden rounded-2xl border border-tweet-line bg-black"
       style={{ fontFamily: FONT }}
     >
-      <div aria-hidden="true" className="h-px bg-gradient-to-r from-cyan-400/50 via-[#1d9bf0]/40 to-transparent" />
-      <p className="flex items-center gap-1.5 px-4 pt-3 pb-1 text-xs font-semibold tracking-wide text-[#71767b] uppercase">
+      <div aria-hidden="true" className="h-px bg-gradient-to-r from-cyan-400/50 via-tweet-blue/40 to-transparent" />
+      <p className="flex items-center gap-1.5 px-4 pt-3 pb-1 text-xs font-semibold tracking-wide text-tweet-gray uppercase">
         <Icon d={X_LOGO} className="size-3" />
         Comments from X
       </p>

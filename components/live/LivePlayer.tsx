@@ -78,7 +78,7 @@ function WatchButton({ stream, className = '' }: { stream: LiveStream; className
       href={stream.url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${WATCH_CLASS[stream.platform]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:focus-ring ${WATCH_CLASS[stream.platform]} ${className}`}
     >
       <PlatformIcon platform={stream.platform} className="size-3.5" />
       {watchLabel(stream.platform)}
@@ -104,7 +104,7 @@ function IconButton({ label, onClick, children, ...rest }: { label: string; onCl
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-400"
+      className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300"
       {...rest}
     >
       {children}
@@ -289,7 +289,7 @@ function Player({ status }: { status: LiveStatus }) {
             type="button"
             onClick={() => setMinimized(false)}
             aria-expanded={false}
-            className="flex h-8 items-center gap-2 rounded-full pr-2.5 pl-2.5 text-xs font-semibold text-slate-100 transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-400"
+            className="flex h-8 items-center gap-2 rounded-full pr-2.5 pl-2.5 text-xs font-semibold text-slate-100 transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300"
           >
             <LiveDot />
             <span className="uppercase tracking-wider">Live</span>
@@ -301,7 +301,7 @@ function Player({ status }: { status: LiveStatus }) {
             onClick={close}
             aria-label="Close live player"
             title="Close live player"
-            className="flex size-8 items-center justify-center rounded-full text-slate-450 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-400"
+            className="flex size-8 items-center justify-center rounded-full text-slate-450 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300"
           >
             <FiX className="size-3.5" />
           </button>
@@ -347,7 +347,7 @@ function Player({ status }: { status: LiveStatus }) {
               aria-label="Minimize live player"
               title="Minimize live player"
               aria-expanded
-              className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-400"
+              className="flex size-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300"
             >
               <FiMinus className="size-4" />
             </button>
@@ -371,7 +371,7 @@ function Player({ status }: { status: LiveStatus }) {
                     aria-controls="live-player-panel"
                     tabIndex={selected ? 0 : -1}
                     onClick={() => setChosenId(stream.id)}
-                    className={`flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-400 ${
+                    className={`flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 ${
                       selected ? 'bg-cyan-400/12 text-cyan-200 ring-1 ring-cyan-400/25' : 'text-slate-400 hover:bg-white/6 hover:text-slate-200'
                     }`}
                   >
@@ -400,7 +400,7 @@ function Player({ status }: { status: LiveStatus }) {
                   <button
                     type="button"
                     onClick={() => setUnmuted((current) => ({ ...current, [active.id]: muted }))}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-white/6 px-2.5 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-cyan-300/40 hover:bg-cyan-400/10 hover:text-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-white/6 px-2.5 py-1.5 text-xs font-semibold text-slate-100 transition-colors hover:border-cyan-300/40 hover:bg-cyan-400/10 hover:text-cyan-100 focus-visible:focus-ring"
                   >
                     {muted ? <FiVolumeX className="size-3.5" /> : <FiVolume2 className="size-3.5" />}
                     {muted ? 'Unmute' : 'Mute'}

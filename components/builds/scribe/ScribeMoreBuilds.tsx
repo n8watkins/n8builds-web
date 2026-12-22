@@ -12,7 +12,7 @@ export default function ScribeMoreBuilds() {
   return (
     <section aria-labelledby="more-builds-heading" data-more-builds>
       <h2 id="more-builds-heading" className={`${serifHeading} text-[2.6rem] leading-none text-balance sm:text-6xl`}>
-        More that runs on <em className="text-[#8EA2FF]">your PC.</em>
+        More that runs on <em className="text-scribe-accent">your PC.</em>
       </h2>
       <ul className="mt-10 grid gap-x-8 gap-y-12 sm:mt-12 md:grid-cols-3 md:gap-x-6 xl:gap-x-10">
         {SCRIBE_MORE.map((more) => {

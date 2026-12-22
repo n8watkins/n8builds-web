@@ -85,7 +85,7 @@ export default function LogRowView({
             {external && <span className="sr-only"> (opens in a new tab)</span>}
           </p>
           {more ? (
-            <p className={`mt-0.5 ${twoLines ? 'line-clamp-1' : 'line-clamp-2'} text-sm leading-snug text-[#9cadc5]`}>{more}</p>
+            <p className={`mt-0.5 ${twoLines ? 'line-clamp-1' : 'line-clamp-2'} text-sm leading-snug text-muted-blue`}>{more}</p>
           ) : twoLines ? (
             // The detail line's room, kept when there is nothing to say.
             <p aria-hidden="true" className="mt-0.5 text-sm leading-snug" data-row-empty>
@@ -123,7 +123,7 @@ export default function LogRowView({
       href={href}
       data-kind={entry.kind}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className={`${row} focus-visible:outline-2 focus-visible:outline-cyan-400/60`}
+      className={`${row} focus-visible:outline-2 focus-visible:outline-cyan-300`}
     >
       {/* new-tab-hint: from children (content says it when external) */}
       {content}

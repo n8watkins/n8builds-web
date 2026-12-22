@@ -33,6 +33,8 @@
 
 @theme {
   --breakpoint-1sm: 320px;
+  /* The phone cut the site had written as `min-[360px]`: `xs:` is that query. */
+  --breakpoint-xs: 360px;
   /* Big monitors (1920px and 2400px and up), for the wider post layout. */
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 150rem;
@@ -69,6 +71,45 @@
       transform: translateY(calc(-100% - var(--gap)));
     }
   }
+}
+
+/* Names for values the site had typed out by hand, each with the value the
+   literal had. `inline` puts the value itself into the utility, so it compiles
+   to the same CSS the literal did (a var() would move an opacity modifier by a
+   shade on screen). `static` also writes the variables out, for CSS files and
+   style props that read them with var(). */
+@theme inline static {
+  /* Section intro copy under a heading (the blue-gray between slate-300 and
+     slate-400). */
+  --color-muted-blue: #9cadc5;
+
+  /* The Scribe build page's paper look (components/builds/scribe/). */
+  --color-scribe-paper: #ece8de;
+  --color-scribe-accent: #8ea2ff;
+  --color-scribe-quiet: #9c988e;
+
+  /* The n8games band's amber (components/sections/GamesBandV2.tsx, N8gamesAd.tsx). */
+  --color-games-amber: #f0a24b;
+
+  /* The X card's own dark-theme colors (components/blog/tweet-card.tsx,
+     FollowOnX.tsx), kept as X draws them on purpose. */
+  --color-tweet-blue: #1d9bf0;
+  --color-tweet-gray: #71767b;
+  --color-tweet-ink: #e7e9ea;
+  --color-tweet-line: #2f3336;
+
+  /* The older "wire" cyan (the Tailwind v3 cyan-400) and its two neighbors:
+     the hero's lights, the build loop, the card and the glows. They are not
+     the v4 cyan-300 and cyan-400 that classes like text-cyan-300 use. A color
+     with an alpha inside a gradient or shadow is still written
+     `rgb(34 211 238 / a)`: the build rounds that to the hex the screen shows,
+     which a var() cannot reproduce. */
+  --color-wire: #22d3ee;
+  --color-wire-light: #67e8f9;
+  --color-wire-sky: #38bdf8;
+
+  /* The letter-spacing of a small uppercase label (`tracking-label`). */
+  --tracking-label: 0.16em;
 }
 
 /* Inline, so the utility itself carries `marquee var(--duration) ...` and
@@ -128,6 +169,18 @@
     opacity: 0;
     transform: translateY(24px);
   }
+}
+
+/* The site's focus ring, written `focus-visible:focus-ring` (or with any other
+   variant ending in focus-visible): the same declarations as
+   `outline-2 outline-offset-2 outline-cyan-300`. A plain utility with no
+   pseudo-class of its own, so Tailwind sorts it with the variant in front of
+   it, as it sorted the three classes. */
+@utility focus-ring {
+  outline-style: var(--tw-outline-style);
+  outline-width: 2px;
+  outline-offset: 2px;
+  outline-color: var(--color-cyan-300);
 }
 
 @utility consent-out {
@@ -515,7 +568,7 @@
   3.6%, 9.55% { color: rgb(165,243,252); text-shadow: 0 0 4px rgba(34,211,238,1), 0 0 9px rgba(34,211,238,1), 0 0 16px rgba(34,211,238,0.7); }
   15.55%, 100% { color: rgb(100,116,139); text-shadow: none; }
 }
-/* loop-back connector: dim wire + ONE blue pulse (#22d3ee, same as the
+/* loop-back connector: dim wire + ONE blue pulse (var(--color-wire), same as the
    chips). Tight hand-off both ends: starts ~72.5% (6.67s), right as repeat's
    comet lands on the 4:30 corner (no lead-in gap), travels the WHOLE wire, and
    reaches the prompt corner ~98.8% (9.09s), right before the loop restarts and
@@ -555,8 +608,8 @@
     from calc(var(--n8ang) * var(--n8k, 1) + var(--n8start, 0deg)),
     transparent 0 var(--n8tail, 10%),
     rgba(103,232,249,0.5) var(--n8mid, 18%),
-    #67e8f9 23%,
-    #22d3ee 25%,
+    var(--color-wire-light) 23%,
+    var(--color-wire) 25%,
     transparent 28%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -590,14 +643,14 @@
 /* top light: 9 o'clock -> over the top -> 3 o'clock (clockwise) */
 .n8-split::before {
   background: conic-gradient(from calc(270deg + var(--n8ang)),
-    #22d3ee 0deg, rgba(103,232,249,0.4) 13deg, transparent 26deg,
-    transparent 334deg, rgba(103,232,249,0.4) 347deg, #22d3ee 360deg);
+    var(--color-wire) 0deg, rgba(103,232,249,0.4) 13deg, transparent 26deg,
+    transparent 334deg, rgba(103,232,249,0.4) 347deg, var(--color-wire) 360deg);
 }
 /* bottom light: 9 o'clock -> under the bottom -> 3 o'clock (counter-cw) */
 .n8-split::after {
   background: conic-gradient(from calc(270deg - var(--n8ang)),
-    #22d3ee 0deg, rgba(103,232,249,0.4) 13deg, transparent 26deg,
-    transparent 334deg, rgba(103,232,249,0.4) 347deg, #22d3ee 360deg);
+    var(--color-wire) 0deg, rgba(103,232,249,0.4) 13deg, transparent 26deg,
+    transparent 334deg, rgba(103,232,249,0.4) 347deg, var(--color-wire) 360deg);
 }
 .n8-carrow {
   color: rgb(100,116,139);
@@ -620,8 +673,8 @@
 }
 .n8-loop-base { stroke: rgba(34,211,238,0.22); }
 .n8-loop-comet {
-  stroke: #22d3ee;
-  filter: drop-shadow(0 0 2px #67e8f9) drop-shadow(0 0 6px #22d3ee) drop-shadow(0 0 9px rgba(34,211,238,0.7));
+  stroke: var(--color-wire);
+  filter: drop-shadow(0 0 2px var(--color-wire-light)) drop-shadow(0 0 6px var(--color-wire)) drop-shadow(0 0 9px rgba(34,211,238,0.7));
   /* -8.2s phase: page loads mid-loop with the pulse already on the bottom
      wire (more negative -> closer to prompt; less -> closer to repeat). */
   animation: n8loopComet 9.2s linear -8.2s infinite;

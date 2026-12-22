@@ -7,7 +7,7 @@ import ScribeDownloadButton from '@/components/sections/ScribeDownloadButton'
 
 /** A small outline action in a share row. */
 const action =
-  'inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/4 px-3 text-[13px] font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-white/4 px-3 text-[13px] font-semibold text-slate-200 transition-colors hover:border-white/20 hover:bg-white/8 hover:text-white focus-visible:focus-ring'
 
 /**
  * "Take it with you" under My dev setup (owner, round 9 of 2026-11-09: "add
@@ -22,7 +22,7 @@ export default async function DevSetupShare({ className = '' }: { className?: st
   const download = await scribeDownload()
   return (
     <div className={className} data-setup-share>
-      <h4 className="font-mono text-[0.72rem] font-bold tracking-[0.16em] text-cyan-400 uppercase">Take it with you</h4>
+      <h4 className="font-mono text-[0.72rem] font-bold tracking-label text-cyan-400 uppercase">Take it with you</h4>
       <ul className="mt-2.5 divide-y divide-white/6 rounded-xl border border-white/8 bg-white/[0.02]">
         {setupShares.map((share) => {
           const url = `https://github.com/${share.repo}`
@@ -37,11 +37,11 @@ export default async function DevSetupShare({ className = '' }: { className?: st
                   <span className="block text-sm font-semibold text-slate-100">
                     {share.name} <span className="font-mono text-xs font-normal text-slate-400 tight:hidden">{share.repo}</span>
                   </span>
-                  <span className="block text-[13px] leading-snug text-[#9cadc5] tight:hidden">{share.what}</span>
-                  <span className="hidden text-xs leading-snug text-[#9cadc5] tight:block">{share.short}</span>
+                  <span className="block text-[13px] leading-snug text-muted-blue tight:hidden">{share.what}</span>
+                  <span className="hidden text-xs leading-snug text-muted-blue tight:block">{share.short}</span>
                 </span>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
+              <div className="flex shrink-0 flex-wrap gap-2 xs:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
                 <a href={url} target="_blank" rel="noopener noreferrer" className={`${action} tight:w-8 tight:px-0`}>
                   <FiGithub aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   <span className="tight:sr-only">Browse</span>
@@ -61,12 +61,12 @@ export default async function DevSetupShare({ className = '' }: { className?: st
             <Image src="/builds/scribe/app-icon.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg ring-1 ring-white/10" />
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-slate-100">Scribe</span>
-              <span className="block text-[13px] leading-snug text-[#9cadc5] tight:hidden">Local dictation I use every day: your audio never leaves your PC.</span>
-              <span className="hidden text-xs leading-snug text-[#9cadc5] tight:block">Local dictation, for Windows.</span>
+              <span className="block text-[13px] leading-snug text-muted-blue tight:hidden">Local dictation I use every day: your audio never leaves your PC.</span>
+              <span className="hidden text-xs leading-snug text-muted-blue tight:block">Local dictation, for Windows.</span>
             </span>
           </div>
           {/* On the tight phone page, on the right as icons like the rows above, their words read out only. */}
-          <div className="flex shrink-0 flex-wrap gap-2 min-[360px]:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
+          <div className="flex shrink-0 flex-wrap gap-2 xs:pl-11 sm:pl-0 tight:flex-nowrap tight:gap-1.5 tight:pl-0">
             <ScribeDownloadButton download={download} className="tight:gap-1 tight:px-2" />
             <Link href="/builds/scribe" className={`${action} tight:w-8 tight:px-0`}>
               <FiFileText aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />

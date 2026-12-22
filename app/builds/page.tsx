@@ -114,7 +114,7 @@ export default async function BuildLogPage() {
               <FadeIn
                 as="p"
                 delay={0.12}
-                className="mt-4 max-w-[640px] text-base leading-relaxed text-[#9cadc5] sm:text-lg/7"
+                className="mt-4 max-w-[640px] text-base leading-relaxed text-muted-blue sm:text-lg/7"
               >
                 What shipped across every build, pulled from GitHub releases and commits a few times a day,
                 plus the occasional note from me.
@@ -147,7 +147,7 @@ export default async function BuildLogPage() {
                     </dd>
                     <dd
                       aria-hidden
-                      className="mt-0.5 text-xs leading-snug text-[#9cadc5] sm:text-sm"
+                      className="mt-0.5 text-xs leading-snug text-muted-blue sm:text-sm"
                     >
                       {f.label}
                     </dd>

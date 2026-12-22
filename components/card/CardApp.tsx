@@ -175,7 +175,7 @@ export default function CardApp({
           href={shown.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-cyan-300/40 bg-[#0a2430] px-3.5 whitespace-nowrap text-sm font-semibold max-[340px]:min-h-9 max-[340px]:px-2.5 max-[340px]:text-[0.78rem] text-cyan-100 transition-colors hover:border-cyan-300/70 hover:bg-[#0d2f3d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-cyan-300/40 bg-[#0a2430] px-3.5 whitespace-nowrap text-sm font-semibold max-[340px]:min-h-9 max-[340px]:px-2.5 max-[340px]:text-[0.78rem] text-cyan-100 transition-colors hover:border-cyan-300/70 hover:bg-[#0d2f3d] focus-visible:focus-ring"
         >
           Open the card
           <FiArrowUpRight className="size-4" aria-hidden="true" />
@@ -205,7 +205,7 @@ export default function CardApp({
               aria-pressed={kind === k.kind}
               onClick={() => choose(k.kind)}
               className={cn(
-                'flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-full px-1 text-[0.8rem] leading-none whitespace-nowrap font-semibold [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
+                'flex min-h-[3.25rem] flex-col items-center justify-center gap-1 rounded-full px-1 text-[0.8rem] leading-none whitespace-nowrap font-semibold [-webkit-tap-highlight-color:transparent] focus-visible:focus-ring',
                 kind === k.kind ? 'bg-cyan-300 text-slate-950 shadow-[0_6px_20px_-8px_rgba(34,211,238,0.8)]' : 'text-slate-300 hover:text-white'
               )}
             >
@@ -249,7 +249,7 @@ export default function CardApp({
             type="button"
             onClick={copy}
             disabled={loading && shown.kind !== kind}
-            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#11182a] px-4 text-sm font-semibold text-slate-100 transition-colors hover:border-white/20 hover:bg-[#19213a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-50"
+            className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#11182a] px-4 text-sm font-semibold text-slate-100 transition-colors hover:border-white/20 hover:bg-[#19213a] focus-visible:focus-ring disabled:opacity-50"
           >
             {copied ? <FiCheck className="size-4 text-cyan-300" aria-hidden="true" /> : <FiCopy className="size-4" aria-hidden="true" />}
             <span aria-live="polite">{copied ? 'Link copied' : 'Copy share link'}</span>

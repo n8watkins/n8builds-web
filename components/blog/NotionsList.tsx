@@ -108,7 +108,7 @@ export default function NotionsList({ posts }: { posts: Post[] }) {
             autoComplete="off"
             enterKeyHint="search"
             data-notes-search
-            className="h-12 w-full rounded-xl border border-white/12 bg-white/4 pl-11 pr-11 text-base text-slate-100 placeholder-slate-400 transition-colors hover:border-white/20 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-cyan-500 [&::-webkit-search-cancel-button]:hidden"
+            className="h-12 w-full rounded-xl border border-white/12 bg-white/4 pl-11 pr-11 text-base text-slate-100 placeholder-slate-400 transition-colors hover:border-white/20 focus:border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -118,7 +118,7 @@ export default function NotionsList({ posts }: { posts: Post[] }) {
                 input.current?.focus()
               }}
               aria-label="Clear search"
-              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-400"
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/8 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
             >
               <FiX aria-hidden className="h-4 w-4" />
             </button>
@@ -170,7 +170,7 @@ export default function NotionsList({ posts }: { posts: Post[] }) {
           <button
             type="button"
             onClick={clear}
-            className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 text-sm font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+            className="mt-5 inline-flex min-h-11 items-center rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 text-sm font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/15 focus-visible:focus-ring"
           >
             Show all notes
           </button>
@@ -203,7 +203,7 @@ function CardFade({ index, children }: { index: number; children: React.ReactNod
 }
 
 function chip(isActive: boolean): string {
-  return `rounded-full border px-3 py-1 text-sm font-semibold transition-all pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+  return `rounded-full border px-3 py-1 text-sm font-semibold transition-all pointer-coarse:min-h-11 focus-visible:focus-ring ${
     isActive
       ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-300'
       : 'border-white/10 bg-white/3 text-slate-400 hover:bg-white/6 hover:text-slate-200'

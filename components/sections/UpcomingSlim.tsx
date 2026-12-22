@@ -29,7 +29,7 @@ function Row({ project: p }: { project: UpcomingProject }) {
             {p.name}
           </span>
           {/* Always whole, never cut short: it wraps to a second line where it must, and the rows on a line share that height. */}
-          <span className="mt-0.5 block text-[0.84rem] leading-snug text-pretty text-[#9cadc5]">
+          <span className="mt-0.5 block text-[0.84rem] leading-snug text-pretty text-muted-blue">
             {p.short}
           </span>
         </span>

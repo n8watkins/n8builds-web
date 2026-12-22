@@ -63,12 +63,12 @@ class SectionErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="w-full py-12 px-4 bg-red-50 dark:bg-red-900/10 rounded-lg border-2 border-red-200 dark:border-red-800">
+        <div className="w-full py-12 px-4 bg-red-900/10 rounded-lg border-2 border-red-800">
           <div className="text-center max-w-md mx-auto">
-            <h3 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-3">
+            <h3 className="text-2xl font-bold text-red-400 mb-3">
               {this.props.sectionName} Unavailable
             </h3>
-            <p className="text-red-700 dark:text-red-300 mb-4">
+            <p className="text-red-300 mb-4">
               This section encountered an error and couldn&apos;t be displayed. The rest of the portfolio is still available.
             </p>
             <button
@@ -79,10 +79,10 @@ class SectionErrorBoundary extends Component<Props, State> {
             </button>
             {process.env.NODE_ENV === 'development' && this.state.error && (
               <details className="mt-4 text-left">
-                <summary className="cursor-pointer text-sm text-red-600 dark:text-red-400">
+                <summary className="cursor-pointer text-sm text-red-400">
                   Error Details (Dev Mode)
                 </summary>
-                <pre className="mt-2 text-xs bg-red-100 dark:bg-red-900/20 p-3 rounded-sm overflow-auto max-h-40">
+                <pre className="mt-2 text-xs bg-red-900/20 p-3 rounded-sm overflow-auto max-h-40">
                   {this.state.error.stack}
                 </pre>
               </details>

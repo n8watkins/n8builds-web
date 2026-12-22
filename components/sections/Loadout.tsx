@@ -102,7 +102,7 @@ const Gear = ({ groups }: { groups: LoadoutGroup[] }) => (
             aria-labelledby={`${group.id}-title`}
             className="h-full scroll-mt-24 rounded-2xl border border-white/8 bg-white/[0.02] p-5 transition-[border-color,translate] duration-300 hover:-translate-y-1 hover:border-cyan-300/25 motion-reduce:hover:translate-y-0"
           >
-            <h3 id={`${group.id}-title`} className="font-mono text-xs font-bold tracking-[0.16em] text-cyan-300 uppercase">
+            <h3 id={`${group.id}-title`} className="font-mono text-xs font-bold tracking-label text-cyan-300 uppercase">
               {group.title.replace(/^The /, '')}
             </h3>
             <ul className="mt-4 space-y-3.5">
@@ -126,7 +126,7 @@ const Gear = ({ groups }: { groups: LoadoutGroup[] }) => (
                         </span>
                       )}
                     </p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-pretty text-[#9cadc5]">{item.whatFor}</p>
+                    <p className="mt-0.5 text-sm leading-relaxed text-pretty text-muted-blue">{item.whatFor}</p>
                   </div>
                 </li>
               ))}
@@ -196,7 +196,7 @@ const Loadout = () => {
             </span>
             <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-6xl lg:text-7xl">My Loadout</h1>
           </div>
-          <p className="mt-5 max-w-[600px] text-balance text-lg text-[#9cadc5] sm:text-xl">
+          <p className="mt-5 max-w-[600px] text-balance text-lg text-muted-blue sm:text-xl">
             The AI I work with, the stacks I build with, the apps and tools I built, and the setup and gear it all runs on.
           </p>
           {/* Each pill carries its part's icon, in its colour, as the part's heading and the rail do. */}
@@ -245,7 +245,7 @@ const Loadout = () => {
               <span className="font-mono text-xs font-semibold tracking-[0.18em] text-cyan-300 uppercase">Harnesses</span>
               <ul className="flex flex-wrap gap-3">
                 {harnesses.map((h) => (
-                  <li key={h.name} className="rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2 text-sm text-[#9cadc5]">
+                  <li key={h.name} className="rounded-xl border border-white/8 bg-white/[0.03] px-3.5 py-2 text-sm text-muted-blue">
                     <span className="font-semibold text-slate-100">{h.name}</span>: {h.whatFor}
                   </li>
                 ))}
@@ -281,7 +281,7 @@ const Loadout = () => {
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-sm leading-relaxed text-pretty text-[#9cadc5]">{item.whatFor}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-pretty text-muted-blue">{item.whatFor}</p>
                   </div>
                 </li>
               ))}

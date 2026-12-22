@@ -133,7 +133,7 @@ const Card = ({ project, slot }: { project: FeaturedProject; slot: number }) => 
 
 /** A quiet way in: no fill until pointed at, so the primary action leads. */
 const quiet =
-  'inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold text-slate-300 transition-colors duration-200 hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
+  'inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-sm font-semibold text-slate-300 transition-colors duration-200 hover:bg-white/6 hover:text-white focus-visible:focus-ring'
 
 /** Full story and the build's other actions, as quiet links. */
 const QuietLinks = ({ project, className }: { project: FeaturedProject; className: string }) => {

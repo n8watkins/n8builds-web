@@ -159,7 +159,7 @@ export default function CopyMenu({
         disabled={!hydrated || busy}
         onClick={() => (open ? close() : openAt(0))}
         onKeyDown={onButtonKey}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-3.5 text-sm font-semibold text-slate-200 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-wait aria-expanded:border-cyan-300/40 aria-expanded:bg-white/8 [&_svg]:h-4 [&_svg]:w-4"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-3.5 text-sm font-semibold text-slate-200 transition-colors duration-200 hover:border-cyan-300/35 hover:bg-white/8 hover:text-slate-50 focus-visible:focus-ring disabled:cursor-wait aria-expanded:border-cyan-300/40 aria-expanded:bg-white/8 [&_svg]:h-4 [&_svg]:w-4"
       >
         {status ? (
           status.ok ? <FiCheck aria-hidden="true" className="text-emerald-400" /> : <FiCopy aria-hidden="true" />

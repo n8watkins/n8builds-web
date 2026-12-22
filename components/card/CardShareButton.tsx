@@ -34,7 +34,7 @@ export default function CardShareButton() {
     <button
       type="button"
       onClick={share}
-      className="-mr-1 inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
+      className="-mr-1 inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300"
     >
       {copied ? <FiCheck className="size-4 text-cyan-300" aria-hidden="true" /> : <FiShare className="size-4" aria-hidden="true" />}
       <span aria-live="polite">{copied ? 'Link copied' : 'Share'}</span>

@@ -271,7 +271,7 @@ export default async function HomePage({
             <a
               href="#contact"
               aria-haspopup="dialog"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-6 text-base font-bold text-white shadow-lg shadow-cyan-950/50 transition-all duration-200 hover:scale-[1.02] hover:from-blue-500 hover:to-cyan-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:hover:scale-100"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-6 text-base font-bold text-white shadow-lg shadow-cyan-950/50 transition-all duration-200 hover:scale-[1.02] hover:from-blue-500 hover:to-cyan-400 focus-visible:focus-ring motion-reduce:hover:scale-100"
             >
               Send me a message
               <FiArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -49,13 +49,13 @@ export default function TryCue() {
   return (
     <p
       ref={ref}
-      className={`mx-auto mb-4 max-w-[34rem] text-center text-sm text-[#9C988E] text-balance transition-opacity duration-700 motion-reduce:transition-none ${seen ? 'opacity-100' : 'opacity-0'}`}
+      className={`mx-auto mb-4 max-w-[34rem] text-center text-sm text-scribe-quiet text-balance transition-opacity duration-700 motion-reduce:transition-none ${seen ? 'opacity-100' : 'opacity-0'}`}
       data-try-cue
     >
       <span>
         {/* Inline, so it stays with the words when the line wraps on a phone. */}
-        <FiMousePointer aria-hidden className="mr-1.5 inline h-3.5 w-3.5 align-[-2px] text-[#8EA2FF]" />
-        <span className="font-semibold text-[#8EA2FF]">Try it:</span>{' '}
+        <FiMousePointer aria-hidden className="mr-1.5 inline h-3.5 w-3.5 align-[-2px] text-scribe-accent" />
+        <span className="font-semibold text-scribe-accent">Try it:</span>{' '}
         <span className="hidden sm:inline">a working copy of Scribe, click around.</span>
         <span className="sm:hidden" aria-live="polite">
           {prompt ?? 'a working copy of Scribe.'} Tap the window to open it larger and use it.

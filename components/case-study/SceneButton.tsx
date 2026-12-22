@@ -10,7 +10,7 @@ export default function SceneButton({ label, scene }: { label: string; scene: st
     <button
       type="button"
       onClick={() => play(scene, { reveal: true })}
-      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-400/[0.06] px-4 text-sm font-semibold text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-cyan-400/30 bg-cyan-400/[0.06] px-4 text-sm font-semibold text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/10 focus-visible:focus-ring"
       data-case-scene={scene}
     >
       <FiPlay aria-hidden className="h-4 w-4" />
