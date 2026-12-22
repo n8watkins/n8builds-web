@@ -559,7 +559,7 @@ Where these conflict with an older entry above, these win; the older entries are
 ## Publishing and releases (2026-10-25)
 
 - **Articles are always site first.** Every article is written and published on n8builds.dev (N8's Notions, in Sanity); posting or reposting it on X is a separate, later step, never the primary copy.
-- **The release train runs Mondays at 16:00 UTC** (confirmed 2026-10-25). It releases only when a `feat` or `fix` landed since the last release.
+- **Releases are cut by hand** (owner, 2026-12-21, replacing the Monday release train confirmed on 2026-10-25): `npm run release -- --push` when there is something worth a version.
 - **release-kit is a dev dependency in every project** (2026-10-27, the owner's call, replacing "the owner applies it later"): each repo pins `github:n8watkins/release-kit` at a tag, Dependabot opens an update PR on every kit release, and notes default to the plain style (New, Fixed, Faster, Safer).
 - **portfolio.n8builds.dev stays a separate site and a separate repo:** it is the developer-portfolio (hire-me) segment, a repo the owner can share on its own (renamed from Portfolio2.0 to `dev-portfolio` on 2026-10-25); n8builds.dev is the build-in-public workshop. Not a page of n8builds.dev.
 - **The portfolio features Echo, Scout, GeminiGPT and Net-Trailer, not Scribe or Solara** (2026-10-25; Echo, Scout and GeminiGPT retired on 2026-11-08, see below). It shows more builds as links to their n8builds.dev pages, and the Render demos' live status from OpenPing (until those demos came down).
@@ -1112,7 +1112,7 @@ Where these conflict with an older entry above, these win; the older entries are
 - **HSTS preload:** not adding it. The site sends `max-age=63072000` (as Vercel did), from `lib/security/headers.mjs` and `public/_headers`; preload would force HTTPS on every subdomain and is slow to undo.
 - **Branch protection:** reversed (with #20): `main` now requires CI through pull requests (see HANDOFF, "Branch protection on `main`"). Docs-only changes skip the browser suite.
 - **Pull requests test only the areas they change** (owner, 2026-11-09): a pull request runs `@smoke` plus the Playwright specs of the areas it changes (`tests/e2e/areas.json`), and their `@cross-browser` tests on the other browsers; a shared file (layout, global CSS, config, `package.json`) still runs the whole suite.
-  The `full-e2e` label runs everything on a pull request; nightly and the release train stay full.
+  The `full-e2e` label runs everything on a pull request; nightly stays full.
   Lighthouse too (owner, 2026-11-09): a pull request audits only the pages its change can affect (their routes and components, the layout and global CSS, config, dependencies, images), and skips it for tests, docs, data and areas no audited page uses.
   Agents run only the affected specs locally (`npm run test:affected`) and leave the full run to CI.
 - **Indigo accents:** kept. Tailwind 4 kept the original (approved) hue; it is only slightly more saturated.

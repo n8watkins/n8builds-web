@@ -13,7 +13,7 @@ CI (`.github/workflows/ci.yml`) picks its Playwright jobs from `scripts/e2e-matr
 | A pull request that changes a shared file | `api` and the whole suite on `chromium`, plus every `@cross-browser` test on the other projects |
 | A docs-only pull request (Markdown, `docs/`, the license) | No browser tests |
 | A push to `main` | The tests tagged `@smoke` on `chromium` (the pull request already ran the rest on this code) |
-| Nightly, the release train, "Run workflow", and a pull request labelled `full-e2e` | Every test on every project |
+| Nightly, "Run workflow", and a pull request labelled `full-e2e` | Every test on every project |
 
 "Run workflow" has a `full` box, ticked by default; untick it to run the whole-suite pull request tier instead.
 Labelling a pull request `full-e2e` starts a full run on its branch at once (`.github/workflows/full-e2e.yml`), and every later push to it runs in full too.
@@ -66,7 +66,7 @@ The Lighthouse job (`scripts/lighthouse.mjs`) follows the same map, through its 
 - An image or clip under `public/` audits the pages of the areas that own it, or every page when no area does.
 - Anything that reaches the layout (the consent banner, the site footer), a shared file, `scripts/lighthouse.mjs` itself, or a path the map doesn't know audits every page.
 - Tests, docs, `data/`, and code no audited page uses (an API route, `/upcoming`) skip it; a skipped Lighthouse passes "CI result" like a docs-only change.
-- A push to `main`, nightly, the release train and `full-e2e` audit every page.
+- A push to `main`, nightly and `full-e2e` audit every page.
 
 `LIGHTHOUSE_PAGES=/,/builds npm run lighthouse` audits a subset locally.
 

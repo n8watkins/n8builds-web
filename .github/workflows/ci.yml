@@ -4,9 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-  # The release train starts CI on its release commit this way (pushes made
-  # with GITHUB_TOKEN start no workflows). With no base to diff against, the
-  # "What changed" job runs everything. The `full` input (on unless unticked)
+  # "Run workflow". With no base to diff against, the "What changed" job runs
+  # everything. The `full` input (on unless unticked)
   # runs every Playwright test on every browser (scripts/e2e-matrix.mjs).
   workflow_dispatch:
     inputs:
@@ -79,7 +78,7 @@ jobs:
       # on Chromium, and their @cross-browser tests on the other browsers; one
       # that changes a shared file, the whole suite on Chromium and every
       # @cross-browser test. A push to main runs @smoke on Chromium. The nightly
-      # run, the release train, "Run workflow" (the `full` input) and a pull
+      # run, "Run workflow" (the `full` input) and a pull
       # request labelled full-e2e run everything.
       - id: e2e
         env:
