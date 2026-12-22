@@ -32,19 +32,31 @@ const FOOTER = {
   profile: 'Update your profile',
 } as const
 
-export function kitTemplate(design: IssueDesign): string {
-  const t = THEMES[design]
-  const adapts = design !== 'issue'
+/**
+ * The template for the third round (lib/newsletter/digestEmail.ts), navy in
+ * light and dark alike. Its styles are all extras: a larger title and a
+ * rounded cover on a wide screen, and the button's glow under a pointer.
+ */
+export function digestTemplate(): string {
+  return `<style>
+:root { color-scheme: dark; supported-color-schemes: dark; }
+body { margin: 0; padding: 0; background: ${NAVY.page}; -webkit-text-size-adjust: 100%; }
+@media (min-width: 601px) {
+  .e-title { font-size: 36px !important; line-height: 43px !important; }
+  .e-cover, .e-cover img { border-radius: 14px !important; }
+}
+.e-btn { transition: background-color 0.2s, box-shadow 0.2s; }
+.e-btn:hover { background: #53eafd !important; box-shadow: 0 0 28px 2px rgba(0, 211, 242, 0.55); }
+.e-btn:hover a { background: transparent !important; }
+</style>
+${shell(NAVY)}`
+}
+
+/** The page the email sits in, and the footer under it. */
+function shell(t: Theme): string {
   const small = `font-family:${FONT};font-size:13px;line-height:21px;color:${t.muted};`
   const footLink = (href: string, text: string) => `<a href="${href}" class="e-m" style="${small}text-decoration:underline;border-bottom:0;">${text}</a>`
-  return `<style>
-:root { color-scheme: ${adapts ? 'light dark' : 'dark'}; supported-color-schemes: ${adapts ? 'light dark' : 'dark'}; }
-body { margin: 0; padding: 0; background: ${t.page}; -webkit-text-size-adjust: 100%; }
-@media (max-width: 480px) {
-  .e-title { font-size: ${design === 'digest' ? 20 : 27}px !important; line-height: ${design === 'digest' ? 26 : 33}px !important; }
-}${design === 'digest' ? '\n@media (min-width: 481px) {\n  .e-thumb { width: 140px !important; }\n}' : ''}${adapts ? `\n${darkRules(DARK).replace('.e-page {', 'body, .e-page {')}` : ''}
-</style>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${t.page}" class="e-page" style="background:${t.page};">
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${t.page}" class="e-page" style="background:${t.page};">
 <tr><td>
 {{ message_content }}
 </td></tr>
@@ -54,4 +66,17 @@ body { margin: 0; padding: 0; background: ${t.page}; -webkit-text-size-adjust: 1
 <p class="e-m" style="margin:4px 0 0;${small}">{{ address }}</p>
 </td></tr>
 </table>`
+}
+
+export function kitTemplate(design: IssueDesign): string {
+  const t = THEMES[design]
+  const adapts = design !== 'issue'
+  return `<style>
+:root { color-scheme: ${adapts ? 'light dark' : 'dark'}; supported-color-schemes: ${adapts ? 'light dark' : 'dark'}; }
+body { margin: 0; padding: 0; background: ${t.page}; -webkit-text-size-adjust: 100%; }
+@media (max-width: 480px) {
+  .e-title { font-size: ${design === 'digest' ? 20 : 27}px !important; line-height: ${design === 'digest' ? 26 : 33}px !important; }
+}${design === 'digest' ? '\n@media (min-width: 481px) {\n  .e-thumb { width: 140px !important; }\n}' : ''}${adapts ? `\n${darkRules(DARK).replace('.e-page {', 'body, .e-page {')}` : ''}
+</style>
+${shell(t)}`
 }
