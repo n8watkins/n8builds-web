@@ -118,7 +118,7 @@ test('a row opens its build in the full log, filtered', { tag: '@smoke' }, async
   const build = new URL((await link.getAttribute('href'))!, 'http://x').searchParams.get('build')!
   await link.click()
   await expect(page).toHaveURL(new RegExp(`/builds\\?build=${build}$`))
-  await expect(page.locator('#activity li[data-kind]').first()).toHaveAttribute('data-build', build)
+  await expect(page.locator('#activity li[data-entry]').first()).toHaveAttribute('data-build', build)
 })
 
 test("the card shows the month's changes and a bar per day, all in the HTML", async ({ page, request }) => {

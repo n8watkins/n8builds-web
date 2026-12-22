@@ -704,12 +704,14 @@ test.describe('Loadout tools and people', () => {
   test("the homepage has Apps and tools I've built inside its Loadout, every tool with Scribe first", async ({ page }) => {
     await page.goto('/')
     const built = page.getByRole('region', { name: "Apps and tools I've built" })
-    // As /loadout, a level down: Scribe's compact row (2026-11-08) and the cards (h5) under the h4 subheading.
+    // As /loadout, a level down: the three app videos (2026-12-22) and the cards (h5) under the h4 subheading.
     // No pr-post (round 5 of 2026-11-02): The Pull Request Post's card a section above is its one place.
-    // Two groups since 2026-12-02: the desktop apps (Scribe's row, then Pulse and Traybay), then the dev tools.
+    // Two groups since 2026-12-02: the desktop apps, then the dev tools.
     await expect(built.getByRole('heading', { level: 4 })).toHaveText(["Desktop apps I've built", 'Dev tools I rely on daily'])
     await expect(built.getByRole('article').getByRole('heading', { level: 5 })).toHaveText([
       'Scribe',
+      'Pulse',
+      'Traybay',
       /^pass-env/,
       /^dotfiles/,
       /^release-kit/,
@@ -720,7 +722,7 @@ test.describe('Loadout tools and people', () => {
     const apps = built.getByRole('group', { name: "Desktop apps I've built" })
     for (const [name, href] of [['Pulse', '/builds/pulse'], ['Traybay', '/builds/traybay']]) {
       await expect(apps.getByRole('heading', { level: 5, name })).toBeVisible()
-      await expect(apps.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
+      await expect(apps.getByRole('link', { name: `Full story of ${name}`, exact: true })).toHaveAttribute('href', href)
     }
     // How I build with them, over the dev tools.
     await expect(built.getByRole('group', { name: 'Dev tools I rely on daily' }).locator('[data-philosophy]')).toContainText(
@@ -735,7 +737,7 @@ test.describe('Loadout tools and people', () => {
     )
     expect(tools!.y).toBeGreaterThan(stack!.y)
     expect(tools!.y + tools!.height).toBeLessThanOrEqual(teaser!.y)
-    // Scribe's row sits in the Loadout's column, without the Lab's full-bleed wash.
+    // The apps sit in the Loadout's column, without the Lab's full-bleed wash.
     await expect(built.locator('.lab-row-wash')).toHaveCount(0)
     // After People I follow, and linked from the footer's sitemap with it.
     const people = (await page.locator('#people').boundingBox())!

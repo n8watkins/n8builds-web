@@ -50,6 +50,8 @@ test.describe('the build log page', () => {
     test(`at ${width}px both cards are short and in line, with nothing cut off`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
+      // Still: the page fades up as it loads, and boxes read mid-fade are a few pixels apart.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
       await page.goto(URL)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)

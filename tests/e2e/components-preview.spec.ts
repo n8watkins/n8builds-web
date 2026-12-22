@@ -217,8 +217,8 @@ test.describe('buttons, waits and errors', () => {
       scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
     })
     await expect(run).toHaveAttribute('data-still', 'true')
-    const running = await run.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)
-    expect(running).toBe(0)
+    // Polled: a busy browser pauses the animations a moment after the attribute that asks for it.
+    await expect.poll(() => run.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)).toBe(0)
   })
 })
 
