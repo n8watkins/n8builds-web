@@ -203,7 +203,7 @@ export const rowDuration = (tiles: number) => `${Math.round(tiles * 11.3)}s`
 // Row 1 - agents & models (the heavy lifters)
 export const ai_agents: AIStackItem[] = [
   { name: 'Claude Code', icon: <SiClaude className={ICON} style={{ color: '#D97757' }} />, description: 'Where I build everything now, one pull request at a time.' },
-  { name: 'Claude Opus 5.5', icon: <SiAnthropic className={ICON} style={{ color: '#F0EEE6' }} />, description: 'The model behind Claude Code when I build.' },
+  { name: 'Claude Opus 5.6', icon: <SiAnthropic className={ICON} style={{ color: '#F0EEE6' }} />, description: 'The model behind Claude Code when I build.' },
   // The owner's orchestrator (2026-11-25): Anthropic's mark, as on Opus beside it.
   { name: 'Claude Fable 5.2', icon: <SiAnthropic className={ICON} style={{ color: '#F0EEE6' }} />, description: 'My orchestrator. It plans the work and directs the other agents.' },
   { name: 'ChatGPT', icon: <BsOpenai className={ICON} style={{ color: LIGHT }} />, description: 'Where I plan a build first, often out loud in voice mode.' },
@@ -212,8 +212,8 @@ export const ai_agents: AIStackItem[] = [
   {
     name: 'Gemini',
     icon: <SiGooglegemini className={ICON} style={{ color: '#4285F4' }} />,
-    description: 'The AI in my apps: Portfolio Rank, NetTrailers and TL;DW.',
-    link: { text: 'Portfolio Rank', ...PORTFOLIO_RANK },
+    description: 'The AI in my apps: NetTrailers and TL;DW.',
+    link: { text: 'NetTrailers', ...NET_TRAILERS },
   },
 ]
 
