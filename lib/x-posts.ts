@@ -3,7 +3,7 @@ import { alertOwner } from '@/lib/sentry/alert'
 
 /**
  * The saved copies of the X posts embedded in blog posts (data/x-posts.json, pictures in
- * media/x-posts/), so a page never asks X for its text or pictures. The cards used to be built
+ * public/x-posts/), so a page never asks X for its text or pictures. The cards used to be built
  * from X's public syndication endpoint; between 2026-12-17 and 2026-12-20 X started refusing it
  * (403 for every post), and every card on the site turned into a bare link at the next deploy.
  *
@@ -15,7 +15,7 @@ export type XPostText = string | { link: string }
 
 export type XPostMedia = {
   type: 'photo' | 'video'
-  /** The photo, or the poster of a video: a path under media/ (lib/media.ts). */
+  /** The photo, or the poster of a video: a path under public/. */
   image: string
   width: number
   height: number
@@ -30,7 +30,7 @@ export type XPost = {
   handle: string
   name: string
   verified?: 'blue' | 'business'
-  /** A path under media/. */
+  /** A path under public/. */
   avatar: string
   /** The small square logo of the company the account belongs to, when X shows one. */
   badge?: string

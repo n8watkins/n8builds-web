@@ -1,5 +1,5 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { mediaPaths } from '@/lib/media'
 import { X_POSTS } from '@/lib/x-posts'
 import { displayUrl, fromOembed, missingCopies } from '../../scripts/x-post.mjs'
 
@@ -40,9 +40,8 @@ describe('the saved posts (data/x-posts.json)', () => {
     expect(X_POSTS[id]).toMatchObject(post)
   })
 
-  it.each(Object.entries(X_POSTS))('%s has its pictures in media/, with alt text and a plain date', (_id, post) => {
-    const files = mediaPaths()
-    for (const path of [post.avatar, post.badge, ...(post.media ?? []).map((m) => m.image)]) if (path) expect(files).toContain(path)
+  it.each(Object.entries(X_POSTS))('%s has its pictures in public/, with alt text and a plain date', (_id, post) => {
+    for (const path of [post.avatar, post.badge, ...(post.media ?? []).map((m) => m.image)]) if (path) expect(existsSync(`public${path}`), path).toBe(true)
     for (const m of post.media ?? []) {
       expect(m.alt.length).toBeGreaterThan(10)
       // The one video host the Content Security Policy allows.

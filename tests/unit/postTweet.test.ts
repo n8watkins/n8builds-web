@@ -12,7 +12,6 @@ import { X_POSTS, type XPost } from '@/lib/x-posts'
 const BLENDI = '2121594536153718972'
 const BLENDI_URL = `https://x.com/BlendiByl/status/${BLENDI}`
 const VIDEO = 'https://video.twimg.com/a.mp4'
-// Any files that are really in media/ (lib/media.ts throws for one that is not).
 const PICTURE = `/x-posts/${BLENDI}/1.webp`
 const AVATAR = `/x-posts/${BLENDI}/avatar.webp`
 

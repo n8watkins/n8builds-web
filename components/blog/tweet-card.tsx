@@ -1,5 +1,4 @@
 import { TweetVideo } from '@/components/blog/tweet-video'
-import { media as mediaUrl } from '@/lib/media'
 import { formatPostDate, formatShortDate } from '@/lib/tweet-text'
 import { savedXPost, type XPost, type XPostMedia } from '@/lib/x-posts'
 
@@ -27,9 +26,9 @@ const handleIn = (url: string) => {
 
 function Avatar({ post, size }: { post: XPost; size: 'md' | 'sm' }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- already a small WebP at a hashed URL
+    // eslint-disable-next-line @next/next/no-img-element -- already a small WebP
     <img
-      src={mediaUrl(post.avatar)}
+      src={post.avatar}
       alt=""
       width={size === 'md' ? 40 : 20}
       height={size === 'md' ? 40 : 20}
@@ -48,8 +47,8 @@ function Badges({ post, size }: { post: XPost; size: 'md' | 'sm' }) {
         <Icon d={VERIFIED} className={`${px} shrink-0 ${post.verified === 'business' ? 'text-[#e2b719]' : 'text-tweet-blue'}`} />
       )}
       {post.badge && (
-        // eslint-disable-next-line @next/next/no-img-element -- already a small WebP at a hashed URL
-        <img src={mediaUrl(post.badge)} alt="" width={16} height={16} loading="lazy" className="size-4 shrink-0 rounded-[3px]" />
+        // eslint-disable-next-line @next/next/no-img-element -- already a small WebP
+        <img src={post.badge} alt="" width={16} height={16} loading="lazy" className="size-4 shrink-0 rounded-[3px]" />
       )}
       {post.verified && <span className="sr-only">Verified account</span>}
     </>
@@ -85,14 +84,13 @@ function Media({ items, className = '', autoplay = false }: { items: XPostMedia[
     <div className={`${single ? '' : 'grid grid-cols-2 gap-0.5'} overflow-hidden ${className}`}>
       {items.slice(0, 4).map((m) => {
         const ratio = single ? Math.min(2.4, Math.max(0.8, m.width / m.height)) : 4 / 3
-        const src = mediaUrl(m.image)
         const pill = m.duration ?? null
         const video = autoplay && single ? m.video : undefined
         return (
           <div key={m.image} className="relative bg-[#16181c]" style={{ aspectRatio: String(ratio) }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- already sized for the card, at a hashed URL */}
-            <img src={src} alt={m.alt} width={m.width} height={m.height} loading="lazy" className="absolute inset-0 size-full object-cover" />
-            {video && <TweetVideo src={video} poster={src} width={m.width} height={m.height} label="Video from the post" pill={pill} />}
+            {/* eslint-disable-next-line @next/next/no-img-element -- already sized for the card */}
+            <img src={m.image} alt={m.alt} width={m.width} height={m.height} loading="lazy" className="absolute inset-0 size-full object-cover" />
+            {video && <TweetVideo src={video} poster={m.image} width={m.width} height={m.height} label="Video from the post" pill={pill} />}
             {pill && !video && (
               <span className="absolute bottom-3 left-3 rounded bg-black/75 px-1.5 py-0.5 text-[13px] leading-4 font-bold text-white">
                 {pill}

@@ -172,7 +172,7 @@ The card is black in both site themes, and the whole card links to the post on X
 
 **Every post needs a saved copy**, because the page never asks X for its text or pictures.
 The cards used to be built from X's public syndication endpoint, which X closed to us between 2026-12-17 and 2026-12-20 (403 for every post, on GitHub's build servers too).
-The copies are in `data/x-posts.json`, and their pictures in `media/x-posts/<post id>/`.
+The copies are in `data/x-posts.json`, and their pictures in `public/x-posts/<post id>/`.
 
 To add a post:
 
@@ -186,7 +186,7 @@ npm run x-post -- add https://x.com/name/status/123 --avatar face.jpg --verified
 npm run x-post -- check   # lists published posts that use an X post with no saved copy; exits 1 if any
 ```
 
-3. Compare the printed text with the post on X, then land `data/x-posts.json` and `media/x-posts/` in a pull request.
+3. Compare the printed text with the post on X, then land `data/x-posts.json` and `public/x-posts/` in a pull request.
 
 A post with no saved copy still gets a small card in the same look, with the handle, the caption and a link to X.
 The owner then gets a Sentry warning with the post's id, at most once in ten minutes and always in the same issue (`alertOwner` in `lib/sentry/alert.ts`).

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The saved copies of X posts shown in blog posts (data/x-posts.json, media/x-posts/).
+// The saved copies of X posts shown in blog posts (data/x-posts.json, public/x-posts/).
 //
 //   npm run x-post -- check
 //     Lists the X posts that published blog posts use and that have no saved copy. Exits 1 if any.
@@ -129,12 +129,12 @@ async function resolveShortLink(address) {
 
 async function savePicture(from, id, name, size) {
   const image = `/x-posts/${id}/${name}.webp`
-  mkdirSync(join(ROOT, 'media/x-posts', id), { recursive: true })
+  mkdirSync(join(ROOT, 'public/x-posts', id), { recursive: true })
   const { width, height } = await sharp(from)
     .rotate()
     .resize({ width: size, height: size, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 85 })
-    .toFile(join(ROOT, 'media', image))
+    .toFile(join(ROOT, 'public', image))
   return { image, width, height }
 }
 
@@ -201,7 +201,7 @@ async function add(args) {
   if (quotes && !saved[quotes]) {
     console.log(`It quotes https://x.com/i/status/${quotes}, which is not saved. Save that too, or turn on "Hide the quoted post" in the Studio.`)
   }
-  console.log('Compare it with the post on X, then commit data/x-posts.json and media/x-posts/.')
+  console.log('Compare it with the post on X, then commit data/x-posts.json and public/x-posts/.')
 }
 
 async function check() {

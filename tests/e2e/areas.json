@@ -348,7 +348,7 @@
         "app/api/sanity/**",
         "app/notions-cover/**",
         "components/blog/**",
-        "media/x-posts/**",
+        "public/x-posts/**",
         "components/sections/NotionsStrip.tsx",
         "app/preview/notions/**"
       ]
