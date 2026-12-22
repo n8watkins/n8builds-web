@@ -5,8 +5,21 @@ export const KIT_LINE = 'The components and motion behind n8builds.dev.'
 
 export const REPO = 'https://github.com/n8watkins/n8builds-web'
 
+export interface CoverPicture {
+  src: string
+  width: number
+  height: number
+  focusX: string
+}
+export interface CoverPictures {
+  wide: CoverPicture
+  tall: CoverPicture
+}
+
 /**
- * The cover's picture. To swap it, put the new files in `public/kit-cover/` and change the two paths (and sizes).
+ * The cover's picture, or null for none: the owner turned the drawn stand-in down (2026-12-21), so the cover is plain
+ * navy with everything centered until the owner's own picture comes. To add it, put the files in `public/kit-cover/`
+ * and name them here, each as { src: '/kit-cover/wide.webp', width: 2400, height: 1600, focusX: '50%' }.
  *
  * - `wide`: screens wider than they are tall. 3:2, 2400x1600 or larger (1536x1024 at the least).
  * - `tall`: phones and upright tablets. 2:3, 1600x2400 or larger (1024x1536 at the least).
@@ -16,7 +29,4 @@ export const REPO = 'https://github.com/n8watkins/n8builds-web'
  * to keep when the sides go: 0% is the left edge, 100% the right. The upper half fades into the navy behind the title,
  * so whatever matters belongs in the lower half.
  */
-export const COVER_ART = {
-  wide: { src: '/kit-cover/placeholder-wide.svg', width: 2400, height: 1600, focusX: '50%' },
-  tall: { src: '/kit-cover/placeholder-tall.svg', width: 1200, height: 1800, focusX: '50%' },
-}
+export const COVER_ART = null as CoverPictures | null

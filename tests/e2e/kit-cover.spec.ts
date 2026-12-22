@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { COVER_ART } from '../../components/kit-cover/cover'
 
 // The component library's front door in the form of Manaburn's cover (owner, 2026-12-21).
 const REPO = 'https://github.com/n8watkins/n8builds-web'
@@ -24,7 +25,8 @@ test.describe('kit cover', () => {
     for (const path of ['/preview/wire', '/privacy', '/preview/components']) expect((await page.request.get(path)).status(), path).toBe(200)
 
     const picture = page.locator('[data-cover-art] img')
-    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+    if (COVER_ART) await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
+    else await expect(picture).toHaveCount(0)
     expect(errors).toEqual([])
   })
 
@@ -76,6 +78,7 @@ test.describe('kit cover', () => {
     [1366, 800],
   ]) {
     test(`the text reads over any picture at ${width}x${height}, a white one included`, async ({ page }) => {
+      test.skip(!COVER_ART, 'the cover has no picture yet')
       await page.setViewportSize({ width, height })
       await page.goto('/preview/kit')
       const text = page.locator('[data-kit-cover] nav a, [data-kit-cover] main > p')
@@ -124,7 +127,7 @@ test.describe('kit cover', () => {
     await smallPrint(page).getByRole('link', { name: 'Terms' }).click()
     await expect(page).toHaveURL(/\/preview\/kit\/terms$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Terms' })).toBeVisible()
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.locator('meta[name="robots"]').last()).toHaveAttribute('content', /noindex/)
     await expect(page.locator('[data-site-footer]')).toBeHidden()
     await expect(page.locator(`main a[href="${REPO}/blob/main/LICENSE"]`)).toBeVisible()
     await expect(page.locator(`main a[href="${REPO}/blob/main/lib/manaburn/LICENSE"]`)).toBeVisible()

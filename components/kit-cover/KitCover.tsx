@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FiActivity, FiExternalLink, FiGrid } from 'react-icons/fi'
 import CoverArt from './CoverArt'
-import { KIT_LINE, KIT_NAME, REPO } from './cover'
+import { COVER_ART, KIT_LINE, KIT_NAME, REPO } from './cover'
 import styles from './KitCover.module.css'
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300'
@@ -34,7 +34,7 @@ function PageLink({ href, children }: { href: string; children: ReactNode }) {
 export default function KitCover() {
   return (
     <div data-kit-cover="" className="relative isolate grid min-h-svh grid-rows-[auto_1fr_auto] overflow-hidden bg-darkBlue">
-      <CoverArt />
+      {COVER_ART && <CoverArt art={COVER_ART} />}
 
       <header className="px-3 pt-2 sm:px-5 [@media(min-width:40rem)_and_(min-height:30rem)]:pt-4">
         <nav aria-label="Kit pages" className="flex w-fit">
@@ -44,7 +44,10 @@ export default function KitCover() {
         </nav>
       </header>
 
-      <main id="main-content" tabIndex={-1} className="flex flex-col items-center px-5 pt-[min(9svh,6rem)] text-center [@media(max-height:30rem)]:pt-3 focus:outline-none">
+      <main id="main-content" tabIndex={-1} // Over a picture the words keep to the calm upper half; without one they sit in the middle.
+        className={`flex flex-col items-center px-5 text-center focus:outline-none ${
+          COVER_ART ? 'pt-[min(9svh,6rem)] [@media(max-height:30rem)]:pt-3' : 'justify-center'
+        }`}>
         <h1 className={`${styles.name} flex items-center gap-[0.24em] leading-none font-extrabold tracking-tight whitespace-nowrap text-slate-50`}>
           <Image src="/brand/n8-mark.png" alt="" width={1086} height={826} sizes="128px" loading="eager" className="h-[0.92em] w-auto" />
           {KIT_NAME}
