@@ -189,7 +189,7 @@ npm run x-post -- check   # lists published posts that use an X post with no sav
 3. Compare the printed text with the post on X, then land `data/x-posts.json` and `media/x-posts/` in a pull request.
 
 A post with no saved copy still gets a small card in the same look, with the handle, the caption and a link to X.
-The site then sends one Sentry warning per post, grouped so it never becomes more than one issue per post (`lib/x-posts.ts`).
+The owner then gets a Sentry warning with the post's id, at most once in ten minutes and always in the same issue (`alertOwner` in `lib/sentry/alert.ts`).
 There are no like or reply counts, because a saved number goes stale.
 The date has no clock time.
 "Hide photos and video" (`hideMedia`, off by default) shows only the text of the post and of the quoted post.

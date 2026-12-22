@@ -152,14 +152,14 @@ describe('a post with no saved copy', () => {
     expect(render({ _type: 'tweet', _key: 't', url: 'https://x.com/i/web/status/9002' })).toContain('A post on X')
   })
 
-  it('raises one alert however often the page renders, grouped per post', () => {
+  it('raises one alert per post however often the page renders, all in one Sentry issue', () => {
     for (let i = 0; i < 5; i++) card('9003')
     card('9004')
     expect(captureMessage).toHaveBeenCalledTimes(2)
-    expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining('9003'), {
-      level: 'warning',
-      fingerprint: ['x-post-not-saved', '9003'],
-    })
+    const [first, second] = captureMessage.mock.calls
+    expect(first[0]).toContain('9003')
+    expect(first[1]).toMatchObject({ level: 'warning' })
+    expect(second[1].fingerprint).toEqual(first[1].fingerprint)
   })
 })
 

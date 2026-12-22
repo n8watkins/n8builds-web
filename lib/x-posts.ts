@@ -1,5 +1,5 @@
-import * as Sentry from '@sentry/nextjs'
 import saved from '@/data/x-posts.json'
+import { alertOwner } from '@/lib/sentry/alert'
 
 /**
  * The saved copies of the X posts embedded in blog posts (data/x-posts.json, pictures in
@@ -44,20 +44,14 @@ export type XPost = {
 
 export const X_POSTS = saved as unknown as Record<string, XPost>
 
-const reported = new Set<string>()
-
 /**
- * The saved copy of a post, or null after raising an alert (the page then shows a plain
- * "on X" card). One warning per post and server instance, and one Sentry issue per post
- * (the fingerprint), however often the page is rendered.
+ * The saved copy of a post, or null after telling the owner (the page then shows a small
+ * "on X" card). The alert repeats at most once in ten minutes per server instance and all
+ * of them are one Sentry issue, however often a page is rendered (lib/sentry/alert.ts).
  */
 export function savedXPost(id: string): XPost | null {
   if (Object.hasOwn(X_POSTS, id)) return X_POSTS[id]
-  if (!reported.has(id)) {
-    reported.add(id)
-    const message = `X post ${id} has no saved copy (docs/SANITY.md, "X posts in a post")`
-    console.error(message)
-    Sentry.captureMessage(message, { level: 'warning', fingerprint: ['x-post-not-saved', id] })
-  }
+  console.error(`X post ${id} has no saved copy: docs/SANITY.md, "X posts in a post"`)
+  alertOwner('An X post in a blog post has no saved copy, so the page only links to it', { cause: id, level: 'warning' })
   return null
 }
