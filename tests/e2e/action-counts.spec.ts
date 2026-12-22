@@ -41,7 +41,7 @@ test('a click out to GitHub or LinkedIn is counted by site and page, and other l
   await socials(page).getByRole('link', { name: /LinkedIn/ }).click()
   await expect.poll(() => sent.at(-1)).toEqual({ to: 'linkedin', page: '/privacy' })
   const before = sent.length
-  await socials(page).getByRole('link', { name: /YouTube/ }).click()
+  await socials(page).getByRole('link', { name: /Twitter/ }).click()
   await page.waitForTimeout(200)
   expect(sent).toHaveLength(before)
 })

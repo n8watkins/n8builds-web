@@ -63,6 +63,6 @@ test("the homepage loads none of the previews' own parts", async ({ request }) =
   const files = [...new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g))]
   expect(files.length).toBeGreaterThan(5)
   const code = (await Promise.all(files.map(async (f) => (await request.get(f)).text()))).join('\n')
-  // The drifting glows and the games band's characters, by class name and picture.
-  for (const part of ['DriftingGlows', 'GamesBandDecor', 'fl-cork.svg']) expect((code + html).includes(part), part).toBe(false)
+  // The detail dialog, the setup picker, the playing tabs and the drifting glows.
+  for (const part of ['data-featured-dialog', 'data-setup-picker', 'data-play-tabs', '_drift']) expect((code + html).includes(part), part).toBe(false)
 })
