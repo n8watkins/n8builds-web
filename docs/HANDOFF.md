@@ -58,7 +58,7 @@ Strategy and IA: `docs/N8BUILDS_PLAN.md`.
 - Live at https://n8builds.dev on Cloudflare Workers (the `n8builds-web` Worker, built by OpenNext), deploying from `main` (`DEPLOY.md`).
   It moved off Vercel on 2026-11-03; the admin left Vercel too.
 - Stack: Next.js 16 (App Router, Turbopack for dev, tests and the production build), React 19, TypeScript, Tailwind 4 (configured in `app/globals.css`; there is no `tailwind.config`), Motion (`motion/react`; not framer-motion), Sanity (blog), email through the mailroom Worker (Cloudflare Email Service underneath), Kit (newsletter), Cloudflare Turnstile, Durable Objects (rate limits), Cloudflare D1 (waitlist and counters), Sentry, GA4, Cloudflare Web Analytics.
-- Pages: `/` (hero, "What I'm working on", the Lab, notions, stack, work-with-me, contact, each in its own full-width band), `/blog` + `/blog/[slug]` (N8's Notions, ISR hourly), `/builds` (the build log, ISR hourly), `/builds/[slug]`, `/loadout`, `/privacy`, `/upcoming` (What's cookin' and its waitlist), `/games` (n8games), `/card` and `/card/show` (unlisted), `/live` (redirects to the live stream, else lists the channels).
+- Pages: `/` (hero, "What I'm working on", the Lab, notions, stack, work-with-me, contact, each in its own full-width band), `/blog` + `/blog/[slug]` (N8's Notions, ISR every six hours, and at once when a post is published), `/builds` (the build log, ISR every six hours), `/builds/[slug]`, `/loadout`, `/privacy`, `/upcoming` (What's cookin' and its waitlist), `/games` (n8games), `/card` and `/card/show` (unlisted), `/live` (redirects to the live stream, else lists the channels).
 - **Status:** everything is merged and live, including the build log, the live player and the n8builds case study. Work goes through pull requests (`docs/BUILD_PLAN.md`); what's left and what's needed from the owner is in `docs/NEXT_STEPS.md`.
 - **Feed:** `/blog/rss.xml` is RSS 2.0 with every post's full text (`lib/rss.ts`, `app/blog/rss.xml/route.ts`), linked under the /blog heading, and every page advertises it for reader auto-discovery (`pageMetadata` in `lib/seo.ts`).
 - **Sharing posts:** every post ends with "Share this note": "Share on X" opens X compose with the title, the canonical link and `via=n8watkins` (free; no X API), "LinkedIn" opens its share dialog, "Email" opens a mail with the title as subject and the title and link as body, "Copy link" copies the canonical URL, and "Copy Markdown" fetches the post as Markdown on the click and copies it (`components/blog/ShareBar.tsx`).
@@ -72,11 +72,11 @@ Strategy and IA: `docs/N8BUILDS_PLAN.md`.
 - **Hero layout:** the hero content is top-aligned, not vertically centered, and the ambient glows mount after hydration: both caused layout shift on slow devices (Nightly Lighthouse CLS 0.29). Keep it that way.
 - SEO: every page builds its metadata with `pageMetadata()` (`lib/seo.ts`), which sets the canonical URL, og:url and both share cards with a preview image.
   Next.js merges metadata shallowly, so a page that sets its own `openGraph` without the helper loses the image.
-  Blog posts and builds get generated 1200x630 PNG cards (`/blog/<slug>/og.png`, `/builds/<slug>/og.png`, drawn by `lib/og-card.tsx` with `next/og` over the blog-cover art, Inter from `public/og/`, read through `lib/publicFile.ts`).
+  Blog posts and builds get generated 1200x630 cards, PNG, or JPEG where the card is mostly a picture (`/blog/<slug>/og.png`, `/builds/<slug>/og.png`, drawn by `lib/og-card.tsx` with `next/og` over the blog-cover art, Inter from `public/og/`, read through `lib/publicFile.ts`).
   A post's card draws its uploaded SEO image or cover (dimmed) behind the title, falling back to the generated art; posts always share their og.png, because a bare illustration in a feed doesn't say what the post is.
   The share description is the post's Sanity "Share description" (`seo.shareDescription`, max 120 characters), else whole sentences of the excerpt that fit in 120 (`shareSummary()`).
-  JSON-LD: WebSite and Person on the homepage, BlogPosting on posts (`components/JsonLd.tsx`).
-  The sitemap revalidates hourly.
+  JSON-LD: WebSite and Person on the homepage, BlogPosting on posts, what each build is on its page (`components/JsonLd.tsx`).
+  The sitemap revalidates every six hours.
 
 ## Running and testing
 
@@ -105,7 +105,9 @@ E2E details:
 
 CI (`.github/workflows/`):
 
-- `ci.yml` on every push to `main` and every PR: lint, type-check, unit tests; E2E on all six Playwright projects as parallel jobs (each builds the app in test mode; WebKit and mobile Safari, the slowest, run as three shards each); Lighthouse budgets. About 6 minutes end to end.
+- `ci.yml` on every push to `main` and every PR: lint, type-check, unit tests.
+  The browser tests run by tier (`scripts/e2e-matrix.mjs`, `tests/e2e/README.md`): a pull request runs `@smoke` and the areas it changes on Chromium and their `@cross-browser` tests on the other browsers (the whole suite on Chromium when it changes a shared file), with Lighthouse for the pages it touches; a push to `main` runs `@smoke` on Chromium.
+  Everything on all six projects runs nightly, from "Run workflow", or on a pull request labelled `full-e2e`.
 - **Docs-only changes skip the browser suite and Lighthouse** (only Markdown, `docs/` or `LICENSE` changed; the "What changed" job decides). Lint, types, unit tests and the commit check still run. The deploy workflow (`.github/workflows/deploy.yml`) skips the same changes, so a docs-only merge doesn't redeploy.
 - **Branch protection on `main`** is the ruleset "release-kit: protect main" (Settings, Rules; made by the kit's protect command, now `npx release-kit protect`, replacing classic protection on 2026-10-25).
   It requires two checks: "CI result" (a summary job that passes when every CI job passed or was skipped on purpose) and "check" (commit messages), and blocks deletion and force pushes.
@@ -113,7 +115,7 @@ CI (`.github/workflows/`):
   Changes land through pull requests, releases included; no person may bypass it.
   One key still may, the deploy key "release-kit train", which only the retired release train used: the owner can delete it, its bypass and the `RELEASE_TRAIN_KEY` secret.
 - Work goes through pull requests (see `docs/BUILD_PLAN.md`); full browser runs happen in Actions, not on the dev machine.
-- `nightly.yml` at 09:00 UTC and on demand: the full `ci.yml` (called as a reusable workflow, so every browser project runs sharded exactly as on pull requests, plus the Lighthouse budgets), and the build log's repo check (`scripts/check-build-repos.mjs`, see "Build log").
+- `nightly.yml` at 09:00 UTC and on demand: the full `ci.yml` (called as a reusable workflow: every test on every browser project, plus the Lighthouse budgets), and the build log's repo check (`scripts/check-build-repos.mjs`, see "Build log").
 
 ## Build log (`/builds`)
 
@@ -123,7 +125,7 @@ Plan and rationale: `docs/BUILDS_LOG_PLAN.md`.
 - **Where it comes from:** every build in `data/builds.tsx` with a `repo` (`owner/name`) is tracked; that list is the single list of tracked repos.
   `lib/build-log.ts` fetches each repo's releases and the owner's last 100 commits on the default branch (asking for the owner's commits keeps Portfolio Rank visible: its newest 100 commits are all daily bot syncs).
   It uses `GITHUB_TOKEN` (a fine-grained read-only token, a Worker secret and in `.env.local`); without one it makes anonymous requests under `next dev` only.
-- **Freshness and failures:** `/builds`, the build pages and the sitemap revalidate hourly, and the GitHub fetches sit in Next's fetch cache for an hour.
+- **Freshness and failures:** `/builds`, the build pages and the sitemap revalidate every six hours, and the GitHub fetches sit in Next's fetch cache for as long.
   Only successful responses are cached, so a GitHub error never replaces good data.
   A repo that fails with nothing cached is left out; if every repo fails on a revalidation, the render throws and ISR keeps serving the last good page.
   A build never fails because of GitHub (it renders what it has).
@@ -137,13 +139,13 @@ Plan and rationale: `docs/BUILDS_LOG_PLAN.md`.
 - **Per-build switch:** `log: 'releases'` on a build shows only its releases (Scribe uses it: its GitHub Releases tell the story); `log: 'off'` hides it from the log; the default is `'commits'`.
   To switch a repo to releases-only, set `log: 'releases'` on its entry in `data/builds.tsx`.
 - **Internal work stays out:** commits about sprints, audits, batches, coverage, compliance or phase codes (P7a), and number-heavy operations logs, are dropped (`INTERNAL` and `NUMBER_HEAVY` in `lib/build-log.ts`).
-- **Hiding one entry:** add a phrase from its title to `logHide` on the build in `data/builds.tsx`; any commit-based entry containing it (case-insensitive) disappears on the next hourly refresh.
+- **Hiding one entry:** add a phrase from its title to `logHide` on the build in `data/builds.tsx`; any commit-based entry containing it (case-insensitive) disappears on the next refresh, within six hours.
 - **Filtered links:** `/builds?build=x` hides the prerendered, unfiltered feed until the filter applies (an inline script in `components/log/LogFeed.tsx`), so a slow phone never flashes every build.
   A build without a `repo` (n8builds itself) or with `log: 'off'` is left out of the log entirely, index and feed, rather than shown as "nothing logged".
   Builds without a public `github` link (Solara today) get no links into their repo.
 - **Highlights:** a Sanity `logEntry` document (date, build slug, title up to 90 characters, optional note, link and image, kind: shipped / fixed / learned / next) is pinned above the automatic entries of its month and styled as featured.
   The Studio has the `logEntry` schema ("Build log highlight", deployed 2026-10-24); with none posted, the log simply has no highlights.
-  To post one once the schema exists: Studio, Log entry, fill it in, publish; it appears within the hour.
+  To post one once the schema exists: Studio, Log entry, fill it in, publish; it appears within six hours.
 - **Page:** a builds index (most recently active first; "Last shipped Oct 2026", never "N months ago", so quiet builds read as finished) and a month-by-month feed with a build filter kept in the URL (`/builds?build=scribe#activity`), opening on the 12 months up to the newest entry with "Show older entries" for the rest.
   Each build page has "Recent activity" (its newest five entries) linking to its filtered log.
   The feed (`components/log/LogFeed.tsx`) is a client component that is prerendered unfiltered and hydrated in place, with no entrance animation, so it is readable before any JavaScript runs.
@@ -162,7 +164,7 @@ While Nathan is live, every page shows a floating corner player, the navbar's Tw
 - **Detection** (`lib/live.ts`, served by `app/api/live/route.ts`): three sources, asked in parallel and merged per platform.
   - The Sanity **Live status** switch (document id `liveStatus`, read from the public CDN, published changes only): the only source for X, and a manual override for Twitch and YouTube.
     It counts as off 12 hours after its `startedAt` (stamped by the Studio when switched on; `_updatedAt` is the fallback).
-  - Twitch Helix `GET /streams?user_login=n8watkins` with an app token, only when `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` are set.
+  - Twitch Helix `GET /streams?user_login=n8builds` with an app token, only when `TWITCH_CLIENT_ID` and `TWITCH_CLIENT_SECRET` are set.
   - YouTube Data API, only when `YOUTUBE_API_KEY` and `YOUTUBE_CHANNEL_ID` (the `UC...` ID) are set: the newest 10 uploads (`playlistItems.list`), then `videos.list` for `liveBroadcastContent` (2 quota units a check).
     A stream with embedding off, made for kids or age-restricted gets the "Watch on YouTube" card instead of the embed.
   - `LIVE_YOUTUBE_VIDEO_ID` adds one video (an unlisted test stream); without an API key it is taken as live unchecked, so remove it after testing.
@@ -285,7 +287,7 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
 
 ## File map
 
-- `app/page.tsx`: homepage metadata, JSON-LD, and the three newest posts (fetched from Sanity on the server; the page is static and revalidates hourly).
+- `app/page.tsx`: homepage metadata, JSON-LD, and the three newest posts (fetched from Sanity on the server; the page is static and revalidates every six hours, and at once when a post is published).
   `components/HomePage.tsx` is a server component: every section renders on the server, each wrapped in `SectionErrorBoundary`, and only the interactive parts are client components (islands): the navbar, the hero's lights canvas and wire meter (`CardLights`, `HeroChainMeter`), the carousels (`NowCarousel`, `ExtensionsCarousel`), the Lab rows' gallery and Details dialog (`FeaturedProjectIslands`), the scroll reveals, the contact form, and `HomeEffects` (analytics and the ambient glows).
   Keep it that way: a section that turns into a client component ships all its code to every phone ("Speed first" in DECISIONS.md).
 - `app/layout.tsx`: site-wide metadata defaults, GA (gated on `NEXT_PUBLIC_GA_ID`), Cloudflare Web Analytics (gated on `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`), providers.
@@ -310,7 +312,7 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
   In production the Worker answers `/monitoring` itself, before Next (`worker/index.js`, `lib/sentry/tunnel.ts`), since through Next each envelope cost about 200 ms of CPU.
   The server SDK sends no stack-frame locals and drops contact-route request bodies (`lib/sentry-scrub.ts`).
 - `tests/unit/`, `tests/e2e/`, `playwright.config.ts`, `vitest.config.mts`.
-- `public/builds/<slug>/`: build icons and screenshots (`n8builds/` holds this site's own); `public/tab/`: favicons and OG image, generated from `public/brand/n8-mark.png` by `node scripts/gen-brand-icons.mjs` (rerun it after changing the mark, then `node scripts/gen-email-icons.mjs` for the emails' logo).
+- `public/builds/<slug>/`: build icons and screenshots (`n8builds/` holds this site's own); `public/tab/` and `public/favicon.ico`: favicons, generated from `public/brand/n8-mark.png` by `node scripts/gen-brand-icons.mjs` (rerun it after changing the mark, then `node scripts/gen-email-icons.mjs` for the emails' logo).
 - `docs/`: this file, `OWNER_TODO.md`, `prompts/review-and-improve.md` (ready-to-paste prompt for the next review pass), `prompts/review-2026-10-22-changes.md` (the 2026-10-22/23 review prompt, already run), `prompts/review-2026-10-24-changes.md` (a review prompt; its range is long past, so treat it as a template), `N8BUILDS_PLAN.md` (vision, IA and content inventory), `NEXT_STEPS.md` (the checklist), `BUILDS_LOG_PLAN.md`, `LIVE_STREAM_PLAN.md`, `X_ARTICLES_PLAN.md`, `CLOUDFLARE_SECURITY.md`, `archive/` (old handoffs, the blog implementation record).
 - `docs/WEB_VITALS.md`: Web Vitals reporting, the dev HUD and GA events.
 

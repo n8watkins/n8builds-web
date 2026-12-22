@@ -155,11 +155,12 @@ export const workflow: WorkflowStep[] = [
   {
     step: 'Build',
     tool: 'Claude Code',
-    model: 'Claude Opus 5.5',
+    // No version number, so it doesn't go stale with the next release.
+    model: 'Claude Opus',
     icon: <SiClaude className="h-full w-full" />,
     color: '#D97757',
     whatFor:
-      'Execution and development, on the most advanced model there is: features, refactors, whole projects, tested and shipped through pull requests.',
+      'Execution and development: features, refactors, whole projects, tested and shipped through pull requests.',
     take: 'The one that does the work. Everything on this site was built here.',
   },
   {
@@ -192,7 +193,7 @@ export const inApps: { name: string; icon: ReactElement; color: string; whatFor:
     name: 'Gemini API',
     icon: <SiGooglegemini className="h-full w-full" />,
     color: '#4285F4',
-    whatFor: 'Long-context chat, research and analysis: Net-Trailer runs on it.',
+    whatFor: 'Long-context chat, research and analysis: NetTrailers runs on it.',
   },
   {
     name: 'OpenAI API',
@@ -214,7 +215,7 @@ export const inApps: { name: string; icon: ReactElement; color: string; whatFor:
  * appears (owner, 2026-11-02: one icon per tool everywhere): My dev setup's
  * chips, the Tools I built and use cards on /loadout and in the homepage's
  * Loadout. None has a logo of its own, so each has a glyph no other item uses
- * (devguard was the processor chip, which "8 processors" in the WSL2 tile also
+ * (devguard was the processor chip, which "14 processors" in the WSL2 tile also
  * showed, so it is a gauge now).
  */
 export const OWN_TOOL_ICONS = {
@@ -753,7 +754,7 @@ export const devSetup: DevSetupTile[] = [
     full: true,
     code: {
       label: '.wslconfig',
-      text: ['[wsl2]', 'networkingMode=mirrored', 'memory=20GB', 'processors=8', 'swap=16GB', '', '[experimental]', 'autoMemoryReclaim=dropcache', 'sparseVhd=true'].join('\n'),
+      text: ['[wsl2]', 'networkingMode=mirrored', 'memory=16GB', 'processors=14', 'swap=16GB', '', '[experimental]', 'autoMemoryReclaim=dropcache', 'sparseVhd=true'].join('\n'),
     },
     groups: [
       {
@@ -772,8 +773,8 @@ export const devSetup: DevSetupTile[] = [
         title: 'WSL2',
         items: [
           { name: 'Ubuntu 24.04', icon: mark(SiUbuntu, '#e95420') },
-          { name: '20 GB RAM', note: '+ 16 GB swap', icon: <LuMemoryStick /> },
-          { name: '8 processors', icon: <LuCpu /> },
+          { name: '16 GB RAM', note: '+ 16 GB swap', icon: <LuMemoryStick /> },
+          { name: '14 processors', icon: <LuCpu /> },
           { name: 'Mirrored networking', icon: <LuNetwork /> },
           { name: 'Memory reclaim', note: 'dropcache', icon: <LuRecycle /> },
           { name: 'Sparse VHD', icon: <LuHardDrive /> },

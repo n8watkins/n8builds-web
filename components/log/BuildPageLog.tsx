@@ -3,6 +3,7 @@ import { FiArrowUpRight, FiChevronDown } from 'react-icons/fi'
 import Reveal from '@/components/ui/Reveal'
 import LogRow from '@/components/log/LogRow'
 import { monthLabel, type LogEntry } from '@/lib/build-log'
+import { releasesIn } from '@/lib/log-stats'
 
 /** How many of the newest months show open; the rest fold under "Earlier". */
 const OPEN_MONTHS = 2
@@ -38,7 +39,7 @@ function Month({ month, entries, name }: { month: string; entries: LogEntry[]; n
 
 /**
  * A build page's build log (owner, 2026-11-08): the build's whole log, from
- * the same hourly-cached GitHub data as the homepage strip and /builds
+ * the same cached GitHub data as the homepage strip and /builds
  * (lib/build-log.ts, with its jargon filters), by month, newest first, in the
  * strip's rows and green log colours. The two newest months show open; the
  * rest fold under "Earlier" (a native <details>, so it works before any
@@ -74,7 +75,8 @@ export default function BuildPageLog({
   const months = byMonth(shown)
   const open = limit ? months : months.slice(0, OPEN_MONTHS)
   const earlier = limit ? [] : months.slice(OPEN_MONTHS)
-  const releases = entries.filter((e) => e.kind === 'release').length
+  // One entry can stand for several releases the same day, so count releases, not entries.
+  const releases = entries.reduce((n, e) => n + releasesIn(e), 0)
   return (
     <Reveal>
       <section className={className} aria-labelledby="build-log-heading">

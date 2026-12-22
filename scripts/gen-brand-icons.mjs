@@ -6,6 +6,7 @@
 // and footer show it as it is; every square icon puts it on the dark navy
 // rounded tile below. dev-portfolio runs a copy of this script with its own
 // ICONS list, so both sites' icons come out the same.
+import { writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const MASTER = 'public/brand/n8-mark.png'
@@ -55,3 +56,24 @@ for (const [path, size, style] of ICONS) {
     .toFile(path)
   console.log(`wrote ${path} (${size}px, ${style})`)
 }
+
+// /favicon.ico, which browsers, feed readers and search engines ask for by name
+// whatever the page says. An .ico is a small directory of images; PNGs are allowed.
+const ICO_SIZES = [16, 32, 48]
+const pngs = await Promise.all(ICO_SIZES.map((size) => sharp('public/tab/n8-icon-192.png').resize(size, size, { kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer()))
+const directory = Buffer.alloc(6 + 16 * pngs.length)
+directory.writeUInt16LE(1, 2) // an icon, not a cursor
+directory.writeUInt16LE(pngs.length, 4)
+let offset = directory.length
+pngs.forEach((png, i) => {
+  const at = 6 + 16 * i
+  directory.writeUInt8(ICO_SIZES[i], at)
+  directory.writeUInt8(ICO_SIZES[i], at + 1)
+  directory.writeUInt16LE(1, at + 4) // color planes
+  directory.writeUInt16LE(32, at + 6) // bits per pixel
+  directory.writeUInt32LE(png.length, at + 8)
+  directory.writeUInt32LE(offset, at + 12)
+  offset += png.length
+})
+await writeFile('public/favicon.ico', Buffer.concat([directory, ...pngs]))
+console.log(`wrote public/favicon.ico (${ICO_SIZES.join(', ')}px)`)

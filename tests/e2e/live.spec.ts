@@ -77,7 +77,7 @@ test.describe('desktop', () => {
     await expect(region).toContainText('Building the live player, live')
     const src = new URL((await frame(page).getAttribute('src'))!)
     expect(src.origin).toBe('https://player.twitch.tv')
-    expect(src.searchParams.get('channel')).toBe('n8watkins')
+    expect(src.searchParams.get('channel')).toBe('n8builds')
     expect(src.searchParams.get('parent')).toBe('localhost')
     expect(src.searchParams.get('muted')).toBe('true')
 
@@ -86,7 +86,7 @@ test.describe('desktop', () => {
     await expect(region.getByRole('button', { name: 'Mute' })).toBeVisible()
 
     const watch = region.getByRole('link', { name: /Watch on Twitch/ })
-    await expect(watch).toHaveAttribute('href', 'https://twitch.tv/n8watkins')
+    await expect(watch).toHaveAttribute('href', 'https://twitch.tv/n8builds')
     await expect(watch).toHaveAttribute('target', '_blank')
 
     const navTwitch = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /Twitch/ })

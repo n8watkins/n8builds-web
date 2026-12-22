@@ -44,7 +44,7 @@ const exts: Ext[] = [
       durationMs: 12800,
     },
     oss: true,
-    blurb: 'Highlight text on any page and hear it read aloud by Piper or Kokoro voices running on your own machine. No cloud, no keys.',
+    blurb: 'Highlight text on any page and hear it read aloud by a voice engine running on your own machine: Piper, Kokoro or Pocket TTS. No API keys.',
     short: 'Read any page aloud',
   },
   {
@@ -67,7 +67,7 @@ const exts: Ext[] = [
       durationMs: 14600,
     },
     oss: true,
-    blurb: "Get a short summary of any YouTube video right on the page, from Gemini with your own free key, or open it in ChatGPT or Claude.",
+    blurb: "Get a short summary of any YouTube video right on the page, from Gemini: in a Gemini tab with no key, or faster with your own free key.",
     short: 'YouTube summaries',
   },
 ]

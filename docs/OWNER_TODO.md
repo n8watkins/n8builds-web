@@ -17,10 +17,9 @@ Optional: confirm in the Vercel dashboard (Storage, or Integrations → Upstash)
 
 ## 2. Verify production
 
-Pushed, deployed and redeployed with Upstash. What's left is a real end-to-end send:
+What's left is a real end-to-end send:
 
 - Send yourself a real message from https://n8builds.dev/#contact and confirm both emails arrive (the notification and the auto-reply).
-- Optional: in the Upstash console, confirm `contact:ip:*` and `contact:global:*` keys appear.
 
 ## 3. Cloudflare Turnstile widget hostnames (verified 2026-10-22)
 
@@ -40,7 +39,7 @@ Deployment-specific URLs are unaffected.
 The four posts (Welcome, Why I Build in Public, Distribution Is the New Bottleneck, Speed Beats Mastery) were rewritten (about 700 words, two graphics and sources each) and published.
 Your four other unpublished drafts (Claude Code + MCP, giant list, terminal IDE, 8 agents) were not touched.
 Fact-check fixes from the review were applied on 2026-10-23: VibeLog out of the Welcome post (it is on hiatus), the Gollwitzer wording and an unsourced line in Why I Build in Public, the 448K figure and "through early December" in Distribution (chart redrawn), and the METR wording in Speed Beats Mastery.
-Blog pages refresh hourly; after publishing in Studio, expect up to an hour before the live page changes (or redeploy).
+Publishing in Studio refreshes the blog at once, through the publish webhook; on their own the pages refresh every six hours.
 
 ## 5. Contact-form firewall rule (done 2026-10-22; historical)
 
@@ -73,7 +72,7 @@ Done: every project uses release-kit as a dev dependency (v2.0.1) except Solara,
 The notes below are kept for history.
 
 n8builds-web follows the release standard (https://github.com/n8watkins/release-kit) since 2026-10-25 and shipped v1.1.0 with it.
-The build repos don't yet, so the build log still shows filtered commits for most of them instead of "Shipped vX" releases.
+At the time the build repos didn't yet, so the build log showed filtered commits for most of them instead of "Shipped vX" releases.
 
 - Tell Claude "roll out the release kit". Claude applies it to TL;DW, TubeVault, Piper TTS, Solara and Portfolio Rank (one commit each, a baseline tag, workflows checked on GitHub). Scribe already meets the standard.
 - Claude then proposes a few past milestones to backfill as releases (for example TL;DW 1.0.0); you approve the list before anything is tagged.
@@ -98,7 +97,7 @@ The build repos don't yet, so the build log still shows filtered commits for mos
 - Optional: `RESEND_API_KEY` for waitlist confirmation emails.
 
 **Other projects**
-- Portfolio Rank: a new Gemini API key, so grading and AI reviews work again.
+- Portfolio Rank: no AI ranks or reviews portfolios any more (its `RANKING.md`), so grading needs no Gemini key.
 - Subdomains: `rank.n8builds.dev`, `trailers.n8builds.dev` and `echo.n8builds.dev` (DNS on Cloudflare, domains on Vercel and Render), then Claude updates the links.
 - Scribe: code signing for the installer (a certificate).
 
@@ -116,7 +115,7 @@ Checked 2026-11-09 against the secret names on the Worker and in GitHub Actions 
 New values go into the owner's pass-env store and are sent with `pass-env pipe <entry> -- <command>`; never commit or paste a value.
 
 - [ ] `GITHUB_TOKEN` (PAT "n8builds-web build log"): needs a new value. Make a new fine-grained PAT, `pass-env pipe n8builds-web/GITHUB_TOKEN -- npx wrangler secret put GITHUB_TOKEN --name n8builds-web`, then delete the old PAT.
-- [ ] `SANITY_VIEWER_TOKEN`, `SANITY_WEBHOOK_SECRET` (missing): blog draft preview and publish webhook.
+- [x] `SANITY_VIEWER_TOKEN`, `SANITY_WEBHOOK_SECRET`: set (checked by name 2026-12-22); blog draft preview and publish webhook.
 - [ ] Gmail app password: no longer used; revoke it at myaccount.google.com/apppasswords.
 - [ ] `TWITCH_CLIENT_SECRET`, `YOUTUBE_API_KEY`: the code reads them but the Worker does not have them; set them or remove the code.
 - [x] `TURNSTILE_SECRET_KEY`; Actions `CLOUDFLARE_API_TOKEN`, `RELEASE_TRAIN_KEY`, `SANITY_BACKUP_TOKEN`: set.

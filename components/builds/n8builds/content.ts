@@ -68,19 +68,20 @@ export const FEATURES: Feature[] = [
     previews: [shot('build-log', "The homepage's build log: the month's changes shipped, a chart by day and the latest releases", 'On the homepage'), shot('builds-page', 'The build log at /builds: totals, the busiest build and every build by latest activity', 'At /builds')],
     how: [
       'Each build is one entry in a typed file (data/builds.tsx), pointing at its GitHub repo.',
-      'Every hour the site reads each repo\'s releases and commits from GitHub.',
+      'A few times a day the site reads each repo\'s releases and commits from GitHub.',
       'Commit subjects written as patch notes become the entries; chores, tests and docs stay out.',
     ],
   },
   {
     icon: 'radio',
     title: 'A live-stream corner player',
-    body: 'Live on Twitch, YouTube or X? A player opens in the corner of every page.',
+    // Automatic detection needs the Twitch and YouTube keys (docs/OWNER_TODO.md, "Keys"); until they are set, the Studio's switch is what goes live.
+    body: 'Going live on Twitch, YouTube or X? One switch opens a player in the corner of every page.',
     previews: [shot('live-player', 'The corner player while live on Twitch: the stream, its title, Unmute and Watch on Twitch')],
     how: [
-      'The site checks whether a stream is live on Twitch, YouTube or X.',
-      'When one is, a corner player opens on every page and the navbar shows a live dot.',
-      'It can be moved, made bigger or closed, and a switch in Sanity Studio goes live by hand.',
+      'A switch in Sanity Studio says a stream is live, and where.',
+      'A corner player then opens on every page and the navbar shows a live dot. It can be moved, made bigger or closed.',
+      'Add your own Twitch and YouTube API keys and the site can notice those streams by itself.',
     ],
   },
   {

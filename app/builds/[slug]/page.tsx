@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { builds, getBuild } from '@/data/builds'
-import { pageMetadata, summarize } from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
+import { buildJsonLd, pageMetadata, shareSummary, summarize } from '@/lib/seo'
 import BuildPageView from './BuildPageView'
 
 interface BuildPageProps {
@@ -24,9 +25,10 @@ export async function generateMetadata({ params }: BuildPageProps): Promise<Meta
   if (!build) notFound()
 
   return pageMetadata({
-    title: `${build.name} | n8builds`,
-    description: summarize(build.solution),
-    shareDescription: build.tagline,
+    // The tagline says what the thing is, to someone who only sees a search result.
+    title: `${build.name}: ${build.tagline} | n8builds`,
+    description: summarize(`${build.tagline}. ${build.solution}`),
+    shareDescription: shareSummary(build.solution),
     path: `/builds/${slug}`,
     image: {
       url: `/builds/${slug}/og.png`,
@@ -41,5 +43,11 @@ export default async function BuildPage({ params }: BuildPageProps) {
   const { slug } = await params
   const build = getBuild(slug)
   if (!build) notFound()
-  return <BuildPageView build={build} />
+  return (
+    <>
+      {/* Scribe's page describes itself, with its version and download (ScribePage). */}
+      {slug === 'scribe' ? null : <JsonLd data={buildJsonLd(build)} />}
+      <BuildPageView build={build} />
+    </>
+  )
 }

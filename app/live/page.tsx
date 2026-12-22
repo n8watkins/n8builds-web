@@ -7,7 +7,7 @@ import { FaXTwitter } from 'react-icons/fa6'
 import { FiArrowRight, FiCalendar, FiExternalLink } from 'react-icons/fi'
 import Navbar from '@/components/layout/Navbar'
 import FadeIn from '@/components/ui/FadeIn'
-import { builds } from '@/data/builds'
+import { latestBuilds } from '@/lib/latest-builds'
 import { CHANNELS, LIVE_TEST_COOKIE, getLiveStatus, isLiveTestMode } from '@/lib/live'
 import { pageMetadata } from '@/lib/seo'
 
@@ -38,7 +38,7 @@ export default async function LivePage() {
   const channels = [
     {
       ...CHANNELS.twitch,
-      handle: 'twitch.tv/n8watkins',
+      handle: CHANNELS.twitch.url.replace('https://', ''),
       icon: <SiTwitch className="size-5" />,
       accent: 'group-hover:text-purple-300 group-hover:border-purple-400/40',
     },
@@ -61,7 +61,7 @@ export default async function LivePage() {
     },
   ]
   const upcoming = status.upcoming
-  const latest = builds.slice(0, 3)
+  const latest = await latestBuilds()
 
   return (
     <>
@@ -158,7 +158,7 @@ export default async function LivePage() {
             </section>
           </FadeIn>
 
-          <FadeIn delay={0.15}>
+          {latest.length > 0 && <FadeIn delay={0.15}>
             <section aria-labelledby="live-latest" className="mt-10">
               <h2
                 id="live-latest"
@@ -187,7 +187,7 @@ export default async function LivePage() {
                 ))}
               </ul>
             </section>
-          </FadeIn>
+          </FadeIn>}
         </div>
       </main>
     </>

@@ -370,6 +370,7 @@
         "components/JsonLd.tsx",
         "public/og/**",
         "public/tab/**",
+        "public/favicon.ico",
         "public/robots.txt"
       ]
     }

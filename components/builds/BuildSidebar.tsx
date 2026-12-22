@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { IconType } from 'react-icons'
 import { FiArrowUpRight, FiGithub } from 'react-icons/fi'
@@ -17,6 +18,8 @@ export type BuildFacts = {
   version?: string
   /** "Nov 8, 2026". */
   lastShipped?: string
+  /** Its privacy policy's path. */
+  privacy?: string
   repo?: { href: string; label: string }
 }
 
@@ -147,6 +150,13 @@ export function FactList({ facts, omitKind = false }: { facts: BuildFacts; omitK
         <Fact label={facts.version ? 'Version' : 'Last shipped'}>
           {facts.version ? <span className="font-mono">{facts.version}</span> : null}
           {facts.version && facts.lastShipped ? <span className="text-slate-400">, last shipped {facts.lastShipped}</span> : facts.lastShipped}
+        </Fact>
+      ) : null}
+      {facts.privacy ? (
+        <Fact label="Privacy">
+          <Link href={facts.privacy} className={link}>
+            Privacy policy
+          </Link>
         </Fact>
       ) : null}
       {facts.repo ? (

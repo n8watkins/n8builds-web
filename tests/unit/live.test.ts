@@ -96,7 +96,7 @@ describe('studioStream (the Sanity switch)', () => {
 
   it('embeds Twitch and YouTube from their URLs', () => {
     const startedAt = NOW.toISOString()
-    expect(studioStream({ live: true, platform: 'twitch', startedAt }, NOW)?.embed).toEqual({ kind: 'twitch', channel: 'n8watkins' })
+    expect(studioStream({ live: true, platform: 'twitch', startedAt }, NOW)?.embed).toEqual({ kind: 'twitch', channel: 'n8builds' })
     expect(studioStream({ live: true, platform: 'youtube', url: 'https://youtu.be/abcdefghijk', startedAt }, NOW)?.embed).toEqual({ kind: 'youtube', videoId: 'abcdefghijk' })
     // A YouTube switch with no video link and no channel has nowhere to send people.
     expect(studioStream({ live: true, platform: 'youtube', startedAt }, NOW)).toBeNull()
@@ -151,7 +151,7 @@ describe('resolveLiveStatus', () => {
     expect(status.live).toBe(true)
     expect(status.preferred).toBe('twitch')
     expect(status.streams).toEqual([
-      expect.objectContaining({ id: 'twitch:42', platform: 'twitch', title: 'Live from Twitch', url: 'https://twitch.tv/n8watkins', embed: { kind: 'twitch', channel: 'n8watkins' }, source: 'twitch-api' }),
+      expect.objectContaining({ id: 'twitch:42', platform: 'twitch', title: 'Live from Twitch', url: 'https://twitch.tv/n8builds', embed: { kind: 'twitch', channel: 'n8builds' }, source: 'twitch-api' }),
     ])
   })
 
@@ -162,7 +162,7 @@ describe('resolveLiveStatus', () => {
     const tokenCall = calls.find(([url]) => String(url).includes(TWITCH_TOKEN))!
     expect(String(tokenCall[1].body)).toContain('grant_type=client_credentials')
     const streamsCall = calls.find(([url]) => String(url).includes(TWITCH_STREAMS))!
-    expect(String(streamsCall[0])).toContain('user_login=n8watkins')
+    expect(String(streamsCall[0])).toContain('user_login=n8builds')
     expect(streamsCall[1].headers).toEqual({ 'Client-Id': 'cid', Authorization: 'Bearer tok' })
   })
 
