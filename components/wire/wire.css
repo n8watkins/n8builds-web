@@ -36,7 +36,9 @@
   pointer-events: none;
 }
 
-/* The light on the wire: a bright line in a soft glow, seen through a window that slides along. */
+/* The light on the wire: a bright line in a soft glow, seen through a window that slides along.
+   One mask only, and it fades out by opacity: Firefox and Safari ignore a mask layer that has slid off
+   the box, which left the whole wire lit after the run (and Chrome a bright spot under the icon). */
 [data-wires] main [data-wire]::after {
   content: '';
   position: absolute;
@@ -47,11 +49,9 @@
   background:
     linear-gradient(rgb(var(--wire)), rgb(var(--wire))) 0 7px / 100% 1.5px no-repeat,
     linear-gradient(transparent, rgb(var(--wire) / 0.4), transparent) 0 0 / 100% 15px no-repeat;
-  /* The window, and the same fade at the wire's end as the wire itself. */
-  -webkit-mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 55%, #000 92%, transparent) -130px 0 / 120px 100% no-repeat, linear-gradient(90deg, #000 60%, transparent);
-  -webkit-mask-composite: source-in;
-  mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 55%, #000 92%, transparent) -130px 0 / 120px 100% no-repeat, linear-gradient(90deg, #000 60%, transparent);
-  mask-composite: intersect;
+  -webkit-mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 55%, #000 92%, transparent) -120px 0 / 120px 100% no-repeat;
+  mask: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.5) 55%, #000 92%, transparent) -120px 0 / 120px 100% no-repeat;
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -85,7 +85,9 @@
     animation: wire-ring 800ms 450ms linear both;
   }
   [data-wires] main [data-wire]::after {
-    animation: wire-run 1300ms 1150ms cubic-bezier(0.35, 0, 0.5, 1) both;
+    animation:
+      wire-run 1300ms 1150ms cubic-bezier(0.35, 0, 0.5, 1) both,
+      wire-fade 1300ms 1150ms linear both;
   }
 }
 @keyframes wire-ring {
@@ -107,13 +109,19 @@
 }
 @keyframes wire-run {
   from {
-    -webkit-mask-position: -125px 0, 0 0;
-    mask-position: -125px 0, 0 0;
+    -webkit-mask-position: -120px 0;
+    mask-position: -120px 0;
   }
   to {
-    -webkit-mask-position: calc(100% + 130px) 0, 0 0;
-    mask-position: calc(100% + 130px) 0, 0 0;
+    -webkit-mask-position: calc(100% + 120px) 0;
+    mask-position: calc(100% + 120px) 0;
   }
+}
+/* Dims toward the wire's faded end, and is gone before the window leaves it. */
+@keyframes wire-fade {
+  0%, 100% { opacity: 0; }
+  8%, 48% { opacity: 1; }
+  78% { opacity: 0; }
 }
 
 @media (min-width: 640px) {
