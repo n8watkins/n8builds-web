@@ -89,7 +89,10 @@ export default async function HomePage({
   tight = false,
   appTours = false,
   headings = false,
+  sectionRow = false,
 }: {
+  /** The preview's section links (owner, 2026-12-21, /preview/section-row): a centered row under the navbar instead of the sidebar, from 1280px. */
+  sectionRow?: boolean
   /** The preview's section headings (/preview/headings): the four odd ones take the shared size and weight (SectionMark). */
   headings?: boolean
   /**
@@ -132,7 +135,7 @@ export default async function HomePage({
       >
         <HomeEffects ambient={ambient} />
         {/* The whole-page sidebar, from the first paint. */}
-        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
+        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} row={sectionRow} />
 
         <SectionErrorBoundary sectionName="Hero Section">
           {/* The redesigned hero, the home page's own since 2026-12-13. */}

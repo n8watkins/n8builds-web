@@ -97,8 +97,11 @@ const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:tran
  * narrow for labels, so it is a column of icon chips (the open section's
  * parts too) that opens over the page on hover or keyboard focus. Below that
  * it is a "Sections" button, bottom left, that opens the same list as a sheet.
+ *
+ * `row` (owner, 2026-12-21, /preview/section-row): from 1280px the sections are a centered row
+ * under the navbar instead of the rail. Below that nothing changes.
  */
-export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
+export default function HomeSidebar({ counts, row = false }: { counts: SidebarCounts; row?: boolean }) {
   const list = sections(counts)
   const [present, setPresent] = useState<Set<string> | null>(null)
   const [current, setCurrent] = useState('')
@@ -311,6 +314,8 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
           Placed from --edge, 1.5rem left of the content column's text (its
           px-8 padding less the gap), and from a fixed top worked out from its
           closed height, so opening a section never moves the rows above it. */}
+      {row ? <SectionRow sections={visible} current={currentSection?.id} shown={pastHero} go={go} /> : null}
+      {row ? null : (
       <nav
         aria-label="Page sections"
         data-testid="home-sidebar"
@@ -321,6 +326,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
       >
         {rows(true)}
       </nav>
+      )}
 
       {/* Phones and tablets: a button, bottom left, that opens the list as a sheet. It waits
           until the hero has gone by, so it never sits over the hero's links. */}
@@ -359,6 +365,57 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
         </div>
       ) : null}
     </>
+  )
+}
+
+/**
+ * The sections as one centered row under the navbar (owner, 2026-12-21: "maybe it should also be
+ * centered"). It comes in once the hero has gone by, so the hero keeps its place right under the
+ * navbar. Sections only: the parts of The Lab and Loadout are left to the page. app/globals.css adds
+ * the row's height to the page's scroll-padding-top, so a jump lands below it.
+ */
+function SectionRow({
+  sections,
+  current,
+  shown,
+  go,
+}: {
+  sections: Part[]
+  current?: string
+  shown: boolean
+  go: (id: string) => (event: React.MouseEvent) => void
+}) {
+  return (
+    <nav
+      aria-label="Page sections"
+      data-section-row=""
+      data-icons-by-current=""
+      inert={!shown}
+      className={`fixed inset-x-0 top-[68px] z-40 hidden border-b border-white/8 bg-darkBlue/95 transition-[opacity,translate] duration-300 xl:block motion-reduce:transition-none ${
+        shown ? 'opacity-100' : '-translate-y-2 opacity-0'
+      }`}
+    >
+      <ul className="mx-auto flex h-11 w-fit items-center gap-1">
+        {sections.map((s) => {
+          const on = s.id === current
+          return (
+            <li key={s.id}>
+              <a
+                href={s.href ?? `#${s.id}`}
+                onClick={s.href ? undefined : go(s.id)}
+                aria-current={on ? 'location' : undefined}
+                className={`flex h-8 items-center gap-2 rounded-lg px-3 text-[0.8125rem] font-semibold whitespace-nowrap ring-1 ring-inset transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+                  on ? 'bg-cyan-400/[0.07] text-cyan-200 ring-cyan-300/20' : 'text-slate-300 ring-transparent hover:text-white'
+                }`}
+              >
+                {s.icon}
+                {s.label}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
   )
 }
 
