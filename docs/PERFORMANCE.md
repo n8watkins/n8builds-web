@@ -29,6 +29,8 @@ Measured with Lighthouse 13.6 mobile (simulated throttling), median of 3, CPU sl
 
 ### perf/pause-offscreen-parked (n8builds-web)
 
+Done another way since 2026-12-17: `lib/offscreenAnimations.ts` pauses every looping animation while it is off screen, so this branch is history.
+
 Marks each homepage band and Lab part `data-pause-offscreen`; `HomeEffects` sets `data-offscreen` from an IntersectionObserver and CSS pauses every animation inside.
 `reduced-motion.spec.ts` "marquees scroll a repeated track" fails with it (the marquee is off screen when the test reads it); adjust the test to scroll the marquee into view, or exclude marquees.
 
@@ -41,7 +43,7 @@ Do not retry without reworking every anchor jump.
 
 Cached pages took 65-145 ms of Worker CPU per request (`wrangler tail`), against about 20 ms on the portfolio, because the homepage's ISR entry is about 3 MB (HTML 1.1 MB, RSC 0.5 MB, segment data 1.1 MB).
 With `withRegionalCache` in long-lived mode, Next 16 defaults to `shouldLazilyUpdateOnCacheHit: true`, so every hit also reads the entry from R2 and rewrites the regional copy in the background.
-The branch turns that off (no page reads D1 when it renders, and nothing revalidates on demand; a region can serve a page up to two revalidate periods old) and adds `Server-Timing: worker;dur=` to tell Worker time from network time.
+The branch turns that off (no page reads D1 when it renders, and at the time nothing revalidated on demand, which publishing a post now does; a region can serve a page up to two revalidate periods old) and adds `Server-Timing: worker;dur=` to tell Worker time from network time.
 Next step: build, deploy, and compare `wrangler tail` CPU and the TTFB spread before merging.
 Startup time is not the issue (34 ms at deploy).
 
@@ -53,6 +55,6 @@ n8builds-web's own gate (mobile `/`, `/blog`, `/builds`: perf 0.8, LCP 4.2 s) ca
 
 ## Other findings
 
-- `/favicon.ico` returns the 404 page (the icons are under `/tab/`); browsers request it anyway.
+- `/favicon.ico` returned the 404 page (the icons are under `/tab/`) though browsers request it anyway; the file exists since 2026-12-22.
 - Cloudflare's image optimizer falls back from AVIF to JPEG for very tall images (the 280x7685 phone screenshot came back as a 250 KB JPEG at w=256).
 - The hero portrait's swap to the watercolor version every 3 s is a deliberate design (from the portfolio), pauses off screen and under reduced motion; no CLS was reproduced in 9 runs.

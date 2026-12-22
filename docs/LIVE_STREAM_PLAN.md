@@ -27,7 +27,7 @@ Leave chat on the platforms for now; an embedded chat can come later if people a
 
 **n8builds.dev/live (one link to share anywhere):**
 
-- Live on Twitch: redirects to twitch.tv/n8watkins.
+- Live on Twitch: redirects to twitch.tv/n8builds.
 - Live on YouTube only: redirects to your YouTube live stream.
 - Live on both: goes to your preferred platform (Twitch by default).
 - Offline: a small page with your channels, the next scheduled stream if YouTube has one, and the latest builds.
@@ -37,7 +37,7 @@ Leave chat on the platforms for now; an embedded chat can come later if people a
 | Piece | How | Cost |
 |---|---|---|
 | Twitch player | Twitch's official embed (`player.twitch.tv`, `parent=n8builds.dev`) | Free |
-| Twitch live check | Twitch Helix API, `GET /streams?user_login=n8watkins`, with a token from a free Twitch developer app | Free (limit 800 requests a minute; we use 1) |
+| Twitch live check | Twitch Helix API, `GET /streams?user_login=n8builds`, with a token from a free Twitch developer app | Free (limit 800 requests a minute; we use 1) |
 | YouTube player | YouTube's embed of the live video (`youtube-nocookie.com/embed/<video id>`) | Free |
 | YouTube live check | YouTube Data API with an API key: list the channel's newest uploads (`playlistItems.list`, 1 unit), then check whether one is live (`videos.list`, 1 unit) | 2 units a check; once a minute is about 2,900 of the 10,000 free daily units |
 | `/api/live` | One route on the site asks both platforms and caches the answer for 60 seconds, so visitors never call Twitch or YouTube directly | Within the Workers plan |

@@ -26,7 +26,7 @@ The site is dark-only and honors `prefers-reduced-motion` everywhere.
 ```
 app/
   api/                      contact, card, newsletter, waitlist, game, live, build-log, sanity (revalidate webhook), draft-mode, health
-  blog/, blog/[slug]/       N8's Notions (ISR, hourly)
+  blog/, blog/[slug]/       N8's Notions (ISR, every six hours, and at once when a post is published)
   builds/, builds/[slug]/   The build log and the build detail pages
   card/, card/show/         The unlisted networking card (and its .vcf)
   games/, upcoming/, live/  n8games, What's cookin' (with the waitlist), the live stream redirect
@@ -89,11 +89,12 @@ Playwright builds and starts the app itself on port 3747 (`E2E_PORT` overrides i
 No email is sent (the would-be emails wait in `/api/test/outbox`), the waitlist and counters use local D1 databases, and GA and Sentry are forced off.
 
 Lighthouse: `npm run build && npm run lighthouse` (`LIGHTHOUSE_PORT`, default 3747).
-It audits four pages three times each, checks the medians against the budgets in `scripts/lighthouse.mjs`, and writes HTML reports to `.lighthouse/`.
+It audits five pages five times each on desktop and three of them three times on a phone profile, checks the medians against the budgets in `scripts/lighthouse.mjs`, and writes HTML reports to `.lighthouse/`.
 Under WSL, set `CHROME_PATH` to a Linux Chrome.
 
-CI (GitHub Actions) runs on every push to `main` and every pull request: lint, type-check and unit tests, the E2E suite on all six Playwright projects as parallel jobs, and the Lighthouse budgets.
-A nightly workflow reruns the full suite against `main`, since blog content in Sanity changes without a commit.
+CI (GitHub Actions) runs on every push to `main` and every pull request: lint, type-check and unit tests.
+A pull request also runs the browser tests and Lighthouse budgets for the areas it changes (`tests/e2e/README.md`), and a push to `main` the `@smoke` tests.
+A nightly workflow runs the full suite on all six Playwright projects against `main`, since blog content in Sanity changes without a commit.
 
 ## Contact form
 
