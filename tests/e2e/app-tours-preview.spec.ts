@@ -91,9 +91,7 @@ test.describe('app tours under reduced motion', () => {
 test.describe('the preview stays a preview', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
-  test('it is unlisted, and the live homepage keeps Pulse and Traybay without clips', async ({ page }) => {
-    await page.goto(PATH)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  test('the live homepage keeps Pulse and Traybay without clips', async ({ page }) => {
     await page.goto('/')
     for (const slug of APPS) {
       await expect(card(page, slug)).toBeVisible()

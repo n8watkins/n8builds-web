@@ -7,12 +7,6 @@ import { expect, test } from '@playwright/test'
 const URL = '/preview/newsletter-email'
 
 test.describe('newsletter email preview', () => {
-  test('is unlisted and kept out of the sitemap', async ({ page, request }) => {
-    await page.goto(URL)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/preview/newsletter-email')
-  })
-
   test('shows the latest post as the email: subject above, cover, title, excerpt and link inside', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))

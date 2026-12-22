@@ -6,13 +6,6 @@ import { expect, test } from '@playwright/test'
 const URL = '/preview/build-log'
 
 test.describe('compact build log preview', () => {
-  test('is unlisted and kept out of the sitemap', async ({ page, request }) => {
-    await page.goto(URL)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    const sitemap = await (await request.get('/sitemap.xml')).text()
-    expect(sitemap).not.toContain('/preview/build-log')
-  })
-
   for (const width of [360, 390]) {
     test(`fits ${width}px with no sideways scroll, and is far shorter than /builds`, async ({ page }) => {
       const errors: string[] = []

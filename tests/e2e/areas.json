@@ -5,6 +5,7 @@
     "groups: each area's spec files and the source files that own it. A changed file runs the specs of its own groups and of every group owning a file that imports it, however indirectly.",
     "inherit: building blocks with no area of their own; they take the groups of what imports them.",
     "always: groups that join every pull request that runs any area.",
+    "A change to this file runs the areas whose entries it adds or changes. A change outside groups, or an area removed or renamed, runs the whole suite.",
     "Anything this file doesn't name runs the whole suite. tests/unit/e2e-matrix.test.ts fails when a spec or a source file is missing from it."
   ],
   "shared": [
@@ -95,7 +96,7 @@
   },
   "groups": {
     "site": {
-      "specs": ["tests/e2e/pages.spec.ts", "tests/e2e/security-headers.spec.ts"],
+      "specs": ["tests/e2e/pages.spec.ts", "tests/e2e/security-headers.spec.ts", "tests/e2e/api/previews-unlisted.spec.ts"],
       "sources": ["app/not-found.tsx", "app/global-error.tsx", "app/api/health/**", "app/monitoring/**", "app/privacy/**", "public/.well-known/**"]
     },
     "home": {

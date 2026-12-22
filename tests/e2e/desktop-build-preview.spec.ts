@@ -35,10 +35,6 @@ test.describe('Traybay preview', () => {
     await page.goto('/preview/builds/traybay')
   })
 
-  test('is unlisted', async ({ page }) => {
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  })
-
   test('keeps the identity and Download in view while scrolling', async ({ page }) => {
     const identity = page.locator(`[data-app-identity="${isPhone(page) ? 'phone' : 'sidebar'}"]`)
     await expect(identity.getByRole('heading', { level: 1, name: 'Traybay' })).toBeVisible()

@@ -70,7 +70,8 @@ for (const size of [
       await target.scrollIntoViewIfNeeded()
       const box = await target.boundingBox()
       expect(box, 'rendered').not.toBeNull()
-      expect(box!.height, `${(await target.innerText()).trim()} is tall enough to tap`).toBeGreaterThanOrEqual(44)
+      // To a hundredth of a pixel: far down the page Firefox measures a 44px box as 43.99997px.
+      expect(Math.round(box!.height * 100) / 100, `${(await target.innerText()).trim()} is tall enough to tap`).toBeGreaterThanOrEqual(44)
     }
     // Neighbouring links in a column do not overlap.
     const boxes = await Promise.all((await footerLinks.all()).map((l) => l.boundingBox()))

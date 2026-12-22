@@ -22,10 +22,7 @@ async function expectFitted(page: Page) {
 }
 
 test.describe('newsletter email designs', () => {
-  test('are unlisted, kept out of the sitemap, and only three', async ({ page, request }) => {
-    await page.goto(URL)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/preview/')
+  test('are only three', async ({ request }) => {
     expect((await request.get(`${URL}/d`)).status()).toBe(404)
   })
 

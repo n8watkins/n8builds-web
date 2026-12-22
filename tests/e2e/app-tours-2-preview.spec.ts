@@ -163,9 +163,7 @@ test.describe('the app videos preview stays a preview', () => {
     }
   })
 
-  test('it is unlisted, and the live homepage has none of it', async ({ page }) => {
-    await page.goto(PATH)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  test('the live homepage has none of it', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#tools-i-built [data-desktop-build]')).toHaveCount(2)
     await expect(page.locator('[data-app-clip]')).toHaveCount(0)

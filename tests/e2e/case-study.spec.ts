@@ -22,10 +22,9 @@ const node = (page: Page, flowId: string, id: string) => flow(page, flowId).loca
 const answer = (page: Page, flowId: string, question: string, a: 'yes' | 'no') =>
   node(page, flowId, question).locator(`[data-flow-answer="${a}"]`)
 
-test('loads unlisted, with the demo and both problems', async ({ page }) => {
+test('loads with the demo and both problems', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto(PAGE)
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   // The page's own heading (the demo's window has a heading of its own once it loads).
   await expect(page.locator('[data-case-study-title]')).toHaveText('Scribe: getting your words to the cursor')
   await expect(page.locator('[data-case-demo] [data-build-demo="scribe"]')).toBeVisible()
