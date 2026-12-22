@@ -39,6 +39,7 @@ describe('the tracked repos script', () => {
     expect(passesCommitCheck('\r\n\nfix: a message with leading blank lines\r\n')).toBe(true)
     expect(passesCommitCheck('chore(deps): bump x')).toBe(true)
     expect(passesCommitCheck('')).toBe(false)
-    expect(passesCommitCheck(`feat: ${'x'.repeat(100)}`)).toBe(false)
+    // A header over 100 characters only warns since release-kit 3.0.0.
+    expect(passesCommitCheck(`feat: ${'x'.repeat(100)}`)).toBe(true)
   })
 })

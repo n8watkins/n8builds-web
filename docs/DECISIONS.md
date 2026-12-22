@@ -559,7 +559,9 @@ Where these conflict with an older entry above, these win; the older entries are
 ## Publishing and releases (2026-10-25)
 
 - **Articles are always site first.** Every article is written and published on n8builds.dev (N8's Notions, in Sanity); posting or reposting it on X is a separate, later step, never the primary copy.
-- **Releases are cut by hand** (owner, 2026-12-21, replacing the Monday release train confirmed on 2026-10-25): `npm run release -- --push` when there is something worth a version.
+- **This site cuts no versioned releases** (owner, 2026-12-22): it is on release-kit's light level, which keeps the commit checks, the pre-push guard and dependency updates.
+  v1.3.0 is its last version; past tags, GitHub Releases and `CHANGELOG.md` stay.
+  This replaces releases cut by hand (2026-12-21), which replaced the Monday release train (2026-10-25).
 - **release-kit is a dev dependency in every project** (2026-10-27, the owner's call, replacing "the owner applies it later"): each repo pins `github:n8watkins/release-kit` at a tag, Dependabot opens an update PR on every kit release, and notes default to the plain style (New, Fixed, Faster, Safer).
 - **portfolio.n8builds.dev stays a separate site and a separate repo:** it is the developer-portfolio (hire-me) segment, a repo the owner can share on its own (renamed from Portfolio2.0 to `dev-portfolio` on 2026-10-25); n8builds.dev is the build-in-public workshop. Not a page of n8builds.dev.
 - **The portfolio features Echo, Scout, GeminiGPT and Net-Trailer, not Scribe or Solara** (2026-10-25; Echo, Scout and GeminiGPT retired on 2026-11-08, see below). It shows more builds as links to their n8builds.dev pages, and the Render demos' live status from OpenPing (until those demos came down).
