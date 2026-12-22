@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
 // The source of this policy is PRIVACY.md in github.com/n8watkins/tl-dw; keep
 // the two in step (this is the URL the Chrome Web Store listing links to).
 const UPDATED = 'November 9, 2026'
-const VERSION = '1.2.0'
+const VERSION = '1.4.0'
 
 const link = 'text-cyan-400 hover:text-cyan-300 underline underline-offset-2'
 const code = 'font-mono text-[0.85em] text-slate-200'
@@ -68,7 +68,7 @@ export default function TldwPrivacyPolicy() {
 
           <FadeIn delay={0.05} className="mt-10 space-y-8 leading-relaxed text-[0.95rem]">
             <div className="space-y-3">
-              <p>TL;DW summarizes YouTube videos.</p>
+              <p>TL;DW summarizes YouTube videos with Google&rsquo;s Gemini, and with no other AI service.</p>
               <p>
                 It has no developer backend, no accounts, no shared API key, and no analytics,
                 tracking or telemetry. Nothing TL;DW handles is ever sent to the developer. Its data
@@ -80,49 +80,47 @@ export default function TldwPrivacyPolicy() {
             <Section title="Without a Gemini API key (the default)">
               <List>
                 <li>
-                  TL;DW opens the AI site you chose (Gemini by default, or ChatGPT, Claude or
-                  NotebookLM) in a tab, under the account you are signed in with there.
+                  TL;DW opens the Gemini web app (<code className={code}>gemini.google.com</code>) in
+                  a tab, under the Google account you are signed in with there, if any.
                 </li>
                 <li>
-                  It types a prompt into that site&rsquo;s message box: your prompt profile&rsquo;s
+                  It types a prompt into Gemini&rsquo;s message box: your profile&rsquo;s
                   instructions, the video&rsquo;s title, channel and link, any question you typed,
-                  and the video&rsquo;s transcript when it fits the site&rsquo;s message box.
+                  and the video&rsquo;s transcript, with the time each caption line starts.
                 </li>
                 <li>
-                  When the transcript is too long for the site&rsquo;s message box, TL;DW sends its
-                  start and end with the middle marked as left out, and the summary is labeled so.
-                  The Gemini web app gets this right away; for ChatGPT and Claude, TL;DW asks you on
-                  the page first and sends only what you choose.
+                  When the transcript is too long for one message, TL;DW sends it in several
+                  messages, then the request. Only a transcript longer than about six hours is sent
+                  as its start and end, with the middle marked as left out, and the summary is
+                  labeled so.
                 </li>
                 <li>
-                  When there is no transcript, the Gemini web app gets the video&rsquo;s link
-                  instead. Without your API key Gemini does not watch the video: it can only look up
-                  public information about it, and the summary is labeled so.
+                  When there is no transcript, Gemini gets the video&rsquo;s link instead, which
+                  only a signed-in Gemini can read. Before sending it, TL;DW checks the Gemini page
+                  for your account button or a sign-in link (it reads nothing else about the
+                  account); signed out, it sends nothing and asks you to sign in.
                 </li>
                 <li>
-                  If you are signed in to Gemini, TL;DW checks the Gemini page for your account
-                  button (it reads nothing else about the account) and, for a long video or one
-                  whose transcript it couldn&rsquo;t read, sends the video&rsquo;s link and asks
-                  Gemini to read the captions through YouTube instead of a shortened transcript.
-                </li>
-                <li>NotebookLM gets the video&rsquo;s link as a source.</li>
-                <li>
-                  TL;DW then reads the site&rsquo;s answer in that tab to show the summary on the
+                  TL;DW then reads Gemini&rsquo;s answer in that tab to show the summary on the
                   YouTube page.
                 </li>
-                <li>That site&rsquo;s own terms and privacy policy apply to what it receives.</li>
+                <li>
+                  Google&rsquo;s own terms and privacy policy for Gemini apply to what it receives.
+                </li>
               </List>
             </Section>
 
             <Section title="With your own Gemini API key (Direct API)">
               <List>
                 <li>
-                  TL;DW sends the prompt and the video&rsquo;s full transcript to Google&rsquo;s
-                  Gemini API (<code className={code}>generativelanguage.googleapis.com</code>).
+                  TL;DW sends the prompt and the video&rsquo;s full transcript, with the time each
+                  caption line starts, to Google&rsquo;s Gemini API (
+                  <code className={code}>generativelanguage.googleapis.com</code>); a transcript too
+                  long for one request goes in parts.
                 </li>
                 <li>
                   When a video has no transcript, it sends the video&rsquo;s YouTube link instead,
-                  and Gemini watches the video (public videos only).
+                  and Gemini watches the video (public videos only; a very long one in parts).
                 </li>
                 <li>
                   Your key is sent only to that API, in the{' '}
@@ -164,7 +162,10 @@ export default function TldwPrivacyPolicy() {
                 on your device only:
               </p>
               <List>
-                <li>Settings, prompt profiles and tags.</li>
+                <li>
+                  Settings, prompt profiles, each channel&rsquo;s default style, and the labels
+                  (tags) from before version 1.4.
+                </li>
                 <li>
                   Your Gemini API key, if you add one, with its name and whether it was verified.
                   The key stays in this storage; anyone with access to your Chrome profile could
@@ -173,8 +174,8 @@ export default function TldwPrivacyPolicy() {
                 </li>
                 <li>
                   Summary history: the video&rsquo;s link, title and channel, the link to the
-                  channel&rsquo;s picture, the prompt profile, a prompt without the transcript, and
-                  the time. History is deleted after 30 days by default (configurable).
+                  channel&rsquo;s picture, the prompt profile, the prompt that was sent with the
+                  transcript left out, and the time. History is deleted after 30 days by default (configurable).
                 </li>
                 <li>A cache of parsed summaries, kept for seven days and capped at 300 entries.</li>
                 <li>Summary, cache-hit and SponsorBlock counters, and per-day summary activity.</li>
@@ -189,10 +190,11 @@ export default function TldwPrivacyPolicy() {
               <p>
                 Short-lived hand-off state is kept in{' '}
                 <code className={code}>chrome.storage.session</code>, which Chrome holds in memory
-                and clears when it closes: the open destination tabs, and the prompt waiting for a
-                destination tab. That prompt can include the transcript; TL;DW deletes it once the
-                destination has it, and ignores one older than 10 minutes. Apart from those two
-                cases, TL;DW does not store a video&rsquo;s transcript. TL;DW never downloads or
+                and clears when it closes: the open Gemini tabs TL;DW started, the prompt waiting for a
+                Gemini tab, and the timed transcript a Gemini tab was given, kept only to check the
+                times in its answer. That prompt can include the transcript; TL;DW deletes it once
+                the Gemini tab has it, and ignores one older than 10 minutes. The timed transcript is
+                deleted when that Gemini tab closes. Apart from those cases, TL;DW does not store a video&rsquo;s transcript. TL;DW never downloads or
                 stores a video&rsquo;s audio, video or images.
               </p>
               <p>Uninstalling TL;DW removes all of its storage from your Chrome profile.</p>
@@ -221,7 +223,7 @@ export default function TldwPrivacyPolicy() {
                 </Ext>
                 , including its Limited Use requirements. It uses that information only to summarize
                 the video you ask about and to show you your own history and settings, transfers it
-                only to the AI service you choose (and SponsorBlock, if you turn it on) to do that,
+                only to Google&rsquo;s Gemini (and SponsorBlock, if you turn it on) to do that,
                 and never sends it to the developer.
               </p>
             </Section>
@@ -233,16 +235,12 @@ export default function TldwPrivacyPolicy() {
                   cache, usage counters, the call log and hand-off state.
                 </li>
                 <li>
-                  <code className={code}>contextMenus</code>: the &ldquo;Send to … with…&rdquo;
+                  <code className={code}>contextMenus</code>: the &ldquo;Summarize with Gemini as…&rdquo;
                   right-click menu on YouTube.
                 </li>
                 <li>
                   <code className={code}>clipboardWrite</code>: copying a prompt when you ask, or
-                  when a site&rsquo;s message box can&rsquo;t be filled.
-                </li>
-                <li>
-                  <code className={code}>scripting</code>: adding TL;DW&rsquo;s prompt filler to
-                  ChatGPT, Claude or NotebookLM after you allow that site.
+                  when Gemini&rsquo;s message box can&rsquo;t be filled.
                 </li>
                 <li>
                   <code className={code}>youtube.com</code>: reading the video&rsquo;s transcript and
@@ -257,11 +255,9 @@ export default function TldwPrivacyPolicy() {
                   used only with your own key.
                 </li>
                 <li>
-                  Optional, asked for only when you pick them:{' '}
-                  <code className={code}>chatgpt.com</code>, <code className={code}>claude.ai</code>{' '}
-                  and <code className={code}>notebooklm.google.com</code> (to fill the prompt there
-                  and read the answer), and <code className={code}>sponsor.ajay.app</code>{' '}
-                  (SponsorBlock). You can remove them any time in Chrome&rsquo;s settings for TL;DW.
+                  Optional, asked for only when you turn SponsorBlock on:{' '}
+                  <code className={code}>sponsor.ajay.app</code>. You can remove it any time in
+                  Chrome&rsquo;s settings for TL;DW.
                 </li>
               </List>
             </Section>

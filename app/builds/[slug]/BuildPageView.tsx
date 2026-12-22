@@ -97,7 +97,7 @@ export default async function BuildPageView({
   const split = !!build.demo || !!build.clip || build.images.length > 0
 
   // This site's own page is its own layout: a case study for developers
-  // deciding whether to fork it (linked from the homepage's "Use as a template").
+  // deciding whether to fork it.
   if (slug === 'n8builds') {
     return (
       <>

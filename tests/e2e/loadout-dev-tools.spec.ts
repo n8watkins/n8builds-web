@@ -329,7 +329,7 @@ test.describe('Loadout tools and people', () => {
       'Shipping',
     ])
     await expect(setup.locator('pre')).toHaveText(
-      '[wsl2]\nnetworkingMode=mirrored\nmemory=20GB\nprocessors=8\nswap=16GB\n\n[experimental]\nautoMemoryReclaim=dropcache\nsparseVhd=true',
+      '[wsl2]\nnetworkingMode=mirrored\nmemory=16GB\nprocessors=14\nswap=16GB\n\n[experimental]\nautoMemoryReclaim=dropcache\nsparseVhd=true',
     )
     // Agent tooling points at the Tools I use cards instead of repeating them.
     for (const [name, id] of [['no-mistakes', 'no-mistakes'], ['gh-axi', 'gh-axi'], ['chrome-devtools-axi', 'chrome-devtools-axi']]) {

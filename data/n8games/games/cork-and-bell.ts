@@ -21,7 +21,7 @@ export const corkAndBell: N8Game = {
     tilt: -2,
   },
   intro: [
-    'A travelling fairground shooting gallery of the 1930s, at dusk.',
+    'A traveling fairground shooting gallery of the 1930s, at dusk.',
     'One stall on your own, or a battle of two to four stalls side by side.',
   ],
   play: { href: 'https://partygames.n8builds.dev/cork-and-bell/', live: true },
@@ -65,7 +65,7 @@ export const corkAndBell: N8Game = {
     'Point and click, or drag and let go on a phone. The cork flies a real arc, so the far row needs a higher aim.',
     'Teapots score 10, stars 25, moons 50, and the star behind the shutter 100. A run of four hits doubles, a run of eight trebles.',
     "Hits fill the bell's ring of lamps. When it is full, ring the bell for 100.",
-    "In a battle, good shooting attacks a rival's stall: a jammed front row, moths across their sights, their lamps out. A dead-centre hit blocks it and sends it back.",
+    "In a battle, good shooting attacks a rival's stall: a jammed front row, moths across their sights, their lamps out. A dead-center hit blocks it and sends it back.",
   ],
   made: [
     { icon: 'camera', title: 'One medium', body: 'A real stall, built by a wheelwright and a sign-writer, seen at dusk through a fast lens. Nothing glows that is not a lamp.' },
@@ -73,14 +73,14 @@ export const corkAndBell: N8Game = {
     { icon: 'cog', title: 'One machine', body: 'A flywheel turns a belt, and the belt turns every row. It all speeds up together through the round.' },
     { icon: 'server', title: 'The room decides', body: 'A phone sends only its shots. The room runs each stall 0.3 seconds behind its clock and decides every hit.' },
     { icon: 'sound', title: 'Sound from nothing', body: 'Every sound is made in WebAudio, and it stays off until you turn it on.' },
-    { icon: 'plug', title: 'It plugs into the party', body: 'The game is its own repository. The party room mounts it over itself for a round, then takes it away.' },
+    { icon: 'plug', title: 'It plugs into the party', body: 'The game has a folder of its own in the n8games repository. The party room mounts it over itself for a round, then takes it away.' },
   ],
   madeFrom: { label: "The game's README", href: 'https://github.com/n8watkins/n8-games/blob/main/games/cork-and-bell/README.md' },
   credits: [
     nickCredit({
       lines: [
         'Cork & Bell is Nick Saraev\'s idea first. It started from "The cork gallery", one of the build prompts behind his video I Threw $1000 at Fable 5.2 to Build The Coolest Demos Possible.',
-        'The battle mode and all the code in the Cork & Bell repository were made for this project.',
+        'The battle mode and all of Cork & Bell\'s code were made for this project.',
       ],
       links: [{ label: 'His own cork gallery, at 2:46', href: 'https://www.youtube.com/watch?v=wpFw66kKixU&t=166s', youtube: true }],
       fine: ['Also inside: three.js (MIT), and the typefaces Abril Fatface and Playfair Display (SIL Open Font License).'],
