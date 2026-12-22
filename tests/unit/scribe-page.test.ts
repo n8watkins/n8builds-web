@@ -24,12 +24,12 @@ describe("Scribe's page data", () => {
       pushedAt: null,
       releases: [
         release('v0.21.2', '2026-12-16', '_Maintenance release: no user-facing changes._'),
-        release('v0.20.0', '2026-12-10', '### Fixed\n- The pill no longer flickers'),
+        release('v0.19.0', '2026-12-07','### Fixed\n- The pill no longer flickers'),
       ],
       commits: [],
     })
     expect(ours).toMatchObject({ title: 'Shipped v0.21.2', detail: scribe.logReleases!['v0.21.2'].line })
-    expect(other).toMatchObject({ title: 'Shipped v0.20.0', notes: [{ section: 'fixed', text: 'The pill no longer flickers' }] })
+    expect(other).toMatchObject({ title: 'Shipped v0.19.0', notes: [{ section: 'fixed', text: 'The pill no longer flickers' }] })
     expect(other.detail).toBeUndefined()
   })
 
