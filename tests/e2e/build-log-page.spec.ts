@@ -28,6 +28,8 @@ test('the round he approved still answers, unlisted, with the same parts as the 
 
 test.describe('the build log page', () => {
   test('leads with the pill and both cards, then the list, the desktop apps and release-kit', { tag: '@smoke' }, async ({ page }) => {
+    // Still: boxes read while the page fades up are a few pixels off.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(URL)
     const tops = await Promise.all(PARTS.map(async (part) => (await box(page, part)).y))
     expect([...tops].sort((a, b) => a - b)).toEqual(tops)
@@ -58,9 +60,13 @@ test.describe('the build log page', () => {
 
       const log = await box(page, '[data-log-overview]')
       const card = await box(page, '[data-activity-card]')
-      expect(card.height).toBeLessThan(350)
-      expect(log.height).toBeLessThan(350)
-      if (width >= 1024) {
+      // The page's own answer: WebKit's scrollbar leaves a 1024px window on the stacked layout, whose
+      // full-width grid has bigger days.
+      const beside = await page.evaluate(() => matchMedia('(width >= 64rem)').matches)
+      const most = beside || width < 1024 ? 350 : 400
+      expect(card.height).toBeLessThan(most)
+      expect(log.height).toBeLessThan(most)
+      if (beside) {
         expect(card.y).toBe(log.y)
         expect(card.height).toBe(log.height)
       } else expect(card.x).toBe(log.x)
@@ -78,7 +84,7 @@ test.describe('the build log page', () => {
     await page.goto(URL)
     const card = page.locator('[data-activity-card]')
     await expect(card).toHaveAttribute('data-activity-counts', 'all')
-    const paint = (kind: string) => card.locator(`[data-day][data-kind="${kind}"][data-level="3"], [data-legend] [data-kind="${kind}"]`).first().evaluate((el) => getComputedStyle(el))
+    const paint = (kind: string) => card.locator(`[data-day][data-kind="${kind}"][data-level="3"], [data-legend] [data-kind="${kind}"]`).first().evaluate((el) => { const { backgroundColor, backgroundImage } = getComputedStyle(el); return { backgroundColor, backgroundImage } })
     expect((await paint('public')).backgroundColor).toBe('rgb(16, 185, 129)')
     expect((await paint('private')).backgroundColor).toBe('rgb(59, 130, 246)')
     expect((await paint('both')).backgroundImage).toMatch(/16, 185, 129.*59, 130, 246/)
