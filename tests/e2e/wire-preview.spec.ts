@@ -17,6 +17,20 @@ test.describe('wire preview', () => {
     await expect(row).not.toHaveAttribute('data-wire')
     await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await expect(row).toHaveAttribute('data-wire', 'run')
+    // It is seen on the wire, then nothing of it stays: it used to leave a bright spot under the icon, and in
+    // Firefox and Safari the whole wire lit (owner, 2026-12-21).
+    const light = () => row.evaluate((el) => Number(getComputedStyle(el, '::after').opacity))
+    const at = (ms: number) =>
+      row.evaluate((el, t) => {
+        for (const a of el.getAnimations({ subtree: true })) {
+          a.pause()
+          a.currentTime = t
+        }
+      }, ms)
+    await at(1700)
+    expect(await light()).toBe(1)
+    await at(6000)
+    expect(await light()).toBe(0)
   })
 
   test('only the four main sections have the wire, not their sub headers', async ({ page }) => {
@@ -35,6 +49,7 @@ test.describe('wire preview', () => {
     await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await expect(row).toHaveAttribute('data-wire', 'run')
     expect(await row.evaluate((el) => getComputedStyle(el, '::after').animationName)).toBe('none')
+    expect(await row.evaluate((el) => getComputedStyle(el, '::after').opacity)).toBe('0')
   })
 
   for (const [width, height] of [
