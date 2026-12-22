@@ -62,6 +62,9 @@ function ProjectCard({ project, index, wide = false }: { project: UpcomingProjec
             src={project.shot}
             alt=""
             fill
+            // The first is on screen as the page opens, on a wider screen the second beside it too.
+            priority={index === 0}
+            loading={index === 1 ? 'eager' : undefined}
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
             // A wide card's picture is taller than 16:10 beside its words, so the cover crops its
             // sides: keep the left, where a landing page's headline is, not the middle.
@@ -82,7 +85,8 @@ function ProjectCard({ project, index, wide = false }: { project: UpcomingProjec
           <p className="mt-2 text-[0.88rem] leading-snug text-pretty text-slate-400" data-summary>
             {project.summary}
           </p>
-          <div className="mt-auto flex gap-2 pt-5">
+          {/* Side by side, and under each other where the two don't fit (a small phone, or zoomed in far). */}
+          <div className="mt-auto flex flex-wrap gap-2 pt-5 *:min-w-fit *:flex-1">
             <LandingButton project={project} />
             <JoinButton slug={project.slug} name={project.name} accent={project.accent} compact />
           </div>
@@ -120,8 +124,8 @@ export default function UpcomingPage() {
                below that the cards come first (two by two from 960px, an odd last
                card spanning the row) and the waitlist after them. One form either
                way, so ?interest= and the cards' Join buttons tick the same one. */}
-          <div className="mt-10 grid gap-6 md:mt-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
-            <div className="grid gap-5 sm:grid-cols-2">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:mt-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {/* The listed projects only: an unlisted one has no card (data/upcoming.ts). */}
               {UPCOMING_LISTED.map((project, index) => (
                 <ProjectCard
