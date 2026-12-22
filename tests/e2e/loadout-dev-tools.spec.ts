@@ -581,8 +581,9 @@ test.describe('Loadout tools and people', () => {
     await expect(stacks).not.toContainText('WXT')
     // Every tool carries its mark, 16px.
     const icons = stacks.getByRole('article').locator('[data-stack-icon] svg')
-    // 28 since round 11 of 2026-11-09: the Cloudflare stack lists eight pieces (it had ten).
-    await expect(icons).toHaveCount(28)
+    // 29 since 2026-12-22: the Local-first stack names Slint, which Pulse and Traybay are drawn with.
+    await expect(toolsOf('Local-first stack')).toContainText(['Slint', 'Tauri', 'Rust'])
+    await expect(icons).toHaveCount(29)
     for (const height of await icons.evaluateAll((svgs) => svgs.map((svg) => Math.round(svg.getBoundingClientRect().height)))) expect(height).toBe(16)
     // Every tool name stays on one line, and the cards in a row are the same height.
     for (const height of await stacks.locator('[data-stack-tool]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)))
