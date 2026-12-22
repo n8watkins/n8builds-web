@@ -163,7 +163,7 @@ test("Traybay's page shows its native stack and its CI's pictures, with no Tauri
 test('Pulse and Traybay have their own pages, named Traybay, with their real downloads', async ({ page, request }) => {
   await page.goto('/builds/traybay')
   await expect(page.getByRole('heading', { level: 1, name: 'Traybay' })).toBeVisible()
-  await expect(page).toHaveTitle(/^Traybay \| n8builds/)
+  await expect(page).toHaveTitle(/^Traybay: One tray for your local apps \| n8builds/)
   await page.goto('/builds/pulse')
   await expect(page.getByRole('heading', { level: 1, name: 'Pulse' })).toBeVisible()
 

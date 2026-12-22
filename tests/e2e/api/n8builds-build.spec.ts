@@ -29,7 +29,7 @@ test('the n8builds share card is a 1200x630 PNG, set as the page preview', async
 
   const html = await (await request.get('/builds/n8builds')).text()
   expect(html).toContain('<meta property="og:image" content="https://n8builds.dev/builds/n8builds/og.png"')
-  expect(html).toContain('<title>n8builds.dev | n8builds</title>')
+  expect(html).toContain('<title>n8builds.dev: This site, tested like a product | n8builds</title>')
 })
 
 test('the n8builds build page labels its Lighthouse numbers: desktop scores, and mobile as local runs', async ({ request }) => {

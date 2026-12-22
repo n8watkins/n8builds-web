@@ -31,7 +31,7 @@ export const paperMasks: N8Game = {
     poster: `${D}/clip-poster.webp`,
     width: 432,
     height: 828,
-    alt: 'Paper Masks on a phone at the Table, between red theatre curtains: a card turns over to deal the Sun mask, the prompt "If we were stuck in a lift for a day, the one thing you would want in your pocket" and the answer "A tiny harmonica" typed in secret, "Who wrote this? A very small fan" with Noodle tapped, the blank mask lifts off the moon mask, "Noodle wrote it", and the final curtain, "Pip wins".',
+    alt: 'Paper Masks on a phone at the Table, between red theater curtains: a card turns over to deal the Sun mask, the prompt "If we were stuck in a lift for a day, the one thing you would want in your pocket" and the answer "A tiny harmonica" typed in secret, "Who wrote this? A very small fan" with Noodle tapped, the blank mask lifts off the moon mask, "Noodle wrote it", and the final curtain, "Pip wins".',
     frame: 'phone',
     caption: 'One phone in a real three-player match at the Table.',
   },

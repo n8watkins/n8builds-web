@@ -43,9 +43,9 @@ describe('a post share card (og.png)', () => {
     const response = await call()
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock).toHaveBeenCalledWith(`${SEO_URL}?w=1200&h=630&fit=crop&fm=png`)
+    expect(fetchMock).toHaveBeenCalledWith(`${SEO_URL}?w=1200&h=630&fit=crop&fm=jpg&q=90`)
     expect(shareCard).not.toHaveBeenCalled()
-    expect(response.headers.get('content-type')).toBe('image/png')
+    expect(response.headers.get('content-type')).toBe('image/jpeg')
     expect(response.headers.get('cache-control')).toContain('max-age=31536000')
     expect(Array.from(new Uint8Array(await response.arrayBuffer()))).toEqual([1, 2, 3])
   })
@@ -80,6 +80,6 @@ describe('a post share card (og.png)', () => {
 
     expect(await call()).toBe(GENERATED)
     expect(fetchMock).toHaveBeenCalledWith(`${COVER_URL}?w=1200&h=630&fit=crop&fm=jpg`)
-    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('fm=png'))
+    expect(fetchMock).not.toHaveBeenCalledWith(expect.stringContaining('q=90'))
   })
 })

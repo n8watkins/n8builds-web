@@ -47,7 +47,7 @@ test.describe('AI kit content', () => {
     for (const tool of ['ChatGPT', 'Claude Code', 'Codex and Gemini']) {
       await expect(workflow.getByRole('heading', { name: tool, exact: true })).toBeVisible()
     }
-    await expect(workflow.getByText('Claude Opus 5.5')).toBeVisible()
+    await expect(workflow.getByText('Claude Opus', { exact: true })).toBeVisible()
     await expect(workflow.getByText('Pi', { exact: true })).toBeVisible()
     // The tech stack marquee is gone from /loadout.
     await expect(page.locator('[data-marquee-row]')).toHaveCount(0)

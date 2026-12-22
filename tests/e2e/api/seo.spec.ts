@@ -87,10 +87,12 @@ test("a post's share card is its titled og.png card, with a short description", 
   expect(description, description).not.toMatch(/…$/)
 })
 
-test('the generated share card route renders a 1200x630 PNG for any post', async ({ request }) => {
+test('the generated share card route renders a 1200x630 picture for any post', async ({ request }) => {
   const post = (await sitemapUrls(request)).find((url) => url.includes('/blog/'))!
   const image = await request.get(`${local(post)}/og.png`)
   expect(image.status()).toBe(200)
+  // A drawn card is a PNG; a post's own share image, shown as it is, is a JPEG.
+  if (image.headers()['content-type'] === 'image/jpeg') return
   expect(image.headers()['content-type']).toBe('image/png')
   expect(pngSize(await image.body())).toEqual({ width: 1200, height: 630 })
 })
@@ -187,7 +189,7 @@ test("Scribe's page is indexable, and describes the app truthfully to search eng
   const html = await (await request.get('/builds/scribe')).text()
   expect(meta(html, 'name', 'robots') ?? '').not.toContain('noindex')
   expect(canonical(html)).toBe(`${SITE}/builds/scribe`)
-  expect(html).toContain('<title>Scribe | n8builds</title>')
+  expect(html).toContain('<title>Scribe: Speech-to-text for Windows | n8builds</title>')
   expect(meta(html, 'property', 'og:image')).toMatch(/\/builds\/scribe\/og\.png/)
   expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${SITE}/builds/scribe</loc>`)
   const app = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'SoftwareApplication')
@@ -200,6 +202,33 @@ test("Scribe's page is indexable, and describes the app truthfully to search eng
     downloadUrl: `${SITE}/download/scribe`,
     offers: { price: 0 },
   })
+})
+
+test('every build page says what the build is, in its title and as structured data', async ({ request }) => {
+  const builds = (await sitemapUrls(request)).filter((url) => /\/builds\/[^/]+$/.test(url))
+  expect(builds.length).toBeGreaterThan(5)
+  for (const url of builds) {
+    const html = await (await request.get(local(url))).text()
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)![1])
+    expect(title, url).toMatch(/^.+: .+ \| n8builds$/)
+    const about = jsonLd(html).filter((d) => d.url === url)
+    expect(about, `${url} structured data`).toHaveLength(1)
+    expect(title.startsWith(`${about[0].name}: `), url).toBe(true)
+  }
+})
+
+test('the extensions link their privacy policies, and /favicon.ico is there', async ({ request }) => {
+  for (const slug of ['voicedock', 'tldw']) {
+    expect(await (await request.get(`/builds/${slug}`)).text(), slug).toContain(`href="/privacy/${slug}"`)
+    expect((await request.get(`/privacy/${slug}`)).status(), slug).toBe(200)
+  }
+  // The policy text is the extension's own: Gemini only, since v1.4.0.
+  const policy = await (await request.get('/privacy/tldw')).text()
+  expect(policy).toContain('with no other AI service')
+  expect(policy).not.toMatch(/ChatGPT|NotebookLM/)
+  const icon = await request.get('/favicon.ico')
+  expect(icon.status()).toBe(200)
+  expect((await icon.body()).readUInt32LE(0)).toBe(0x00010000)
 })
 
 test("Wren's old page lands on the portfolio projects page (it left this site on 2026-11-11)", async ({ request }) => {

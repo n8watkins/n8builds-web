@@ -168,7 +168,7 @@ const Navbar = () => {
   const socialLinks = [
     twitchLive && {
       label: 'Twitch',
-      href: twitchLive?.url ?? 'https://twitch.tv/n8watkins',
+      href: twitchLive.url,
       live: Boolean(twitchLive),
       icon: <TwitchMark className="w-3.5 h-3.5" />,
       hoverColor: 'hover:text-purple-400',

@@ -63,7 +63,7 @@ test.describe('the n8games page', () => {
   test('one Go play, the moving room, the five games each to its own page, and the credits', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto(N8GAMES_PAGE)
-    await expect(page).toHaveTitle('n8games | n8builds')
+    await expect(page).toHaveTitle(/^n8games: Party games .* \| n8builds$/)
     const main = page.getByRole('main')
     await expect(main.getByRole('heading', { level: 1 })).toHaveText('n8games')
     await expect(main.getByRole('link', { name: 'Go play (opens in a new tab)' })).toHaveAttribute('href', N8GAMES_URL)
@@ -302,7 +302,9 @@ test.describe('the game pages', () => {
       // Its share card.
       const og = await request.get(`${gamePage(g.slug)}/og.png`)
       expect(og.status()).toBe(200)
-      expect(og.headers()['content-type']).toBe('image/png')
+      expect(og.headers()['content-type']).toBe('image/jpeg')
+      // Some apps skip a preview picture much past this.
+      expect((await og.body()).length).toBeLessThan(400_000)
     })
   }
 

@@ -19,7 +19,7 @@ Triaged: **2026-06-25** (export `Cloudflare_…_SecurityInsights_20260625_2017.c
 
 ---
 
-## The one fact that explains everything: we're on Vercel, Cloudflare is DNS-only
+## The one fact that explained everything in June 2026: we were on Vercel, Cloudflare was DNS-only (no longer true)
 
 - **n8builds.dev is hosted on Vercel.** The apex `A` record is `76.76.21.21`
   (Vercel's shared anycast IP), `www`/`portfolio` are `CNAME → cname.vercel-dns.com`.
@@ -56,7 +56,7 @@ proxied (orange-cloud) traffic, and we can't proxy without breaking Vercel.
 
 ---
 
-## Email auth status (the only category that's genuinely our responsibility)
+## Email auth status (as of 2026-06-25, not rechecked)
 
 Cloudflare *does* legitimately surface email-auth gaps, because we run mail on
 this domain. Current state:
@@ -76,7 +76,7 @@ DKIM alignment verified first or legit mail can bounce.
 
 ---
 
-## Quick reference - "Cloudflare flagged X again"
+## Quick reference - "Cloudflare flagged X again" (June 2026: do not use, see the note at the top)
 
 - **"Proxy your DNS" / "unproxied record" / "exposed origin"** → **Ignore.**
   Vercel requires DNS-only.

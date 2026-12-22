@@ -52,16 +52,16 @@ async function coverDataUrl(url: string | undefined) {
 
 /**
  * The uploaded share image itself, cropped to card size by Sanity's CDN, as a
- * PNG response with the headers the generated card gets. Null when the CDN
+ * JPEG (a PNG of a picture runs past 1 MB) with the headers the generated card gets. Null when the CDN
  * request fails, so the caller falls back to the generated card.
  */
 async function asIsCard(url: string) {
   try {
-    const response = await fetch(`${url}?w=1200&h=630&fit=crop&fm=png`)
+    const response = await fetch(`${url}?w=1200&h=630&fit=crop&fm=jpg&q=90`)
     if (!response.ok) return null
     return new Response(await response.arrayBuffer(), {
       headers: {
-        'content-type': 'image/png',
+        'content-type': 'image/jpeg',
         'cache-control':
           process.env.NODE_ENV === 'development' ? 'no-cache, no-store' : 'public, immutable, no-transform, max-age=31536000',
       },

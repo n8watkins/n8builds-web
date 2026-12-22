@@ -2,6 +2,7 @@ import { builds, getBuild } from '@/data/builds'
 import { N8GAMES_SHARE } from '@/data/n8games'
 import { shareCard } from '@/lib/og-card'
 import { readPublicFile } from '@/lib/publicFile'
+import { asJpeg } from '@/lib/share-jpeg'
 
 // A build's share card: /builds/<slug>/og.png. Rendered at build time, since
 // the builds list is static.
@@ -20,7 +21,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   // n8games has a card of its own: the room, on the right (data/n8games/index.ts).
   if (build.slug === 'n8games') {
     const picture = await readPublicFile(N8GAMES_SHARE)
-    return shareCard({
+    const card = await shareCard({
       background: `data:image/jpeg;base64,${Buffer.from(picture).toString('base64')}`,
       seed: build.slug,
       eyebrow: 'n8games',
@@ -29,6 +30,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       footer: `n8builds.dev/builds/${build.slug}`,
       layout: 'split',
     })
+    return asJpeg(card)
   }
 
   return shareCard({

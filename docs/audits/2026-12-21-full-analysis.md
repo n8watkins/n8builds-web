@@ -116,7 +116,7 @@ See [lib/newsletter/posts.ts](https://github.com/n8watkins/n8builds-web/blob/d31
 #### 4. The Portfolio Rank page says AI ranks people. It no longer does
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -224,7 +224,7 @@ Every newsletter sign-up is labeled as coming from the blog page.
 #### 9. TL;DW promises things it no longer does
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -247,7 +247,7 @@ The page still says "or in the AI you already use".
 #### 10. The live page sends people to a Twitch channel that does not exist
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #429, except live detection, whose keys wait for the owner.
 - Needs: an owner decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -472,7 +472,7 @@ Not tested with a real sign-up.
 #### 20. VoiceDock's page has the wrong shortcut and a privacy claim that is too strong
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -495,7 +495,7 @@ The project's own README needs the same change.
 #### 21. Scribe's page suggests the installer is signed. Windows will warn people
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #424.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -558,7 +558,7 @@ Appturnity ended in June, according to [DECISIONS.md](https://github.com/n8watki
 #### 24. The Loadout is out of date in places anyone can check
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -787,7 +787,7 @@ Our search tool is not Google, and we could not see your Search Console.
 #### 35. Build pages do not say what the thing is
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -915,7 +915,7 @@ DECISIONS.md is 1,602 lines, and every agent is told to read it.
 #### 41. Several guides describe the site as it used to be
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -974,7 +974,7 @@ Remove it from all three when the next release-kit version is out.
 #### 44. Smaller text fixes
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -1016,7 +1016,7 @@ Seen at 360 and 390 wide.
 #### 46. "Latest builds" on the live page are not the latest
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -1134,7 +1134,7 @@ Automated checks plus hand checks at 390, 1440 and high zoom.
 #### 52. One button leads to a section that is gone
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #429.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -1153,7 +1153,7 @@ The homepage has no such section.
 #### 53. Smaller search and sharing fixes
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #429, except the GitHub description, which waits for the owner.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 

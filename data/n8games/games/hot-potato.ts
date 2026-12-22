@@ -64,7 +64,7 @@ export const hotPotato: N8Game = {
     'Pick a category (cities, countries, animals, food and drink, or anything) and 1 to 8 players.',
     'The holder taps their button and says a word. The fuse burns: 10 seconds while the potato is calm, less as it gets worse.',
     'Right, and the letter moves on. Wrong or too slow, and the potato grows and strains, and passes on.',
-    'Every verdict has one appeal, because recognisers mishear. The group has the last word.',
+    'Every verdict has one appeal, because recognizers mishear. The group has the last word.',
     'The fifth miss bursts it on whoever is holding it.',
   ],
   made: [
