@@ -3,10 +3,10 @@ import { test, expect, type Page } from '@playwright/test'
 /**
  * Scribe's page in a new direction, on its preview only (/preview/builds/scribe;
  * owner, 2026-12-16), pending his look: a promise and Download beside Play
- * sample, what you said and what Scribe pastes, the live window beside what it
- * does (hover, focus or tap a feature to play it), captioned screens, what
- * ships where, one privacy sentence, a short build log and one closing call to
- * action, all on dark (owner, 2026-12-20). /builds/scribe stays as it is.
+ * sample, what you said and what Scribe pastes, a working copy of the window
+ * beside what it does (hover, focus or tap a feature to play it), one privacy
+ * sentence, why and how it is built, a short build log, one closing call to
+ * action and three more builds, all on dark (owner, 2026-12-20 and 21). /builds/scribe stays as it is.
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024
@@ -32,6 +32,8 @@ test.describe('Scribe preview', () => {
     await expect(hero.getByRole('link', { name: 'Play sample' })).toBeVisible()
     // The version and size come from the release the Download fetches.
     await expect(page.locator('#scribe-download-facts')).toContainText('Windows 10 and 11, 64-bit · v0.8.0 · 12 MB')
+    // Only updates are signed, so Windows warns about the installer; said beside the download.
+    await expect(hero.locator('[data-smartscreen]')).toContainText('More info, then Run anyway')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
   })
 
@@ -74,17 +76,51 @@ test.describe('Scribe preview', () => {
     await expect(block.getByRole('button', { name: 'Play the sample again' })).toBeVisible()
   })
 
-  test('says how it runs: Windows first, Mac and Linux honestly less tested', async ({ page }) => {
-    const runs = page.getByRole('region', { name: 'How it runs.' })
-    const rows = runs.locator('[data-runs] > li')
-    await expect(rows).toHaveCount(2)
-    await expect(rows.nth(0)).toHaveAttribute('data-runs-on', 'main')
-    await expect(rows.nth(0)).toContainText('Windows')
-    await expect(rows.nth(0)).toContainText('Main build')
-    await expect(rows.nth(1)).toContainText('Mac and Linux')
-    await expect(rows.nth(1)).toContainText('Less tested')
-    await expect(rows.nth(1).getByRole('link', { name: /\.dmg, \.deb and AppImage/ })).toHaveAttribute('href', 'https://github.com/n8watkins/scribe/releases/latest')
-    await expect(page.getByRole('region', { name: 'Where it runs.' })).toHaveCount(0)
+  test('calls the demo a working copy, never the real window', async ({ page }) => {
+    await expect(page.locator('[data-try-cue]')).toContainText('a working copy of Scribe')
+    await expect(page.locator('[data-build-picture] figcaption')).toContainText('A working copy of Scribe')
+    const words = await page.locator('main').innerText()
+    expect(words).not.toMatch(/real window|this is Scribe/i)
+  })
+
+  test('says once what the download is today, and plainly what updates and what is paused', async ({ page }) => {
+    const words = (await page.locator('main').textContent())!
+    expect(words.split('earlier Tauri build')).toHaveLength(2)
+    const built = page.getByRole('region', { name: "How it's built." })
+    await expect(built).toContainText('Copies installed with the regular Windows setup update themselves. MSI, Mac and Linux copies do not.')
+    await expect(built).toContainText('Paused. The last version still works')
+    await expect(built.getByRole('link', { name: /Get 0\.21\.2 on GitHub/ })).toHaveAttribute('href', 'https://github.com/n8watkins/scribe/releases/tag/v0.21.2')
+    await expect(built).toContainText('Dictations are kept for 30 days unless you change it')
+    await expect(page.getByRole('region', { name: 'How it runs.' })).toHaveCount(0)
+    await expect(page.locator('#story')).toContainText('Many dictation tools stream your voice')
+  })
+
+  test('shares its edges with the site’s header and footer at desktop widths', async ({ page }) => {
+    test.skip(isPhone(page), 'a desktop check')
+    for (const width of [1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      const edges = await page.evaluate(() => {
+        const inner = (el: Element) => {
+          const box = el.getBoundingClientRect()
+          return Math.round(box.left + parseFloat(getComputedStyle(el).paddingLeft))
+        }
+        return {
+          header: inner(document.querySelector('nav .max-w-site')!),
+          page: inner(document.querySelector('[data-scribe-band]')!),
+          footer: inner(document.querySelector('[data-site-footer] .max-w-site')!),
+        }
+      })
+      expect(edges.page, `${width}px`).toBe(edges.header)
+      expect(edges.page, `${width}px`).toBe(edges.footer)
+    }
+  })
+
+  test('on a phone, the sticky bar’s Download is the page’s cream button', async ({ page }) => {
+    test.skip(!isPhone(page), 'a phone check')
+    await page.locator('[data-privacy]').scrollIntoViewIfNeeded()
+    const bar = page.locator('[data-sticky-app-bar="shown"]')
+    await expect(bar).toBeVisible()
+    await expect(bar.getByRole('link', { name: /Download/ })).toHaveCSS('background-color', 'rgb(236, 232, 222)')
   })
 
   test('drives the live window from the feature list: hover or focus on a desktop, a tap on a phone', async ({ page }) => {
@@ -185,8 +221,8 @@ test.describe('Scribe preview', () => {
     await expect(closing.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
 
     // The stack is the native app's, with one line on what the download is today.
-    await expect(page.locator('[data-stack-note]')).toHaveText("Today's download is the earlier Tauri build; the native app replaces it from 0.22.")
-    const built = page.locator('#built dl')
+    await expect(page.locator('[data-stack-note]')).toHaveText("Today's download is the earlier Tauri build; the native app replaces it from 0.22, starting as a beta.")
+    const built = page.locator('#built dl').filter({ has: page.locator('[data-stack-row]') })
     await expect(built).toContainText('Slint 1.19 · Rust')
     for (const gone of ['Tauri', 'React', 'WebView2']) await expect(built).not.toContainText(gone)
     // Every part of the stack has its mark; the native window has Slint's and Rust's.
@@ -260,19 +296,47 @@ test.describe('Scribe preview', () => {
     const log = page.locator('#log section[aria-labelledby="build-log-heading"]')
     await log.scrollIntoViewIfNeeded()
     await expect(log.getByRole('heading', { name: 'Build log.' })).toBeVisible()
+    // The count is said once, on the link to the rest.
+    await expect(log).toContainText('The latest shipped to Scribe, pulled from GitHub.')
     const rows = log.locator('ul > li')
     expect(await rows.count()).toBeGreaterThan(0)
     expect(await rows.count()).toBeLessThanOrEqual(4)
     await expect(log.getByRole('link', { name: /^See all/ })).toHaveAttribute('href', '/builds?build=scribe#activity')
   })
 
-  test('suggests Scribe’s sibling desktop apps first, each with why to open it', async ({ page }) => {
-    const more = page.locator('[data-more-builds]')
+  test('ends on three more builds that run on your PC, each led by the app itself', async ({ page }) => {
+    const more = page.getByRole('region', { name: 'More that runs on your PC.' })
     const cards = more.locator('[data-more-build]')
     await expect(cards).toHaveCount(3)
-    await expect(cards.nth(0)).toHaveAttribute('data-more-build', 'pulse')
-    await expect(cards.nth(1)).toHaveAttribute('data-more-build', 'traybay')
-    await expect(cards.nth(0)).toHaveAttribute('href', '/builds/pulse')
-    for (const card of await cards.all()) expect((await card.innerText()).length).toBeGreaterThan(60)
+    for (const [i, slug] of ['pulse', 'traybay', 'voicedock'].entries()) {
+      await expect(cards.nth(i)).toHaveAttribute('data-more-build', slug)
+      await expect(cards.nth(i)).toHaveAttribute('href', `/builds/${slug}`)
+      await cards.nth(i).scrollIntoViewIfNeeded()
+      await expect.poll(() => cards.nth(i).locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+    }
+    await expect(page.locator('[data-all-builds]')).toHaveAttribute('href', '/builds')
+  })
+
+  test('plays a card’s clip only while it is hovered or focused on a desktop, and never with reduced motion', async ({ page }) => {
+    const card = page.locator('[data-more-build="voicedock"]')
+    const video = card.locator('video')
+    await card.scrollIntoViewIfNeeded()
+    await expect(video).toHaveCount(0)
+    if (isPhone(page)) {
+      await card.focus()
+      await expect(video).toHaveCount(0)
+      return
+    }
+    await card.hover()
+    await expect(video).toHaveCount(1)
+    expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true)
+    await page.mouse.move(2, 2)
+    await expect(video).toHaveCount(0)
+    await card.focus()
+    await expect(video).toHaveCount(1)
+    await card.blur()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await card.focus()
+    await expect(video).toHaveCount(0)
   })
 })

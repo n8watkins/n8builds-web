@@ -15,7 +15,18 @@ const NAV = 68
  * while hidden it is inert and out of the accessibility tree. From 1024px the
  * sidebar holds the same, so it never shows there.
  */
-export default function StickyAppBar({ name, icon, href }: { name: string; icon?: string; href: string }) {
+export default function StickyAppBar({
+  name,
+  icon,
+  href,
+  buttonClassName = 'inline-flex items-center gap-1.5 rounded-lg bg-linear-to-r from-blue-600 to-cyan-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:from-blue-700 hover:to-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300',
+}: {
+  name: string
+  icon?: string
+  href: string
+  /** The Download's look, for a page with buttons of its own (Scribe's preview). */
+  buttonClassName?: string
+}) {
   const [shown, setShown] = useState(false)
   useEffect(() => {
     const target = document.getElementById('app-download-phone')
@@ -43,7 +54,7 @@ export default function StickyAppBar({ name, icon, href }: { name: string; icon?
         <p className="min-w-0 flex-1 truncate text-base font-bold text-slate-100">{name}</p>
         <a
           href={href}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-linear-to-r from-blue-600 to-cyan-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:from-blue-700 hover:to-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          className={`shrink-0 ${buttonClassName}`}
         >
           <FiDownload aria-hidden className="h-4 w-4" />
           Download<span className="sr-only"> {name}</span>

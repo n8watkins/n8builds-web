@@ -1422,6 +1422,12 @@ Where these conflict with an older entry above, these win; the older entries are
   - The build log is the site's own (`components/log/BuildPageLog.tsx`: month cards, the app icon, RELEASE, "Shipped v…"), the newest four, then "See all" on /builds; only published releases count as shipped.
   - What you said / What Scribe pastes is to play with: press play, the words light up as spoken, and the clean text lands in a mock message box when the clip ends. The only text around it is the sample's label ("Sample voice, made by a computer.").
   - "Where it runs" became "How it runs": Windows is the main build (the native app in Slint and Rust; today's download is the Tauri build until 0.22); Mac and Linux get the earlier Tauri build, which every release still ships (.dmg, .deb, AppImage), less tested and not the focus. GitHub notes backup gets no section of its own.
+- **Owner's fourth round, 2026-12-21** (he approved the list; preview only, `/builds/scribe` unchanged):
+  - The demo is called "a working copy of Scribe": it is a React copy, not the app's own window.
+  - The page says the installer is not code signed (SmartScreen warns; More info, then Run anyway), that only copies from the regular Windows setup update themselves, that Mac and Linux are paused, and that dictations are kept 30 days by default.
+  - "How it runs" is part of "How it's built", and the Tauri-to-native line appears once.
+  - The page's column, the header and the footer share their edges, on this page only: `components/builds/scribe/page.css` widens `--container-site` to 100vw less 7rem, up to 100rem.
+  - "More that runs on your PC" replaces More builds: Pulse, Traybay and VoiceDock (no OpenPing), each led by the app itself filling the frame. Pulse and Traybay show stills until they have clips of the app in use; a card takes one through `clip` in `SCRIBE_MORE`.
 - No "Voice" tab in the sample block until voice paste ships. `/builds/scribe` is unchanged until he approves the preview.
 
 ## Case studies for some builds, Scribe's first, as a preview (owner, 2026-12-16; pending his look)

@@ -51,6 +51,7 @@ export default function BuildPageLog({
   limit,
   className = 'mt-12',
   headingClassName,
+  intro,
 }: {
   name: string
   entries: LogEntry[]
@@ -65,6 +66,8 @@ export default function BuildPageLog({
   className?: string
   /** The heading's own look, for a page with its own type (Scribe's preview); the words stay "Build log". */
   headingClassName?: string
+  /** The line under the heading, in place of the one that counts updates and releases. */
+  intro?: string
 }) {
   if (entries.length === 0) return null
   const shown = limit ? [...entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit) : entries
@@ -86,9 +89,13 @@ export default function BuildPageLog({
             </h2>
           )}
           <p className="mt-1.5 text-sm text-[#9cadc5]">
-            {limit ? `The latest shipped to ${name}, of ` : `Everything shipped to ${name}, month by month: `}
-            {count(entries.length)}
-            {releases > 0 ? ` and ${releases} ${releases === 1 ? 'release' : 'releases'}` : ''}, pulled from GitHub.
+            {intro ?? (
+              <>
+                {limit ? `The latest shipped to ${name}, of ` : `Everything shipped to ${name}, month by month: `}
+                {count(entries.length)}
+                {releases > 0 ? ` and ${releases} ${releases === 1 ? 'release' : 'releases'}` : ''}, pulled from GitHub.
+              </>
+            )}
           </p>
         </div>
 
