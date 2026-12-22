@@ -207,7 +207,6 @@ export default function HomeStack({
   appsEven = false,
   tight = false,
   appTours = false,
-  appClips = false,
 }: {
   setupPicker?: boolean
   appsEven?: boolean
@@ -215,8 +214,6 @@ export default function HomeStack({
   tight?: boolean
   /** Pulse's and Traybay's clips at every width (HomePage's `appTours`). */
   appTours?: boolean
-  /** The three desktop apps as clips of their own windows (HomePage's `appClips`). */
-  appClips?: boolean
 }) {
   return (
     <section id="loadout" aria-label="My stack" className="py-16 tight:py-3">
@@ -268,7 +265,7 @@ export default function HomeStack({
           ))}
         </div>
       </div>
-      <HomeToolsIBuilt appsEven={appsEven} tight={tight} appTours={appTours} appClips={appClips} />
+      <HomeToolsIBuilt appsEven={appsEven} tight={tight} appTours={appTours} />
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}

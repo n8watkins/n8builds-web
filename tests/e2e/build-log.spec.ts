@@ -1,119 +1,121 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { APP_JS } from './app-js'
 
 /**
  * The /builds log, against the recorded GitHub fixture (BUILD_LOG_FIXTURE=1 in
- * playwright.config.ts), so these never depend on live activity.
+ * playwright.config.ts), so these never depend on live activity. Its list of
+ * entries (components/log/LogList.tsx, live since 2026-12-22) and the ways
+ * to it; the page around the list is in build-log-page.spec.ts.
  */
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 const feed = (page: Page) => page.locator('#activity')
-const feedEntries = (page: Page) => feed(page).locator('li[data-kind]')
-const chip = (page: Page, name: string) => feed(page).getByRole('group', { name: 'Filter by build' }).getByRole('button', { name })
-const kindChip = (page: Page, name: string | RegExp) => feed(page).getByRole('group', { name: 'Filter entries by kind' }).getByRole('button', { name })
+const entries = (page: Page) => feed(page).locator('li[data-entry]')
+const buildChips = (page: Page) => feed(page).getByRole('group', { name: /^Filter by build/ }).locator('[data-build-chip]')
+const chip = (page: Page, slug: string) => feed(page).locator(`[data-build-chip="${slug}"]`)
+const kindChips = (page: Page) => feed(page).getByRole('group', { name: 'Filter by kind' }).getByRole('button')
+const kindChip = (page: Page, name: string) => kindChips(page).filter({ hasText: name })
+const more = (page: Page) => feed(page).getByRole('button', { name: /^Show more/ })
+const shownBuilds = (page: Page) => entries(page).evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute('data-build')))])
+/** How many entries a chip says it has. */
+const countOn = async (button: Locator) => Number(/(\d+)\s*(entry|entries)$/.exec((await button.textContent())!.trim())![1])
 
 /**
  * Click a filter chip, retrying a click that lands before hydration. The inner
  * wait is generous because a busy CI runner can take seconds per step (a 500ms
  * wait failed at random on WebKit).
  */
-async function pick(page: Page, name: string, which: typeof chip = chip) {
-  const button = which(page, name)
+async function pick(button: Locator) {
   await expect(async () => {
     if ((await button.getAttribute('aria-pressed')) !== 'true') await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true', { timeout: 3000 })
   }).toPass({ timeout: 20_000 })
 }
 
-test('the build log leads with the builds, most recently active first', { tag: '@smoke' }, async ({ page }) => {
+/** Shows every entry the filter leaves. */
+async function showAll(page: Page) {
+  for (let i = 0; i < 30 && (await more(page).count()); i++) {
+    const before = await entries(page).count()
+    await more(page).click()
+    await expect.poll(() => entries(page).count()).toBeGreaterThan(before)
+  }
+  await expect(more(page)).toHaveCount(0)
+}
+
+/** Holds back the app's JavaScript, as on a slow phone; the function it returns lets it through. */
+async function holdScripts(page: Page) {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(APP_JS, async (route) => {
+    await held
+    await route.continue()
+  })
+  return () => release()
+}
+
+test('the build log lists six entries, newest first, and Show more adds ten at a time', { tag: ['@smoke', '@cross-browser'] }, async ({ page }) => {
   await page.goto('/builds')
   await expect(page.getByRole('heading', { level: 1, name: 'The build log' })).toBeVisible()
+  await expect(feed(page).getByRole('heading', { level: 2, name: 'Latest activity' })).toBeVisible()
+  await expect(entries(page)).toHaveCount(6)
+  await expect(async () => {
+    if ((await entries(page).count()) === 6) await more(page).click()
+    await expect(entries(page)).toHaveCount(16, { timeout: 2000 })
+  }).toPass()
+  await showAll(page)
+  // The rest really are the rest: as many as the "All" chip says.
+  await expect(entries(page)).toHaveCount(await countOn(kindChips(page).first()))
+  const days = await entries(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-day')!))
+  expect([...days].sort().reverse()).toEqual(days)
+})
 
-  const cards = page.getByRole('list', { name: 'Builds by latest activity' }).locator(':scope > li')
-  // The builds, then the projects without a build page the log follows since round 5 of
-  // 2026-11-02 (data/logBuilds.ts); in the fixture those have nothing yet, so they come last.
-  // NetTrailers and n8games joined on 2026-11-26 (owner: "we should add n8games and nettrailers").
-  // Tend, demo-kit and the dotfiles joined on 2026-12-02.
-  await expect(cards).toHaveCount(24)
-  expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-build')))).toEqual([
-    'n8builds',
-    'solara',
-    'tldw',
-    'openping',
-    'scribe',
-    'net-trailers',
-    'portfolio-rank',
-    'tubevault',
-    'voicedock',
-    // Their repos had nothing yet at the fixture's capture (2026-10-26); Pulse and Traybay joined on 2026-11-30.
-    'pulse',
-    'traybay',
-    'n8games',
-    // release-kit's page (round 9 of 2026-11-09): the fixture has nothing logged for it yet.
-    'release-kit',
-    // The developer portfolio's page (round 12 of 2026-11-09): nothing logged in the fixture either.
-    'portfolio',
-    'keysready',
-    'feelium',
-    'cutelyaskme',
-    'pivot',
-    // On What's cookin' since 2026-12-02; nothing logged in the fixture.
-    'tend',
-    'pass-env',
-    'devguard',
-    // Dev tools I rely on daily, followed since 2026-12-02; nothing logged in the fixture.
-    'demo-kit',
-    'dotfiles',
-    'pr-post',
-  ])
-  // A project with nothing logged yet is a quiet card that links where the site shows it.
-  const feelium = cards.and(page.locator('[data-build="feelium"]'))
-  await expect(feelium).toContainText('Nothing logged yet')
-  await expect(feelium.getByRole('link', { name: 'Full story of Feelium' })).toHaveAttribute('href', '/upcoming#feelium')
-  // The projects taken off the waitlist (2026-11-26) are followed for the totals only: no card, no
-  // filter chip, no row and no link names one.
+test('it names no unlisted project, bot sync or upkeep commit, and shows a highlight and a release', async ({ page }) => {
+  await page.goto('/builds')
+  // Hydrated once a chip answers; then back to everything, opened to the end.
+  await pick(chip(page, 'solara'))
+  await pick(kindChips(page).first())
+  await showAll(page)
+  await expect(feed(page)).toContainText('TL;DW 1.0 is packaged for the Chrome Web Store')
+  await expect(entries(page).filter({ hasText: 'Shipped v0.8.0' }).first()).toBeAttached()
+  await expect(feed(page)).not.toContainText('sync portfolios from upstream')
+  await expect(feed(page)).not.toContainText('HANDOFF')
+  expect(await page.locator('main').innerText()).not.toContain('\u2014')
+  // The projects taken off the waitlist (2026-11-26) are followed for the totals only: no
+  // filter chip, no entry and no link names one.
   for (const [slug, name] of [['strollz', 'Strollz'], ['vibelog', 'VibeLog'], ['fitflow7', 'FitFlow 7']]) {
-    await expect(page.locator(`a[href$="#${slug}"], [data-build="${slug}"]`)).toHaveCount(0)
+    await expect(page.locator(`a[href$="#${slug}"], [data-build="${slug}"], [data-build-chip="${slug}"]`)).toHaveCount(0)
     await expect(page.locator('body')).not.toContainText(name)
   }
-  await expect(cards.and(page.locator('[data-build="pr-post"]')).getByRole('link', { name: 'Full story of PR Post' })).toHaveAttribute('href', '/#pr-post-edition')
-  // NetTrailers' story is on the portfolio, where the site already sends it; n8games' is its page here.
-  await expect(cards.and(page.locator('[data-build="net-trailers"]')).getByRole('link', { name: 'Full story of NetTrailers' })).toHaveAttribute('href', 'https://portfolio.n8builds.dev/projects/net-trailers')
-  await expect(cards.and(page.locator('[data-build="n8games"]')).getByRole('link', { name: 'Full story of n8games' })).toHaveAttribute('href', '/builds/n8games')
-  await expect(cards.first()).toContainText('Last shipped Oct 2026')
-  // Quiet builds read as finished, not abandoned.
-  await expect(page.getByRole('list', { name: 'Builds by latest activity' })).not.toContainText(/\bago\b/)
+})
 
-  // A card's "Full story" opens its build page.
-  // Found by its build, not its position, so a new build doesn't move it.
-  await cards.and(page.locator('[data-build="scribe"]')).getByRole('link', { name: 'Full story of Scribe' }).click()
+test('an entry shows its build with its icon and opens that build, and a release says so with a badge', async ({ page }) => {
+  await page.goto('/builds?build=openping')
+  await expect(chip(page, 'openping')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
+  await expect(entries(page).filter({ hasNotText: /Shipped v\d/ }).first().getByText('Release', { exact: true })).toHaveCount(0)
+  await pick(chip(page, 'scribe'))
+  const first = entries(page).first()
+  await expect(first).toContainText('Shipped v0.8.0')
+  await expect(first.locator('img')).toHaveCount(1)
+  await expect(first.getByText('Release', { exact: true })).toBeVisible()
+  await first.getByRole('link').click()
   await expect(page).toHaveURL(/\/builds\/scribe$/)
 })
 
-test('a build card filters the activity below to that build, shows it is picked, and a second click clears it', { tag: '@cross-browser' }, async ({ page }) => {
+test('a build chip narrows the list and lives in the URL; a second click clears it', { tag: ['@smoke', '@cross-browser'] }, async ({ page }) => {
   await page.goto('/builds')
-  const card = page.getByRole('list', { name: 'Builds by latest activity' }).locator('[data-build="openping"]')
-  const button = card.getByRole('button', { name: /^OpenPing/ })
-  await expect(button).toHaveAttribute('aria-pressed', 'false')
-  // Retried: a click before hydration does nothing.
-  await expect(async () => {
-    await button.click()
-    await expect(page).toHaveURL(/\/builds\?build=openping$/, { timeout: 2000 })
-  }).toPass({ timeout: 20_000 })
-  await expect(button).toHaveAttribute('aria-pressed', 'true')
-  await expect(card).toHaveAttribute('data-selected', '')
-  const builds = await feedEntries(page).evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute('data-build')))])
-  expect(builds).toEqual(['openping'])
-  // The chip below agrees.
-  await expect(chip(page, 'OpenPing')).toHaveAttribute('aria-pressed', 'true')
-  await button.click()
+  await pick(chip(page, 'openping'))
+  await expect(page).toHaveURL(/\/builds\?build=openping$/)
+  expect(await shownBuilds(page)).toEqual(['openping'])
+  await expect(feed(page).locator('[data-log-count]')).toHaveText(new RegExp(`^${await countOn(chip(page, 'openping'))} (entry|entries) found$`))
+  await chip(page, 'openping').click()
   await expect(page).toHaveURL(/\/builds$/)
-  await expect(button).toHaveAttribute('aria-pressed', 'false')
-  await expect(card).not.toHaveAttribute('data-selected')
+  await expect(chip(page, 'openping')).toHaveAttribute('aria-pressed', 'false')
+  await expect(kindChips(page).first()).toHaveAttribute('aria-pressed', 'true')
+  await expect(entries(page)).toHaveCount(6)
 })
 
-test('a build card clicked before Next syncs the URL still shows it is picked and filters the feed', { tag: '@cross-browser' }, async ({ page }) => {
+test('a chip clicked before Next syncs the URL still filters the list', { tag: '@cross-browser' }, async ({ page }) => {
   // Next patches history.replaceState when its router mounts, and a click that lands before
   // then (the old flake) changes the URL without useSearchParams ever hearing of it. Ignoring
   // Next's patch from the first script on makes that race certain instead of rare.
@@ -125,176 +127,94 @@ test('a build card clicked before Next syncs the URL still shows it is picked an
     })
   })
   await page.goto('/builds')
-  const card = page.getByRole('list', { name: 'Builds by latest activity' }).locator('[data-build="openping"]')
-  const button = card.getByRole('button', { name: /^OpenPing/ })
-  await expect(button).toBeEnabled()
-  // Retried: a click before hydration does nothing.
-  await expect(async () => {
-    await button.click()
-    await expect(page).toHaveURL(/\/builds\?build=openping$/, { timeout: 2000 })
-  }).toPass({ timeout: 20_000 })
-  await expect(button).toHaveAttribute('aria-pressed', 'true')
-  await expect(card).toHaveAttribute('data-selected', '')
-  const builds = await feedEntries(page).evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute('data-build')))])
-  expect(builds).toEqual(['openping'])
-  await expect(chip(page, 'OpenPing')).toHaveAttribute('aria-pressed', 'true')
-  // The same for a chip, and for clearing.
-  await chip(page, 'OpenPing').click()
+  await pick(chip(page, 'openping'))
+  await expect(page).toHaveURL(/\/builds\?build=openping$/)
+  expect(await shownBuilds(page)).toEqual(['openping'])
+  await chip(page, 'openping').click()
   await expect(page).toHaveURL(/\/builds$/)
-  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect(chip(page, 'openping')).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('the feed groups entries by month, with highlights pinned and releases shown as versions', async ({ page }) => {
+test('Show more after a filter keeps what it opened', async ({ page }) => {
+  // The filter is told twice (at once, then by Next's own sync): only a new one starts the list over.
   await page.goto('/builds')
-  const months = feed(page).getByRole('heading', { level: 3 })
-  // Each month heading, then its counts.
-  await expect(months.first()).toHaveText(/^October 2026\d+ (entry|entries)/)
-  await expect(months.nth(1)).toHaveText(/^July 2026\d+ (entry|entries)/)
-
-  // The hand-written highlight sits atop its month, styled as featured.
-  const july = feed(page).getByRole('region', { name: 'July 2026' })
-  const firstJuly = july.locator('li[data-kind]').first()
-  await expect(firstJuly).toHaveAttribute('data-kind', 'highlight')
-  await expect(firstJuly).toContainText('TL;DW 1.0 is packaged for the Chrome Web Store')
-
-  await expect(july.locator('li[data-kind="release"]', { hasText: 'Shipped v0.8.0' })).toHaveCount(1)
-  // Bot syncs and upkeep commits never reach the page.
-  await expect(feed(page)).not.toContainText('sync portfolios from upstream')
-  await expect(feed(page)).not.toContainText('HANDOFF')
-  expect(await page.locator('main').innerText()).not.toContain('—')
+  await pick(kindChip(page, 'Chrome extensions'))
+  await more(page).click()
+  const opened = await entries(page).count()
+  expect(opened).toBeGreaterThan(6)
+  await page.waitForTimeout(500)
+  await expect(entries(page)).toHaveCount(opened)
 })
 
-test('the build filter narrows the feed and lives in the URL', { tag: '@smoke' }, async ({ page }) => {
+test('the kind filter narrows the list and its build chips, and lives in the URL', async ({ page }) => {
   await page.goto('/builds')
-  const total = await feedEntries(page).count()
-  expect(total).toBeGreaterThan(20)
-
-  await pick(page, 'Scribe')
-  await expect(page).toHaveURL(/\/builds\?build=scribe$/)
-  await expect(feedEntries(page).first()).toContainText('Shipped v0.8.0')
-  const builds = await feedEntries(page).evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute('data-build')))])
-  expect(builds).toEqual(['scribe'])
-
-  await pick(page, 'All', kindChip)
-  await expect(page).toHaveURL(/\/builds$/)
-  await expect(feedEntries(page)).toHaveCount(total)
-})
-
-test('the kind filter narrows the feed and its build chips, and lives in the URL', async ({ page }) => {
-  await page.goto('/builds')
-  // Each kind chip counts its entries (older ones too, as All does); the counts add up to All's.
-  const counts = await feed(page)
-    .getByRole('group', { name: 'Filter entries by kind' })
-    .getByRole('button')
-    .evaluateAll((els) => els.map((el) => Number(el.querySelector('span')?.textContent)))
+  // Each kind chip counts its entries; the counts add up to All's.
+  const counts = await Promise.all((await kindChips(page).all()).map(countOn))
   expect(counts.slice(1).reduce((a, b) => a + b, 0)).toBe(counts[0])
 
-  await pick(page, 'Chrome extensions', kindChip)
+  await pick(kindChip(page, 'Chrome extensions'))
   await expect(page).toHaveURL(/\/builds\?kind=extensions$/)
-  const builds = await feedEntries(page).evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute('data-build')))])
+  const builds = await shownBuilds(page)
   expect(builds.length).toBeGreaterThan(0)
   expect(builds.every((b) => ['tldw', 'tubevault', 'voicedock'].includes(b!))).toBe(true)
-  // Only that kind's builds are offered, each with its icon.
-  const offered = feed(page).getByRole('group', { name: 'Filter by build' }).getByRole('button')
-  // Each with its count of entries (round 4 of 2026-11-08; "updates" until 2026-11-25).
-  expect((await offered.allInnerTexts()).map((t) => t.replace(/\s*\d+\s*(entry|entries)$/, '').trim())).toEqual(['TL;DW', 'TubeVault', 'VoiceDock'])
-  expect((await offered.allInnerTexts()).every((t) => /\d+\s*(entry|entries)$/.test(t.trim()))).toBe(true)
-  expect(await offered.evaluateAll((els) => els.every((el) => !!el.querySelector('img')))).toBe(true)
+  // Only that kind's builds are offered, each with its icon and its count of entries.
+  expect(await buildChips(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-build-chip')))).toEqual(['tldw', 'tubevault', 'voicedock'])
+  expect((await buildChips(page).allTextContents()).every((t) => /\d+\s*(entry|entries)$/.test(t.trim()))).toBe(true)
+  expect(await buildChips(page).evaluateAll((els) => els.every((el) => !!el.querySelector('img')))).toBe(true)
 
   // A build within the kind narrows further; unpicking it goes back to the kind.
-  await pick(page, 'TubeVault')
+  await pick(chip(page, 'tubevault'))
   await expect(page).toHaveURL(/\/builds\?kind=extensions&build=tubevault$/)
-  await chip(page, 'TubeVault').click()
+  await chip(page, 'tubevault').click()
   await expect(page).toHaveURL(/\/builds\?kind=extensions$/)
 })
 
-test('the feed is one continuous list: month headers, more loading as you scroll and with Load more', async ({ page }) => {
+test('the search matches as you type, says when nothing does, and clears', { tag: '@cross-browser' }, async ({ page }) => {
   await page.goto('/builds')
-  // No box scrolling on its own (round 4 of 2026-11-08): the page scrolls.
-  await expect(feed(page).locator('[data-log-scroll]')).toHaveCount(0)
-  const first = await feedEntries(page).count()
-  expect(first).toBe(30)
-  const more = feed(page).getByRole('button', { name: /^Load more/ })
-  await expect(more).toBeVisible()
-  // Pressed where it is, without scrolling to it: scrolling the foot into view
-  // loads more on its own, which could replace the button mid-click (a flaky
-  // timeout, 2026-11-08). The scrolling is checked below.
-  await more.evaluate((button: HTMLButtonElement) => button.click())
-  await expect.poll(() => feedEntries(page).count()).toBeGreaterThan(first)
-  // The month headers stay under the navbar as their months scroll by.
-  const header = feed(page).locator('section h3').first()
-  expect(await header.evaluate((h) => getComputedStyle(h).position)).toBe('sticky')
-  // Reaching the foot loads the rest.
-  for (let i = 0; i < 10 && (await more.count()); i++) {
-    await feed(page).locator('[data-log-list] > div').last().evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
-    await page.waitForTimeout(200)
-  }
-  await expect(more).toHaveCount(0)
+  const search = feed(page).getByRole('searchbox', { name: 'Search the build log' })
+  // Typed again until React has hydrated the field: a fill before that is lost.
+  await expect(async () => {
+    await search.fill('')
+    await search.fill('shipped')
+    await expect(feed(page).locator('[data-log-count]')).toContainText('found', { timeout: 1000 })
+  }).toPass()
+  for (const text of await entries(page).allInnerTexts()) expect(text.toLowerCase()).toContain('shipped')
+  await search.fill('zzqx nothing like this')
+  await expect(feed(page).locator('[data-log-empty]')).toBeVisible()
+  await feed(page).getByRole('button', { name: 'Show everything' }).click()
+  await expect(search).toHaveValue('')
+  await expect(entries(page)).toHaveCount(6)
 })
 
-test('every entry has the same icon frame, and a release says so with a badge', async ({ page }) => {
-  await page.goto('/builds')
-  const frames = await feedEntries(page).locator('img').evaluateAll((imgs) => [...new Set(imgs.map((i) => getComputedStyle(i).boxShadow))])
-  expect(frames).toHaveLength(1)
-  const release = feedEntries(page).filter({ hasText: /Shipped v\d/ }).first()
-  await expect(release.getByText('Release', { exact: true })).toBeVisible()
-  await expect(feedEntries(page).filter({ hasNotText: /Shipped v\d/ }).first().getByText('Release', { exact: true })).toHaveCount(0)
-})
-
-test('each entry carries its build icon on the timeline', async ({ page }) => {
-  await page.goto('/builds')
-  const first = feedEntries(page).first()
-  await expect(first.locator('img')).toHaveCount(1)
-  // The build cards lead with the icon too.
-  const card = page.getByRole('list', { name: 'Builds by latest activity' }).locator('[data-build="scribe"]')
-  await expect(card.locator('h3 img')).toHaveCount(1)
-})
-
-test('a filtered link opens the feed already filtered', { tag: '@smoke' }, async ({ page }) => {
-  await page.goto('/builds?build=tubevault#activity')
-  await expect(chip(page, 'TubeVault')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
-  await expect(feedEntries(page).first()).toContainText('Shipped v0.3.80')
-  await expect
-    .poll(() => feedEntries(page).evaluateAll((els) => els.every((el) => el.getAttribute('data-build') === 'tubevault')))
-    .toBe(true)
-})
-
-test('before the page is interactive, a filtered link shows no unfiltered feed', async ({ page }) => {
-  // Hold back the app's JavaScript, as on a slow phone: only the server HTML
-  // and the inline scripts run.
-  let release = () => {}
-  const held = new Promise<void>((resolve) => (release = resolve))
-  await page.route(APP_JS, async (route) => {
-    await held
-    await route.continue()
+for (const link of ['/builds?build=tubevault#activity', '/builds?build=tubevault']) {
+  test(`a filtered link opens the list already filtered: ${link}`, { tag: ['@smoke', '@cross-browser'] }, async ({ page }) => {
+    await page.goto(link)
+    await expect(chip(page, 'tubevault')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
+    await expect(entries(page).first()).toContainText('Shipped v0.3.80')
+    expect(await shownBuilds(page)).toEqual(['tubevault'])
+    if (link.endsWith('#activity')) await expect(feed(page).getByRole('heading', { level: 2 })).toBeInViewport()
   })
+}
 
+test('before the page is interactive, a filtered link shows no unfiltered list', { tag: '@cross-browser' }, async ({ page }) => {
+  const release = await holdScripts(page)
   await page.goto('/builds?build=tubevault', { waitUntil: 'commit' })
-  // The prerendered feed lists every build; none of the other builds may show.
-  await expect(feed(page)).toBeAttached()
-  const visibleOthers = () =>
-    feed(page)
-      .locator('li[data-kind]:not([data-build="tubevault"])')
-      .evaluateAll((els) => els.filter((el) => el.checkVisibility({ visibilityProperty: true })).length)
-  expect(await visibleOthers()).toBe(0)
+  // The prerendered list holds every build; none of the other builds may show.
+  await expect(feed(page).locator('[data-log-more]')).toBeAttached()
+  const others = feed(page).locator('li[data-entry]:not([data-build="tubevault"])')
+  expect(await others.count()).toBeGreaterThan(0)
+  expect(await others.evaluateAll((els) => els.filter((el) => el.checkVisibility({ visibilityProperty: true })).length)).toBe(0)
 
   release()
-  await expect(chip(page, 'TubeVault')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
-  await expect(feedEntries(page).first()).toBeVisible()
-  await expect(feed(page).locator('li[data-kind]:not([data-build="tubevault"])')).toHaveCount(0)
+  await expect(chip(page, 'tubevault')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
+  await expect(entries(page).first()).toBeVisible()
+  await expect(others).toHaveCount(0)
 })
 
-test('the feed is in the HTML, visible before any JavaScript, and hydrated in place', async ({ page }) => {
-  // Hold back the app's JavaScript, as on a slow phone.
-  let release = () => {}
-  const held = new Promise<void>((resolve) => (release = resolve))
-  await page.route(APP_JS, async (route) => {
-    await held
-    await route.continue()
-  })
-
+test('the list is in the HTML, visible before any JavaScript, and hydrated in place', async ({ page }) => {
+  const release = await holdScripts(page)
   await page.goto('/builds#activity', { waitUntil: 'commit' })
-  const first = feedEntries(page).first()
+  const first = entries(page).first()
   await expect(first).toBeAttached()
   // Readable straight from the HTML: no entry waits for a script to fade it in.
   expect(await first.evaluate((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))).toBe(true)
@@ -306,7 +226,7 @@ test('the feed is in the HTML, visible before any JavaScript, and hydrated in pl
   // on the client blanked it and faded every month back in).
   const owned = () =>
     page.evaluate(() => {
-      const el = document.querySelector('#activity li[data-kind]')
+      const el = document.querySelector('#activity li[data-entry]')
       return el && Object.keys(el).some((key) => key.startsWith('__reactFiber')) ? el.hasAttribute('data-prerendered') : null
     })
   await expect.poll(owned, { timeout: 15_000 }).not.toBeNull()
@@ -406,25 +326,20 @@ test.describe('navigation to the build log', () => {
   })
 })
 
-test('the feed links are big enough to tap (WCAG 2.5.8: at least 24px), and none overlap', { tag: '@cross-browser' }, async ({ page }) => {
-  // An entry's title link was 19px tall, and Lighthouse's target-size audit
-  // failed /builds on it.
+test('the entries and chips are big enough to tap (WCAG 2.5.8: at least 24px), and no entries overlap', { tag: '@cross-browser' }, async ({ page }) => {
+  // An entry's title link was 19px tall in the feed before this one, and
+  // Lighthouse's target-size audit failed /builds on it.
   await page.goto('/builds')
-  const boxes = await feed(page)
-    .locator('li[data-kind]')
-    .evaluateAll((items) =>
-      items.map((item) =>
-        [...item.querySelectorAll('a')].map((a) => {
-          const r = a.getBoundingClientRect()
-          return { text: a.textContent?.trim().slice(0, 40), top: r.top, bottom: r.bottom, height: r.height }
-        })
-      )
-    )
-  expect(boxes.length).toBeGreaterThan(0)
-  for (const links of boxes) {
-    for (const link of links) expect(link.height, `"${link.text}" height`).toBeGreaterThanOrEqual(24)
-    for (let i = 1; i < links.length; i++) {
-      expect(links[i].top, `"${links[i].text}" overlaps "${links[i - 1].text}"`).toBeGreaterThanOrEqual(links[i - 1].bottom - 0.5)
-    }
+  await expect(entries(page)).toHaveCount(6)
+  const boxes = (selector: string) =>
+    feed(page)
+      .locator(selector)
+      .filter({ visible: true })
+      .evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return { text: el.textContent?.trim().slice(0, 40), top: r.top, bottom: r.bottom, height: r.height } }))
+  const links = await boxes('li[data-entry] a')
+  expect(links).toHaveLength(6)
+  for (const target of [...links, ...(await boxes('button'))]) expect(target.height, `"${target.text}" height`).toBeGreaterThanOrEqual(24)
+  for (let i = 1; i < links.length; i++) {
+    expect(links[i].top, `"${links[i].text}" overlaps "${links[i - 1].text}"`).toBeGreaterThanOrEqual(links[i - 1].bottom - 0.5)
   }
 })

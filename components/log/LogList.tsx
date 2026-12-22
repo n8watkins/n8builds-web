@@ -1,9 +1,9 @@
 'use client'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiSearch, FiX } from 'react-icons/fi'
-import { setFilter, useFilterListener } from '@/components/log/LogFeed'
+import { HIDDEN_UNTIL_FILTERED, setFilter, UrlFilter, useFilterListener, useShowFiltered } from '@/components/log/logFilter'
 import { useLogDayFocus } from '@/components/log/LogDayFocus'
 import LogListRow from '@/components/log/LogListRow'
 import type { LogEntry } from '@/lib/build-log'
@@ -15,8 +15,9 @@ import { searchEntries } from '@/lib/log-search'
 // first, about six minimal entries, then "Show more"). Each entry: the build and the day on one line,
 // what changed in up to two lines, and a line more of what happened (owner, 2026-12-20: the one-line
 // entries were "truncated"; "maybe giving you a little more information"). The search matches every word anywhere in an entry
-// (lib/log-search.ts). The chips filter by kind and by build, in the URL as on /builds
-// (`?kind=`, `?build=`), and a day picked on the build log card above shows that day's entries.
+// (lib/log-search.ts). The chips filter by kind and by build, in the URL (`?kind=`, `?build=`,
+// logFilter.tsx), and a day picked on the build log card above shows that day's entries.
+// /builds has it at its `wide` size (2026-12-22).
 
 /** Entries shown at first. */
 export const FIRST = 6
@@ -78,21 +79,41 @@ export default function LogList({ entries, builds, months, wide = false }: Props
   const withEntries = useMemo(() => builds.filter((b) => entries.some((e) => e.build === b.slug)), [builds, entries])
   const kinds = useMemo(() => LOG_KINDS.filter((k) => withEntries.some((b) => b.kind === k.id)), [withEntries])
 
-  // The URL's filter, as /builds reads it, so build pages' links (`?build=scribe`) land filtered.
-  const fromUrl = (b: string | null, k: string | null) => {
-    const slug = b && Object.hasOwn(bySlug, b) ? b : null
-    const kindId = LOG_KINDS.find((x) => x.id === k)?.id ?? null
-    setBuild(slug)
-    setKind(slug && kindId && bySlug[slug].kind !== kindId ? null : kindId)
-    setLimit(FIRST)
-  }
+  // The URL's filter, so build pages' links (`?build=scribe`) land filtered. It is told twice of one
+  // filter (setFilter, then Next's own sync), so only a new one starts the list from the top again.
+  const [synced, setSynced] = useState(false)
+  const applied = useRef('|')
+  const fromUrl = useCallback(
+    (b: string | null, k: string | null) => {
+      const slug = b && Object.hasOwn(bySlug, b) ? b : null
+      const asked = LOG_KINDS.find((x) => x.id === k)?.id ?? null
+      // A kind that doesn't hold the build is dropped, so the build's chip stays in the row.
+      const kindId = slug && asked && bySlug[slug].kind !== asked ? null : asked
+      setBuild(slug)
+      setKind(kindId)
+      if (slug || kindId) setDay(null)
+      const key = `${slug ?? ''}|${kindId ?? ''}`
+      if (key !== applied.current) setLimit(FIRST)
+      applied.current = key
+      setSynced(true)
+    },
+    [bySlug],
+  )
   useFilterListener(fromUrl)
+  useShowFiltered(synced)
 
   // A day picked on the card: its entries, every other filter let go.
   const { listen, preview } = useLogDayFocus()
+  const [dayPicks, setDayPicks] = useState(0)
+  const list = useRef<HTMLUListElement>(null)
+  // The keyboard carries on from that day's first entry; a screen reader reads it.
+  useEffect(() => {
+    if (dayPicks) list.current?.querySelector('a')?.focus({ preventScroll: true })
+  }, [dayPicks])
   useEffect(
     () =>
       listen((d) => {
+        setDayPicks((n) => n + 1)
         setDay(d)
         setQuery('')
         setFilter({})
@@ -129,7 +150,7 @@ export default function LogList({ entries, builds, months, wide = false }: Props
   }
 
   return (
-    <div ref={top} className="scroll-mt-24" data-log-list>
+    <div ref={top} className={`scroll-mt-24 ${HIDDEN_UNTIL_FILTERED}`} data-log-list>
       <UrlFilter onChange={fromUrl} />
       <div className={wide ? 'mt-5 flex flex-col gap-2.5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-x-4 xl:gap-y-3' : undefined}>
         <div className={wide ? 'relative' : 'relative mt-5'}>
@@ -228,7 +249,7 @@ export default function LogList({ entries, builds, months, wide = false }: Props
         // One column at a comfortable reading width, centered by the page (owner, 2026-12-20: "wider or
         // centered"; two columns left ragged gaps beside short entries).
         // (owner, 2026-12-20: "it could be wider ... giving you a little more information").
-        <ul className="mt-2 border-b border-white/6" aria-label="Build log entries">
+        <ul ref={list} className="mt-2 border-b border-white/6" aria-label="Build log entries">
           {shown.map((entry) => {
             const b = bySlug[entry.build]
             const version = entry.kind === 'release' ? /^Shipped (v\S+)$/.exec(entry.title)?.[1] : undefined
@@ -237,6 +258,7 @@ export default function LogList({ entries, builds, months, wide = false }: Props
               <li
                 key={entry.id}
                 data-entry={entry.id}
+                data-build={entry.build}
                 data-day={entry.day}
                 data-previewed={preview === entry.day ? '' : undefined}
                 className="border-t border-white/6 transition-colors data-previewed:bg-cyan-400/6"
@@ -324,16 +346,6 @@ export default function LogList({ entries, builds, months, wide = false }: Props
       )}
     </div>
   )
-}
-
-/** Reads the URL's `?build=` and `?kind=` once, on arrival; later changes come through setFilter. */
-function UrlFilter({ onChange }: { onChange: (build: string | null, kind: string | null) => void }) {
-  const first = useRef(onChange)
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search)
-    if (q.get('build') || q.get('kind')) first.current(q.get('build'), q.get('kind'))
-  }, [])
-  return null
 }
 
 const ROW ='flex items-center gap-1.5 max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-0.5 max-sm:[scrollbar-width:none] sm:flex-wrap'

@@ -17,7 +17,7 @@ const PREVIEW_MS = 160
 
 /**
  * The top of /builds (owner, 2026-11-25): the build log card, the same as the
- * homepage's and the portfolio's, at its wide size, as the overview of the
+ * homepage's and the portfolio's, as the overview of the
  * feed below. Its months move on by themselves as on the portfolio.
  *
  * A day looked at (hovered, tapped, or reached with the arrow keys) is
@@ -34,7 +34,7 @@ export default function BuildLogOverview({
   size = 'wide',
 }: {
   months: LogMonth[]
-  /** `compact` where it shares a row (the compact log preview, 2026-12-17). */
+  /** `compact` where it shares a row, as on /builds (2026-12-22). */
   size?: 'compact' | 'wide'
 }) {
   const { show, setPreview, entriesOn } = useLogDayFocus()

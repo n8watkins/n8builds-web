@@ -211,9 +211,9 @@ test('Portfolio Rank left the Lab, and keeps its page, its credits and its place
   )
   await expect(credits.getByRole('link', { name: 'Ali Spittel' })).toHaveAttribute('href', /twitter\.com\/ASpittel\/status\/1171604728951779328/)
 
-  // Still in the /builds index.
-  await page.goto('/builds')
-  await expect(page.getByRole('list', { name: 'Builds by latest activity' }).locator('[data-build="portfolio-rank"]')).toBeAttached()
+  // Still in the build log, whose entries link its page.
+  await page.goto('/builds?build=portfolio-rank')
+  await expect(page.locator('#activity li[data-build="portfolio-rank"] a').first()).toHaveAttribute('href', '/builds/portfolio-rank')
 
   // Builds without credits show none.
   await page.goto('/builds/scribe')

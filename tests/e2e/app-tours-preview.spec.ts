@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 // Pulse's and Traybay's tour clips on the homepage, previewed at /preview/app-tours (owner, 2026-12-20:
 // "put pulse and traybay videos on the homepage in a preview"): each card in the Loadout's desktop apps
-// shows its app at work at every width, the way Scribe's row shows Scribe. The live / is unchanged.
+// shows its app at work at every width, the way Scribe's row shows Scribe. The live / shows each app's own
+// window instead since 2026-12-22 (home-app-videos.spec.ts).
 
 const APPS = ['pulse', 'traybay'] as const
 const PATH = '/preview/app-tours'
@@ -91,13 +92,11 @@ test.describe('app tours under reduced motion', () => {
 test.describe('the preview stays a preview', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
-  test('it is unlisted, and the live homepage keeps Pulse and Traybay without clips', async ({ page }) => {
+  test('it is unlisted, and the live homepage has none of its cards', async ({ page }) => {
     await page.goto(PATH)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await page.goto('/')
-    for (const slug of APPS) {
-      await expect(card(page, slug)).toBeVisible()
-      await expect(page.locator(`#tools-i-built [data-app-tour="${slug}"]`)).toHaveCount(0)
-    }
+    for (const slug of APPS) await expect(card(page, slug)).toHaveCount(0)
+    await expect(page.locator('#tools-i-built [data-app-tour]')).toHaveCount(0)
   })
 })

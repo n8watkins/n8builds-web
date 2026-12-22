@@ -546,7 +546,7 @@ test('phones show three updates at a time too, with the date on the name line', 
   expect(await strip(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
-test('on /builds, under the overview, an ad for release-kit: what it sets up, its one-command install, and Get release-kit with its stars', { tag: '@cross-browser' }, async ({ page }) => {
+test('on /builds, an ad for release-kit: what it sets up, its one-command install, and Get release-kit with its stars', { tag: '@cross-browser' }, async ({ page }) => {
   // Not in the homepage's build log any more (owner, 2026-12-12: it did not fit there).
   await page.goto('/')
   await expect(strip(page).getByRole('complementary')).toHaveCount(0)

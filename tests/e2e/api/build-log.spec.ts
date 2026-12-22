@@ -53,10 +53,11 @@ test('the build log shares its own 1200x630 card', async ({ request }) => {
   expect({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }).toEqual({ width: 1200, height: 630 })
 })
 
-test('the build log is server-rendered: the index and the feed are in the HTML', async ({ request }) => {
+test('the build log is server-rendered: the figures and the newest entries are in the HTML', async ({ request }) => {
   const html = await (await request.get('/builds')).text()
-  // "Last shipped <span>Oct 2026</span>" on the most recently active card.
-  expect(html).toMatch(/Last shipped <span[^>]*>Oct 2026<\/span>/)
+  expect(html.match(/<li [^>]*data-entry=/g)).toHaveLength(6)
+  expect(html).toMatch(/changes shipped in 12 months, in 24 builds/)
+  // The list's other entries travel with the page, for its search and "Show more".
   expect(html).toContain('TL;DW 1.0 is packaged for the Chrome Web Store')
   expect(html).not.toContain('sync portfolios from upstream')
 })

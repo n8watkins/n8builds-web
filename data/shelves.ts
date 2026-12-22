@@ -24,7 +24,7 @@ export const shelfMeta: Record<Shelf, ShelfMeta> = {
   extension: { id: 'extension', href: '/#extensions', label: 'Extensions' },
   // The desktop apps group on /builds (owner, 2026-11-29 as "Desktop builds", renamed 2026-12-02): Pulse and Traybay, with Scribe's page leading it.
   desktop: { id: 'desktop', href: '/builds#desktop-builds', label: "Desktop apps I've built" },
-  // A build that isn't on the homepage (Portfolio Rank): the /builds index lists it.
+  // A build that isn't on the homepage (Portfolio Rank): /builds lists its entries.
   index: { id: 'index', href: '/builds', label: 'all builds' },
 }
 

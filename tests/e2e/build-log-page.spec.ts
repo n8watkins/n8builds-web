@@ -1,18 +1,49 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-// Round 5 of the build log (owner, 2026-12-21): unlisted at /preview/build-log-5. The recorded GitHub log and
-// made-up counts (BUILD_LOG_FIXTURE=1). Round 4 is unchanged (build-log-4-preview.spec.ts).
-const URL = '/preview/build-log-5'
+// The build log page, live since 2026-12-22 (owner: "yes, put the homepage videos and new build log live") after
+// /preview/build-log-5, which shows the same page. The recorded GitHub log and made-up counts
+// (BUILD_LOG_FIXTURE=1). The list itself is in build-log.spec.ts, the card in build-log-card.spec.ts.
+const URL = '/builds'
+const PREVIEW = '/preview/build-log-5'
 
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!
 const number = async (page: Page, selector: string) => Number((await page.locator(selector).innerText()).replace(/\D/g, ''))
 
-test.describe('build log round 5 preview', () => {
-  test('is unlisted and kept out of the sitemap', async ({ page, request }) => {
+// Its parts, top to bottom.
+const PARTS = ['h1', '[data-statpill="ring"]', '[data-log-overview]', '[data-activity-card]', '#activity', '[data-log-list]', '#desktop-builds', '#release-kit-ad']
+
+test('the round he approved still answers, unlisted, with the same parts as the live page', async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(PREVIEW)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain(PREVIEW)
+  const tops = () => Promise.all(PARTS.map(async (part) => Math.round((await box(page, part)).y)))
+  const preview = await tops()
+  await page.goto(URL)
+  expect(await tops()).toEqual(preview)
+  // The recorded copy is the preview's own fallback: nothing on the live page says "sample".
+  await expect(page.locator('[data-heatmap-sample]')).toHaveCount(0)
+})
+
+test.describe('the build log page', () => {
+  test('leads with the pill and both cards, then the list, the desktop apps and release-kit', { tag: '@smoke' }, async ({ page }) => {
     await page.goto(URL)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    expect(await (await request.get('/sitemap.xml')).text()).not.toContain(URL)
+    const tops = await Promise.all(PARTS.map(async (part) => (await box(page, part)).y))
+    expect([...tops].sort((a, b) => a - b)).toEqual(tops)
+    // Every figure, for a screen reader, whichever one the pill shows.
+    const figures = page.locator('[data-statpill] ul.sr-only li')
+    await expect(figures).toHaveCount(8)
+    await expect(figures.filter({ hasText: /changes shipped in 12 months, in 24 builds$/ })).toHaveCount(1)
+    await expect(figures.filter({ hasText: /releases in 12 months$/ })).toHaveCount(1)
+    // One unit: the year's changes hold the card's month (October) and the months before it.
+    const year = Number(/^([\d,]+) changes/.exec((await figures.filter({ hasText: 'changes shipped' }).textContent())!)![1].replace(',', ''))
+    expect(year).toBeGreaterThanOrEqual(101 + 39 + 217 + 8)
+  })
+
+  test('links the desktop apps it is linked to for', async ({ page }) => {
+    await page.goto(`${URL}#desktop-builds`)
+    await expect(page.getByRole('heading', { level: 2, name: "Desktop apps I've built" })).toBeInViewport()
   })
 
   for (const width of [390, 768, 1024, 1440, 1920]) {
@@ -82,10 +113,12 @@ test.describe('build log round 5 preview', () => {
     await expect(tip).toHaveCount(0)
   })
 
-  test('the card passes the accessibility checks', async ({ page }) => {
+  test('the page passes the accessibility checks', async ({ page }) => {
+    // Still, so no text is measured mid-fade.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(URL)
     await expect(page.locator('[data-activity-card]')).toBeVisible()
-    expect((await new AxeBuilder({ page }).include('[data-activity-card]').analyze()).violations).toEqual([])
+    expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([])
   })
 })
 
@@ -113,4 +146,32 @@ test('under reduced motion the pill steps by a timer and nothing fills', async (
   const pill = page.locator('[data-statpill]')
   await expect(pill).toHaveAttribute('data-still', '')
   expect(await pill.locator('.statpill-arc-fill').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+})
+
+/** The page's own shifts; the scroll the browser makes to a #part is not one. */
+const shifts = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let total = 0
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) total += e.value
+        }).observe({ type: 'layout-shift', buffered: true })
+        setTimeout(() => resolve(total), 1500)
+      }),
+  )
+
+test('it fades in on load and moves nothing; reduced motion shows it all at once', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(URL)
+  const fades = () =>
+    page.locator('main h1, main [data-log-charts]').evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName))
+  expect(await fades()).toEqual(['fade-up', 'fade-up'])
+  if (browserName === 'chromium') expect(await shifts(page)).toBeLessThan(0.01)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(URL)
+  expect(await fades()).toEqual(['none', 'none'])
+  // The list and the release-kit card, below the fold, are not waiting to be scrolled to either.
+  for (const part of ['[data-log-list]', '#release-kit-ad'])
+    expect(await page.locator(part).evaluate((el) => el.checkVisibility({ opacityProperty: true }))).toBe(true)
 })
