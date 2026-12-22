@@ -51,9 +51,12 @@ test.describe("Scribe's live demo", () => {
     })
     await page.goto('/builds/scribe')
     const frame = page.locator('[data-build-demo="scribe"]')
-    const before = (await frame.boundingBox())!
+    // The window loads as it nears the screen, so measure its place on the page, not on the screen.
+    const place = () => frame.evaluate((el) => ({ y: el.getBoundingClientRect().top + window.scrollY, height: el.getBoundingClientRect().height }))
+    const before = await place()
+    await frame.scrollIntoViewIfNeeded()
     await expect(frame.getByRole('group', { name: 'Scribe window' })).toBeVisible()
-    const after = (await frame.boundingBox())!
+    const after = await place()
     expect(Math.abs(after.y - before.y)).toBeLessThan(1)
     expect(Math.abs(after.height - before.height)).toBeLessThan(1)
     expect(await page.evaluate(() => (window as unknown as { __shift: number }).__shift)).toBeLessThan(0.01)
@@ -280,6 +283,9 @@ test.describe("Scribe's live demo", () => {
       await expect(app.getByRole('heading', { level: 1, name: 'History' })).toBeVisible()
       // A tap on the window, or the button under it, opens it larger, turned sideways on an upright phone;
       // Close puts it back and gives the focus back to that button.
+      // The list sits under the window here, so go back up to it.
+      await play.scrollIntoViewIfNeeded()
+      await app.scrollIntoViewIfNeeded()
       const now = (await app.boundingBox())!
       await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2)
       await expect(page.getByRole('dialog', { name: 'The Scribe demo, larger' })).toBeVisible()

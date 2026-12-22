@@ -690,7 +690,9 @@ test("the row's stack and features moved to the build page", async ({ page }) =>
       await tab.click()
       if (await how.getByRole('tabpanel').getByText(tech).count()) break
     }
-    await expect(how.getByRole('tabpanel').getByText(tech).first()).toBeVisible()
+    // Scribe's page lists its whole stack at once, with no tabs.
+    const stack = title === 'Scribe' ? how.locator('[data-stack-row]') : how.getByRole('tabpanel')
+    await expect(stack.getByText(tech).first()).toBeVisible()
     await expect(page.getByRole('region', { name: `What ${title} does` }).getByText(feature, { exact: true }).filter({ visible: true }).first()).toBeVisible()
   }
 })
