@@ -7,7 +7,7 @@ import { useDemoScene } from '@/components/builds/demos/scene'
 import { COACH } from '@/components/builds/demos/scribe/coach'
 
 /**
- * The small line over the working copy of Scribe's window on its preview page that says it
+ * The small line over the working copy of Scribe's window on its page that says it
  * can be used (owner, 2026-12-20: "make it obvious the demo is interactive",
  * calm, not flashy). The first time the window is mostly in view, the line
  * fades in and the window points at its Start button (a hands-on hint, no

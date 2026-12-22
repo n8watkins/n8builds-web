@@ -1,5 +1,5 @@
 // A Tauri v2 IPC mock for Scribe's React UI in a plain browser, so the tour
-// (scripts/scribe-tour/capture.mjs) shows the real app with sample data.
+// (scripts/scribe-tour/record.mjs) shows the real app with sample data.
 // From the Scribe repo's docs/assessment-2026-10/tools/mock-ipc.js, with its version at 0.11.0.
 // Injected with addInitScript; the scenario comes from window.__SCRIBE_SCENARIO.
 (() => {

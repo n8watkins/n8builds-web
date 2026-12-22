@@ -15,10 +15,10 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * Scribe at a glance, just under its promise (owner, 2026-12-20: bring back
- * the live page's facts "in context near the top", not a sidebar or a page of
+ * the build's facts "in context near the top", not a sidebar or a page of
  * their own): what it is, its stack's marks, its license, its version and when
- * it last shipped, and its source. The same facts as the live page's sidebar
- * (lib/build-facts.ts), so the two can never disagree, in this page's calm look:
+ * it last shipped, and its source. The same facts as other build pages show in
+ * their sidebar (lib/build-facts.ts), in this page's calm look:
  * one row between hairlines, two columns on a phone.
  */
 export default function AtAGlance({ facts }: { facts: BuildFacts }) {

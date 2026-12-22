@@ -8,7 +8,7 @@
 //
 //   1. In the Scribe repo's app/ folder: npx vite --port 1477 --strictPort
 //   2. node scripts/scribe-tour/record.mjs <framesDir>   (through ~/scripts/browser-slot)
-//   3. scripts/scribe-tour/build.sh <framesDir>          (the video, its poster and stills)
+//   3. scripts/scribe-tour/build-video.sh <framesDir>    (the video and its poster)
 //
 // It records the page as it paints (Chrome's screencast, each frame with its
 // time), so the app's own transitions play at their real speed. The cursor is

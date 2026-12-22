@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_PREVIEW, pageMetadata, shareSummary, summarize } from '@/lib/seo'
+import { DEFAULT_PREVIEW, pageMetadata, shareSummary, summarize, windowsAppJsonLd } from '@/lib/seo'
 
 describe('summarize', () => {
   it('leaves short text alone, apart from whitespace', () => {
@@ -38,6 +38,36 @@ describe('shareSummary', () => {
     const out = shareSummary('word '.repeat(40) + 'end.', 40)
     expect(out.length).toBeLessThanOrEqual(40)
     expect(out.endsWith('…')).toBe(true)
+  })
+})
+
+describe('windowsAppJsonLd', () => {
+  const app = {
+    name: 'Scribe',
+    description: 'Speech-to-text for Windows.',
+    path: '/builds/scribe',
+    image: '/builds/scribe/og.png',
+    download: '/download/scribe',
+    category: 'UtilitiesApplication',
+    systems: 'Windows 10, Windows 11',
+    license: 'https://github.com/n8watkins/scribe/blob/main/LICENSE',
+    source: 'https://github.com/n8watkins/scribe',
+  }
+
+  it('describes a free Windows app with full addresses', () => {
+    expect(windowsAppJsonLd({ ...app, version: 'v0.21.2' })).toMatchObject({
+      '@type': 'SoftwareApplication',
+      url: 'https://n8builds.dev/builds/scribe',
+      image: 'https://n8builds.dev/builds/scribe/og.png',
+      downloadUrl: 'https://n8builds.dev/download/scribe',
+      operatingSystem: 'Windows 10, Windows 11',
+      softwareVersion: '0.21.2',
+      offers: { price: 0 },
+    })
+  })
+
+  it('names no version when GitHub could not say', () => {
+    expect(windowsAppJsonLd(app)).not.toHaveProperty('softwareVersion')
   })
 })
 

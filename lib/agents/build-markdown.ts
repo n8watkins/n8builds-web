@@ -65,7 +65,7 @@ export function buildMarkdown(build: Build, extra: BuildMarkdownExtra = {}): str
     const stack = layers.map((layer) =>
       [`### ${layer}`, list(build.stack.filter((s) => s.layer === layer).map((s) => `**${s.name}**: ${s.detail}`))].join('\n\n'),
     )
-    parts.push("## How it's built", ...stack)
+    parts.push("## How it's built", ...(build.stackNote ? [build.stackNote] : []), ...stack)
   }
 
   if (build.process.length) parts.push('## Notes from the build', list(build.process))

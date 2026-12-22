@@ -18,7 +18,7 @@ export interface SceneRequest {
   /** The frame should bring the demo into view (a tap, where the demo may be off screen). */
   reveal: boolean
   /**
-   * Hands-on, for a demo that supports it (Scribe's preview page): instead of
+   * Hands-on, for a demo that supports it (Scribe's page): instead of
    * playing the scene for the visitor, the demo sets it up for them to do it
    * and points at the control to use. 'try' also moves the focus there (a
    * click on a feature); 'hint' only points (a first look at the demo).

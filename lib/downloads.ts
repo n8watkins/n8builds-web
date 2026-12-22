@@ -101,10 +101,11 @@ export const isDesktopApp = (slug: string | undefined): slug is string => !!slug
 /**
  * Whether a build gets the desktop app layout on its preview page
  * (/preview/builds/<slug>, owner 2026-12-16): a desktop app with a live demo
- * (Scribe, Pulse, Traybay).
+ * (Pulse, Traybay), other than Scribe, whose live page is its own
+ * (components/builds/scribe/ScribePage.tsx).
  */
-export function hasDesktopLayout(build: { tryIt?: { download?: string }; demo?: unknown; previewDemo?: unknown }): boolean {
-  return isDesktopApp(build.tryIt?.download) && !!(build.demo ?? build.previewDemo)
+export function hasDesktopLayout(build: { slug: string; tryIt?: { download?: string }; demo?: unknown; previewDemo?: unknown }): boolean {
+  return build.slug !== 'scribe' && isDesktopApp(build.tryIt?.download) && !!(build.demo ?? build.previewDemo)
 }
 
 /** Scribe's Windows download, with the newest release's version and size where GitHub can say. */

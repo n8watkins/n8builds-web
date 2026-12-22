@@ -327,7 +327,7 @@ export const dev_stack: AIStackItem[] = [
   {
     name: 'GitHub Actions',
     icon: <SiGithubactions className={ICON} style={{ color: '#2088FF' }} />,
-    description: "CI on every pull request, and Scribe's signed installers.",
+    description: "CI on every pull request, and Scribe's Windows installers.",
     link: { text: 'Scribe', ...SCRIBE },
   },
   { name: 'ESLint', icon: <SiEslint className={ICON} style={{ color: LIGHT }} />, description: 'Lint that fails the build on any warning.' },

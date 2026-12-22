@@ -1,5 +1,5 @@
 /**
- * The look of Scribe's preview page. First warm paper (owner, 2026-12-16:
+ * The look of Scribe's page. First warm paper (owner, 2026-12-16:
  * "like Cantrip, aesthetic-wise"), now dark (owner, 2026-12-20: "the redesign
  * is improved but its light themed"), in the spirit of Cantrip's dark mode: a
  * cool near-black page under the site's dark bar, warm off-white ink, one

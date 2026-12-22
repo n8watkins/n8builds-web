@@ -13,36 +13,38 @@ import { asWindows } from './platform'
 test.describe('a build page', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('Scribe leads with its icon, its tech and a download', { tag: '@smoke' }, async ({ page }) => {
+  // Scribe led this test until its page became its own layout (2026-12-21; scribe-page.spec.ts).
+  test('Pulse leads with its icon, its tech and a download', { tag: '@smoke' }, async ({ page }) => {
     // On Windows: the download leads with the visitor's OS (WebKit's own is a Mac's), and the
-    // other OSes' leads are in lab.spec.ts.
+    // other OSes' leads are in desktop-builds.spec.ts.
     await page.addInitScript(asWindows)
-    await page.goto('/builds/scribe')
+    await stubDemoPack(page, 'pulse')
+    await page.goto('/builds/pulse')
     const header = page.locator('main header').first()
-    await expect(header.getByRole('heading', { level: 1, name: 'Scribe' })).toBeVisible()
-    await expect(header.getByText('Speech-to-text for Windows')).toBeVisible()
+    await expect(header.getByRole('heading', { level: 1, name: 'Pulse' })).toBeVisible()
+    await expect(header.getByText('Live system health in your Windows tray')).toBeVisible()
 
     // A quiet header (owner, 2026-11-08): the kind is one small line over the
     // name, and the tech pills moved down to Stack & choices.
     const title = (await header.getByRole('heading', { level: 1 }).boundingBox())!
     const kind = (await header.getByText('Desktop app', { exact: true }).boundingBox())!
     expect(kind.y + kind.height).toBeLessThanOrEqual(title.y + 1)
-    await expect(header.getByRole('list', { name: 'Scribe is built with' })).toHaveCount(0)
+    await expect(header.getByRole('list', { name: 'Pulse is built with' })).toHaveCount(0)
     // The main action has a line of its own, larger than the rest.
     const [main, other] = await Promise.all(
-      [header.getByRole('link', { name: 'Download for Windows' }), header.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true })].map((l) => l.boundingBox()),
+      [header.getByRole('link', { name: 'Download for Windows' }), header.getByRole('link', { name: 'Pulse on GitHub (opens in a new tab)', exact: true })].map((l) => l.boundingBox()),
     )
     expect(main!.height).toBeGreaterThan(other!.height)
     expect(other!.y).toBeGreaterThan(main!.y + main!.height - 1)
 
     // The download is up top, through the same route as the Lab.
-    await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/scribe')
+    await expect(header.getByRole('link', { name: 'Download for Windows' })).toHaveAttribute('href', '/download/pulse')
 
     // The GitHub link sits with the other actions, after the download. From
     // 1024px the header is a left-aligned column beside the product (owner,
     // 2026-12-10: "on the left side not at the top").
     const download = (await header.getByRole('link', { name: 'Download for Windows' }).boundingBox())!
-    const live = (await header.getByRole('link', { name: 'Scribe on GitHub (opens in a new tab)', exact: true }).boundingBox())!
+    const live = (await header.getByRole('link', { name: 'Pulse on GitHub (opens in a new tab)', exact: true }).boundingBox())!
     expect(live.y).toBeGreaterThanOrEqual(download.y)
     const box = (await header.boundingBox())!
     expect(Math.abs(download.x - box.x)).toBeLessThan(2)
@@ -53,7 +55,7 @@ test.describe('a build page', () => {
 
   // Round 5 of 2026-11-02: over the screenshot the live site covered the app's
   // Start button and window controls. Every action stays clear of the product:
-  // beside it from 1024px (2026-12-10), above it narrower.
+  // beside it from 1024px (2026-12-10), above it narrower; on Scribe's own page, above it at every width.
   for (const width of [1440, 1024, 820, 390, 320]) {
     for (const slug of ['scribe', 'openping', 'solara']) {
       test(`${slug}'s actions sit clear of its product, never over it, at ${width}px`, { tag: width === 1024 || width === 320 ? '@cross-browser' : [] }, async ({ page }) => {
@@ -67,7 +69,7 @@ test.describe('a build page', () => {
           // At exactly 1024px WebKit on Linux leaves its classic scrollbar out of the media width,
           // so the header can stack there: clear means beside it or above it.
           const above = box.y + box.height <= picture.y
-          const clear = width > 1024 ? box.x + box.width <= picture.x : width === 1024 ? above || box.x + box.width <= picture.x : above
+          const clear = slug === 'scribe' ? above : width > 1024 ? box.x + box.width <= picture.x : width === 1024 ? above || box.x + box.width <= picture.x : above
           expect(clear, `${slug} at ${width}px: ${await link.textContent()}`).toBe(true)
         }
       })
@@ -75,8 +77,9 @@ test.describe('a build page', () => {
   }
 
   test('says what it does, and how it is built: a tab per layer with its stack cards', async ({ page }) => {
-    await page.goto('/builds/scribe')
-    const checklist = page.getByRole('region', { name: 'What Scribe does' })
+    // Scribe's page lists its features and stack its own way (scribe-page.spec.ts).
+    await page.goto('/builds/openping')
+    const checklist = page.getByRole('region', { name: 'What OpenPing does' })
     await expect(checklist.getByRole('listitem')).toHaveCount(6)
     // A mark per feature, not a checkmark (owner, 2026-12-10).
     for (const item of await checklist.getByRole('listitem').all()) await expect(item.locator('svg').first()).toBeAttached()
@@ -89,17 +92,16 @@ test.describe('a build page', () => {
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
     const panel = how.getByRole('tabpanel')
     await expect(panel).toHaveCount(1)
-    // The native app's stack (owner, 2026-12-16), not the Tauri app's web dashboard.
-    await expect(panel).toContainText('Slint 1.19 · Rust')
+    await expect(panel).toContainText('React 19 · Vite · Tailwind v4')
     const height = (await how.boundingBox())!.height
     await tabs.nth(1).click()
     await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
-    for (const name of ['scribe-core · Rust', 'whisper.cpp', 'NVIDIA Parakeet v3', 'SQLite (rusqlite)']) await expect(how.getByRole('tabpanel').getByText(name, { exact: true })).toBeVisible()
+    for (const name of ['Cloudflare Workers · Hono · Zod', 'Resend · Web Push · Discord']) await expect(how.getByRole('tabpanel').getByText(name, { exact: true })).toBeVisible()
     // The arrow keys move between tabs, and the section keeps its height.
     await page.keyboard.press('ArrowRight')
     await expect(tabs.nth(2)).toBeFocused()
     await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true')
-    await expect(how.getByRole('tabpanel')).toContainText('GitHub Actions · Releases')
+    await expect(how.getByRole('tabpanel')).toContainText('Cloudflare D1')
     expect(Math.abs((await how.boundingBox())!.height - height)).toBeLessThan(1)
     // Every card carries its technology's mark.
     for (const card of await how.getByRole('tabpanel').getByRole('listitem').all()) await expect(card.locator('svg, img').first()).toBeAttached()

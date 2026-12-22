@@ -64,7 +64,7 @@ export default function BuildPageLog({
   limit?: number
   /** The section's spacing on its page. */
   className?: string
-  /** The heading's own look, for a page with its own type (Scribe's preview); the words stay "Build log". */
+  /** The heading's own look, for a page with its own type (Scribe's); the words stay "Build log". */
   headingClassName?: string
   /** The line under the heading, in place of the one that counts updates and releases. */
   intro?: string

@@ -1,7 +1,7 @@
 import localFont from 'next/font/local'
 
 /**
- * The serif for the headings of Scribe's preview page (owner, 2026-12-16: the
+ * The serif for the headings of Scribe's page (owner, 2026-12-16: the
  * page should look like Cantrip's, "aesthetic-wise": an editorial serif over a
  * plain sans). Newsreader, variable in weight and optical size, with its
  * italic for the one accented phrase per heading; bundled from

@@ -3,10 +3,11 @@ import { APP_JS } from './app-js'
 import { asLinux, asMac, asPhone, asWindows } from './platform'
 
 /**
- * Desktop builds (owner, 2026-11-29): Scribe, Pulse and Traybay each say, in a
- * table and in a line for the visitor's own system, whether the app runs there.
- * "Planned" is not available, and a system with no download gets no download
- * button, only the systems that do have one linked.
+ * Desktop builds (owner, 2026-11-29): Pulse and Traybay each say, in a line for
+ * the visitor's own system, whether the app runs there. "Planned" is not
+ * available, and a system with no download gets no download button, only the
+ * systems that do have one linked. Scribe's own page (2026-12-21) says the same
+ * to everyone: for Windows, with Mac and Linux paused (scribe-page.spec.ts).
  *
  * The page renders a version of the block for every system and shows the
  * visitor's from an attribute set before the first paint (lib/platform.ts), so
@@ -33,11 +34,6 @@ async function visit(page: Page, slug: string, os: Os | 'phone') {
  * unnecessary"); where it does not, one short line and no button.
  */
 const LINES: Record<string, Record<Os, { line: string } | { download: { name: string; href: string } }>> = {
-  scribe: {
-    windows: { download: { name: 'Download for Windows', href: '/download/scribe' } },
-    mac: { line: "You're on macOS. Scribe is Windows only." },
-    linux: { line: "You're on Linux. Scribe is Windows only." },
-  },
   pulse: {
     windows: { download: { name: 'Download for Windows', href: '/download/pulse' } },
     mac: { line: "You're on macOS. Pulse is Windows only." },
@@ -109,7 +105,6 @@ test('a crawler, or a browser without script, gets the neutral line and the Wind
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   for (const [slug, line] of [
-    ['scribe', 'Scribe is a desktop app for Windows.'],
     ['pulse', 'Pulse is a desktop app for Windows.'],
     ['traybay', 'Traybay is a desktop app for Windows.'],
   ] as const) {
@@ -123,7 +118,6 @@ test('a crawler, or a browser without script, gets the neutral line and the Wind
 
 test('a phone is told which systems the app is for, and still gets the Windows download', async ({ page }) => {
   for (const [slug, line] of [
-    ['scribe', 'Scribe is a desktop app for Windows.'],
     ['pulse', 'Pulse is a desktop app for Windows.'],
     ['traybay', 'Traybay is a desktop app for Windows.'],
   ] as const) {
@@ -133,8 +127,8 @@ test('a phone is told which systems the app is for, and still gets the Windows d
   }
 })
 
-// Owner, 2026-12-10 (Pulse, Traybay) and 2026-12-13 (Scribe): "just say windows only", not a row per system.
-for (const slug of ['scribe', 'pulse', 'traybay']) {
+// Owner, 2026-12-10: "just say windows only", not a row per system.
+for (const slug of ['pulse', 'traybay']) {
   test(`${slug} says Windows only, beside Star | GitHub, with no row per system`, async ({ page }) => {
     await page.goto(`/builds/${slug}`)
     const header = page.locator('main header')
@@ -163,24 +157,6 @@ test("Traybay's page shows its native stack and its CI's pictures, with no Tauri
   // The live demo's still (its window, before it loads), with Slint's badge right under it.
   await expect(page.locator('[data-build-picture] [data-build-demo] img').first()).toHaveAttribute('alt', /^Traybay's hub/)
   await expect(page.locator('[data-build-picture] [data-demo-notices] img')).toHaveAttribute('alt', 'Made with Slint')
-  await expect(page.locator('[data-built-with] a[href="https://slint.dev"]')).toBeVisible()
-})
-
-// Owner, 2026-12-16: "the stack must describe the native app"; one line says the download is still Tauri.
-test("Scribe's page shows the native app's stack, and says today's download is the earlier Tauri build", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/builds/scribe')
-  const how = page.getByRole('region', { name: "How it's built" })
-  await how.scrollIntoViewIfNeeded()
-  await expect(how.locator('[data-stack-note]')).toHaveText("Today's download is the earlier Tauri build; the native app replaces it from 0.22.")
-  const panels: string[] = []
-  for (const tab of await how.getByRole('tab').all()) {
-    await tab.click()
-    panels.push(await how.getByRole('tabpanel').innerText())
-  }
-  const all = panels.join('\n')
-  for (const part of ['Slint 1.19 · Rust', 'scribe-core · Rust', 'whisper.cpp', 'NVIDIA Parakeet v3', 'SQLite (rusqlite)', 'GitHub Actions']) expect(all).toContain(part)
-  for (const gone of ['Tauri', 'React', 'Vite', 'WebView2']) expect(all).not.toContain(gone)
   await expect(page.locator('[data-built-with] a[href="https://slint.dev"]')).toBeVisible()
 })
 

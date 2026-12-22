@@ -8,7 +8,7 @@ import { stubDemoPack } from './demo-pack'
  * short why and build; a short build log by day, the homepage's build log card
  * beside it. The live pages (/builds/traybay, /builds/pulse) stay as they were.
  *
- * Scribe's preview has its own direction since 2026-12-16 (scribe-preview.spec.ts).
+ * Scribe's page has a layout of its own, live since 2026-12-21 (scribe-page.spec.ts).
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 1024
@@ -90,7 +90,7 @@ test('Pulse preview has the same layout', async ({ page }) => {
   await expect(page.locator('[data-pitch-facts]')).toContainText('~12 MB')
 })
 
-// Scribe's preview now tries its own direction (tests/e2e/scribe-preview.spec.ts), and Traybay
+// Scribe has its own page (tests/e2e/scribe-page.spec.ts), and Traybay
 // and Pulse have no build log in the test fixture, so no page in the suite draws the day log:
 // this runs only where one does (lib/build-day-log.ts keeps its unit tests).
 test("the preview's build log is short, by day, and follows the card", async ({ page }) => {

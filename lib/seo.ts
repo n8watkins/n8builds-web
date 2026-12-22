@@ -135,6 +135,40 @@ export const siteJsonLd = {
   ],
 }
 
+/** A free, open source Windows app with a page of its own (Scribe). */
+export function windowsAppJsonLd(app: {
+  name: string
+  description: string
+  path: string
+  image: string
+  download: string
+  /** The version the download fetches, when GitHub can say ("v0.21.2"). */
+  version?: string
+  category: string
+  systems: string
+  license: string
+  source: string
+}) {
+  const url = absoluteUrl(app.path)
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': `${url}#app`,
+    name: app.name,
+    description: app.description,
+    url,
+    image: absoluteUrl(app.image),
+    applicationCategory: app.category,
+    operatingSystem: app.systems,
+    downloadUrl: absoluteUrl(app.download),
+    ...(app.version ? { softwareVersion: app.version.replace(/^v/, '') } : {}),
+    license: app.license,
+    sameAs: app.source,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    author: { '@type': 'Person', '@id': PERSON_ID, name: 'Nathan Watkins', url: SITE_URL },
+  }
+}
+
 export function blogPostingJsonLd(post: {
   title: string
   description: string

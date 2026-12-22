@@ -177,7 +177,7 @@ test.describe('reduced motion: shown means focusable at once', () => {
     "a build page's stack tab is focusable the frame it is picked",
     { tag: '@cross-browser' },
     async ({ page }) => {
-      await page.goto('/builds/scribe')
+      await page.goto('/builds/openping')
       const tabs = page.getByRole('tablist', { name: 'Layers' }).getByRole('tab')
       await expect(tabs.nth(1)).toBeVisible()
       const second = await tabs.nth(1).getAttribute('aria-controls')

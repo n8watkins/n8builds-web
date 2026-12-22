@@ -4,7 +4,7 @@ import MoreBuildCard from './MoreBuildCard'
 import { serifHeading } from './theme'
 
 /**
- * "More that runs on your PC" at the end of Scribe's preview (owner,
+ * "More that runs on your PC" at the end of Scribe's page (owner,
  * 2026-12-21): Pulse, Traybay and VoiceDock, each led by a picture of the app
  * itself and one reason to open it (data/scribe-page.ts).
  */

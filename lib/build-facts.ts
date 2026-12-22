@@ -8,8 +8,8 @@ import type { TechKey } from '@/lib/tech-icons'
 const shippedFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: LOG_TIME_ZONE })
 
 /**
- * A build page's basics (its sidebar on the live page, the "at a glance"
- * strip on Scribe's preview): what it is, where it is live, its stack's marks
+ * A build page's basics (its sidebar, or the "at a glance" strip on
+ * Scribe's page): what it is, where it is live, its stack's marks
  * (each once, in the stack's order), its license (GitHub's), its newest
  * release and when it last shipped.
  *

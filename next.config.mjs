@@ -75,6 +75,8 @@ const nextConfig = {
       { source: '/builds/piper-tts', destination: '/builds/voicedock', permanent: true },
       // The developer portfolio's page moved to the shorter /builds/portfolio (2026-11-10).
       { source: '/builds/dev-portfolio', destination: '/builds/portfolio', permanent: true },
+      // Scribe's preview became its real page (owner, 2026-12-21).
+      { source: '/preview/builds/scribe', destination: '/builds/scribe', permanent: true },
       // On hold, not retired: temporary, so it can come back at the same URL.
       { source: '/builds/chrome-extension-kit', destination: '/#extensions', permanent: false },
       { source: '/builds/vibelog', destination: '/#lab', permanent: false },

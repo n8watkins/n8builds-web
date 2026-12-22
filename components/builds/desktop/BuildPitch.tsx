@@ -4,7 +4,7 @@ import type { Build } from '@/data/builds'
  * A desktop app's why and build on its preview page (owner, 2026-12-16: "the
  * why and the build should be simpler and on brand"): the why in a couple of
  * his sentences, then the build as one line and a few measured figures that
- * read at a glance, never a paragraph. A build with no `pitch` (Scribe) shows
+ * read at a glance, never a paragraph. A build with no `pitch` shows
  * its `problem` and `solution` the same way, without figures.
  */
 export default function BuildPitch({ build }: { build: Build }) {

@@ -256,7 +256,7 @@ export const stackToolIcons: Record<string, ReactElement> = {
 export const hosts: { name: string; what: string }[] = [
   // Everything that was on Vercel moved to Workers by 2026-11-09 (each site answers from
   // Cloudflare, the Next.js ones through OpenNext): Vercel is the Quick stack's host only.
-  { name: 'Cloudflare Workers', what: 'n8builds.dev (its data in D1), my portfolio, Portfolio Rank, OpenPing, PR Post, Scribe’s site and the upcoming projects’ landing pages' },
+  { name: 'Cloudflare Workers', what: 'n8builds.dev (its data in D1), my portfolio, Portfolio Rank, OpenPing, PR Post and the upcoming projects’ landing pages' },
   { name: 'Firebase', what: 'Solara: its hosting, functions and Firestore' },
   { name: 'Turso', what: 'SQLite databases, for Portfolio Rank, Net Trailers and a few upcoming apps' },
   { name: 'GitHub Pages', what: 'The Pull Request Post’s editions' },
