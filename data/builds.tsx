@@ -434,6 +434,8 @@ export const builds: Build[] = [
       // Its GitHub page reads "no user-facing changes", but it is the first published release with
       // 0.21.0's changes (that tag never got a release), so its line is from 0.21.0's CHANGELOG.
       'v0.21.2': { line: "Scribe pastes into the app you're in when you stop talking, and pressing the key without speaking no longer types phantom text" },
+      // Its notes lead with groundwork for the native app, which changed nothing in 0.20.0 itself.
+      'v0.20.0': { line: 'Dictating over a full-screen game no longer minimizes it' },
       'v0.11.0': { aside: 'The Mac and Linux builds are paused: Scribe is Windows only for now.' },
       'v0.7.0': { line: 'Other apps can see when you are dictating, through a local server, a small command-line client and an MCP server' },
       'v0.6.0': { line: 'Whisper runs on your graphics card, with the CPU as the fallback, and a silent recording no longer pastes made-up text' },
