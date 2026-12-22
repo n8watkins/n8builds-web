@@ -47,6 +47,8 @@
   "components/log/CommitActivityPanel.tsx": 1,
   "components/log/CommitHeatmap.tsx": 6,
   "components/log/CommitHeatmapCard.tsx": 1,
+  "components/log/CommitSplitCard.tsx": 1,
+  "components/log/CommitSplitGrid.tsx": 1,
   "components/log/FlapBoard.tsx": 1,
   "components/log/LogFeed.tsx": 1,
   "components/sections/BuildLogMonths.tsx": 1,
