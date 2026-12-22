@@ -5,15 +5,14 @@ import { logger } from '@/lib/logger'
  * PNG of a photo is up to ten times the size, more than some apps will fetch
  * for a preview. The words on it stay sharp (full color detail, high quality).
  *
- * For cards made at build time only. sharp is a native module that a Worker
- * can't load, so its name is kept from the bundler: it never reaches the Worker
- * bundle, and where it can't be loaded the card goes out as the PNG it was.
+ * For cards made at build time only: sharp is a native module that a Worker
+ * can't run, and where it can't be loaded the card goes out as the PNG it was.
+ * (next/og imports sharp too, so this adds nothing to the Worker bundle.)
  */
 export async function asJpeg(card: Response): Promise<Response> {
   const png = await card.arrayBuffer()
   try {
-    const name = 'sharp'
-    const { default: sharp } = (await import(/* turbopackIgnore: true */ name)) as typeof import('sharp')
+    const { default: sharp } = await import('sharp')
     const jpeg = await sharp(Buffer.from(png)).jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer()
     const headers = new Headers(card.headers)
     headers.set('content-type', 'image/jpeg')

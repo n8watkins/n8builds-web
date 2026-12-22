@@ -55,12 +55,9 @@ test.describe('/live', () => {
     expect(html).toContain('href="https://twitch.tv/n8builds"')
     expect(html).toContain('href="https://x.com/n8watkins"')
     expect(html).toContain('Next stream')
-    // "Latest builds" are the builds page's first three, not the first three in the data file.
-    const index = await (await request.get('/builds')).text()
-    const newest = [...index.matchAll(/<li[^>]* data-build="([^"]+)"/g)].map((m) => m[1]).slice(0, 3)
-    expect(newest).toHaveLength(3)
+    // "Latest builds" are the most recently active ones in the build log's test fixture, not the first three in the data file.
     const latest = html.slice(html.indexOf('id="live-latest"'))
-    expect([...latest.matchAll(/href="\/builds\/([^"]+)"/g)].map((m) => m[1])).toEqual(newest)
+    expect([...latest.matchAll(/href="\/builds\/([^"]+)"/g)].map((m) => m[1])).toEqual(['n8builds', 'solara', 'tldw'])
     expect(html).toContain('<link rel="canonical" href="https://n8builds.dev/live"')
   })
 })
