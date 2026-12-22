@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
 import { MdRadioButtonChecked } from 'react-icons/md'
 import {
   LuBackpack,
@@ -19,6 +19,15 @@ import { HammerIcon, PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/compone
 
 /** `href`: where the row's link goes, when not to its section (`id` is then only where the page is). */
 type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[]; href?: string }
+
+/** What a preview's own section links get (HomeSectionRow.tsx). */
+export interface SectionRowProps {
+  sections: Part[]
+  current?: string
+  /** Once the hero has gone by. */
+  shown: boolean
+  go: (id: string) => (event: React.MouseEvent) => void
+}
 
 /** How many of each thing the page shows, where the data says (the rest carry no count). */
 export type SidebarCounts = { upcoming: number; games: number; notions: number }
@@ -98,10 +107,10 @@ const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:tran
  * parts too) that opens over the page on hover or keyboard focus. Below that
  * it is a "Sections" button, bottom left, that opens the same list as a sheet.
  *
- * `row` (owner, 2026-12-21, /preview/section-row): from 1280px the sections are a centered row
- * under the navbar instead of the rail. Below that nothing changes.
+ * `Row` (owner, 2026-12-21, /preview/section-row): from 1280px the sections are a centered row
+ * under the navbar instead of the rail. Below that nothing changes. Handed in, so `/` never loads it.
  */
-export default function HomeSidebar({ counts, row = false }: { counts: SidebarCounts; row?: boolean }) {
+export default function HomeSidebar({ counts, Row }: { counts: SidebarCounts; Row?: ComponentType<SectionRowProps> }) {
   const list = sections(counts)
   const [present, setPresent] = useState<Set<string> | null>(null)
   const [current, setCurrent] = useState('')
@@ -314,8 +323,8 @@ export default function HomeSidebar({ counts, row = false }: { counts: SidebarCo
           Placed from --edge, 1.5rem left of the content column's text (its
           px-8 padding less the gap), and from a fixed top worked out from its
           closed height, so opening a section never moves the rows above it. */}
-      {row ? <SectionRow sections={visible} current={currentSection?.id} shown={pastHero} go={go} /> : null}
-      {row ? null : (
+      {Row ? <Row sections={visible} current={currentSection?.id} shown={pastHero} go={go} /> : null}
+      {Row ? null : (
       <nav
         aria-label="Page sections"
         data-testid="home-sidebar"
@@ -336,6 +345,8 @@ export default function HomeSidebar({ counts, row = false }: { counts: SidebarCo
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
+        // Unseen over the hero, so Tab and screen readers skip it there.
+        inert={!pastHero && !open}
         data-testid="home-sidebar-button"
         className={`fixed bottom-6 left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/12 bg-[#0a1122] px-4 text-sm font-semibold text-slate-100 shadow-lg shadow-black/50 transition-opacity duration-300 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-cyan-300 xl:hidden motion-reduce:transition-none ${
           pastHero ? 'opacity-100' : 'pointer-events-none opacity-0'
@@ -365,57 +376,6 @@ export default function HomeSidebar({ counts, row = false }: { counts: SidebarCo
         </div>
       ) : null}
     </>
-  )
-}
-
-/**
- * The sections as one centered row under the navbar (owner, 2026-12-21: "maybe it should also be
- * centered"). It comes in once the hero has gone by, so the hero keeps its place right under the
- * navbar. Sections only: the parts of The Lab and Loadout are left to the page. app/globals.css adds
- * the row's height to the page's scroll-padding-top, so a jump lands below it.
- */
-function SectionRow({
-  sections,
-  current,
-  shown,
-  go,
-}: {
-  sections: Part[]
-  current?: string
-  shown: boolean
-  go: (id: string) => (event: React.MouseEvent) => void
-}) {
-  return (
-    <nav
-      aria-label="Page sections"
-      data-section-row=""
-      data-icons-by-current=""
-      inert={!shown}
-      className={`fixed inset-x-0 top-[68px] z-40 hidden border-b border-white/8 bg-darkBlue/95 transition-[opacity,translate] duration-300 xl:block motion-reduce:transition-none ${
-        shown ? 'opacity-100' : '-translate-y-2 opacity-0'
-      }`}
-    >
-      <ul className="mx-auto flex h-11 w-fit items-center gap-1">
-        {sections.map((s) => {
-          const on = s.id === current
-          return (
-            <li key={s.id}>
-              <a
-                href={s.href ?? `#${s.id}`}
-                onClick={s.href ? undefined : go(s.id)}
-                aria-current={on ? 'location' : undefined}
-                className={`flex h-8 items-center gap-2 rounded-lg px-3 text-[0.8125rem] font-semibold whitespace-nowrap ring-1 ring-inset transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
-                  on ? 'bg-cyan-400/[0.07] text-cyan-200 ring-cyan-300/20' : 'text-slate-300 ring-transparent hover:text-white'
-                }`}
-              >
-                {s.icon}
-                {s.label}
-              </a>
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
   )
 }
 

@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi'
 import { ProjectTour, type ProjectTourVideo } from '@/components/sections/FeaturedProjectIslands'
 import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
@@ -76,7 +76,7 @@ export function DesktopAppCard({
 }) {
   const icon = BUILD_ICONS[app.slug]
   const tour = tight || tours ? APP_TOURS[app.slug] : undefined
-  // In the page's dark look where the app has one (Pulse's demo still is its light panel).
+  // In the page's dark look where the app has one.
   const still = tight && !tour ? (app.images.find((i) => i.src.endsWith('-dark.webp') && i.src.includes('panel')) ?? app.demo?.still) : undefined
   return (
     <li

@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FiDownload, FiFileText, FiGithub } from 'react-icons/fi'
 import { setupShares } from '@/data/loadout'
 import { scribeDownload } from '@/lib/downloads'

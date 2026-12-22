@@ -6,7 +6,7 @@ import { FiArrowUpRight } from 'react-icons/fi'
 import { refHref } from '@/lib/referrals'
 import { LuFan, LuHouse, LuTrees, LuWaves } from 'react-icons/lu'
 import type { NowShot } from '@/data/now'
-import PlayTabs from '@/components/wire/PlayTabs'
+import type PlayTabs from '@/components/wire/PlayTabs'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { latestEntry } from '@/lib/intersection'
 
@@ -47,12 +47,12 @@ export const TEMPLATE_EVERY_MS = 5000
 export default function TemplateCarousel({
   slides,
   phone,
-  lively = false,
+  Tabs,
 }: {
   slides: TemplateSlide[]
   phone: NowShot
-  /** The preview's picker (owner, 2026-12-16): its frame springs to the picked trade and the trade's icon plays (PlayTabs). */
-  lively?: boolean
+  /** The preview's picker (owner, 2026-12-16): its frame springs to the picked trade and the trade's icon plays. Handed in, so `/` never loads it. */
+  Tabs?: typeof PlayTabs
 }) {
   const [index, setIndex] = useState(0)
   const [prev, setPrev] = useState<number | null>(null)
@@ -235,8 +235,8 @@ export default function TemplateCarousel({
           one is clear, then the caption, under the window: on its right from
           640px, two by two on phones, where one row doesn't fit. */}
       <div className="relative mt-3">
-        {lively ? (
-          <PlayTabs
+        {Tabs ? (
+          <Tabs
             className="mx-auto grid max-w-xs grid-cols-2 gap-1.5 sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-end sm:gap-2 lg:gap-1"
             tabs={slides.map((slide) => ({ id: slide.src, name: slide.name, label: `Show the ${slide.label}`, kind: slide.kind }))}
             index={index}

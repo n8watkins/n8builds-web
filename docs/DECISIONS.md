@@ -1654,4 +1654,4 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The rule for app videos:** the video is the app's own window, edge to edge at its own shape, with no bars, stage, padding, caption or feature list.
 - `/preview/app-tours-2` (unlisted, `noindex`) is the live homepage with the three desktop apps as one block (`components/sections/DesktopAppsClips.tsx`).
   From 1024px, Scribe sits over Traybay on the left and Pulse's tall window fills the right, both sides ending level; from 640px Scribe runs across the top with the other two at one height under it; a phone stacks them.
-- `/` is unchanged; making it live is HomePage's `appClips` prop on `app/page.tsx`.
+- `/` is unchanged; making it live is handing HomePage the same `parts.apps` on `app/page.tsx`.
