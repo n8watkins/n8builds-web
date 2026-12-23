@@ -3,6 +3,8 @@ import { useEffect, useRef, type RefObject } from 'react'
 import { latestEntry } from '@/lib/intersection'
 import type { Field, FieldForm } from '@/lib/manaburn/field.mjs'
 
+export type FieldLook = Parameters<Field['tune']>[0]
+
 /** The site's navy and its cyan and blue: every field prints in the same inks. */
 const INKS = {
   canvas: ['#050812', '#050812'],
@@ -19,7 +21,7 @@ const INKS = {
 export function useDotField(
   box: RefObject<HTMLElement | null>,
   canvas: RefObject<HTMLCanvasElement | null>,
-  { form, cell = 5, speed = 0.6 }: { form: FieldForm; cell?: number; speed?: number },
+  { form, cell = 5, speed = 0.6, look }: { form: FieldForm; cell?: number; speed?: number; /** Any other dial of the field. Keep it a constant: a new object starts the field again. */ look?: FieldLook },
 ) {
   const field = useRef<Field | null>(null)
 
@@ -37,7 +39,7 @@ export function useDotField(
       const f = mountField(host, sheet, 'dark', () => [])
       f.setForm(form)
       f.setColors(INKS)
-      f.tune({ cell, dot: 0.72, speed })
+      f.tune({ cell, dot: 0.72, speed, ...look })
       f.pause(!seen)
       field.current = f
     }
@@ -56,7 +58,7 @@ export function useDotField(
       field.current?.destroy()
       field.current = null
     }
-  }, [box, canvas, form, cell, speed])
+  }, [box, canvas, form, cell, speed, look])
 
   return field
 }
