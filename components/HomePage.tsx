@@ -49,6 +49,10 @@ export interface HomeParts {
   TemplateTabs?: typeof PlayTabs
   /** The section links (owner, 2026-12-21, /preview/section-row): a centered row under the navbar instead of the sidebar, from 1280px. */
   SectionRow?: React.ComponentType<SectionRowProps>
+  /** The kit's buttons (owner, 2026-12-22, /preview/new-buttons): the ad's quote request, "See the full loadout", and "Send me a message" at the end. */
+  quoteForm?: React.ReactNode
+  loadoutButton?: React.ReactNode
+  contactButton?: React.ReactNode
 }
 
 /**
@@ -152,7 +156,7 @@ export default async function HomePage({
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
           <SectionErrorBoundary sectionName="Currently Building">
-            <NowBuilding Tabs={parts.TemplateTabs} unifiedHeading={headings} />
+            <NowBuilding Tabs={parts.TemplateTabs} unifiedHeading={headings} quoteForm={parts.quoteForm} />
           </SectionErrorBoundary>
         </Band>
 
@@ -258,7 +262,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={parts.setupPicker} apps={parts.apps} tight={tight} appTours={appTours} />
+            <HomeStack action={parts.loadoutButton} setupPicker={parts.setupPicker} apps={parts.apps} tight={tight} appTours={appTours} />
           </SectionErrorBoundary>
         </Band>
 
@@ -275,6 +279,7 @@ export default async function HomePage({
               Want to work together or{' '}
               <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
             </h2>
+            {parts.contactButton ?? (
             <a
               href="#contact"
               aria-haspopup="dialog"
@@ -283,6 +288,7 @@ export default async function HomePage({
               Send me a message
               <FiArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
+            )}
             <p className="text-sm text-slate-400">
               It goes straight to my inbox. Or email me at{' '}
               <a href="mailto:contact@n8builds.dev" className="text-cyan-400 underline underline-offset-2 hover:text-cyan-300">

@@ -3,13 +3,14 @@
 import React from 'react'
 import { UseFormReturn } from 'react-hook-form'
 import FadeIn from '@/components/ui/FadeIn'
-import { ContactInput } from '@/components/ui/ContactInput'
-import { ContactTextarea } from '@/components/ui/ContactTextarea'
 import type { ContactFormData } from '@/lib/validations/contact'
 import { trackContactEvent } from '@/lib/analytics'
 import { useHydrated } from '@/hooks/useHydrated'
 import type { TurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
+import { ContactInputs } from './ContactInputs'
 import { SubmissionState } from './useContactFormSubmit'
+
+const trackFieldFocus = (field: string) => trackContactEvent('field_focus', field)
 
 interface ContactFormFieldsProps {
   form: UseFormReturn<ContactFormData>
@@ -31,31 +32,11 @@ export function ContactFormFields({
   turnstileWidget,
   turnstileIntent,
 }: ContactFormFieldsProps) {
-  const {
-    register,
-    watch,
-    getValues,
-    trigger,
-    formState: { errors, isSubmitting },
-  } = form
-
-  const charCount = watch('message')?.length || 0
+  const { isSubmitting } = form.formState
   const isBusy = isSubmitting || isVerifying
   // The server-rendered button has no click handler until hydration, so a
   // click before then would be silently lost.
   const hydrated = useHydrated()
-
-  const handleFieldFocus = (fieldName: string) => {
-    trackContactEvent('field_focus', fieldName)
-  }
-
-  // A mistyped address says so on leaving the field, not first after Send. An empty one stays
-  // quiet: the visitor may still be on the way to it. On the way to a button, Send checks every
-  // field itself, and a message appearing now would move the button from under the click.
-  const checkEmail = (e: React.FocusEvent<HTMLInputElement>) => {
-    if (e.relatedTarget instanceof HTMLButtonElement) return
-    if (getValues('email').trim()) void trigger('email')
-  }
 
   return (
     <form
@@ -71,85 +52,7 @@ export function ContactFormFields({
       id="contact-form"
       className="space-y-3 sm:min-h-[330px] sm:space-y-4"
     >
-      {/* Security: Honeypot field - hidden from users */}
-      <div className="hidden">
-        <input
-          type="text"
-          {...register('honeypot')}
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-        />
-      </div>
-
-      {/* The fields fade up in a stagger, in CSS (FadeIn), so the form
-          needs no animation library. */}
-      {/* Name and Email side by side when the panel is wide enough (a container query: the panel, not the screen). */}
-      <FadeIn delay={0.1} className="grid grid-cols-2 gap-3">
-        <FadeIn delay={0.2}>
-          <ContactInput
-            {...register('name')}
-            id="name"
-            label="Name"
-            placeholder="Jane Smith"
-            error={errors.name?.message}
-            onFocus={() => handleFieldFocus('name')}
-            autoComplete="name"
-            aria-required="true"
-            disabled={isSubmitting}
-          />
-        </FadeIn>
-
-        <FadeIn delay={0.25}>
-          <ContactInput
-            {...register('email', { onBlur: checkEmail })}
-            id="email"
-            type="email"
-            label="Email"
-            placeholder="jane@acme.com"
-            error={errors.email?.message}
-            onFocus={() => handleFieldFocus('email')}
-            autoComplete="email"
-            aria-required="true"
-            disabled={isSubmitting}
-          />
-        </FadeIn>
-      </FadeIn>
-
-      <FadeIn delay={0.35}>
-        <ContactInput
-          {...register('topic')}
-          id="topic"
-          label="Topic"
-          // Required (owner, 2026-12-13). Checked by the schema, not the
-          // browser's own bubble, so it shows the same inline error as the rest.
-          aria-required="true"
-          placeholder="A project, a question ..."
-          maxLength={120}
-          error={errors.topic?.message}
-          onFocus={() => handleFieldFocus('topic')}
-          autoComplete="off"
-          disabled={isSubmitting}
-        />
-      </FadeIn>
-
-      <FadeIn delay={0.4}>
-        <ContactTextarea
-          {...register('message')}
-          id="message"
-          aria-required="true"
-          label="Message"
-          placeholder="What are you building, and where can I help?"
-          rows={4}
-          // Shorter on a phone, so the sheet fits without scrolling; still resizable.
-          className="max-sm:h-24 max-sm:min-h-0"
-          maxChars={1000}
-          charCount={charCount}
-          error={errors.message?.message}
-          onFocus={() => handleFieldFocus('message')}
-          disabled={isSubmitting}
-        />
-      </FadeIn>
+      <ContactInputs form={form} disabled={isSubmitting} onFieldFocus={trackFieldFocus} />
 
       {submissionState === 'error' && (
         <div
