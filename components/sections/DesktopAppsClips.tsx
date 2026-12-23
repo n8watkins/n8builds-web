@@ -16,7 +16,7 @@ import { desktopDownloads } from '@/lib/downloads'
  * their corners as their windows do (12px at 380px wide, so 3.16% of the width):
  * the clip fills those corners with the window's color, and the frame cuts them.
  */
-const CLIPS: Record<string, { tour: ProjectTourVideo; aspect: string; frame: string; sizes: string }> = {
+export const CLIPS: Record<string, { tour: ProjectTourVideo; aspect: string; frame: string; sizes: string }> = {
   scribe: {
     tour: SCRIBE_TOUR,
     aspect: 'aspect-16/10',
