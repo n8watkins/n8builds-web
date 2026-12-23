@@ -146,7 +146,9 @@ function RoundControl({ children }: { children: ReactNode }) {
   // Scrolled past the app whose turn it is, with others still on screen: one of those takes over.
   const lost = onScreen && !beat && !seen.includes(current)
   const handOver = useEffectEvent(() => {
-    const app = next()
+    // The one in the middle, as settle picks: on a busy device both timers fire together, and the last one wins.
+    const middlemost = nearest()
+    const app = seen.includes(middlemost) && !failed.current.has(middlemost) ? middlemost : next()
     if (app !== null) start(app)
   })
   useEffect(() => {

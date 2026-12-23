@@ -281,7 +281,8 @@ test.describe('dino game music (motion allowed)', () => {
     await page.keyboard.press('Space')
     await expect(button).toHaveAttribute('aria-pressed', 'false')
     await expectSilent(page)
-    expect(await page.evaluate(() => scrollY)).toBe(y)
+    // WebKit rounds a part-pixel scroll either way.
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(1)
   })
 
   test('remembered as on, it never starts by itself: the next catch of the dino starts it', { tag: '@cross-browser' }, async ({ page }) => {

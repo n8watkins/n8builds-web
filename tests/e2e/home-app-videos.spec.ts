@@ -192,6 +192,8 @@ test.describe('app rows on a desktop', () => {
     await expectPlaying(page, 'pulse')
     await expect(playButton(page, 'pulse')).toHaveAttribute('aria-current', 'true')
     if (!isMobile) {
+      // The click above left the pointer on this clip, and one that never left it cannot arrive (Firefox).
+      await page.mouse.move(2, 2)
       await clip(page, 'traybay').hover()
       await expectPlaying(page, 'traybay')
     }
