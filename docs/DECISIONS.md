@@ -1728,3 +1728,11 @@ Where these conflict with an older entry above, these win; the older entries are
   The Windows download is the quieter second, and "Full story" is gone because the main button leads to the same page.
 - **Turns:** as in round 3, but the turn also follows the page on wide screens, as one screen holds one or two apps: the one that comes to the middle takes it, and the round goes round those well on screen.
   The one pause control sits beside the name of the app that is playing, at every width; paused, each app shows Play.
+
+### Round 5: shorter words, better buttons and a star (owner, 2026-12-22; preview at /preview/app-turns-3, pending his look)
+
+- **Owner, 2026-12-22**, on round 4's `/preview/app-turns-2`: "this is an improvement", "I think the copy is a bit long and I think we can have better buttons", and "I definitely want a GitHub star button for each of these".
+- The rows, sizes and turns are round 4's; `/preview/app-turns-2` keeps its longer words and its own buttons.
+- **Words:** one line on what the app does and one or two short sentences on why, 40 words at most; what the clip shows is left to the clip.
+- **Buttons:** the site's Main button for all three actions: "Try it in your browser" (primary), then Download and Star (secondary), with the live star count once a repo has stars.
+  Download and Star sit side by side under the first where the words are narrow, and all three share a line where they are wide.

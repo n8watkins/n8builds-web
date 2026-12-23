@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { LuCheck, LuTriangleAlert } from 'react-icons/lu'
+import IntentLink from '@/components/ui/IntentLink'
 import lit from '@/components/wire/LitButton.module.css'
 import { usePress } from './usePress'
 import press from './Press.module.css'
@@ -22,6 +23,16 @@ interface LinkProps extends Props {
   href: string
   /** The link opens a dialog over the page (the contact panel), and says so to a screen reader. */
   opensDialog?: boolean
+  /** Its name to a screen reader, where several buttons on a page say the same word ("Download"). */
+  name?: string
+  /** The id of a line that says more about it. */
+  describedBy?: string
+  /**
+   * What following it does. `page` (the default) preloads the page once the button is in view and `intent`
+   * once a visitor reaches for it (IntentLink); `file` is a plain link, never fetched early, as a preload
+   * would count as a download; `site` opens another site in a new tab.
+   */
+  to?: 'page' | 'intent' | 'file' | 'site'
 }
 interface ActionProps extends Props {
   href?: undefined
@@ -56,14 +67,18 @@ export default function MainButton(props: LinkProps | ActionProps) {
     className: `${lit.lit} ${press.press} ${styles.button} ${className}`,
   }
 
-  if (props.href !== undefined)
+  if (props.href !== undefined) {
+    const { href, opensDialog, name, describedBy, to = 'page' } = props
+    const As = to === 'page' ? Link : to === 'intent' ? IntentLink : 'a'
+    const newTab = to === 'site' ? { target: '_blank', rel: 'noopener noreferrer' } : {}
     return (
-      <Link href={props.href} aria-haspopup={props.opensDialog ? 'dialog' : undefined} {...shared}>
+      <As href={href} aria-haspopup={opensDialog ? 'dialog' : undefined} aria-label={name} aria-describedby={describedBy} {...newTab} {...shared}>
         <span className={`${lit.face} ${press.face} ${styles.face}`}>
           <Label icon={icon}>{children}</Label>
         </span>
-      </Link>
+      </As>
     )
+  }
 
   const { type = 'button', onClick, labels = {}, failedNote, silent } = props
   const words: Record<ButtonState, string> = { ready: children, busy: labels.busy ?? children, done: labels.done ?? children, failed: labels.failed ?? children }
