@@ -41,7 +41,8 @@ for (const { path, strength, animations } of PREVIEWS) {
         await expect.poll(async () => (await glows(page))[0].states).toEqual(running)
         await expect.poll(async () => (await glows(page))[4].states).toEqual(paused)
         expect(new Set((await glows(page)).flatMap((g) => g.moves))).toEqual(new Set(['translate', 'opacity']))
-        await page.locator('#get-in-touch').scrollIntoViewIfNeeded()
+        // To the last glow itself: the page scrolls, not the clipped layer it sits in.
+        await page.locator('[data-ambient] > div').nth(4).evaluate((glow) => window.scrollBy({ top: glow.getBoundingClientRect().top, behavior: 'instant' }))
         await expect.poll(async () => (await glows(page))[4].states).toEqual(running)
         await expect.poll(async () => (await glows(page))[0].states).toEqual(paused)
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440)

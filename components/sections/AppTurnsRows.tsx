@@ -96,7 +96,8 @@ async function Actions({ app, download, factsId }: { app: Build; download: Platf
   const count = stars ? ` ${formatStars(stars)}` : ''
   return (
     <div className="@container mt-6">
-      <div data-app-actions className="grid max-w-105 grid-cols-2 gap-3 @lg:flex @lg:max-w-none">
+      {/* In a narrow column the two half-width buttons give up side padding, so "Download" stays centered. */}
+      <div data-app-actions className="grid max-w-105 grid-cols-2 gap-3 @max-[18rem]:[&_[data-kind=secondary]>span]:px-2! @lg:flex @lg:max-w-none">
         <MainButton light href={`/builds/${app.slug}#live-demo`} to="intent" name={`Try it in your browser: ${app.name}`} icon={<FiMousePointer aria-hidden="true" />} className="col-span-2">
           Try it in your browser
         </MainButton>
@@ -110,7 +111,8 @@ async function Actions({ app, download, factsId }: { app: Build; download: Platf
             kind="secondary"
             href={app.github}
             to="site"
-            name={`Star ${app.name} on GitHub (opens in a new tab)`}
+            // The name starts with the words on the button, count included, so saying them presses it.
+            name={`Star${count} ${app.name} on GitHub (opens in a new tab)`}
             icon={
               <>
                 {/* The smallest phones have room for one mark. */}

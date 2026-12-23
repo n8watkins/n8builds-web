@@ -352,12 +352,12 @@ test('each app has short words, then the demo, the download and a star on GitHub
     await expect(links.nth(1)).toHaveAccessibleName(`Download ${NAMES[app]} for Windows`)
     await expect(links.nth(1)).toHaveAccessibleDescription(/Windows/)
     await expect(links.nth(1)).toHaveAttribute('href', `/download/${app}`)
-    await expect(links.nth(2)).toHaveAccessibleName(`Star ${NAMES[app]} on GitHub (opens in a new tab)`)
+    await expect(links.nth(2)).toHaveAccessibleName(new RegExp(`^Star( 1\\.2k)? ${NAMES[app]} on GitHub \\(opens in a new tab\\)$`))
     await expect(links.nth(2)).toHaveAttribute('href', `https://github.com/n8watkins/${app}`)
     await expect(links.nth(2)).toHaveAttribute('target', '_blank')
   }
   // The tests' star counts: Scribe has one, the other two have none to show.
-  await expect(group.getByRole('link', { name: /^Star Scribe/ })).toHaveText('Star 1.2k')
+  await expect(group.getByRole('link', { name: /^Star 1\.2k Scribe/ })).toHaveText('Star 1.2k')
   await expect(group.getByRole('link', { name: /^Star Pulse/ })).toHaveText('Star')
   // A preload of a download would count as one.
   expect(early).toEqual([])
@@ -379,7 +379,8 @@ for (const width of [320, 390, 640, 768, 1024, 1440, 1920]) {
       // One scale for the two windows that are 380px wide for real, and never far over it.
       expect(Math.abs(pulse.width - traybay.width)).toBeLessThanOrEqual(1)
       expect(pulse.width).toBeLessThanOrEqual(beside ? 380 : 280)
-      expect(pulse.width).toBeLessThan(scribe.width + 0.5)
+      // On the narrowest phone both take the whole width, Scribe's inside its frame's hairline.
+      expect(pulse.width).toBeLessThanOrEqual(scribe.width + 2.5)
       // Stacked, the two are narrower than the screen, so they sit in the middle of it.
       if (!beside) {
         for (const v of [pulse, traybay]) expect(Math.abs(v.x + v.width / 2 - (scribe.x + scribe.width / 2))).toBeLessThanOrEqual(1)
@@ -402,12 +403,12 @@ for (const width of [320, 390, 640, 768, 1024, 1440, 1920]) {
           els.map((el) => {
             const { x, y, width: w, height } = el.getBoundingClientRect()
             const label = el.querySelector('[data-shown]')!.getBoundingClientRect()
-            return { x, y, right: x + w, height, inside: label.left >= x + 8 && label.right <= x + w - 8 }
+            return { x, y, right: x + w, height, spare: Math.min(label.left - x, x + w - label.right), is: `"${el.textContent}" ${label.width} wide in ${w}` }
           }),
         )
         for (const b of [demo, download, star]) {
           expect(b.height, app).toBeGreaterThanOrEqual(44)
-          expect(b.inside, `${app}: the label fits its button`).toBe(true)
+          expect(b.spare, `${app}: the label is centered clear of its button's sides, ${b.is}`).toBeGreaterThanOrEqual(8)
           expect(b.right).toBeLessThanOrEqual(space.x + space.width + 0.5)
         }
         expect(Math.abs(download.y - star.y)).toBeLessThan(1)
