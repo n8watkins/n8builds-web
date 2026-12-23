@@ -143,6 +143,7 @@ export default function ContactForm({ preset }: { preset: ContactPreset | null }
         {turnstile.widget}
         <MainButton
           type="submit"
+          kind="white"
           icon={<LuSend aria-hidden="true" />}
           state={shown === null ? 'ready' : BUTTON[shown]}
           labels={{ busy: 'Sending', done: 'Sent', failed: 'Try again' }}

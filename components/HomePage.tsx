@@ -264,7 +264,7 @@ export default async function HomePage({
           {/* data-scroll-top-avoid: the scroll-to-top button steps aside while it would cover the button or the email. */}
           <div data-scroll-top-avoid className="flex flex-col items-center gap-5 py-8 text-center sm:py-12 tight:gap-3 tight:py-4">
             <h2
-              className={`max-w-2xl tracking-tight text-balance text-slate-50 tight:text-2xl ${
+              className={`max-w-2xl tracking-tight text-balance text-slate-50 lg:max-w-none tight:text-2xl ${
                 headings ? 'text-4xl font-bold sm:text-5xl' : 'text-3xl font-extrabold md:text-4xl'
               }`}
             >
