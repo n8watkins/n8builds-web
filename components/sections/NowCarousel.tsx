@@ -60,7 +60,8 @@ const NowCarousel = ({ labels, cards }: { labels: string[]; cards: React.ReactNo
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false)
       }}
       onPointerDown={(e) => {
-        if (e.pointerType === 'touch') setStopped(true)
+        // The pause button answers for itself: stopping here too would make its tap start it again.
+        if (e.pointerType === 'touch' && !(e.target as Element).closest('[data-carousel-toggle]')) setStopped(true)
       }}
     >
       <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-cyan-400 via-blue-500 to-cyan-400" />
@@ -111,6 +112,7 @@ const NowCarousel = ({ labels, cards }: { labels: string[]; cards: React.ReactNo
                 type="button"
                 onClick={() => setStopped((v) => !v)}
                 aria-label={stopped ? 'Resume rotation' : 'Pause rotation'}
+                data-carousel-toggle
                 className={arrowClass}
               >
                 {stopped ? <FiPlay className="h-4 w-4" /> : <FiPause className="h-4 w-4" />}
