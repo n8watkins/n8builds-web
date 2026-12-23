@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from '@/components/ui/IntentLink'
-import { FiArrowUpRight, FiPlay } from 'react-icons/fi'
+import { FiArrowRight, FiPlay } from 'react-icons/fi'
 import { ProjectTour, type ProjectTourVideo } from '@/components/sections/FeaturedProjectIslands'
 import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
 import type { IconType } from 'react-icons'
@@ -155,7 +155,7 @@ export function DesktopAppCard({
       )}
       <span className="mt-auto flex items-center gap-1 pt-4 font-mono text-xs text-slate-400 tight:pt-2">
         Full story
-        <FiArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <FiArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="sr-only"> of {app.name}</span>
       </span>
     </li>

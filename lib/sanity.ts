@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { createClient, type QueryParams } from '@sanity/client'
 import { sanityTag, type SanityType } from '@/lib/sanity-revalidate'
 import { isPreview } from '@/lib/preview'
+import { isDue } from '@/lib/post-date'
 
 // Read-only client for the N8's Notions blog. Reads the shared Sanity dataset
 // (project abgyc32w / production) that the Sanity Studio (n8builds.sanity.studio)
@@ -108,27 +109,34 @@ const POST_BODY = `
   }
 `
 
-export const getAllPosts = () =>
-  sanityFetch<Post[]>('post', `*[_type == "post"] | order(publishedAt desc){ ${POST_CARD} }`)
+/**
+ * Posts whose date has not come are left out of every read below, so nothing on
+ * the site shows them (lib/post-date.ts); a draft preview shows them. The rule
+ * is applied here, when a page renders, and not in the query: the cached answer
+ * holds the scheduled post, so the first render after its time shows it.
+ */
+async function duePosts<T extends Pick<Post, 'publishedAt'>>(posts: T[]): Promise<T[]> {
+  if (process.env.SANITY_VIEWER_TOKEN && (await isPreview())) return posts
+  const now = new Date()
+  return posts.filter((p) => isDue(p.publishedAt, now))
+}
 
-export const getRecentPosts = (limit = 3) =>
-  sanityFetch<Post[]>('post', `*[_type == "post"] | order(publishedAt desc)[0...${limit}]{ ${POST_CARD} }`)
+export const getAllPosts = async () =>
+  duePosts(await sanityFetch<Post[]>('post', `*[_type == "post"] | order(publishedAt desc){ ${POST_CARD} }`))
 
-/** How many notes there are, and the newest few, in one query (the home page's newsletter band). */
-export const getNotionsTeaser = (limit = 4) =>
-  sanityFetch<{ total: number; recent: Post[] }>(
-    'post',
-    `{
-      "total": count(*[_type == "post"]),
-      "recent": *[_type == "post"] | order(publishedAt desc)[0...${limit}]{ ${POST_CARD} }
-    }`
-  )
+export const getRecentPosts = async (limit = 3) => (await getAllPosts()).slice(0, limit)
+
+/** How many notes there are, and the newest few (the home page's newsletter band). */
+export const getNotionsTeaser = async (limit = 4) => {
+  const posts = await getAllPosts()
+  return { total: posts.length, recent: posts.slice(0, limit) }
+}
 
 // cache(): generateMetadata and the page both ask for the post in one request;
 // @sanity/client doesn't go through Next's fetch dedupe, so this keeps it to one
 // Sanity query (an unknown slug costs one, not two).
-export const getPostBySlug = cache((slug: string) =>
-  sanityFetch<Post | null>(
+export const getPostBySlug = cache(async (slug: string): Promise<Post | null> => {
+  const post = await sanityFetch<Post | null>(
     'post',
     `*[_type == "post" && slug.current == $slug][0]{
       ${POST_CARD},
@@ -143,20 +151,19 @@ export const getPostBySlug = cache((slug: string) =>
     }`,
     { slug }
   )
-)
+  return post && (await duePosts([post])).length ? post : null
+})
 
-export const getRelatedPosts = (currentSlug: string) =>
-  sanityFetch<Post[]>(
-    'post',
-    `*[_type == "post" && slug.current != $currentSlug] | order(publishedAt desc)[0...3]{ ${POST_CARD} }`,
-    { currentSlug }
-  )
+export const getRelatedPosts = async (currentSlug: string) =>
+  (await getAllPosts()).filter((p) => p.slug.current !== currentSlug).slice(0, 3)
 
 // Every post with its full text, for the feed (/blog/rss.xml).
-export const getFeedPosts = () =>
-  sanityFetch<Post[]>(
-    'post',
-    `*[_type == "post"] | order(publishedAt desc){
-      ${POST_CARD}, author, "seoDescription": seo.metaDescription, ${POST_BODY}
-    }`
+export const getFeedPosts = async () =>
+  duePosts(
+    await sanityFetch<Post[]>(
+      'post',
+      `*[_type == "post"] | order(publishedAt desc){
+        ${POST_CARD}, author, "seoDescription": seo.metaDescription, ${POST_BODY}
+      }`
+    )
   )

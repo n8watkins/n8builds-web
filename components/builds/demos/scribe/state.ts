@@ -172,8 +172,6 @@ export function statusText(d: Dictation) {
   return 'Ready for dictation'
 }
 
-export const customWordsCount = (s: DemoState) => s.customWords.length
-
 /* ---------- the dictation ---------- */
 
 function land(s: DemoState): DemoState {

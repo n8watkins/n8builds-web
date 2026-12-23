@@ -19,7 +19,7 @@ export interface ExtensionCard {
 
 /**
  * A tab's star control (owner, 2026-12-12: "GitHub stars in the Chrome extensions
- * tab view"): the amber star of RepoButtons and StarButton with the repo's
+ * tab view"): the amber star of RepoButtons with the repo's
  * count, opening the repo like they do. A link of its own, laid over the
  * tab's corner from a sibling grid rather than inside the tab, so the tab
  * stays a plain button. Pointing at it or focusing it shows its extension.

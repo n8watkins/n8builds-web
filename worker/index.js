@@ -10,13 +10,14 @@ import { MEDIA, fetchWithRanges } from './range.js'
 import { COOKIE_PAGES, forCache, forEdge, mayUseEdgeCache, withImageCacheControl } from './edge-cache.js'
 import { refuseGameOrigin } from './game-gate.js'
 import { announcementAlerts, postEmailAlerts } from './alerts.js'
+import { releaseDuePosts } from '../lib/blog-release'
 import { missingFileResponse } from './missing-file.js'
 import { TUNNEL_PATH, forwardEnvelope } from '../lib/sentry/tunnel'
 import { purgeExpired } from '../lib/retention'
 import { WaitlistStore } from '../lib/waitlist/store'
 import { kitClient } from '../lib/newsletter/kit'
 import { readSwitch, setSwitch, switchLog } from '../lib/newsletter/switch'
-import { PostEmails, sanityPosts } from '../lib/newsletter/posts'
+import { PostEmails, SITE, sanityPosts } from '../lib/newsletter/posts'
 import { rateLimitIpKey } from '../lib/security/ipKey'
 import { Announcements as AnnouncementService } from '../lib/announce/service'
 import { EMAIL_CONFIG } from '../lib/email/config'
@@ -24,7 +25,8 @@ import { EMAIL_CONFIG } from '../lib/email/config'
 /**
  * wrangler.jsonc triggers: every 15 minutes, the next batch of an announcement
  * (lib/announce/service.ts) and the newsletter email of a new blog post
- * (lib/newsletter/posts.ts).
+ * (lib/newsletter/posts.ts), and a refresh of the pages for a scheduled post
+ * whose date has come (lib/blog-release.ts).
  */
 const ANNOUNCE_CRON = '*/15 * * * *'
 
@@ -91,6 +93,8 @@ function forBrowsers(request, response) {
  *   CONTACT_EMAIL_TO?: string,
  *   APP_ENV?: string,
  *   SENTRY_DSN?: string,
+ *   SANITY_WEBHOOK_SECRET?: string,
+ *   WORKER_SELF_REFERENCE?: { fetch: (url: string, init: RequestInit) => Promise<Response> },
  * }} Env
  */
 
@@ -270,6 +274,22 @@ async function runPostEmails(env) {
 }
 
 /**
+ * Refreshes the pages for a scheduled post whose date has just come
+ * (lib/blog-release.ts).
+ * @param {Env} env
+ */
+async function runPostReleases(env) {
+  const self = env.WORKER_SELF_REFERENCE
+  if (!self) return
+  const released = await releaseDuePosts({
+    send: (url, init) => self.fetch(url, init),
+    secret: env.SANITY_WEBHOOK_SECRET,
+    siteUrl: SITE,
+  })
+  if (released.length) console.log(JSON.stringify({ message: 'scheduled posts released', released }))
+}
+
+/**
  * The pages Cloudflare's cache sits in front of (wrangler.jsonc "exports"):
  * a hit is answered without running this code at all. The default entrypoint
  * below sends only cacheable requests here (worker/edge-cache.js).
@@ -349,19 +369,20 @@ const worker = {
 
   /**
    * The Cron Triggers (wrangler.jsonc). Every 15 minutes: the next batch of
-   * an announcement that is sending (lib/announce/service.ts), and the
+   * an announcement that is sending (lib/announce/service.ts), the
    * newsletter email of a new blog post, scheduled in Kit
-   * (lib/newsletter/posts.ts). Daily: deletes what has expired in both
+   * (lib/newsletter/posts.ts), and a scheduled post's appearance on the site
+   * (lib/blog-release.ts). Daily: deletes what has expired in both
    * databases (lib/retention.ts; counts only in the log).
    * @param {ScheduledController} controller
    * @param {Env} env
    */
   async scheduled(controller, env) {
     if (controller.cron === ANNOUNCE_CRON) {
-      // Each runs whatever happens to the other; a failure still fails the run.
-      const results = await Promise.allSettled([runAnnouncements(env), runPostEmails(env)])
+      // Each runs whatever happens to the others; a failure still fails the run.
+      const results = await Promise.allSettled([runAnnouncements(env), runPostEmails(env), runPostReleases(env)])
       const [first, ...others] = results.filter((r) => r.status === 'rejected').map((r) => r.reason)
-      // Sentry reports the one thrown; the other one is reported here.
+      // Sentry reports the one thrown; any other is reported here.
       for (const error of others) Sentry.captureException(error)
       if (first) throw first
       return

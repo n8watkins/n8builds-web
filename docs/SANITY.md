@@ -51,6 +51,17 @@ pass-env run -e SANITY_WEBHOOK_SECRET=n8builds-web/SANITY_WEBHOOK_SECRET -- \
 It answers 200 with the tags it expired and the pages it warmed.
 This was needed on 2026-11-30: the secret had never been set on the Worker, so no publish had refreshed the site.
 
+## Scheduling a post
+
+A post's date schedules it: dated in the future, a published post is on no list, feed, sitemap or search, and its address answers 404, until that time (`lib/post-date.ts`, applied in `lib/sanity.ts`).
+A post with no date is shown at once, and a draft preview shows a scheduled post.
+The email waits for the same date (`lib/newsletter/posts.ts`).
+
+Nothing happens in Sanity when the date arrives, so the Worker's 15-minute cron asks for the refresh the webhook would (`lib/blog-release.ts`, signed with `SANITY_WEBHOOK_SECRET`): the post appears within about 15 minutes of its time.
+If that fails, Sentry gets the error and every page still shows the post within six hours of its date.
+
+The dataset is public, so a scheduled post is hidden from the site, not secret: anyone who queries Sanity directly can read a published post.
+
 ## After publishing a post
 
 1. Open `/blog` and the post.

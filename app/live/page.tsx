@@ -129,7 +129,7 @@ export default async function LivePage() {
               >
                 Channels
               </h2>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {channels.map((channel) => (
                   <li key={channel.label}>
                     <a

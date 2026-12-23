@@ -107,17 +107,17 @@ describe('through a real Sentry client', () => {
   it('an alert names the problem and its code, and nothing about the visitor', async () => {
     const { alertOwner } = await alerts()
     Sentry.withIsolationScope((scope) => {
-      scope.setUser({ ip_address: '203.0.113.7', email: 'ada@example.com' })
-      scope.addBreadcrumb({ message: 'ada@example.com' })
-      scope.setExtra('form', { name: 'Ada' })
-      scope.addEventProcessor((e) => ({ ...e, request: { url: 'https://n8builds.dev/api/contact', data: 'Ada', headers: { 'x-forwarded-for': '203.0.113.7' } } }))
+      scope.setUser({ ip_address: '203.0.113.7', email: 'ottoline@example.com' })
+      scope.addBreadcrumb({ message: 'ottoline@example.com' })
+      scope.setExtra('form', { name: 'Ottoline' })
+      scope.addEventProcessor((e) => ({ ...e, request: { url: 'https://n8builds.dev/api/contact', data: 'Ottoline', headers: { 'x-forwarded-for': '203.0.113.7' } } }))
       alertOwner('A contact form message did not reach you', { cause: 'suppressed' })
     })
     await Sentry.flush()
     expect(sent).toHaveLength(1)
     expect(sent[0]).toContain('A contact form message did not reach you (suppressed)')
     expect(sent[0]).toContain('"infer_ip":"never"')
-    expect(sent[0]).not.toMatch(/ada|203\.0\.113\.7/i)
+    expect(sent[0]).not.toMatch(/ottoline|203\.0\.113\.7/i)
   })
 
   it('the same alert goes once in ten minutes, a different one at once', async () => {

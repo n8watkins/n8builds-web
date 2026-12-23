@@ -825,7 +825,7 @@ Measured by removing the preview parts from the live script.
 #### 37. Good pull requests were closed and redone because of a wrong note
 
 - Severity: medium.
-- Status: open.
+- Status: fixed: the saved note was corrected on 2026-12-22 (no pull request).
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -936,7 +936,7 @@ Compared line by line with the code.
 #### 42. A post with a future date goes live at once
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #443.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -955,7 +955,7 @@ Hide posts until their date, or say in the Studio that the date does not schedul
 #### 43. The release-kit page still sells the release train
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #432.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -1034,7 +1034,7 @@ Use the same order as [the builds page](https://n8builds.dev/builds).
 #### 47. Smaller design fixes
 
 - Severity: low.
-- Status: partly fixed in #433 (the sideways scroll and the bad email message).
+- Status: fixed in #433 and #443, except the repeated card on Games, which stays as the owner's choice (docs/DECISIONS.md, 2026-11-16).
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -1176,7 +1176,7 @@ Crawl of 88 addresses and all share images.
 #### 54. Some files and helpers are no longer used
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #443.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -1196,7 +1196,7 @@ A script followed every import, and each result was searched by hand.
 #### 55. Packages are slightly behind
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #442.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 

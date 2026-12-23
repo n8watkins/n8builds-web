@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FiArrowUpRight } from 'react-icons/fi'
+import { FiArrowRight } from 'react-icons/fi'
 import Reveal from '@/components/ui/Reveal'
 import LabSubheader from '@/components/sections/LabSubheader'
 import type { ButtonPart } from '@/components/ui/buttonPart'
@@ -55,7 +55,7 @@ export default async function BuildLogStrip({ Button }: { /** A preview's own bu
                 className="group mb-8 -mt-3 flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:border-cyan-400/40 hover:bg-white/8 hover:text-cyan-200 sm:mt-0 tight:mt-0 tight:mb-3 tight:gap-1 tight:rounded-lg tight:px-2.5 tight:py-1.5 tight:text-xs"
               >
                 See the full build log
-                <FiArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <FiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               )}
             </div>

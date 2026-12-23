@@ -119,8 +119,8 @@ export const UPCOMING: UpcomingProject[] = [
     status: 'try-it',
     shot: '/upcoming/shots/feelium.webp',
     repo: 'n8watkins/feelium',
-    // Feelium's brand is black and white; its light grey keeps the card edge visible on this dark site.
-    accent: '#a3a3a3',
+    // Feelium's brand is black and white. Its white, since this is the card's solid button: a grey one read as switched off.
+    accent: '#ededed',
     what: 'Log a few behaviors with a tap, rate how you feel from 1 to 5 whenever you want, and after a couple of weeks it compares how you felt on days with and without each one, in plain words.',
     forWho: 'People who want to know whether coffee, exercise or doomscrolling actually changes how they feel, without streaks or scores.',
     points: [
