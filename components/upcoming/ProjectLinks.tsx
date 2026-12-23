@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react'
-import { FiArrowUpRight, FiGithub } from 'react-icons/fi'
+import { FiArrowUpRight } from 'react-icons/fi'
 import type { UpcomingProject } from '@/data/upcoming'
 
 /**
  * An upcoming project's main action (owner, 2026-11-02: "the landing page
  * should be the main thing"): its landing page, in a new tab, as a solid
  * button in the project's colour. "Join the waitlist" (JoinButton) is the
- * second action, and "View the code" a link, only for a public repository.
+ * second action.
  * /upcoming's cards (the homepage's What's cookin' rows have their own quiet
  * link since 2026-11-08). Full width:
  * its row sets the size, so it matches the Join button beside or under it.
@@ -23,27 +23,6 @@ export function LandingButton({ project }: { project: UpcomingProject }) {
       Check it out
       <span className="sr-only"> for {project.name} (opens in a new tab)</span>
       <FiArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-    </a>
-  )
-}
-
-/**
- * "View the code" on GitHub, for a project whose repository is public; nothing
- * otherwise. A plain link on /upcoming's cards.
- */
-export function CodeLink({ project }: { project: UpcomingProject }) {
-  if (!project.repo) return null
-  return (
-    <a
-      href={`https://github.com/${project.repo}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 transition-colors hover:text-cyan-200"
-    >
-      <FiGithub aria-hidden="true" className="h-4 w-4 shrink-0" />
-      View the code
-      <span className="sr-only"> of {project.name} on GitHub (opens in a new tab)</span>
-      <FiArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
     </a>
   )
 }

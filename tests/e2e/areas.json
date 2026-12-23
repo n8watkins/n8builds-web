@@ -183,7 +183,7 @@
         "tests/e2e/scribe-page.spec.ts",
         "tests/e2e/api/n8builds-build.spec.ts"
       ],
-      "sources": ["app/builds/[slug]/**", "app/preview/builds/**", "tests/fixtures/demo-pack/**", "app/download/**", "components/builds/**", "public/builds/**", "public/third-party/**", "public/work/**"]
+      "sources": ["app/builds/[slug]/**", "app/preview/builds/**", "tests/fixtures/demo-pack/**", "app/download/**", "components/builds/**", "public/builds/**", "public/third-party/**"]
     },
     "case-study": {
       "specs": ["tests/e2e/case-study.spec.ts"],
@@ -214,8 +214,7 @@
         "components/sections/FeaturedDetail.tsx",
         "components/sections/UpcomingSlim.tsx",
         "app/portfolio/**",
-        "public/projects/**",
-        "public/bridge/**"
+        "public/projects/**"
       ]
     },
     "loadout": {

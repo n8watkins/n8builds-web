@@ -113,10 +113,3 @@ export function reportWebVitals(metric: WebVitalMetric) {
     navigationType: metric.navigationType,
   })
 }
-
-/**
- * Get all web vitals thresholds
- */
-export function getWebVitalsThresholds() {
-  return THRESHOLDS
-}

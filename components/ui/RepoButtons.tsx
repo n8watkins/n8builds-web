@@ -2,7 +2,7 @@ import { FiGithub, FiStar } from 'react-icons/fi'
 import { formatStars, repoFromUrl, repoStars } from '@/lib/github-stars'
 
 /**
- * A repo's two links as one split control: "Star" (amber, like StarButton) and
+ * A repo's two links as one split control: "Star" (amber) and
  * "GitHub", joined. Both open the repo; starring happens there. Each half has
  * its own accessible name ("Star <name> on GitHub", "<name> on GitHub"). The
  * Star half shows only the star and the repo's live star count (cached hourly

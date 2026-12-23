@@ -24,3 +24,16 @@ for (const path of ['/', '/upcoming', '/builds', '/privacy']) {
     }
   })
 }
+
+// Their card grids took a column's width from the longest content, past a small phone's edge.
+for (const path of ['/games', '/live']) {
+  test(`${path} fits the narrowest phone, with larger text too`, async ({ page }) => {
+    for (const { width, text } of [...SIZES, { width: 320, text: 130 }]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(path)
+      await page.addStyleTag({ content: `html { font-size: ${text}% !important }` })
+      const extra = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      await expect.poll(extra, `${width}px at ${text}%`).toBeLessThanOrEqual(0)
+    }
+  })
+}
