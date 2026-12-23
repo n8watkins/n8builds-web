@@ -17,7 +17,7 @@ const ci = workflow('ci')
 describe('"CI result", the check branch protection requires', () => {
   const { result } = ci.jobs
   const passes = (over: Record<string, string>) => {
-    const env = { CODE: 'true', PAGES: 'all', CHANGES: 'success', CHECKS: 'success', E2E: 'success', LIGHTHOUSE: 'success', WORKER: 'success', ...over }
+    const env = { EVENT: 'pull_request', CODE: 'true', PAGES: 'all', CHANGES: 'success', CHECKS: 'success', E2E: 'success', LIGHTHOUSE: 'success', WORKER: 'success', ...over }
     expect(Object.keys(env).sort()).toEqual(Object.keys(result.steps![0].env!).sort())
     return bash(result.steps![0].run!, env).status === 0
   }
@@ -54,6 +54,23 @@ describe('"CI result", the check branch protection requires', () => {
     // "What changed" crashed before it said whether there was code.
     expect(passes({ ...docsOnly, CODE: '', PAGES: '' })).toBe(false)
     expect(passes({ ...docsOnly, CHECKS: 'skipped' })).toBe(false)
+  })
+
+  it('passes a push to main that left the Cloudflare build and Lighthouse to the pull request', () => {
+    const push = { EVENT: 'push', LIGHTHOUSE: 'skipped', WORKER: 'skipped' }
+    expect(passes(push)).toBe(true)
+    expect(passes({ ...push, ...docsOnly })).toBe(true)
+    // Only those two: everything else must still have run.
+    for (const job of ['CHANGES', 'CHECKS', 'E2E']) expect(passes({ ...push, [job]: 'skipped' }), job).toBe(false)
+    for (const job of ['LIGHTHOUSE', 'WORKER'])
+      for (const end of ['failure', 'cancelled', '']) expect(passes({ ...push, [job]: end }), `${job} ${end}`).toBe(false)
+  })
+
+  it('runs both on everything but a push: pull requests, "Run workflow" and the nightly call', () => {
+    // In a reusable workflow github.event_name is the caller's, so the nightly reads "schedule" or "workflow_dispatch".
+    for (const job of [ci.jobs.lighthouse, ci.jobs.worker]) expect(job.if).toMatch(/^github\.event_name != 'push' && needs\.changes\.outputs\.code == 'true'/)
+    expect(ci.jobs.e2e.if).toBe("needs.changes.outputs.code == 'true'")
+    expect(Object.keys(workflow('nightly').on)).not.toContain('push')
   })
 
   it('gives every job a time limit, so a stuck one ends', () => {

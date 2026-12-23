@@ -173,12 +173,14 @@ jobs:
 
   # A pull request audits only the pages its change can slow down, and skips
   # Lighthouse when it can't affect any (tests, data, an API route: the
-  # "lighthouse" entry in tests/e2e/areas.json); everything else audits them
-  # all. A skipped run passes "CI result" like a docs-only one.
+  # "lighthouse" entry in tests/e2e/areas.json). "Run workflow" and the nightly
+  # run audit them all. A push to main skips it: the pull request already ran
+  # it. A skipped run passes "CI result" like a docs-only one. (In the nightly
+  # call, github.event_name is the caller's: "schedule" or "workflow_dispatch".)
   lighthouse:
     name: Lighthouse
     needs: changes
-    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.lighthouse != 'none'
+    if: github.event_name != 'push' && needs.changes.outputs.code == 'true' && needs.changes.outputs.lighthouse != 'none'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -214,11 +216,12 @@ jobs:
 
   # The production build: OpenNext turns the Next build into the Worker, and
   # wrangler bundles it without deploying (the size and the bindings are
-  # checked; nothing is uploaded).
+  # checked; nothing is uploaded). Not on a push to main: the pull request
+  # already ran it, and Deploy builds the Worker again.
   worker:
     name: Cloudflare build
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -249,10 +252,10 @@ jobs:
           npx playwright test tests/e2e/api/media-cache.spec.ts --project=api --reporter=github,list
 
   # The one check branch protection requires. It passes when every job above
-  # passed, or was skipped because "What changed" said so: the browser tests and
-  # the Cloudflare build on a docs-only change, Lighthouse there and when no
-  # audited page changed. Any other skip, a failure, a timeout or a
-  # cancellation fails it. Requiring the matrix jobs by name instead would
+  # passed, or was skipped on purpose: the browser tests and the Cloudflare
+  # build on a docs-only change, Lighthouse there and when no audited page
+  # changed, and the Cloudflare build and Lighthouse on a push to main. Any
+  # other skip, a failure, a timeout or a cancellation fails it. Requiring the matrix jobs by name instead would
   # block docs-only PRs forever, because skipped matrix jobs never report.
   result:
     name: CI result
@@ -262,6 +265,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - env:
+          EVENT: ${{ github.event_name }}
           CODE: ${{ needs.changes.outputs.code }}
           PAGES: ${{ needs.changes.outputs.lighthouse }}
           CHANGES: ${{ needs.changes.result }}
@@ -274,6 +278,9 @@ jobs:
           if [ "$CODE" = false ]; then docs_only=yes; fi
           no_pages=$docs_only
           if [ "$PAGES" = none ]; then no_pages=yes; fi
+          # A push to main leaves these two to the pull request that ran them.
+          no_worker=$docs_only
+          if [ "$EVENT" = push ]; then no_pages=yes; no_worker=yes; fi
           failed=0
           # check <job> <its result> <whether it may be skipped>
           check() {
@@ -287,5 +294,5 @@ jobs:
           check "Lint, types, unit tests" "$CHECKS" no
           check "E2E" "$E2E" "$docs_only"
           check "Lighthouse" "$LIGHTHOUSE" "$no_pages"
-          check "Cloudflare build" "$WORKER" "$docs_only"
+          check "Cloudflare build" "$WORKER" "$no_worker"
           exit "$failed"

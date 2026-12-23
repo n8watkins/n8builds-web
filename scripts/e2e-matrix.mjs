@@ -500,7 +500,8 @@ export function summarize(plan) {
   }
   lines.push('', `Jobs: ${plan.jobs.map((j) => j.name).join('; ')}`)
   const lh = lighthouseOutput(plan.lighthouse)
-  lines.push('', `### Lighthouse: ${lh === 'all' ? 'every page' : lh === 'none' ? 'skipped' : lh}`)
+  // The smoke tier is a push to main, where ci.yml runs no Lighthouse at all.
+  lines.push('', `### Lighthouse: ${plan.tier === 'smoke' || lh === 'none' ? 'skipped' : lh === 'all' ? 'every page' : lh}`)
   const lhReasons = Object.entries(plan.lighthouse.reasons)
   if (lhReasons.length) {
     lines.push('', '| Changed | Audits |', '| --- | --- |')

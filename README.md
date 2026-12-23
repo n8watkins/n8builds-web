@@ -93,7 +93,7 @@ It audits five pages five times each on desktop and three of them three times on
 Under WSL, set `CHROME_PATH` to a Linux Chrome.
 
 CI (GitHub Actions) runs on every push to `main` and every pull request: lint, type-check and unit tests.
-A pull request also runs the browser tests and Lighthouse budgets for the areas it changes (`tests/e2e/README.md`), and a push to `main` the `@smoke` tests.
+A pull request also runs the browser tests and Lighthouse budgets for the areas it changes (`tests/e2e/README.md`), and a push to `main` the `@smoke` tests (no Lighthouse or Cloudflare build, which the pull request ran).
 A nightly workflow runs the full suite on all six Playwright projects against `main`, since blog content in Sanity changes without a commit.
 
 ## Contact form
