@@ -19,7 +19,6 @@ import HomeStack from '@/components/sections/HomeStack'
 import HomePeople from '@/components/sections/HomePeople'
 import HomeSidebar from '@/components/sections/HomeSidebar'
 import type { ButtonPart } from '@/components/ui/buttonPart'
-import type PlayTabs from '@/components/wire/PlayTabs'
 import { UPCOMING_LISTED } from '@/data/upcoming'
 import { GAMES } from '@/data/games'
 import type { Post } from '@/lib/sanity'
@@ -46,8 +45,6 @@ export interface HomeParts {
   glows?: React.ReactNode
   /** The build log's and notes' buttons (owner, 2026-12-16): they lift off a lit edge. */
   Button?: ButtonPart
-  /** The template picker (owner, 2026-12-16): its icons play. */
-  TemplateTabs?: typeof PlayTabs
 }
 
 /**
@@ -151,7 +148,7 @@ export default async function HomePage({
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
           <SectionErrorBoundary sectionName="Currently Building">
-            <NowBuilding Tabs={parts.TemplateTabs} unifiedHeading={headings} />
+            <NowBuilding unifiedHeading={headings} />
           </SectionErrorBoundary>
         </Band>
 

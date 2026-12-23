@@ -3,7 +3,6 @@ import HomePage from '@/components/HomePage'
 import FooterCurrents from '@/components/wire/FooterCurrents'
 import HeadingWires from '@/components/wire/HeadingWires'
 import LitButton from '@/components/wire/LitButton'
-import PlayTabs from '@/components/wire/PlayTabs'
 import { getRecentPosts, type Post } from '@/lib/sanity'
 import ToolCardLights from '@/components/wire/ToolCardLights'
 import '@/components/wire/wire.css'
@@ -30,7 +29,7 @@ async function recentPosts(): Promise<Post[]> {
 export default async function WirePreview() {
   return (
     <div data-wires="">
-      <HomePage posts={await recentPosts()} parts={{ Button: LitButton, TemplateTabs: PlayTabs }} />
+      <HomePage posts={await recentPosts()} parts={{ Button: LitButton }} />
       <HeadingWires />
       <ToolCardLights />
       <FooterCurrents />

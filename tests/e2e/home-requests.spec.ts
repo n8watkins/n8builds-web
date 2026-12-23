@@ -66,6 +66,6 @@ test("the homepage loads none of the previews' own parts", async ({ request }) =
   const files = [...new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g))]
   expect(files.length).toBeGreaterThan(5)
   const code = (await Promise.all(files.map(async (f) => (await request.get(f)).text()))).join('\n')
-  // The detail dialog, the setup picker and the playing tabs.
-  for (const part of ['data-featured-dialog', 'data-setup-picker', 'data-play-tabs']) expect((code + html).includes(part), part).toBe(false)
+  // The detail dialog and the setup picker.
+  for (const part of ['data-featured-dialog', 'data-setup-picker']) expect((code + html).includes(part), part).toBe(false)
 })

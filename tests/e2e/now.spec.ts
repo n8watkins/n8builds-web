@@ -257,3 +257,46 @@ for (const width of [320, 390, 820, 1440]) {
     expect(overlaps).toBe(false)
   })
 }
+
+test.describe("the trade picker's icons (owner, 2026-12-22)", () => {
+  const MOVES = { Pool: 'flow', HVAC: 'spin', Landscaping: 'sway', Roofing: 'pop' }
+  const chip = (page: Page, name: string) => carousel(page).getByRole('button', { name: new RegExp(`^Show the ${name}`) })
+  /** The names of the animations an icon's parts have, without the module's prefix and hash. */
+  const moves = (page: Page, name: string) =>
+    chip(page, name).evaluate((b) => [...b.querySelectorAll('svg *')].map((el) => getComputedStyle(el).animationName).filter((n) => n !== 'none').join(' '))
+
+  test('each icon plays when its trade is picked, and the frame goes to it @cross-browser', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await carousel(page).scrollIntoViewIfNeeded()
+    await expect(carousel(page)).toHaveAttribute('data-watching', '', { timeout: 20_000 })
+    for (const [name, move] of Object.entries(MOVES).reverse()) {
+      await chip(page, name).click()
+      expect(await moves(page, name), name).toContain(move)
+      await expect
+        .poll(async () => {
+          const [frame, at] = [await carousel(page).locator('[data-frame]').boundingBox(), await chip(page, name).boundingBox()]
+          return Math.abs(frame!.x - at!.x) + Math.abs(frame!.y - at!.y) + Math.abs(frame!.width - at!.width)
+        }, { message: name })
+        .toBeLessThan(2)
+    }
+  })
+
+  test('an icon also plays when the slide moves on by itself', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await carousel(page).scrollIntoViewIfNeeded()
+    await page.mouse.move(0, 0)
+    await expect(chip(page, 'HVAC')).toHaveAttribute('aria-current', 'true', { timeout: 25_000 })
+    expect(await moves(page, 'HVAC')).toContain('spin')
+  })
+
+  test('under reduced motion the icons stay still and the picked one is still marked', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await expect(carousel(page)).toHaveAttribute('data-watching', '', { timeout: 20_000 })
+    await chip(page, 'Roofing').click()
+    await expect(chip(page, 'Roofing')).toHaveAttribute('aria-current', 'true')
+    expect(await moves(page, 'Roofing')).toBe('')
+  })
+})

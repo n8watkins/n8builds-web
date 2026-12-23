@@ -624,14 +624,15 @@ test("on a phone the bar and the stage's buttons each stay on one line, and side
   expect((await title(page).boundingBox())!.x).toBeGreaterThanOrEqual(box.x + box.width)
 })
 
-test('the homepage preview has the picked effects, and the home page has none of them', async ({ page }) => {
+test('the homepage preview has the picked effects; the home page has only the playing tabs so far', async ({ page }) => {
   await page.goto('/preview/wire')
   await expect(page.locator('#now [data-play-tabs] button')).toHaveCount(4)
   await expect(page.locator('#notions [data-lit-button], [data-lit-button][href="/builds"]')).toHaveCount(2)
   await expect(page.locator('[data-site-footer] [data-live-dots="dino"]')).toHaveCount(1)
   await page.goto('/')
   await expect(page.locator('#home')).toBeVisible()
-  await expect(page.locator('[data-play-tabs], [data-lit-button], [data-live-dots], [data-lit]')).toHaveCount(0)
+  await expect(page.locator('#now [data-play-tabs] button')).toHaveCount(4)
+  await expect(page.locator('[data-lit-button], [data-live-dots], [data-lit]')).toHaveCount(0)
 })
 
 test("on a phone, the page's floating buttons never cover the footer's switch or credit", async ({ page }) => {
