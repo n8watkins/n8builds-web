@@ -172,7 +172,8 @@ test('leaving for a live page brings the live panel back', async ({ page }) => {
 })
 
 test('/ keeps its own buttons and panel, and loads none of the new parts', async ({ page, request }) => {
-  const parts = ['data-main-button', 'data-light-run', 'data-send-light', 'data-contact-fields']
+  // Not the main button itself: the 404 page uses it, and Next sends the root 404 along with every page.
+  const parts = ['data-light-run', 'data-send-light', 'data-contact-fields']
   const html = await (await request.get('/')).text()
   const files = [...new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g))]
   expect(files.length).toBeGreaterThan(5)
@@ -187,6 +188,7 @@ test('/ keeps its own buttons and panel, and loads none of the new parts', async
   await visit(page, '/')
   await endButton(page).click()
   await expect(panel(page).getByRole('button', { name: /Send Message/ })).toBeVisible()
+  await expect(page.locator('[data-main-button]')).toHaveCount(0)
   const loaded = (await Promise.all(scripts)).join('\n')
   expect(loaded).toContain('contact-panel-title')
   for (const part of parts) expect(loaded.includes(part), part).toBe(false)
