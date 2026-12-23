@@ -345,7 +345,7 @@ export const toolsIBuilt: BuiltTool[] = [
     // The three plain cards' lines stay one line each at 1024px, so the row's cards end level (no empty band).
     pitch: 'Release notes from commits.',
     detail:
-      'Release notes are written from the commits. An optional release train ships on a schedule, only when there is work a user would notice. This site releases with it.',
+      'Release notes are written from the commits, and a version is tagged only after GitHub has checked it from a clean install. My apps, extensions and tools release with it.',
     github: 'https://github.com/n8watkins/release-kit',
     tags: ['CLI', 'Node', 'GitHub Actions'],
     icon: ownToolIcon('release-kit'),

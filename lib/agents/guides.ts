@@ -31,6 +31,8 @@ export interface AgentGuide {
   repo: string
   /** What the guide was checked against, said under the title. */
   checkedAgainst: string
+  /** When this guide was checked, if later than CHECKED. */
+  checkedOn?: string
   /** A credit line under the title, for a tool someone else created. */
   credit?: string
   /** Whether it is set up per machine or per repo, for the prompt. */
@@ -296,7 +298,8 @@ export const GUIDES: AgentGuide[] = [
     summary:
       'One command sets up checked Conventional Commits in a GitHub repo, and from that history it picks the version, writes the release notes and publishes the release.',
     repo: 'https://github.com/n8watkins/release-kit',
-    checkedAgainst: 'the release-kit README and `release-kit --help` (release-kit 2.12)',
+    checkedAgainst: 'the release-kit README and `release-kit --help` (release-kit 3.0)',
+    checkedOn: '2026-12-22',
     where: 'repo',
     promptRules: 'Show me the diff before you commit, and never push a tag or cut a release without asking me.',
     sections: [
@@ -305,8 +308,9 @@ export const GUIDES: AgentGuide[] = [
         lines: [
           '- A `commit-msg` hook and a CI check make every commit, and every pull request title, a Conventional Commit: `type(scope): subject`.',
           '- `npm run release` picks the SemVer version from those commits, writes the CHANGELOG section and `releases.json`, commits and tags.',
+          '- With `--push`, GitHub checks the release commit from a clean install before the tag is pushed, so a tag never goes out for a commit that fails.',
           '- Pushing the tag runs a workflow that checks it and publishes the GitHub Release, with notes written for users under New, Fixed, Faster and Safer.',
-          '- It also adds a weekly OSV security scan, a gitleaks secret scan, a pre-push guard against pushes to `main` and force pushes, Dependabot updates, an optional release train, and a short rules block in `AGENTS.md` (and `CLAUDE.md`) so agents write commits the check accepts.',
+          '- It also adds a weekly OSV security scan, a gitleaks secret scan, a pre-push guard against pushes to `main` and force pushes, Dependabot updates, and a short rules block in `AGENTS.md` (and `CLAUDE.md`) so agents write commits the check accepts.',
         ],
       },
       {
@@ -345,6 +349,8 @@ export const GUIDES: AgentGuide[] = [
             'git diff                                             # show the person what it added',
           ),
           '',
+          'For a website or an experiment that needs no versioned releases, add `--level light` to the first command: it sets up the commit checks, the pre-push guard and Dependabot updates only, and the baseline and release steps below do not apply.',
+          '',
           'Commit it once the person has reviewed the diff (`git add -A && git commit -m "chore: adopt release-kit"`) and land it the way the repo lands changes.',
           'Then the person tags the version the repo is already at, so the first release does not list the whole history:',
           '',
@@ -359,7 +365,6 @@ export const GUIDES: AgentGuide[] = [
           ...fence(
             'sh',
             'npm run release -- --dry-run      # the next version and its notes; writes nothing',
-            'npm run release -- --plan         # what the release train would do now',
             'npx release-kit --help            # every command; npx release-kit <command> --help for one',
           ),
           '',
@@ -414,7 +419,7 @@ export function guideMarkdown(guide: AgentGuide): string {
   const head = [
     `# ${guide.name}: a setup guide for coding agents`,
     `> ${guide.summary}`,
-    `This guide is for a coding agent setting up ${guide.name} with a person. Its commands come from ${guide.checkedAgainst}, checked on ${CHECKED}. When this guide and the README disagree, the README wins.`,
+    `This guide is for a coding agent setting up ${guide.name} with a person. Its commands come from ${guide.checkedAgainst}, checked on ${guide.checkedOn ?? CHECKED}. When this guide and the README disagree, the README wins.`,
     ...(guide.credit ? [guide.credit] : []),
     `Source: ${guide.repo}`,
   ]
