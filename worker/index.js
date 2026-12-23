@@ -270,8 +270,8 @@ const postEmails = (env) =>
   })
 
 /**
- * Schedules the newsletter email of a new blog post, if there is one
- * (lib/newsletter/posts.ts). Anything but a post scheduled or nothing to do
+ * Drafts the newsletter email of a new blog post, if there is one, and tells
+ * the owner (lib/newsletter/posts.ts). Anything that went wrong or was skipped
  * goes to Sentry as a warning, so the owner sees it (worker/alerts.js).
  * @param {Env} env
  */
@@ -378,7 +378,7 @@ const worker = {
   /**
    * The Cron Triggers (wrangler.jsonc). Every 15 minutes: the next batch of
    * an announcement that is sending (lib/announce/service.ts), the
-   * newsletter email of a new blog post, scheduled in Kit
+   * newsletter draft of a new blog post, made in Kit and never scheduled
    * (lib/newsletter/posts.ts), and a scheduled post's appearance on the site
    * (lib/blog-release.ts). Daily: deletes what has expired in both
    * databases (lib/retention.ts; counts only in the log).

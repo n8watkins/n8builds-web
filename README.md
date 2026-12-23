@@ -124,7 +124,7 @@ Test mode sends no email, always uses an in-memory rate limiter, and is ignored 
 
 The newsletter runs on Kit (double opt-in form `10272595`, the `KIT_FORM_ID` var in `wrangler.jsonc`; the V4 key is the Worker secret `KIT_API_KEY`).
 Kit keeps the list, sends the confirm email and handles unsubscribes, so the site stores no newsletter addresses.
-Every new blog post becomes one Kit broadcast, which the 15-minute cron schedules for the next weekday at 7 AM Pacific (`lib/newsletter/posts.ts`).
+Every new blog post becomes one Kit draft, made by the 15-minute cron, and the owner is emailed to review it; he sends or deletes it in Kit (`lib/newsletter/posts.ts`).
 An on/off switch decides whether any of it is live: it is stored in the `n8builds-waitlist` D1 database (`newsletter_settings`, with every change in `newsletter_switch_log`) and set from `admin.n8builds.dev/newsletter` over the `NEWSLETTER` service binding, which reaches the `NewsletterAdmin` entrypoint in `worker/index.js`.
 The switch has been on since 2026-12-03.
 [DEPLOY.md](DEPLOY.md) has the operations and [docs/DATABASE.md](docs/DATABASE.md) the tables.
