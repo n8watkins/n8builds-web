@@ -8,7 +8,7 @@ import { usePress } from './usePress'
 import press from './Press.module.css'
 import styles from './MainButton.module.css'
 
-export type ButtonKind = 'primary' | 'secondary' | 'quiet'
+export type ButtonKind = 'primary' | 'white' | 'secondary' | 'quiet'
 export type ButtonState = 'ready' | 'busy' | 'done' | 'failed'
 export const BUTTON_STATES: readonly ButtonState[] = ['ready', 'busy', 'done', 'failed']
 
@@ -48,7 +48,7 @@ interface ActionProps extends Props {
 }
 
 /**
- * The site's one main button: a primary, a secondary and a quiet kind, all standing on the lit
+ * The site's one main button: a primary (blue, or white), a secondary and a quiet kind, all standing on the lit
  * edge of LitButton. It lifts off the edge under a mouse and goes down under a press.
  * While it is busy the light runs round it; done and failed are said by its label and icon as well
  * as its edge. Every label it can show holds its place, so its width never changes, and it stays

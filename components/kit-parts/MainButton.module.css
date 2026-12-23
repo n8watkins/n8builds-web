@@ -39,6 +39,12 @@
 .button[data-kind='primary'] {
   --edge: linear-gradient(90deg, var(--color-cyan-300), var(--color-cyan-400));
 }
+/* The primary's place in white (owner, 2026-12-22), beside pictures with colors of their own. */
+.button[data-kind='white'] .face.face {
+  border-color: transparent;
+  background: var(--color-slate-100);
+  color: var(--color-slate-950);
+}
 .button[data-kind='quiet'] .face.face {
   border-color: transparent;
   background: transparent;

@@ -1734,5 +1734,5 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Owner, 2026-12-22**, on round 4's `/preview/app-turns-2`: "this is an improvement", "I think the copy is a bit long and I think we can have better buttons", and "I definitely want a GitHub star button for each of these".
 - The rows, sizes and turns are round 4's; `/preview/app-turns-2` keeps its longer words and its own buttons.
 - **Words:** one line on what the app does and one or two short sentences on why, 40 words at most; what the clip shows is left to the clip.
-- **Buttons:** the site's Main button for all three actions: "Try it in your browser" (primary), then Download and Star (secondary), with the live star count once a repo has stars.
+- **Buttons:** the site's Main button for all three actions: "Try it in your browser" in white (owner, 2026-12-22: "I think I like the white"), then Download and Star (secondary), with the live star count once a repo has stars.
   Download and Star sit side by side under the first where the words are narrow, and all three share a line where they are wide.
