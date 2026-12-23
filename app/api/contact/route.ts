@@ -16,6 +16,12 @@ import { placeFrom } from '@/lib/game/stats'
 import { countContactSent } from '@/lib/analyticsStore'
 import { analyticsDb } from '@/lib/db'
 import { alertCause, alertOwner } from '@/lib/sentry/alert'
+import {
+  PORTFOLIO_HOSTNAME,
+  PORTFOLIO_ORIGIN,
+  PORTFOLIO_TOPIC_PREFIX,
+  portfolioCorsHeaders,
+} from '@/lib/security/contactSite'
 
 const DIRECT_EMAIL = 'contact@n8builds.dev'
 
@@ -42,6 +48,10 @@ const DIRECT_EMAIL = 'contact@n8builds.dev'
  * just an email address: it passes the same layers 1 to 5, then only the owner
  * is emailed, with the visitor's address as the reply-to. No auto-reply (so no
  * per-recipient limit) and nothing stored.
+ *
+ * The developer portfolio's form posts here across sites (lib/security/contactSite.ts):
+ * the same layers, with its answers readable by that one origin, its Turnstile
+ * tokens accepted only from it, and its topic marked "[Portfolio]".
  */
 /** The admin's "messages this month" count, in n8builds-analytics. */
 async function countSent() {
@@ -49,7 +59,30 @@ async function countSent() {
   if (db) await countContactSent(db)
 }
 
+/** The preflight a browser sends before the portfolio's JSON post. */
+export function OPTIONS(request: NextRequest) {
+  if (request.headers.get('origin') !== PORTFOLIO_ORIGIN) return new NextResponse(null, { status: 403 })
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      ...portfolioCorsHeaders,
+      'Access-Control-Allow-Methods': 'POST',
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Max-Age': '86400',
+    },
+  })
+}
+
 export async function POST(request: NextRequest) {
+  const fromPortfolio = request.headers.get('origin') === PORTFOLIO_ORIGIN
+  const response = await handle(request, fromPortfolio)
+  if (fromPortfolio) {
+    for (const [name, value] of Object.entries(portfolioCorsHeaders)) response.headers.set(name, value)
+  }
+  return response
+}
+
+async function handle(request: NextRequest, fromPortfolio: boolean) {
   logger.info('🚀 Contact API called')
 
   try {
@@ -99,7 +132,11 @@ export async function POST(request: NextRequest) {
 
     // STEP 3: Cloudflare Turnstile
     const clientIp = getClientIp(request.headers)
-    const isTurnstileValid = await verifyTurnstile(validatedData.turnstile, clientIp)
+    const isTurnstileValid = await verifyTurnstile(
+      validatedData.turnstile,
+      clientIp,
+      fromPortfolio ? PORTFOLIO_HOSTNAME : undefined
+    )
     if (!isTurnstileValid) {
       return NextResponse.json(
         { error: 'Verification failed. Please refresh the page and try again.' },
@@ -140,7 +177,10 @@ export async function POST(request: NextRequest) {
     // STEP 7: Send emails
     // The owner's notification shows the sender's country (never the IP).
     const { country } = placeFrom(request.headers)
-    const emailResult = await sendContactEmails(validatedData, { autoReply, country })
+    const message = fromPortfolio
+      ? { ...validatedData, topic: PORTFOLIO_TOPIC_PREFIX + validatedData.topic }
+      : validatedData
+    const emailResult = await sendContactEmails(message, { autoReply, country })
 
     if (!emailResult.success) {
       return NextResponse.json(

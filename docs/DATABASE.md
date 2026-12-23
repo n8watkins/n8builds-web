@@ -156,18 +156,20 @@ D1 runs a `batch()` as one transaction, and each statement below is a single tra
 The newsletter runs on Kit (`lib/newsletter/kit.ts`, since 2026-11-13): Kit keeps the addresses, sends the double opt-in confirm email and handles unsubscribes, so this database holds no newsletter address.
 While the switch is on, waitlist sign-ups go to Kit as well (tagged per project) and add nothing to the waitlist tables.
 
-- `newsletter_settings` (`migrations/waitlist/0004_newsletter_switch.sql`): one row per setting: `switch` (`1` on, `0` off), with when and by whom (no row means off), and `posts_since`, the start time of the per-post emails, written once by the first cron run with the newsletter on (`updated_by` `cron`).
+- `newsletter_settings` (`migrations/waitlist/0004_newsletter_switch.sql`): one row per setting: `switch` (`1` on, `0` off), with when and by whom (no row means off), and `posts_since`, the start time of the per-post drafts, written once by the first cron run with the newsletter on (`updated_by` `cron`).
 - `newsletter_switch_log`: every change of the switch, with the admin's login. No personal data beyond that login.
-- `newsletter_post_emails` (`migrations/waitlist/0005_newsletter_post_emails.sql`, `lib/newsletter/posts.ts`): one row per blog post the per-post email has dealt with, keyed by the post's Sanity `_id`, so no post is ever emailed twice.
-  It holds the slug, title and `publishedAt`, the `status`, when it was claimed, the `send_at` given to Kit, Kit's `broadcast_id` and the error or skip reason. No personal data.
+- `newsletter_post_emails` (`migrations/waitlist/0005_newsletter_post_emails.sql`, `lib/newsletter/posts.ts`): one row per blog post the per-post draft has dealt with, keyed by the post's Sanity `_id`, so no post ever gets a second one.
+  It holds the slug, title and `publishedAt`, the `status`, when it was claimed, `send_at`, Kit's `broadcast_id` and the error or skip reason. No personal data.
   `claimed` is written before Kit is called and replaced by `scheduled` (with the broadcast id) or `failed` (with Kit's error) once Kit answers.
+  Since 2026-12-23 `scheduled` with a null `send_at` means Kit has a draft, which only the owner can send; nothing is scheduled (the name stays because the table's `CHECK` allows no other).
+  A row with a `send_at` is from before, when the cron did schedule broadcasts.
   A row left `claimed` means a run stopped in between: Kit may or may not have the broadcast, so check Kit's broadcasts (the description names the post's slug and id) before doing anything.
   `failed` after a timeout can also mean Kit has it.
   Neither is retried on its own, and a row still `claimed` after 30 minutes is reported to the owner through Sentry.
-  To send such a post after all, check Kit first, then send it from Kit by hand; never delete rows, since a row is what stops a second email.
+  To send such a post after all, check Kit first, then send it from Kit by hand; never delete rows, since a row is what stops a second draft.
   `skipped` is final, with the reason in `error`: `existing` (already on the site at a baseline), `before_start` (created or dated before the feature began), `too_old`, `same_address` (another post already had that address) or `no_audience`.
   Every skip but `existing` is reported to the owner once.
-  A baseline is the first run with the newsletter on, after the change of 2026-12-22 and after each time the switch is turned back on: it gives every post on the site an `existing` row and sends nothing.
+  A baseline is the first run with the newsletter on, after the change of 2026-12-22 and after each time the switch is turned back on: it gives every post on the site an `existing` row and drafts nothing.
   Two more settings hold it: `posts_baseline` (when it was taken) and `posts_settled` (the last run that left no published post without a row, so a post without one went live after it).
   The daily cleanup leaves the rows alone.
   The admin's `NewsletterAdmin.status()` returns `posts_since` and the latest 20 rows, without the `existing` ones.

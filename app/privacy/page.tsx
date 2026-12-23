@@ -48,7 +48,7 @@ export default function PrivacyPolicy() {
                 <ul className="list-disc pl-5 space-y-2 marker:text-cyan-400/60">
                   <li>
                     <span className="text-slate-100">Contact form.</span> When you submit the
-                    contact form, I collect your name, email address, and message so I can reply.
+                    contact form, here or on my developer portfolio, I collect your name, email address, and message so I can reply.
                     The email I receive also shows your approximate country, worked out from your
                     connection, but never your IP address.
                   </li>
@@ -139,8 +139,10 @@ export default function PrivacyPolicy() {
                     <span className="text-slate-100">Error monitoring.</span> To catch and fix bugs,
                     the site uses Sentry. When an error occurs it may capture technical details
                     along with your IP address, browser and device information, and a recording
-                    (&ldquo;session replay&rdquo;) of that browsing session. Replays mask text and
-                    form inputs by default.
+                    (&ldquo;session replay&rdquo;) that starts up to about a minute before the error
+                    and can run for the rest of that visit, an hour at most. Without an error, no
+                    recording is sent: the last minute or so is only held in your browser. Replays
+                    mask text and form inputs by default.
                   </li>
                 </ul>
               </section>

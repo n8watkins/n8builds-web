@@ -138,19 +138,15 @@ test.describe('phone', () => {
   })
 })
 
-test('the home page preview ends the N8\'s Notions band with a one-line sign-up; the live home page does not yet', async ({ page, context, baseURL }) => {
+test("the home page ends the N8's Notions band with a one-line sign-up, as its preview does", async ({ page, context, baseURL }) => {
   await turnOn(context, baseURL)
-  await page.goto('/preview/sidebar')
-  const band = page.locator('#notions')
-  const strip = band.locator('[data-newsletter="strip"]')
-  await expect(strip).toBeVisible()
-  await expect(strip.getByRole('heading', { name: "Get N8's Notions by email" })).toBeVisible()
-  await expect(strip.getByRole('textbox', { name: 'Email' })).toBeVisible()
-  // One line: no topic choice (it signs up for Everything).
-  await expect(strip.getByRole('checkbox')).toHaveCount(0)
-
-  const status = page.waitForResponse('/api/newsletter/status')
-  await page.goto('/')
-  await status
-  await expect(page.locator('#notions [data-newsletter]')).toHaveCount(0)
+  for (const path of ['/', '/preview/sidebar']) {
+    await page.goto(path)
+    const strip = page.locator('#notions [data-newsletter="strip"]')
+    await expect(strip).toBeVisible()
+    await expect(strip.getByRole('heading', { name: "Get N8's Notions by email" })).toBeVisible()
+    await expect(strip.getByRole('textbox', { name: 'Email' })).toBeVisible()
+    // One line: no topic choice (it signs up for Everything).
+    await expect(strip.getByRole('checkbox')).toHaveCount(0)
+  }
 })

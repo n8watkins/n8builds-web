@@ -42,7 +42,7 @@ type MailroomResult =
   | { ok: false; code: string; retryable: boolean; message: string }
 
 /** The part of mailroom's `Mailroom` entrypoint this file uses (its src/types.ts). */
-interface MailroomBinding {
+export interface MailroomBinding {
   send(request: {
     kind: EmailKind
     to: string
@@ -90,15 +90,17 @@ function icon(name: EmailImage) {
 /**
  * Sends one email and returns its message ID; throws when it can't be sent,
  * including when mailroom refuses it (EmailRefusedError). Never retries.
+ * `mailroom` is for code outside a request (the Worker's cron), which has no
+ * Cloudflare context to read the binding from.
  */
-export async function sendEmail(email: Email): Promise<string> {
+export async function sendEmail(email: Email, mailroom?: MailroomBinding): Promise<string> {
   // Test runs send nothing: the message waits in the test outbox instead.
   if (isContactTestMode()) {
     recordTestEmail({ to: email.to, subject: email.subject, text: email.text, headers: email.headers })
     return `test-${crypto.randomUUID()}`
   }
 
-  const result = await binding().send({
+  const result = await (mailroom ?? binding()).send({
     kind: email.kind,
     to: email.to,
     subject: email.subject,

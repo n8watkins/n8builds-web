@@ -28,7 +28,7 @@ test('the round he approved still answers, unlisted, with the same parts as the 
 })
 
 test.describe('the build log page', () => {
-  test('leads with the pill and both cards, then the list, the desktop apps and release-kit', { tag: '@smoke' }, async ({ page }) => {
+  test('leads with the pill and both cards, then the list, the apps and release-kit', { tag: '@smoke' }, async ({ page }) => {
     // Still: boxes read while the page fades up are a few pixels off.
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(URL)
@@ -44,9 +44,9 @@ test.describe('the build log page', () => {
     expect(year).toBeGreaterThanOrEqual(101 + 39 + 217 + 8)
   })
 
-  test('links the desktop apps it is linked to for', async ({ page }) => {
+  test('lands on the apps from a link made when they were the desktop apps', async ({ page }) => {
     await page.goto(`${URL}#desktop-builds`)
-    await expect(page.getByRole('heading', { level: 2, name: "Desktop apps I've built" })).toBeInViewport()
+    await expect(page.getByRole('heading', { level: 2, name: "Apps I've built" })).toBeInViewport()
   })
 
   for (const width of [390, 768, 1024, 1440, 1920]) {

@@ -37,8 +37,7 @@ Last checked: 2026-12-03 (stale items fixed or ticked; items I could not verify 
 - [x] **Solara's live-site link:** now https://solara-uv.web.app (the old address redirects there), and its GitHub link is back since the repo is public (2026-10-24).
 - [ ] **Actions minutes token (new 2026-11-09; 3 minutes):** create a fine-grained token with only Plan: Read-only and store it with `! gh secret set ACTIONS_USAGE_TOKEN -R n8watkins/n8builds-web`; the steps are in [ACTIONS_USAGE.md](ACTIONS_USAGE.md).
   Until then the daily Actions minutes check skips.
-- [ ] **Delete the old reCAPTCHA key** at https://www.google.com/recaptcha/admin (the old portfolio site entry). It leaked in git history in 2025; it's unused, and deleting it makes the leak worthless. 1 minute.
-  Only the owner can do it (it's in their Google account). No replacement is needed: the contact form uses Cloudflare Turnstile, not reCAPTCHA.
+- [x] **Old reCAPTCHA key: done** (2026-12-23, replaced; confirmed by the owner).
 - [ ] **Twitch developer app** (for live detection; 2 minutes): dev.twitch.tv, Your Console, Register Your Application. Name `n8builds.dev`, OAuth Redirect URL `http://localhost`, category Website Integration, client type Confidential. Then store both as Worker secrets with `pass-env` (`pass-env set n8builds-web/TWITCH_CLIENT_ID`, then `pass-env pipe n8builds-web/TWITCH_CLIENT_ID -- npx wrangler secret put TWITCH_CLIENT_ID`, the same for `TWITCH_CLIENT_SECRET`).
 - [ ] **YouTube channel:** tell Claude its handle or URL; in YouTube Studio, enable live streaming (can take 24 hours the first time) and leave embedding on for your streams.
 - [ ] **YouTube Data API key** (5 minutes): console.cloud.google.com, new project `n8builds-live`, enable "YouTube Data API v3", Credentials, Create credentials, API key, restrict it to YouTube Data API v3. Then store it as the Worker secret `YOUTUBE_API_KEY` the same way.
@@ -56,10 +55,8 @@ Last checked: 2026-12-03 (stale items fixed or ticked; items I could not verify 
 
 ### B2. Small cleanups only you can do (2026-10-25)
 
-- [ ] **Rotate the build log's GitHub token now** (`n8builds-web build log`, `GITHUB_TOKEN`; 5 minutes).
-  Why: it appeared in agent session logs on 2026-10-23/24 and still works (SECURITY-TODO.md, "Keys found in agent logs").
-  Steps: [OWNER_TODO.md](OWNER_TODO.md) section 5c (regenerate on GitHub, set it as the Worker secret `GITHUB_TOKEN` and in `.env.local`, redeploy); afterwards keep it in pass-env as `n8builds-web/GITHUB_TOKEN`.
-  Unblocks: closes the leak; the new token's expiry replaces the 2027-10-23 date.
+- [x] **Build log's GitHub token: done** (2026-12-23, replaced; confirmed by the owner).
+  The expiry reminder is in [OWNER_TODO.md](OWNER_TODO.md) section 5c.
 
 - [ ] **GitGuardian incident 39011681:** mark it a false positive. A local Lighthouse run left a throwaway headless-Chrome profile in a PR #39 commit (its Preferences hold a random value); the files were removed before the squash merge, so main never had them.
 
@@ -85,9 +82,7 @@ Last checked: 2026-12-03 (stale items fixed or ticked; items I could not verify 
   Steps: the domain is on Cloudflare's nameservers but has no address records yet (checked 2026-11-02); when the Tech for Pros site is deployed, add the domain to its host and add the DNS records the host gives you in Cloudflare; then tell Claude.
   Why: the site and the portfolio already link to techforpros.com, and those links lead nowhere until it is live.
   Unblocks: Claude sets `siteLive: true` in `TECH_FOR_PROS_LINKS`, which shows "Visit techforpros.com" and makes the Tech for Pros header clickable.
-- [ ] **Turn on two-factor sign-in for Cloudflare** (My Profile, Authentication; 2 minutes).
-  Why: Cloudflare's security insights flag it, and whoever gets into that account controls DNS for every domain.
-  Unblocks: nothing new; it closes the biggest account risk.
+- [x] **Two-factor sign-in for Cloudflare: done** (2026-12-23, on; confirmed by the owner).
 - [ ] **Resume** (Google Drive file, the one `lib/resume.ts` in dev-portfolio links to).
   Steps: rename SiteForge to Tech for Pros, title the role "Full Stack Engineer and AI Consultant" at Tech for Pros (as the portfolio's Experience says), and change the old portfolio URL to https://portfolio.n8builds.dev; upload over the same file so the links keep working.
   Why: the resume still shows the old names and address.

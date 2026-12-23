@@ -18,13 +18,15 @@ import { WaitlistStore } from '../lib/waitlist/store'
 import { kitClient } from '../lib/newsletter/kit'
 import { readSwitch, setSwitch, switchLog } from '../lib/newsletter/switch'
 import { PostEmails, SITE, sanityPosts } from '../lib/newsletter/posts'
+import { sendDraftNotice } from '../lib/newsletter/draftNotice'
 import { rateLimitIpKey } from '../lib/security/ipKey'
+import { PORTFOLIO_ORIGIN, portfolioCorsHeaders } from '../lib/security/contactSite'
 import { Announcements as AnnouncementService } from '../lib/announce/service'
 import { EMAIL_CONFIG } from '../lib/email/config'
 
 /**
  * wrangler.jsonc triggers: every 15 minutes, the next batch of an announcement
- * (lib/announce/service.ts) and the newsletter email of a new blog post
+ * (lib/announce/service.ts) and the newsletter draft of a new blog post
  * (lib/newsletter/posts.ts), and a refresh of the pages for a scheduled post
  * whose date has come (lib/blog-release.ts).
  */
@@ -259,11 +261,18 @@ async function runAnnouncements(env) {
 }
 
 /** @param {Env} env */
-const postEmails = (env) => new PostEmails({ db: env.WAITLIST_DB, kit: kitClient({ apiKey: env.KIT_API_KEY }), posts: sanityPosts() })
+const postEmails = (env) =>
+  new PostEmails({
+    db: env.WAITLIST_DB,
+    kit: kitClient({ apiKey: env.KIT_API_KEY }),
+    posts: sanityPosts(),
+    // The cron has no Cloudflare context, so the binding is handed over.
+    notify: (draft) => sendDraftNotice(draft, /** @type {{ MAILROOM?: import('../lib/email/send').MailroomBinding }} */ (env).MAILROOM),
+  })
 
 /**
- * Schedules the newsletter email of a new blog post, if there is one
- * (lib/newsletter/posts.ts). Anything but a post scheduled or nothing to do
+ * Drafts the newsletter email of a new blog post, if there is one, and tells
+ * the owner (lib/newsletter/posts.ts). Anything that went wrong or was skipped
  * goes to Sentry as a warning, so the owner sees it (worker/alerts.js).
  * @param {Env} env
  */
@@ -326,7 +335,11 @@ async function uncached(request, env, ctx) {
   if (request.method === 'POST' && pathname === '/api/contact') {
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
     const { success } = await env.CONTACT_RATE_LIMITER.limit({ key: ip })
-    if (!success) return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
+    if (!success) {
+      // The portfolio's form reads this answer across sites (lib/security/contactSite.ts).
+      const cors = request.headers.get('origin') === PORTFOLIO_ORIGIN ? portfolioCorsHeaders : {}
+      return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60', ...cors } })
+    }
   }
   if (MEDIA.test(pathname)) {
     const response = await fetchWithRanges(request, env.ASSETS)
@@ -370,7 +383,7 @@ const worker = {
   /**
    * The Cron Triggers (wrangler.jsonc). Every 15 minutes: the next batch of
    * an announcement that is sending (lib/announce/service.ts), the
-   * newsletter email of a new blog post, scheduled in Kit
+   * newsletter draft of a new blog post, made in Kit and never scheduled
    * (lib/newsletter/posts.ts), and a scheduled post's appearance on the site
    * (lib/blog-release.ts). Daily: deletes what has expired in both
    * databases (lib/retention.ts; counts only in the log).

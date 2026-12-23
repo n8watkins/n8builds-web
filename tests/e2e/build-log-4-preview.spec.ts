@@ -39,7 +39,7 @@ test.describe('build log round 4 preview', () => {
     })
   }
 
-  test('on a wide screen an entry reads across in columns, on a phone it stacks', async ({ page }) => {
+  test('on a wide screen an entry keeps its date beside one column of text, on a phone it stacks', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto(URL)
     const entry = page.locator('[data-log-list] li[data-entry]').filter({ has: page.locator('[data-entry-more]') }).first()
@@ -50,9 +50,9 @@ test.describe('build log round 4 preview', () => {
       return { title, more, date }
     }
     const wide = await parts()
-    expect(wide.more.x).toBeGreaterThanOrEqual(wide.title.x + wide.title.width)
-    expect(wide.date.x).toBeGreaterThanOrEqual(wide.more.x + wide.more.width)
-    expect(Math.abs(wide.more.y - wide.title.y)).toBeLessThan(8)
+    expect(wide.more.y).toBeGreaterThanOrEqual(wide.title.y + wide.title.height)
+    expect(wide.date.x).toBeGreaterThanOrEqual(wide.title.x + wide.title.width)
+    expect(Math.abs(wide.date.y - wide.title.y)).toBeLessThan(8)
     // The chips take two rows at most until every build is asked for.
     const tops = () => page.locator('[data-build-chip]:visible').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size)
     expect(await tops()).toBe(1)

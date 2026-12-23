@@ -10,7 +10,7 @@ const run = { since: '2026-12-03T00:00:00.000Z', skipped: [], stuck: [] }
 describe('postEmailAlerts', () => {
   it.each<[string, PostRunReport]>([
     ['nothing to do', { state: 'idle', ...run }],
-    ['a post scheduled', { state: 'scheduled', ...run, postId: 'p', slug: 'p', broadcastId: '1', sendAt: 'x' }],
+    ['a post drafted and the owner told', { state: 'drafted', ...run, postId: 'p', slug: 'p', broadcastId: '1', noticeError: null }],
     ['a post waiting for the daily cap', { state: 'capped', ...run }],
     ['the newsletter turned off by the owner', { state: 'off', reason: 'switch_off' }],
   ])('says nothing for %s', (_, report) => {
@@ -21,7 +21,8 @@ describe('postEmailAlerts', () => {
     ['a missing Kit key', { state: 'off', reason: 'no_key' }, /Kit key is missing/],
     ['an unreadable switch', { state: 'off', reason: 'switch_unreadable' }, /switch can't be read/],
     ['a failed read', { state: 'error', ...run, error: 'sanity query 500' }, /run failed: sanity query 500/],
-    ['a refusal from Kit', { state: 'failed', ...run, postId: 'p', slug: 'my-post', error: '403: no' }, /my-post not scheduled: 403: no/],
+    ['a refusal from Kit', { state: 'failed', ...run, postId: 'p', slug: 'my-post', error: '403: no' }, /my-post not drafted: 403: no/],
+    ['a draft the owner could not be told about', { state: 'drafted', ...run, postId: 'p', slug: 'my-post', broadcastId: '1', noticeError: 'mailroom refused the email: cap_app_day' }, /my-post is ready in Kit, but the email telling you failed: mailroom refused/],
     ['a post stuck halfway', { state: 'idle', ...run, stuck: ['my-post'] }, /my-post is stuck halfway/],
   ])('reports %s', (_, report, message) => {
     expect(postEmailAlerts(report)).toEqual([expect.stringMatching(message)])

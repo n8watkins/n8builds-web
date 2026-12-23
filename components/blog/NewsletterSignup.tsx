@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { FiCheck, FiMail } from 'react-icons/fi'
 import { useHydrated } from '@/hooks/useHydrated'
-import { useNewsletterOn } from '@/hooks/useNewsletterOn'
+import { useNewsletterAnswer } from '@/hooks/useNewsletterOn'
 import { useTurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
 import { TOPICS, type TopicId } from '@/lib/newsletter/topics'
 import { cn } from '@/lib/utils'
@@ -21,7 +21,8 @@ type State = { kind: 'idle' | 'sending' } | { kind: 'done'; email: string } | { 
  * honeypot. Kit keeps the list and sends its own confirm email (double opt-in,
  * app/api/newsletter); the answer is the same whether the address is new or
  * already on the list. Nothing renders while the owner's switch is off
- * (hooks/useNewsletterOn.ts).
+ * (hooks/useNewsletterOn.ts). The "strip" has content below it, so it holds its
+ * place, unseen, until that answer is in: nothing moves when the switch is on.
  * `variant`: "index" at the end of /blog below 1024px, "post" at the end of a
  * post, "rail" a compact card in the side column of /blog and of a post,
  * "strip" one line (no topic choice: Everything) for the home page's
@@ -39,7 +40,7 @@ export default function NewsletterSignup({
   heading?: string
 }) {
   const hydrated = useHydrated()
-  const on = useNewsletterOn()
+  const on = useNewsletterAnswer()
   const [email, setEmail] = useState('')
   const [topics, setTopics] = useState<TopicId[]>(['everything'])
   const [honeypot, setHoneypot] = useState('')
@@ -69,7 +70,8 @@ export default function NewsletterSignup({
       return topic === 'everything' ? ['everything'] : [...list.filter((t) => t !== 'everything'), topic]
     })
 
-  if (!on) return null
+  // Still unknown: only the strip takes its room (invisible: not seen, focused or read out).
+  if (on === false || (on === null && !strip)) return null
 
   return (
     <section
@@ -79,7 +81,8 @@ export default function NewsletterSignup({
       className={cn(
         'relative scroll-mt-28 overflow-hidden rounded-2xl border border-cyan-400/15 bg-linear-to-br from-slate-900/80 to-[#0b1324]/80',
         rail ? 'p-4' : strip ? 'p-5 sm:p-6' : 'p-6 sm:p-8',
-        variant === 'index' ? 'mt-10' : variant === 'post' ? 'mt-14' : strip ? 'mt-6' : undefined
+        variant === 'index' ? 'mt-10' : variant === 'post' ? 'mt-14' : strip ? 'mt-6' : undefined,
+        on === null && 'invisible'
       )}
     >
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-radial from-cyan-500/10 to-transparent to-70%" />
@@ -114,7 +117,7 @@ export default function NewsletterSignup({
           <form
             {...turnstile.intentProps}
             noValidate
-            className={rail ? 'mt-4' : strip ? 'mt-4 lg:mt-1 lg:w-[28rem] lg:shrink-0' : 'mt-5'}
+            className={rail ? 'mt-4' : strip ? 'mt-4 lg:mt-1 lg:w-[30rem] lg:shrink-0' : 'mt-5'}
             onSubmit={async (e) => {
               e.preventDefault()
               if (!ready) return

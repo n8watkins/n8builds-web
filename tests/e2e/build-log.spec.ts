@@ -70,6 +70,30 @@ test('the build log lists six entries, newest first, and Show more adds ten at a
   expect([...days].sort().reverse()).toEqual(days)
 })
 
+// Owner, 2026-12-23: the rows "indented slightly", the title and its bullets "one column", and "Show
+// more should be centered".
+for (const width of [390, 768, 1440]) {
+  test(`at ${width}px a row is indented, its lines sit under its title, and Show more is centered`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/builds')
+    const row = entries(page).filter({ has: page.locator('[data-entry-more]') }).first()
+    const list = (await feed(page).getByRole('list', { name: 'Build log entries' }).boundingBox())!
+    const icon = (await row.locator('img').boundingBox())!
+    expect(icon.x - list.x).toBeGreaterThanOrEqual(8)
+    const title = (await row.locator('[data-entry-title]').boundingBox())!
+    const line = (await row.locator('[data-entry-more]').first().boundingBox())!
+    expect(line.y).toBeGreaterThanOrEqual(title.y + title.height)
+    // The same column: a line with a dot starts a dot's width in.
+    expect(line.x - title.x).toBeGreaterThanOrEqual(0)
+    expect(line.x - title.x).toBeLessThanOrEqual(13)
+    const date = (await row.locator('time').boundingBox())!
+    if (width >= 640) expect(date.x).toBeGreaterThanOrEqual(title.x + title.width)
+    expect(list.x + list.width - (date.x + date.width)).toBeGreaterThanOrEqual(8)
+    const button = (await more(page).boundingBox())!
+    expect(Math.abs(button.x + button.width / 2 - (list.x + list.width / 2))).toBeLessThan(1)
+  })
+}
+
 test('it names no unlisted project, bot sync or upkeep commit, and shows a highlight and a release', async ({ page }) => {
   await page.goto('/builds')
   // Hydrated once a chip answers; then back to everything, opened to the end.

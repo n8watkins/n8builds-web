@@ -54,9 +54,11 @@ function allowedHostnames(): Set<string> {
  *
  * @param token - Turnstile token from client
  * @param remoteIp - Client IP, passed along so Cloudflare can cross-check it
+ * @param alsoAllow - one more hostname this request's token may come from
+ *   (the portfolio's, lib/security/contactSite.ts)
  * @returns true if verification succeeds, false otherwise
  */
-export async function verifyTurnstile(token: string, remoteIp?: string): Promise<boolean> {
+export async function verifyTurnstile(token: string, remoteIp?: string, alsoAllow?: string): Promise<boolean> {
   if (process.env.NODE_ENV === 'development') {
     logger.info('🔐 Development mode: Skipping Turnstile verification')
     return true
@@ -81,7 +83,7 @@ export async function verifyTurnstile(token: string, remoteIp?: string): Promise
 
     const data: TurnstileResponse = await response.json()
     const hostname = data.hostname?.toLowerCase()
-    const hostnameAllowed = hostname !== undefined && allowedHostnames().has(hostname)
+    const hostnameAllowed = hostname !== undefined && (hostname === alsoAllow || allowedHostnames().has(hostname))
     const isValid = data.success === true && hostnameAllowed
 
     // Cloudflare refusing our own key, not the visitor's answer.

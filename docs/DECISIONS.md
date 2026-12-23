@@ -1115,6 +1115,17 @@ Where these conflict with an older entry above, these win; the older entries are
 
 ## Operations
 
+- **The portfolio's contact form uses this site's** (owner, 2026-12-23: every contact button on both sites "should open a modal where you have a contact form"): it posts to `/api/contact` here, with the same checks, limits and emails (`lib/security/contactSite.ts`).
+  Only `https://portfolio.n8builds.dev` is answered across sites, and its messages carry "[Portfolio]" in the subject.
+- **Ordinary visits are not recorded** (owner, 2026-12-23): Sentry's session replay was on for 1 in 10 visits; now only a visit that hits an error sends one.
+  The privacy page says exactly that, so change both together.
+- **No repeated checks after a merge** (owner, 2026-12-23): a push to `main` skips Lighthouse and the Cloudflare build, because the pull request just ran them.
+  Pull requests and the nightly run keep both.
+- **The flood rule counts pages and forms, not pictures** (owner, 2026-12-23, "Ease the flood guard"; live in Cloudflare).
+  The zone's one rate limiting rule, "Slow down floods", still blocks an address for 10 seconds after 100 requests in 10 seconds.
+  It no longer counts paths ending in `.webp`, `.png`, `.jpg`, `.svg`, `.ico`, `.mp4`, `.webm` or `.woff2`, except under `/api/`; `/_next/` was already left out.
+  Cloudflare's Free plan counts cached files too, so caching alone did not help a first visit.
+  To undo it, remove the last `and (...)` group from the rule's expression.
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
   `n8builds-waitlist` (the waitlist's personal data) and `n8builds-analytics` (anonymous counts and the dino game) belong to this site; `n8builds-admin` (the daily snapshot) to the admin dashboard, which reads the other two only.
   The waitlist is apart from the counters for its own point-in-time restore, export, deletion and retention, and because it serves the products (Feelium, KeysReady and those after them), not just this site.
@@ -1208,10 +1219,21 @@ Where these conflict with an older entry above, these win; the older entries are
   On (and `KIT_API_KEY` set): the forms show on /blog and at the end of every post, and waitlist sign-ups go to Kit with their project tags instead of the waitlist database and mailroom; the waitlist form says Kit sends the email.
   Both forms keep Turnstile, the honeypot and their rate limits; past the per-address limit the answer is the same and Kit isn't called.
   Only a sign-up Kit accepted counts toward that limit; failed tries have their own (five a day per address), past which the form says it isn't working and to try tomorrow (2026-12-22).
-  The site creates one kind of broadcast only, the per-post email below; the owner writes any other broadcast in Kit.
+  The site creates one kind of broadcast only, the per-post draft below; the owner writes any other broadcast in Kit.
   The old `/newsletter/confirm` and `/newsletter/unsubscribe` pages redirect to /blog, without their token.
   _Note (2026-12-03): the owner turned the switch on on 2026-12-03, so the newsletter is live. The form in use is Kit form id 10272595 ("n8builds", double opt-in), set as the `KIT_FORM_ID` var in `wrangler.jsonc`._
-- **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
+- **A new post is drafted, the owner sends it** (owner, 2026-12-23: "newsletters should be disabled atm and it should be something that we have to approve... I want to make sure that we don't issue new newsletters if I make an update to an old article.").
+  Sign-ups stay open: the admin's off switch is not the way, as it hides every form.
+  Each newly published N8's Notions post becomes one Kit broadcast **draft** with no send time, off Kit's public feed (`send_at` null, `public` false; `lib/newsletter/posts.ts`).
+  The owner gets one email saying it is ready to review, with the post's title and a link to Kit's Broadcasts page; he sends or deletes it there.
+  Nothing is ever scheduled or sent by code.
+  Editing an old article, or unpublishing and publishing it again, makes nothing: one row per post forever, and only posts that newly go live get one.
+  It is addressed only to subscribers tagged "Everything" or "n8 Notions posts"; while neither tag exists in Kit, a post is skipped for good rather than drafted to the whole list.
+  At most one draft per cron run and two claimed in any 24 hours; a post that went live more than three days before its turn is skipped, and a skipped post raises an alert.
+  A notice that can't be sent never loses the draft or makes a second one, and raises a Sentry warning.
+- **The homepage's N8's Notions band ends with the sign-up** (2026-12-23, approved design): the one-line form, hidden while the newsletter switch is off.
+- _Superseded 2026-12-23 by "A new post is drafted, the owner sends it" above; kept for the record._
+  **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
   Each newly published N8's Notions post becomes one Kit broadcast, with nothing for the owner to do per email (`lib/newsletter/posts.ts`).
   Kit's own RSS campaigns and sequences are paid, so the site's 15-minute cron creates the broadcast through Kit's V4 API, scheduled rather than sent at once.
   It goes at the first 7:00 AM Pacific on a weekday, Monday to Friday (`America/Los_Angeles`, daylight saving included), at least an hour after the post was published and found, so there is time to fix a typo or cancel it in Kit.
@@ -1776,3 +1798,17 @@ Where these conflict with an older entry above, these win; the older entries are
   They had picked them on 2026-12-16 ("Tabs with icons that play") and only `/preview/wire` had them.
 - `PlayTabs` is now the only picker in `TemplateCarousel`: the frame springs to the picked trade, and its icon plays when it is picked, pressed again, pointed at, or when the slide moves on by itself.
   Under reduced motion the icons are still.
+
+## /builds: one column in the latest activity, and every app in a carousel (owner, 2026-12-23, live)
+
+- **Owner, 2026-12-23** (dictated): "for the latest activity in the .builds I think this content should be indented slightly, and the two columns for the title and the bullets for description should be one column.
+  I'm ok with it being slightly taller if we can fit the title to be in one line.
+  Also I think Show more should be centered not left aligned."
+- From 640px an entry is its icon, its build, one column of what changed (the title, then its lines) and the date; the row is indented from the list's edge; "Show more" is centered.
+  A title that does not fit one line wraps and is never cut.
+- **Owner, 2026-12-23:** "the desktop apps I've built at the footer should not just be desktop apps but should be a carousel going through all my applications, kinda like on portfolio, but instead it can be a list of 3 as we move through them."
+- The group at the foot of /builds is "Apps I've built": every build in `data/builds.tsx` but the websites, three at a time from 1024px, two from 640px, one on a phone with the next peeking in, a page every 7 seconds (`components/builds/AppsBuilt.tsx`, `AppsCarousel.tsx`).
+  It keeps the `#desktop-builds` anchor, so old links still land.
+- Order: Scribe, Pulse, Traybay, OpenPing, Solara, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Portfolio Rank.
+  The hidden builds (Chrome Extension Launch Kit) have no page, so they are not in it.
+

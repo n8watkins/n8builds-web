@@ -37,7 +37,7 @@ vi.mock('@/lib/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
-const { POST } = await import('@/app/api/contact/route')
+const { OPTIONS, POST } = await import('@/app/api/contact/route')
 
 const validForm = {
   name: 'John Doe',
@@ -77,7 +77,7 @@ describe('POST /api/contact', () => {
       ['global', 'all'],
       ['recipient', 'hash:john.doe@example.com'],
     ])
-    expect(verifyTurnstile).toHaveBeenCalledWith('token', '1.2.3.4')
+    expect(verifyTurnstile).toHaveBeenCalledWith('token', '1.2.3.4', undefined)
     // No geo header (local, tests): the template leaves the country row out.
     expect(sendContactEmails).toHaveBeenCalledWith(expect.objectContaining({ email: 'john.doe@example.com' }), {
       autoReply: true,
@@ -227,12 +227,62 @@ describe('POST /api/contact', () => {
     expect(countContactSent).not.toHaveBeenCalled()
   })
 
+  describe("from the developer portfolio's form, across sites", () => {
+    const origin = 'https://portfolio.n8builds.dev'
+    const send = (from: string, body: unknown = validForm) =>
+      POST(
+        new NextRequest('http://localhost/api/contact', {
+          method: 'POST',
+          body: JSON.stringify(body),
+          headers: { 'content-type': 'application/json', origin: from },
+        })
+      )
+
+    it('passes the same checks, lets that origin read the answer and marks the topic', async () => {
+      const response = await send(origin)
+      expect(response.status).toBe(200)
+      expect(response.headers.get('access-control-allow-origin')).toBe(origin)
+      expect(response.headers.get('vary')).toContain('Origin')
+      expect(verifyTurnstile).toHaveBeenCalledWith('token', '1.2.3.4', 'portfolio.n8builds.dev')
+      expect(checkRateLimit.mock.calls[0]).toEqual(['ip', 'key:1.2.3.4'])
+      expect(sendContactEmails.mock.calls[0][0]).toMatchObject({ topic: '[Portfolio] A new website' })
+    })
+
+    it('lets it read a refusal too', async () => {
+      checkRateLimit.mockResolvedValueOnce({ allowed: false, reason: 'limited' })
+      const response = await send(origin)
+      expect(response.status).toBe(429)
+      expect(response.headers.get('access-control-allow-origin')).toBe(origin)
+    })
+
+    it('gives no other origin any of it', async () => {
+      for (const other of ['https://evil.example', 'https://portfolio.n8builds.dev.evil.example', 'http://portfolio.n8builds.dev']) {
+        sendContactEmails.mockClear()
+        const response = await send(other)
+        expect(response.headers.get('access-control-allow-origin')).toBeNull()
+        expect(sendContactEmails.mock.calls[0][0]).toMatchObject({ topic: 'A new website' })
+      }
+    })
+
+    it('answers the preflight for that origin only', () => {
+      const preflight = (from: string) =>
+        OPTIONS(new NextRequest('http://localhost/api/contact', { method: 'OPTIONS', headers: { origin: from } }))
+      const ok = preflight(origin)
+      expect(ok.status).toBe(204)
+      expect(ok.headers.get('access-control-allow-origin')).toBe(origin)
+      expect(ok.headers.get('access-control-allow-headers')).toBe('Content-Type')
+      const no = preflight('https://evil.example')
+      expect(no.status).toBe(403)
+      expect(no.headers.get('access-control-allow-origin')).toBeNull()
+    })
+  })
+
   describe('a free site claim (just an email, sent as techforpros-quote)', () => {
     const quote = { kind: 'techforpros-quote', email: 'owner@pools.example.com', turnstile: 'token', honeypot: '' }
 
     it('emails the owner only, after Turnstile and the per-IP and site-wide limits', async () => {
       expect(await post(quote, 'application/json', { 'cf-ipcountry': 'US' })).toEqual({ status: 200, json: { message: 'Claim sent!' } })
-      expect(verifyTurnstile).toHaveBeenCalledWith('token', '1.2.3.4')
+      expect(verifyTurnstile).toHaveBeenCalledWith('token', '1.2.3.4', undefined)
       // No auto-reply, so no per-recipient limit.
       expect(checkRateLimit.mock.calls).toEqual([
         ['ip', 'key:1.2.3.4'],

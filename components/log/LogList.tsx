@@ -35,7 +35,7 @@ type Props = {
   /**
    * The whole page's width (round 4, owner, 2026-12-21: "not taking up the full width that I want"): the
    * search and the kinds share a row, the builds are one row with the rest behind a button, and an entry
-   * sets its build, its change, the rest of that day and its date side by side (LogListRow).
+   * sets its build, what changed (the rest of that day under it) and its date side by side (LogListRow).
    */
   wide?: boolean
 }
@@ -335,14 +335,17 @@ export default function LogList({ entries, builds, months, wide = false }: Props
       )}
 
       {left > 0 && (
-        <button
-          type="button"
-          onClick={() => setLimit((n) => n + MORE)}
-          className="mt-4 inline-flex items-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/30 hover:bg-white/10"
-          data-log-more
-        >
-          Show more<span className="ml-1.5 text-xs font-normal text-slate-400">{Math.min(MORE, left)} of {left.toLocaleString('en-US')}</span>
-        </button>
+        // Centered under the list (owner, 2026-12-23).
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setLimit((n) => n + MORE)}
+            className="inline-flex items-center rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-400/30 hover:bg-white/10"
+            data-log-more
+          >
+            Show more<span className="ml-1.5 text-xs font-normal text-slate-400">{Math.min(MORE, left)} of {left.toLocaleString('en-US')}</span>
+          </button>
+        </div>
       )}
     </div>
   )

@@ -20,7 +20,12 @@ function status(): Promise<boolean> {
 }
 
 export function useNewsletterOn(): boolean {
-  const [on, setOn] = useState(false)
+  return useNewsletterAnswer() === true
+}
+
+/** The same, but null until the answer is in: for a form that holds its place meanwhile. */
+export function useNewsletterAnswer(): boolean | null {
+  const [on, setOn] = useState<boolean | null>(null)
   useEffect(() => {
     let live = true
     status().then((v) => live && setOn(v))

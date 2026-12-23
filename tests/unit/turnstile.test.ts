@@ -35,6 +35,12 @@ describe('verifyTurnstile', () => {
     expect(await verifyTurnstile('token')).toBe(false)
   })
 
+  it('accepts one more hostname only when the request names it', async () => {
+    siteverifyReturns({ success: true, hostname: 'portfolio.n8builds.dev' })
+    expect(await verifyTurnstile('token', '1.2.3.4', 'portfolio.n8builds.dev')).toBe(true)
+    expect(await verifyTurnstile('token', '1.2.3.4')).toBe(false)
+  })
+
   it('rejects a response with no hostname', async () => {
     siteverifyReturns({ success: true })
     expect(await verifyTurnstile('token')).toBe(false)
