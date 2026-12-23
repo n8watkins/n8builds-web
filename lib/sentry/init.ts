@@ -11,14 +11,17 @@ Sentry.init({
   // let events through.
   tunnel: '/monitoring',
   // NOTE: sends the visitor's IP and request headers to Sentry, and Session
-  // Replay records sessions (text masked by default). Disclose this in the
-  // privacy policy, or turn userInfo off / drop the replay integration if you'd
-  // rather not. No request or response bodies, and no cookies.
+  // Replay records visits that hit an error (text masked by default). Disclose
+  // this in the privacy policy, or turn userInfo off / drop the replay
+  // integration if you'd rather not. No request or response bodies, and no cookies.
   dataCollection: dataCollection(),
   tracesSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.1,
   beforeSend: scrubEvent,
   beforeSendSpan: scrubSpan,
-  replaysSessionSampleRate: 0.1,
+  // Ordinary visits are not recorded. The replay keeps the last minute or so in
+  // the browser's memory and sends it only when an error is reported, then
+  // goes on recording that visit. The privacy page says so: keep them in step.
+  replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: 1.0,
 })
 
