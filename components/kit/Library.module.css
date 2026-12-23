@@ -146,6 +146,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .name {
+  border-bottom: var(--line);
   padding: 0.6rem var(--gutter) 0.5rem;
   font-size: 1.375rem;
   line-height: 1.75rem;
@@ -158,7 +159,7 @@
   grid-template-rows: minmax(0, 1fr) auto;
   height: max(44dvh, min(17.5rem, 52dvh));
   min-width: 0;
-  border-block: var(--line);
+  border-bottom: var(--line);
   background: var(--color-background);
   container: stage / inline-size;
 }
@@ -291,13 +292,14 @@
   }
   .name {
     grid-area: 1 / 2;
+    border: 0;
     padding-top: 0.75rem;
     padding-bottom: 0;
   }
   .mount {
     grid-area: 1 / 1 / 3 / 2;
     height: calc(100dvh - var(--head));
-    border-block: 0;
+    border-bottom: 0;
     border-right: var(--line);
   }
   .side {

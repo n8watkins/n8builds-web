@@ -276,9 +276,9 @@ export default function Library({
         <div className={styles.headTools}>{tools}</div>
       </header>
 
-      <div className={styles.bar} data-kit-bar="">
+      <section aria-label="Tools" className={styles.bar} data-kit-bar="">
         {tools}
-      </div>
+      </section>
 
       <aside className={styles.shelf} aria-label={side}>
         {list}
