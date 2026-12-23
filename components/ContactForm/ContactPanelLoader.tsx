@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentType } from 're
 import { CONTACT_HASH, EARLY_TAP_ATTR, atContact, contactLink, dropInquiry, hashChangedToContact, isOurs, writeEntry } from '@/lib/contactPanel'
 import { isContactPresetId, type ContactPresetId } from '@/lib/contactPresets'
 import type { ContactPanelProps, ContactPreset } from './ContactPanel'
+import { onPanelPart, panelPart, type LoadPanel } from './panelPart'
 
 /**
  * The contact panel's trigger, on every page (app/layout.tsx). It is all a page
@@ -18,12 +19,21 @@ import type { ContactPanelProps, ContactPreset } from './ContactPanel'
  * (lib/contactPresets.ts). A click with a modifier key (a new tab) is left alone.
  */
 
-let loading: Promise<ComponentType<ContactPanelProps>> | null = null
-const loadPanel = () => {
-  loading ??= import('./ContactPanel').then((mod) => mod.default)
-  // A failed load (a deploy since the page was opened) can be tried again.
-  loading.catch(() => (loading = null))
-  return loading
+let loading: { part: LoadPanel; panel: ReturnType<LoadPanel> } | null = null
+/** The panel this page shows (panelPart.ts): the site's own, or a preview's. */
+const loadPanel = (): ReturnType<LoadPanel> => {
+  const part = panelPart()
+  if (loading?.part !== part) loading = { part, panel: part() }
+  const mine = loading
+  return mine.panel.then(
+    // A preview page brought its own panel meanwhile: that one, then.
+    (component) => (part === panelPart() ? component : loadPanel()),
+    (error) => {
+      // A failed load (a deploy since the page was opened) can be tried again.
+      if (loading === mine) loading = null
+      throw error
+    }
+  )
 }
 
 /** Tried once a session: a page whose panel chunk can't load reloads at `#contact` to get the new build. */
@@ -74,6 +84,17 @@ export default function ContactPanelLoader() {
     if (isOurs()) window.history.back()
     else writeEntry('replace', false)
   }, [])
+
+  // A preview page came or went: its panel gives way to the other one.
+  useEffect(
+    () =>
+      onPanelPart(() => {
+        setPanel(null)
+        setOpen(false)
+        if (atContact()) show()
+      }),
+    [show]
+  )
 
   useEffect(() => {
     // A click on a link to the panel opens it in place. Capture phase on the

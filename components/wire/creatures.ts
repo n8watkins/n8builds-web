@@ -2,8 +2,8 @@ import { DINO_FRAMES } from '@/components/features/dino/sprite'
 
 /** Who lives in the footer's dots: the build loop's light, the site's dino, or the n8 logo. */
 export type CreatureName = 'light' | 'dino' | 'logo'
-type Color = readonly [number, number, number]
-type Point = [number, number]
+export type Color = readonly [number, number, number]
+export type Point = [number, number]
 
 /** The grid of dots, in cells. */
 export interface World {
@@ -26,13 +26,13 @@ export interface Creature {
   press(x: number, y: number): void
 }
 
-const CYAN: Color = [103, 232, 249]
-const WHITE: Color = [236, 254, 255]
-const rand = (a: number, b: number) => a + Math.random() * (b - a)
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
+export const CYAN: Color = [103, 232, 249]
+export const WHITE: Color = [236, 254, 255]
+export const rand = (a: number, b: number) => a + Math.random() * (b - a)
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
 /** The build loop's light, loose in the dots: it runs in straight lines and square corners. */
-function light(world: World): Creature {
+export function light(world: World): Creature {
   let x = Math.round(world.w * 0.2)
   let y = Math.round(world.h * 0.6)
   let dir: Point = [1, 0]

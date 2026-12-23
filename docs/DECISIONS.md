@@ -1093,7 +1093,12 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The layout:** one screen with no navbar, footer or floating buttons.
   Page links at the top left, the name with one line and two buttons (Components, Motion) in the upper half, Privacy, Terms and "By n8builds" at the bottom right, over one picture that fades into the navy.
   Only the form is Manaburn's: no art, mark, type, color or wording of theirs.
-- **No picture for now:** the drawn stand-in (dark water with a cyan line) is gone, in the owner's words "a terrible image"; the cover is plain navy, centered, until the owner's own art comes; `components/kit-cover/cover.ts` holds the two files (wide and tall), the part to keep when the sides are cropped, and the kit's working name, "n8builds kit".
+- **No picture for now:** the drawn stand-in (dark water with a cyan line) is gone, in the owner's words "a terrible image"; the words are centered over living dots (next point) until the owner's own art comes; `components/kit-cover/cover.ts` holds the two files (wide and tall), the part to keep when the sides are cropped, and the kit's working name, "n8builds kit".
+- **Living dots behind it** (owner, 2026-12-22: "I kind of wish there was something going on in the background"; pending his look).
+  The footer's dots fill the screen, nearly all in dim blue: the loose light runs through them, and by turns they gather into the n8 mark and the dino, stay a while and blow away.
+  They answer the pointer, a finger and a tap, but never take a link or a scroll; the middle stays calm behind the words.
+  Reduced motion gets one still picture, and a hidden tab stops it.
+  When `COVER_ART` is set, the owner's picture replaces them.
 - **The terms** at `/preview/kit/terms` only restate the repo's MIT license and name the Manaburn dot field's own.
 - Unlisted and `noindex`; no other page links to it or changed for it.
 
@@ -1528,6 +1533,17 @@ Where these conflict with an older entry above, these win; the older entries are
 - Each uses one thing only this site has: the lit edge, the build loop's light, the dino, or the build log's blocks.
 - Hover lifts a control off its lit edge, for a mouse only; a press goes down and lights the rim, for a finger, a mouse and the keyboard alike.
 - A wait of unknown length (Sending) loops and never shows a percentage; a known amount (Block progress) shows one block per percent.
+
+#### On the real home page (owner, 2026-12-22; preview at /preview/new-buttons, pending his look)
+
+- **Owner, 2026-12-22:** "Can we get a preview coming from the modal for the contact and footer?" and "have we applied these buttons to our n8builds that we have?"
+- **`/preview/new-buttons`** (unlisted, `noindex`) is the live home page with the Main button for "Get my quote" and the closing "Send me a message", and its secondary kind for "See the full build log", "Read all notes" and "See the full loadout".
+  The hero, the product-colored buttons and the cards' own small buttons keep theirs.
+- The closing band, the footer and the navbar's Contact open the site's own contact panel with a new form inside: one button that sends, waits, and says Sent or Try again, and the build loop's light in the fields' place meanwhile.
+  What was typed stays, and Edit message goes back to it.
+- Both sends are played there and nothing reaches `/api/contact`; `?send=fail` makes the first try fail.
+- A preview page names its own contact panel with `useContactPanelPart` (`components/ContactForm/panelPart.ts`), since the panel's loader is in the root layout; the live site never downloads it.
+- `/` and the live panel are unchanged until the owner approves.
 
 ## A much tighter home page on phones (owner, 2026-12-16; preview at /preview/tight, pending his look)
 

@@ -72,15 +72,18 @@ test.describe('kit cover', () => {
   }
 
   for (const [width, height] of [
+    [320, 640],
     [390, 844],
     [667, 375],
+    [844, 390],
     [1366, 800],
   ]) {
-    test(`the text reads over any picture at ${width}x${height}, a white one included`, async ({ page }) => {
-      test.skip(!COVER_ART, 'the cover has no picture yet')
+    test(`the text reads over whatever lies behind it at ${width}x${height}, white included`, async ({ page }) => {
+      // Still: the field's fade in must not lighten what is measured.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height })
       await page.goto('/preview/kit')
-      const text = page.locator('[data-kit-cover] nav a, [data-kit-cover] main > p')
+      const text = page.locator('[data-kit-cover] nav a, [data-kit-cover] main > p, [data-kit-cover] main a:last-child')
       const looks = await text.evaluateAll((all) =>
         all.map((el) => {
           const c = document.createElement('canvas').getContext('2d')!
@@ -90,7 +93,7 @@ test.describe('kit cover', () => {
           return { name: el.textContent, color: [...c.getImageData(0, 0, 1, 1).data], x, y, width, height }
         })
       )
-      await page.addStyleTag({ content: '[data-cover-art]{background:#fff}[data-cover-art] picture,[data-kit-cover]>:not([data-cover-art]){visibility:hidden}' })
+      await page.addStyleTag({ content: '[data-cover-art]{background:#fff}[data-cover-art] picture,[data-kit-cover]>:not([data-cover-art],[data-cover-field]){visibility:hidden}[data-cover-field] canvas{background:#fff;opacity:1}' })
       const shot = (await page.screenshot({ scale: 'css' })).toString('base64')
       const contrasts = await page.evaluate(
         async ({ shot, looks }) => {
@@ -116,10 +119,81 @@ test.describe('kit cover', () => {
         },
         { shot, looks }
       )
-      expect(contrasts).toHaveLength(7)
+      expect(contrasts).toHaveLength(8)
       for (const { name, ratio } of contrasts) expect(ratio, `${name}`).toBeGreaterThanOrEqual(4.5)
     })
   }
+
+  test.describe('the dots behind it', () => {
+    test.skip(!!COVER_ART, 'a picture has taken their place')
+    const field = (page: Page) => page.locator('[data-cover-field]')
+    const show = (page: Page) => field(page).locator('canvas').last()
+    const drawn = (page: Page) => show(page).evaluate((c: HTMLCanvasElement) => c.toDataURL())
+    /** How many frames the page asks for in half a second. */
+    const frames = (page: Page) =>
+      page.evaluate(async () => {
+        const ask = window.requestAnimationFrame
+        let asked = 0
+        window.requestAnimationFrame = (then) => (asked++, ask(then))
+        await new Promise((done) => setTimeout(done, 500))
+        window.requestAnimationFrame = ask
+        return asked
+      })
+
+    test('move, are decoration only, and shift nothing', async ({ page }) => {
+      await page.goto('/preview/kit')
+      await expect(field(page)).toHaveAttribute('aria-hidden', 'true')
+      const first = await drawn(page)
+      await expect.poll(() => drawn(page)).not.toBe(first)
+      const shift = await page.evaluate(
+        () =>
+          new Promise<number>((done) => {
+            let sum = 0
+            new PerformanceObserver((list) => {
+              for (const e of list.getEntries()) sum += (e as PerformanceEntry & { value: number }).value
+            }).observe({ type: 'layout-shift', buffered: true })
+            setTimeout(() => done(sum), 300)
+          })
+      )
+      expect(shift).toBe(0)
+      // Nothing of it is ever what a tap or a click lands on.
+      const hit = await page.evaluate(() =>
+        [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((x) => [0.1, 0.3, 0.5, 0.7, 0.9].map((y) => !!document.elementFromPoint(x * innerWidth, y * innerHeight)?.closest('[data-cover-field]')))
+      )
+      expect(hit).not.toContain(true)
+    })
+
+    test('rest in a hidden tab and go on in a shown one', async ({ page }) => {
+      await page.goto('/preview/kit')
+      const turn = (hidden: boolean) =>
+        page.evaluate((hidden) => {
+          Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+          document.dispatchEvent(new Event('visibilitychange'))
+        }, hidden)
+      await expect.poll(() => frames(page)).toBeGreaterThan(0)
+      await turn(true)
+      await expect.poll(() => frames(page)).toBe(0)
+      const held = await drawn(page)
+      await turn(false)
+      await expect.poll(() => drawn(page)).not.toBe(held)
+    })
+
+    test('stand still, as one picture, under reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/preview/kit')
+      const blank = await page.evaluate(() => {
+        const { width, height } = document.querySelector<HTMLCanvasElement>('[data-cover-field] canvas:last-of-type')!
+        return Object.assign(document.createElement('canvas'), { width, height }).toDataURL()
+      })
+      await expect.poll(() => drawn(page)).not.toBe(blank)
+      await expect.poll(() => frames(page)).toBe(0)
+      const still = await drawn(page)
+      await page.mouse.move(200, 600)
+      await page.mouse.click(200, 600)
+      await page.waitForTimeout(300)
+      expect(await drawn(page)).toBe(still)
+    })
+  })
 
   test('the terms name the licenses, and the contact link opens the form in place', async ({ page }) => {
     await page.goto('/preview/kit')
