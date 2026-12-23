@@ -1697,3 +1697,15 @@ Where these conflict with an older entry above, these win; the older entries are
   From 1024px, Scribe sits over Traybay on the left and Pulse's tall window fills the right, both sides ending level; from 640px Scribe runs across the top with the other two at one height under it; a phone stacks them.
 - **Live (owner, 2026-12-22: "yes, put the homepage videos and new build log live"):** the three videos are the homepage's own desktop apps.
   `/preview/tight`, `/preview/app-tours` and `/preview/sidebar` keep theirs.
+
+### Round 3: more room, one video at a time (owner, 2026-12-22; preview at /preview/app-turns, pending his look)
+
+- **Owner, 2026-12-22**, on the live section: "its a little cramped with 3 mouses moving around in the same way", then, on the proposal: "I like the idea of extra room and then having the video play one at a time for a starting point".
+- `/preview/app-turns` (unlisted, `noindex`) is the live homepage with only this section changed (`components/sections/AppTurns.tsx`); `/` is unchanged.
+- **One at a time:** Scribe, Pulse, Traybay, then round again.
+  Each plays through once, rests on its still for 1.2 seconds, then hands over; the two that rest show their stills, slightly dimmed.
+  Pointing at an app, tapping its video or moving keyboard focus to it gives it the turn, and the round goes on from there.
+  On a phone the app in the middle of the screen has the turn.
+  One "Pause videos" button holds the whole round.
+- **More room:** each app keeps its video, name, one line, its download and a "Full story" text link; Star and GitHub are left to the app's own page.
+  All three sit in one block from 1280px, where Scribe and Traybay are wide enough to read; under that Scribe takes the full width with the other two level beneath it.
