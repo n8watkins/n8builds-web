@@ -89,7 +89,7 @@ test.describe('app videos in turn on a desktop', () => {
     expect(turns.slice(0, 7)).toEqual(['scribe', 'beat', 'pulse', 'beat', 'traybay', 'beat', 'scribe'])
   })
 
-  test('pointing, clicking and keyboard focus give the turn, and the round goes on from there', { tag: '@cross-browser' }, async ({ page }) => {
+  test('pointing, clicking and keyboard focus give the turn, and the round goes on from there', { tag: '@cross-browser' }, async ({ page, isMobile }) => {
     test.setTimeout(120_000)
     await page.goto(PATH)
     await expect(toggle(page)).toBeVisible()
@@ -117,6 +117,12 @@ test.describe('app videos in turn on a desktop', () => {
     expect(await moving(page)).toBe('scribe')
 
     await clip(page, 'pulse').hover()
+    if (isMobile) {
+      // A phone has no pointer to hover with: its emulated mouse takes no turn, a tap does.
+      await page.waitForTimeout(500)
+      expect(await moving(page)).toBe('scribe')
+      await playButton(page, 'pulse').tap()
+    }
     await expectPlaying(page, 'pulse')
     // On from there: Traybay is next.
     await nearEnd(page, 'pulse')
