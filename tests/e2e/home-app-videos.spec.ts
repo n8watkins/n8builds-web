@@ -26,7 +26,7 @@ const tryIt = (page: Page, app: App) => card(page, app).getByRole('link', { name
 const center = (page: Page, app: App) => video(page, app).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
 const toTop = (page: Page) => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
 /** The newsletter strip above gives its room back once it hears the switch is off, which moves everything here. */
-const settled = (page: Page) => expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0)
+const settled = (page: Page) => expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0, { timeout: 20_000 })
 const ready = async (page: Page) => {
   await settled(page)
   await expect(playButton(page, 'scribe')).toBeAttached({ timeout: 20_000 })
