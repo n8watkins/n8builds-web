@@ -1719,6 +1719,7 @@ Where these conflict with an older entry above, these win; the older entries are
   Under 1024px Scribe's wide window takes the full width with its words under it.
 - **Sizes:** Pulse and Traybay show at one width, so at one scale: 340px at 1440 (Pulse was about 450px), and never over 380px, their windows' real width, beside their words.
   From 640px up Pulse's window covers less of the screen than Scribe's.
+  On a phone the two are 280px wide and centered; at full width Pulse was still the biggest thing in the section.
 - **Words:** what the app does, why I built it and what the clip shows, in sentences, no bullets.
 - **The demo leads:** "Try it in your browser" is each app's main button, on every system, and lands on the live demo itself (`#live-demo` on the three build pages).
   The Windows download is the quieter second, and "Full story" is gone because the main button leads to the same page.

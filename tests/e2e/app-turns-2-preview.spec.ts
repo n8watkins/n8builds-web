@@ -229,9 +229,12 @@ for (const viewport of [
       }
       // One scale for the two windows that are 380px wide for real, and never far over it.
       expect(Math.abs(pulse.width - traybay.width)).toBeLessThanOrEqual(1)
-      expect(pulse.width).toBeLessThanOrEqual(beside ? 380 : 400)
-      // Scribe's frame has a 1px border on each side, which its video sits inside.
-      expect(pulse.width).toBeLessThanOrEqual(scribe.width + 2.5)
+      expect(pulse.width).toBeLessThanOrEqual(beside ? 380 : 280)
+      expect(pulse.width).toBeLessThan(scribe.width)
+      // Stacked, the two are narrower than the screen, so they sit in the middle of it.
+      if (!beside) {
+        for (const v of [pulse, traybay]) expect(Math.abs(v.x + v.width / 2 - (scribe.x + scribe.width / 2))).toBeLessThanOrEqual(1)
+      }
       if (beside) expect(pulse.width * pulse.height).toBeLessThan(scribe.width * scribe.height)
 
       const rows = await Promise.all(APPS.map(async (app) => (await card(page, app).boundingBox())!))

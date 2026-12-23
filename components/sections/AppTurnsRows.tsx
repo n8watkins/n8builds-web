@@ -11,8 +11,8 @@ import { desktopDownloads } from '@/lib/downloads'
 
 /** Pulse's and Traybay's windows are both 380px wide for real, so they show at one width, and so at one scale. */
 const TALL_ROW = 'sm:grid sm:items-center sm:gap-x-10 md:gap-x-12 lg:gap-x-20'
-const TALL_CLIP = 'max-sm:max-w-100'
-const TALL_SIZES = '(min-width: 1536px) 380px, (min-width: 1280px) 340px, (min-width: 768px) 320px, (min-width: 640px) 280px, 100vw'
+const TALL_CLIP = 'max-sm:mx-auto max-sm:max-w-70'
+const TALL_SIZES = '(min-width: 1536px) 380px, (min-width: 1280px) 340px, (min-width: 768px) 320px, 280px'
 
 /**
  * In the order they take their turns. Every claim in the words is from the
@@ -121,8 +121,8 @@ async function App({ row, index }: { row: Row; index: number }) {
  *   sides from row to row.
  * - from 640px Scribe's wide window takes the whole width with its words under
  *   it; Pulse and Traybay keep their rows.
- * - on a phone, one under another. Pulse and Traybay stop growing at 400px,
- *   just over their windows' real width.
+ * - on a phone, one under another. Pulse and Traybay are 280px wide and centered:
+ *   at full width Pulse was the biggest thing in the section (owner: "too big").
  */
 export default function AppTurnsRows() {
   return (
