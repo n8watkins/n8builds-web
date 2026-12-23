@@ -62,7 +62,9 @@ Checked in Discord and opengraph.xyz; its feedback led to titled post cards and 
 
 The build log reads GitHub with a fine-grained token, `n8builds-web build log` (read-only Contents on `scribe`, `solara`, `portfolio-rank`, `tl-dw`, `tube-vault`, `piper-tts`), stored as `GITHUB_TOKEN` (in Vercel until 2026-11-03, now the Worker secret) and in `.env.local`.
 
-- **Rotate it before it expires (about 2027-10-23):** on GitHub, Settings, Developer settings, Fine-grained tokens, regenerate `n8builds-web build log` with the same access, then set the new value with `pass-env pipe n8builds-web/GITHUB_TOKEN -- npx wrangler secret put GITHUB_TOKEN`, update `.env.local`, and redeploy (see "Keys" below).
+- **Replaced:** done 2026-12-23, confirmed by the owner.
+- **Rotate it before it expires:** the new token's expiry date is not recorded here, so check it on GitHub (Settings, Developer settings, Fine-grained tokens).
+  To renew, regenerate `n8builds-web build log` with the same access, then set the new value with `pass-env pipe n8builds-web/GITHUB_TOKEN -- npx wrangler secret put GITHUB_TOKEN`, update `.env.local`, and redeploy (see "Keys" below).
 - **Optional:** add the same token as a repository secret named `BUILD_LOG_GITHUB_TOKEN` (GitHub, n8builds-web, Settings, Secrets and variables, Actions). The nightly "Build log repos" check then fails as soon as that token stops working, instead of when the live page goes stale.
 - **A new tracked repo** needs adding to the token's repository list, or the log leaves it out.
 
@@ -114,8 +116,9 @@ Settled decisions moved to [DECISIONS.md](DECISIONS.md).
 Checked 2026-11-09 against the secret names on the Worker and in GitHub Actions (names only, no values).
 New values go into the owner's pass-env store and are sent with `pass-env pipe <entry> -- <command>`; never commit or paste a value.
 
-- [ ] `GITHUB_TOKEN` (PAT "n8builds-web build log"): needs a new value. Make a new fine-grained PAT, `pass-env pipe n8builds-web/GITHUB_TOKEN -- npx wrangler secret put GITHUB_TOKEN --name n8builds-web`, then delete the old PAT.
+- [x] `GITHUB_TOKEN` (PAT "n8builds-web build log"): replaced, done 2026-12-23, confirmed by the owner (expiry: section 5c).
 - [x] `SANITY_VIEWER_TOKEN`, `SANITY_WEBHOOK_SECRET`: set (checked by name 2026-12-22); blog draft preview and publish webhook.
 - [ ] Gmail app password: no longer used; revoke it at myaccount.google.com/apppasswords.
 - [ ] `TWITCH_CLIENT_SECRET`, `YOUTUBE_API_KEY`: the code reads them but the Worker does not have them; set them or remove the code.
+  Streaming is hidden for now (owner, 2026-12-23), so the keys are not needed.
 - [x] `TURNSTILE_SECRET_KEY`; Actions `CLOUDFLARE_API_TOKEN`, `RELEASE_TRAIN_KEY`, `SANITY_BACKUP_TOKEN`: set.
