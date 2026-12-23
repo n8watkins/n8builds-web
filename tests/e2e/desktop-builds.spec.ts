@@ -292,6 +292,9 @@ test.describe('the carousel moving by itself', () => {
       await page.clock.runFor(1_000)
       expect(await position(page).textContent()).toBe('2 of 4')
     }).toPass({ timeout: 20_000 })
+    // The row has arrived: a hover during the glide would cut it short (Playwright scrolls to what it hovers).
+    await expect(appCard(page, 'openping')).toBeInViewport({ ratio: 0.99 })
+    await expect.poll(() => page.locator('[data-carousel-track]').evaluate((el) => Math.round(el.scrollLeft - (el.children[3] as HTMLElement).offsetLeft))).toBe(0)
     // Moving by itself says nothing to a screen reader.
     await expect(carousel(page).locator('[aria-live]')).toHaveText('')
 
