@@ -194,6 +194,12 @@ function RoundControl({ children }: { children: ReactNode }) {
       at = v.currentTime
       if (refused >= 3) giveUp(true)
       else if (still >= STALL_MS) giveUp(false)
+      // Loaded, playing by its own account, yet still: WebKit's GStreamer engine does this to a clip started
+      // while another rests, and only pausing and playing it again frees it (seen 2026-12-22).
+      else if (still && !v.paused && v.buffered.length && v.buffered.end(v.buffered.length - 1) > v.currentTime + 1) {
+        v.pause()
+        v.play().catch(() => {})
+      }
     }, CHECK_MS)
     return () => clearInterval(timer)
   }, [due, current])

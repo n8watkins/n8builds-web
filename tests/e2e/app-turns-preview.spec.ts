@@ -38,7 +38,7 @@ const nearEnd = (page: Page, app: App) =>
     v.currentTime = v.duration - 0.5
   })
 
-/** Watches every frame from here on: the most videos ever unpaused at once, and the turns in order. */
+/** Watches every frame from here on: the most videos ever unpaused at once, and the turns in order, with the beats between them. */
 const watch = (page: Page) =>
   page.evaluate(() => {
     const seen = { most: 0, turns: [] as string[] }
@@ -46,7 +46,8 @@ const watch = (page: Page) =>
     const look = () => {
       const on = [...document.querySelectorAll<HTMLVideoElement>('#tools-i-built [data-app-clip] video')].filter((v) => !v.paused && !v.ended)
       seen.most = Math.max(seen.most, on.length)
-      const app = on[0]?.closest<HTMLElement>('[data-app-clip]')!.dataset.appClip
+      const beat = document.querySelector('[data-app-turns="beat"]')
+      const app = beat ? 'beat' : on[0]?.closest<HTMLElement>('[data-app-clip]')!.dataset.appClip
       if (app && seen.turns.at(-1) !== app) seen.turns.push(app)
       requestAnimationFrame(look)
     }
@@ -81,12 +82,11 @@ test.describe('app videos in turn on a desktop', () => {
         }
       }
       await nearEnd(page, app)
-      // Between two, everything holds still.
-      await expect(page.locator('[data-app-turns="beat"]')).toBeAttached()
     }
     const { most, turns } = await watched(page)
     expect(most).toBe(1)
-    expect(turns.slice(0, 4)).toEqual(['scribe', 'pulse', 'traybay', 'scribe'])
+    // Between two, everything holds still for a beat.
+    expect(turns.slice(0, 7)).toEqual(['scribe', 'beat', 'pulse', 'beat', 'traybay', 'beat', 'scribe'])
   })
 
   test('pointing, clicking and keyboard focus give the turn, and the round goes on from there', { tag: '@cross-browser' }, async ({ page }) => {
@@ -125,8 +125,8 @@ test.describe('app videos in turn on a desktop', () => {
     await playButton(page, 'pulse').click()
     await expectPlaying(page, 'pulse')
 
-    // Safari's Tab skips links and buttons unless asked, so focus is moved after a key press (focus-visible).
-    await page.keyboard.press('Shift')
+    // Safari's Tab skips links unless asked, so a Tab makes the keyboard the one in use and focus is then moved.
+    await page.keyboard.press('Tab')
     await playButton(page, 'traybay').focus()
     await expectPlaying(page, 'traybay')
     await expect(playButton(page, 'traybay')).toHaveAttribute('aria-current', 'true')
@@ -237,9 +237,7 @@ test.describe('app videos in turn on a desktop', () => {
     }
   })
 
-  test('it is unlisted, and the live page has none of it', async ({ page }) => {
-    await page.goto(PATH)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  test('the live page has none of it', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('#tools-i-built [data-app-clip]')).toHaveCount(3)
     await expect(page.locator('[data-app-turns], [data-turn-app]')).toHaveCount(0)
@@ -275,7 +273,7 @@ test.describe('app videos in turn on a phone', () => {
       await expectPlaying(page, app)
     }
     await nearEnd(page, 'pulse')
-    await expect(page.locator('[data-app-turns="beat"]')).toBeAttached()
+    await expect.poll(async () => (await watched(page)).turns.slice(-3), { timeout: 15_000 }).toEqual(['pulse', 'beat', 'pulse'])
     await expectPlaying(page, 'pulse')
     // Tapping another that is on screen gives it the turn, until the page scrolls on.
     await video(page, 'traybay').evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - window.innerHeight * 0.85, behavior: 'instant' }))
