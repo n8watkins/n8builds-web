@@ -278,11 +278,9 @@ test.describe('from every way in', () => {
     await expect(page).toHaveURL(/\/blog#contact$/)
   })
 
-  test("the section row's Contact opens it", async ({ page }) => {
+  test("the sidebar's Contact opens it", async ({ page }) => {
     await page.setViewportSize({ width: 1600, height: 900 })
     await visit(page, '/')
-    // The row comes in once the hero has gone by.
-    await page.locator('#now').evaluate((el) => el.scrollIntoView())
     await page
       .locator('nav[aria-label="Page sections"]')
       .getByRole('link', { name: 'Contact' })

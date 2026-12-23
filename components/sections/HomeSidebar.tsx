@@ -14,12 +14,11 @@ import {
   LuUsers,
   LuX,
 } from 'react-icons/lu'
-import HomeSectionRow from '@/components/sections/HomeSectionRow'
 import BubblingFlask from '@/components/ui/BubblingFlask'
 import { HammerIcon, PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/components/ui/PartIcons'
 
 /** `href`: where the row's link goes, when not to its section (`id` is then only where the page is). */
-export type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[]; href?: string }
+type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[]; href?: string }
 
 /** How many of each thing the page shows, where the data says (the rest carry no count). */
 export type SidebarCounts = { upcoming: number; games: number; notions: number }
@@ -66,20 +65,23 @@ const sections = (counts: SidebarCounts): Part[] => [
   { id: 'get-in-touch', label: 'Contact', href: '/#contact', icon: <LuMail className={icon} aria-hidden /> },
 ]
 
-/** The easing every moving part of the sheet's list shares, so they move as one. */
+/** The easing every moving part of the list shares, so they move as one. */
 const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
 
 /**
  * The homepage's section links, so a visitor can jump to any part of a long page (owner,
  * 2026-12-12: "I have to scroll through so much to see what's happening").
  *
- * From 1280px they are a centered row under the navbar (HomeSectionRow.tsx; owner, 2026-12-22:
- * "i liked it better when it was more of a centered vs side bar"), which replaced a sidebar in the
- * left gutter. Below that they are a "Sections" button, bottom left, that opens the list as a sheet.
+ * From 1536px they are a sidebar, open in the left gutter from the first paint. From 1280px the
+ * gutter is too narrow for labels, so it is a column of icon chips that opens over the page on hover
+ * or keyboard focus. Below that they are a "Sections" button, bottom left, that opens the same list
+ * as a sheet. A centered row under the navbar took the sidebar's place on 2026-12-22, and the owner
+ * brought the sidebar back on 2026-12-23.
  *
- * In the sheet every icon sits in a chip on one wire: the wire fills down to where you are, a
- * light rides the end of the fill, and the current chip is lit with a comet circling it. The
- * current section's parts are open under it, indented from its row.
+ * Every icon sits in a chip on one wire: the wire fills down to where you are, a light rides the end
+ * of the fill, and the current chip is lit with a comet circling it. The current section's parts are
+ * open under it, indented from its row. The sidebar's top is worked out from its closed height
+ * (--rows), not centered on its live height, so opening a section never moves the rows above it.
  */
 export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
   const list = sections(counts)
@@ -171,8 +173,13 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
     : undefined
   const partFill = partIndex < 0 ? '0px' : `calc(var(--part) * ${partIndex} + var(--part) / 2)`
 
-  /** The sheet's rows. */
-  const rows = (
+  /** The rows, for the gutter (`compact`: labels hidden until the sidebar opens) and for the sheet. */
+  const rows = (compact: boolean) => {
+    // Labels: in the gutter, hidden below 1536px until the sidebar opens on hover or focus.
+    const label = compact
+      ? 'max-w-0 opacity-0 transition-[max-width,opacity,margin] duration-200 group-hover/side:ml-2.5 group-hover/side:max-w-44 group-hover/side:opacity-100 group-focus-within/side:ml-2.5 group-focus-within/side:max-w-44 group-focus-within/side:opacity-100 2xl:ml-2.5 2xl:max-w-44 2xl:opacity-100 motion-reduce:transition-none'
+      : 'ml-2.5'
+    return (
       <ul
         className="relative [--chip:2rem] [--indent:0.5rem] [--part:2rem] [--row:2.5rem]"
         style={{ '--fill': fill, '--part-fill': partFill } as CSSProperties}
@@ -217,7 +224,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                 <Chip size="size-(--chip)" on={on}>
                   {s.icon}
                 </Chip>
-                <span className="ml-2.5 flex flex-1 items-center gap-2 overflow-hidden">
+                <span className={`flex flex-1 items-center gap-2 overflow-hidden ${label}`}>
                   {s.label}
                   {s.count ? (
                     <span className="ml-auto rounded-md bg-white/8 px-1.5 py-px font-mono text-[0.68rem] font-medium text-slate-300">{s.count}</span>
@@ -265,7 +272,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                                 {p.icon}
                               </Chip>
                             </span>
-                            <span className="ml-2.5 flex flex-1 items-center gap-2 overflow-hidden">
+                            <span className={`flex flex-1 items-center gap-2 overflow-hidden ${label}`}>
                               {p.label}
                               {p.count ? <span className="ml-auto font-mono text-[0.68rem] text-slate-400">{p.count}</span> : null}
                             </span>
@@ -280,11 +287,22 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
           )
         })}
       </ul>
-  )
+    )
+  }
 
   return (
     <>
-      <HomeSectionRow sections={visible} current={currentSection?.id} shown={pastHero} ready={present !== null} go={go} />
+      {/* The gutter. Placed from the content column's text (its px-8 padding less the gap). */}
+      <nav
+        aria-label="Page sections"
+        data-testid="home-sidebar"
+        data-icons-by-current=""
+        data-ready={present ? '' : undefined}
+        style={{ '--rows': visible.length } as CSSProperties}
+        className="group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none"
+      >
+        {rows(true)}
+      </nav>
 
       {/* Phones and tablets: a button, bottom left, that opens the list as a sheet. It waits
           until the hero has gone by, so it never sits over the hero's links. */}
@@ -320,7 +338,7 @@ export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
                 <span className="sr-only">Close</span>
               </button>
             </div>
-            {rows}
+            {rows(false)}
           </div>
         </div>
       ) : null}

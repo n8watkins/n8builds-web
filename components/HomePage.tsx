@@ -137,7 +137,7 @@ export default async function HomePage({
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
         <HomeEffects glows={parts.glows} />
-        {/* The section links: a centered row under the navbar on desktop, a "Sections" button below 1280px. */}
+        {/* The section links: a sidebar from 1280px, from the first paint, and a "Sections" button below that. */}
         <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 
         <SectionErrorBoundary sectionName="Hero Section">
