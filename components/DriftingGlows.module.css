@@ -10,8 +10,24 @@
     breathe calc(var(--drift-time, 48s) * 0.55) ease-in-out var(--drift-delay, 0s) infinite alternate;
 }
 
-.drift[data-offscreen] {
+/* The stronger preview's second color, fading over the first. */
+.tint {
+  opacity: 0;
+  animation: tint calc(var(--drift-time, 48s) * 0.4) ease-in-out var(--drift-delay, 0s) infinite alternate;
+}
+
+.drift[data-offscreen],
+.drift[data-offscreen] .tint {
   animation-play-state: paused;
+}
+
+@keyframes tint {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes drift {
@@ -39,7 +55,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drift {
+  .drift,
+  .tint {
     animation: none;
   }
 }

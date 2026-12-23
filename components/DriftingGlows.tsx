@@ -17,11 +17,24 @@ const DRIFTS = [
 ]
 
 /**
- * The preview's drifting glows (owner, 2026-12-13): the homepage's own
- * (components/HomeEffects.tsx), moving slowly. Its own file, so `/` never
- * loads it: a preview hands it to HomePage's `parts`.
+ * The stronger preview's (owner, 2026-12-23: "some movement in the background in
+ * general, or a slight change in background"): brighter, further and quicker,
+ * with a second color per glow that fades in and out over the first.
  */
-export default function DriftingGlows() {
+const STRONG_DRIFTS = [
+  { color: 'from-cyan-400/25', tint: 'from-violet-500/30', time: '28s', delay: '-9s', x: '26rem', y: '15rem' },
+  { color: 'from-blue-500/28', tint: 'from-teal-400/26', time: '34s', delay: '-21s', x: '-28rem', y: '16rem' },
+  { color: 'from-teal-400/22', tint: 'from-blue-500/30', time: '31s', delay: '-14s', x: '28rem', y: '-15rem' },
+  { color: 'from-violet-500/26', tint: 'from-cyan-400/22', time: '37s', delay: '-27s', x: '-26rem', y: '-17rem' },
+  { color: 'from-emerald-400/18', tint: 'from-sky-500/26', time: '29s', delay: '-4s', x: '26rem', y: '14rem' },
+]
+
+/**
+ * A preview's drifting glows (owner, 2026-12-13 and 2026-12-23): the homepage's
+ * own (components/HomeEffects.tsx), moving. Its own file, so `/` never loads
+ * it: a preview hands it to HomePage's `parts`.
+ */
+export default function DriftingGlows({ strong = false }: { strong?: boolean }) {
   const layer = useRef<HTMLDivElement>(null)
 
   // A drifting glow that is off screen holds still, so the page draws nothing it cannot show.
@@ -41,22 +54,27 @@ export default function DriftingGlows() {
     <div
       ref={layer}
       aria-hidden
-      data-ambient=""
+      data-ambient={strong ? 'strong' : 'calm'}
       className="fade-in pointer-events-none absolute inset-0 z-0 overflow-hidden"
       style={{ animationDuration: '0.8s' }}
     >
-      {GLOWS.map((glow, i) => (
-        <div
-          key={glow.at}
-          className={`absolute ${glow.at} scale-[1.6] bg-radial ${DRIFTS[i].color} ${styles.drift} to-transparent to-70%`}
-          style={{
-            ['--drift-time' as string]: DRIFTS[i].time,
-            ['--drift-delay' as string]: DRIFTS[i].delay,
-            ['--drift-x' as string]: DRIFTS[i].x,
-            ['--drift-y' as string]: DRIFTS[i].y,
-          }}
-        />
-      ))}
+      {GLOWS.map((glow, i) => {
+        const drift = (strong ? STRONG_DRIFTS : DRIFTS)[i]
+        return (
+          <div
+            key={glow.at}
+            className={`absolute ${glow.at} scale-[1.6] bg-radial ${drift.color} ${styles.drift} to-transparent to-70%`}
+            style={{
+              ['--drift-time' as string]: drift.time,
+              ['--drift-delay' as string]: drift.delay,
+              ['--drift-x' as string]: drift.x,
+              ['--drift-y' as string]: drift.y,
+            }}
+          >
+            {'tint' in drift && <span data-tint="" className={`absolute inset-0 bg-radial ${drift.tint} ${styles.tint} to-transparent to-70%`} />}
+          </div>
+        )
+      })}
     </div>
   )
 }

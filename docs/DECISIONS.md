@@ -1763,6 +1763,13 @@ Where these conflict with an older entry above, these win; the older entries are
 - The email to the owner is "Free site claim: <address>"; it goes to the same inbox, and the visitor still gets no auto-reply.
 - No visitor or owner wording says "quote"; `/#quote`, `/?inquiry=techforpros-quote` and the API kind `techforpros-quote` keep working, and `/#claim` is added.
 
+## A moving background, to choose from (owner, 2026-12-23)
+
+- **Owner, 2026-12-23:** "I kinda want some movement in the background in general, or a slight change in background".
+- Two previews, unlisted and `noindex`: `/preview/background` (calm: the existing glows drifting) and `/preview/background-2` (stronger: brighter, further, and shifting color).
+- No particles, dots or patterns: an earlier dots background "went too far".
+- The live home page keeps its still glows until he picks one.
+
 ## The trade picker's icons play on the home page (owner, 2026-12-22)
 
 - **Owner, 2026-12-22:** "where are the pool hvac landscaling and roofing animations not included".
