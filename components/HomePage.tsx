@@ -18,6 +18,8 @@ import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
 import HomeStack from '@/components/sections/HomeStack'
 import HomePeople from '@/components/sections/HomePeople'
 import HomeSidebar from '@/components/sections/HomeSidebar'
+import NewsletterSignup from '@/components/blog/NewsletterSignup'
+import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import type { ButtonPart } from '@/components/ui/buttonPart'
 import { UPCOMING_LISTED } from '@/data/upcoming'
 import { GAMES } from '@/data/games'
@@ -39,7 +41,7 @@ export interface HomeParts {
   apps?: React.ReactNode
   /** The games band's decoration (owner, 2026-12-13): each game's little character on its chip, and the robot and checkered flag around the words. */
   gamesDecor?: GamesDecor
-  /** The newsletter sign-up at the end of the N8's Notions band (owner, 2026-12-13). */
+  /** In place of the one-line newsletter sign-up that ends the N8's Notions band. */
   notionsCta?: React.ReactNode
   /** The page's glows, drifting slowly (owner, 2026-12-13). */
   glows?: React.ReactNode
@@ -239,7 +241,8 @@ export default async function HomePage({
         {/* N8's Notions: latest blog posts */}
         <Band tone="raised">
           <SectionErrorBoundary sectionName="N8's Notions">
-            <NotionsStrip posts={posts} cta={parts.notionsCta} Button={parts.Button} />
+            {/* The band ends with the one-line newsletter sign-up (owner, 2026-12-23); nothing while the switch is off. */}
+            <NotionsStrip posts={posts} cta={parts.notionsCta ?? <NewsletterSignup variant="strip" turnstileSiteKey={turnstileSiteKey()} />} Button={parts.Button} />
           </SectionErrorBoundary>
         </Band>
 

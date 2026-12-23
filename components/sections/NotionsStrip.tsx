@@ -13,8 +13,8 @@ import type { Post } from '@/lib/sanity'
 // the title and excerpt (owner, 2026-11-08); the cards are hidden there.
 // Vertically tighter since 2026-12-12 (owner): less padding, a 2:1 cover on the
 // compact cards and on the featured one below 768px, and no "read" foot.
-// `cta` (a preview's notionsCta, owner 2026-12-13: "I'm not really seeing any
-// call to actions to join the newsletter") ends the band.
+// `cta` ends the band: the homepage's one-line newsletter sign-up (owner, 2026-12-13:
+// "I'm not really seeing any call to actions to join the newsletter"; live 2026-12-23).
 // `Button` is a preview's own button (HomePage's `parts`).
 const NotionsStrip = ({ posts, cta, Button = SectionButton }: { posts: Post[]; cta?: ReactNode; Button?: ButtonPart }) => {
   if (posts.length === 0) return null

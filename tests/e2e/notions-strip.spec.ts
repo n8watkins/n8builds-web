@@ -93,3 +93,46 @@ for (const width of [390, 320]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }
+
+// The one-line newsletter sign-up ends the band (owner, 2026-12-23). The test
+// server's switch is off, as by default; the cookie turns it on for one browser.
+for (const width of [390, 1440]) {
+  test(`at ${width}px the band ends with the newsletter sign-up, and nothing moves when it shows`, async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: 'n8-newsletter-test', value: 'on', url: baseURL! }])
+    await page.setViewportSize({ width, height: 900 })
+    // The answer is held back, to measure the page before and after it.
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await page.route('**/api/newsletter/status', async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto('/')
+    const band = page.locator('#notions')
+    test.skip((await band.count()) === 0, 'Sanity unreachable: the band is hidden')
+    const signup = band.locator('[data-newsletter="strip"]')
+    await expect(signup).toHaveCount(1)
+    await expect(signup).toBeHidden()
+    const height = () => band.evaluate((el) => el.getBoundingClientRect().height)
+    const before = await height()
+    answer()
+    await signup.scrollIntoViewIfNeeded()
+    await expect(signup).toBeVisible()
+    await expect(signup.getByRole('heading', { name: "Get N8's Notions by email" })).toBeVisible()
+    await expect(signup.getByRole('textbox', { name: 'Email' })).toBeVisible()
+    await expect(signup.getByRole('button', { name: 'Subscribe' })).toBeVisible()
+    expect(Math.abs((await height()) - before)).toBeLessThan(1)
+    // The only sign-up in the band.
+    await expect(band.locator('[data-newsletter]')).toHaveCount(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+}
+
+test('with the newsletter off the band has no sign-up', async ({ page }) => {
+  const status = page.waitForResponse('/api/newsletter/status')
+  await page.goto('/')
+  const band = page.locator('#notions')
+  test.skip((await band.count()) === 0, 'Sanity unreachable: the band is hidden')
+  await status
+  await expect(band.locator('[data-newsletter]')).toHaveCount(0)
+})
