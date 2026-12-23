@@ -17,7 +17,7 @@
   "components/blog/FollowOnX.tsx": 5,
   "components/blog/NewsletterSignup.tsx": 1,
   "components/blog/PreviewBanner.tsx": 1,
-  "components/blog/tweet-card.tsx": 5,
+  "components/blog/tweet-card.tsx": 4,
   "components/blog/tweet-video.tsx": 1,
   "components/builds/BuildSidebar.tsx": 1,
   "components/builds/DesktopBuilds.tsx": 2,

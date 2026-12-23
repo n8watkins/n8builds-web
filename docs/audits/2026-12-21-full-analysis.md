@@ -137,7 +137,7 @@ The text is in [data/builds.tsx](https://github.com/n8watkins/n8builds-web/blob/
 #### 5. Embedded X posts are broken in two blog posts
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #430.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 

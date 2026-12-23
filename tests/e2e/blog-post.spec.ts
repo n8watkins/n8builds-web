@@ -61,3 +61,31 @@ test('the cover is preloaded at high priority on a post and on the blog index', 
     expect(preloads[0]).toMatch(/fetchpriority="high"/i)
   }
 })
+
+/**
+ * X posts are drawn from saved copies (data/x-posts.json). They were bare links on the live site
+ * for days when X refused the endpoint they used to come from, so X's hosts are blocked here:
+ * the cards must be whole without them.
+ */
+for (const { slug, shows } of [
+  { slug: 'beyond-prompting', shows: ['@BlendiByl', 'wizard sandbox game', 'Nov 14, 2026'] },
+  { slug: 'claude-artifacts-arent-going-to-kill-the-app-store', shows: ['@levelsio', 'they will eat everything', 'Aakash Gupta', 'a spinning…'] },
+]) {
+  test(`X posts in ${slug} show with X out of reach`, { tag: '@cross-browser' }, async ({ page }) => {
+    await page.route(/twimg\.com|twitter\.com|\/\/x\.com/, (route) => route.abort())
+    await page.goto(`/blog/${slug}`)
+    const card = page.locator('#post-article .post-tweet').first()
+    await card.scrollIntoViewIfNeeded()
+    for (const text of shows) await expect(card).toContainText(text)
+    await expect(card).not.toContainText(/Read the (post|comment) on X/)
+    const images = card.locator('img')
+    expect(await images.count()).toBeGreaterThan(1)
+    for (const img of await images.all()) {
+      await img.scrollIntoViewIfNeeded()
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0)
+      expect(await img.evaluate((el: HTMLImageElement) => new URL(el.currentSrc).origin === location.origin)).toBe(true)
+    }
+    // Nothing in the card is wider than it.
+    expect(await card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+  })
+}

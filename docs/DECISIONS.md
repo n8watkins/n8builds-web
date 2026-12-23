@@ -594,8 +594,9 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Posts cited as reactions use the comment variant.**
   When posts react to something above them (a video, say), the `tweet` block's `variant` is `comment`: only the author's avatar, name, badge, handle and own words with likes and replies, no quoted post, no media, no date, no caption.
   Consecutive comments render as one tight thread under a small "Comments from X" label, like the comment section of the block above.
+  (Since 2026-12-22 no likes or replies are shown: the posts are saved copies, and a saved count goes stale. The owner has not confirmed this yet.)
   The owner: "lets remove the added context since we know what these people are talking about lets just treat these as comments kinda to the video".
-- **A post that X's public data cuts off** (it flags a long post with `note_tweet` and ends its text mid-sentence) ends with an ellipsis, so it does not read as a finished sentence.
+- **A post that X's public data cuts off** (it ends a long post mid-sentence) ends with an ellipsis, so it does not read as a finished sentence.
 
 - **Share image shown as it is** (owner, 2026-11-30): a share image that already carries its own text can be shown as it is, with no title drawn over it.
   It is the post's "Use the share image as it is" switch (off by default) and applies only to the uploaded share image, never the cover.

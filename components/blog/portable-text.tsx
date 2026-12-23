@@ -207,8 +207,8 @@ const components = {
         </figure>
       )
     },
-    // An X post in the post, shown as a card rendered on the server. An unusable
-    // URL renders nothing; a post that cannot be fetched becomes a plain link.
+    // An X post in the post, drawn from its saved copy (lib/x-posts.ts). An unusable
+    // URL renders nothing; a post with no saved copy becomes a small card linking to it.
     tweet: ({ value }: any) => {
       const post = parseTweet(value?.url)
       if (!post) return null
