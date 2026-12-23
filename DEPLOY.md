@@ -33,6 +33,7 @@ The site runs on Cloudflare Workers as the `n8builds-web` Worker in the owner's 
   mailroom sends with Cloudflare Email Service; the Worker has no `send_email` binding of its own.
 - The newsletter runs on Kit (kit.com, `lib/newsletter/kit.ts`): Kit keeps the list, sends the double opt-in confirm email and every broadcast, and handles unsubscribes.
   The site signs people up (with their topic or waitlist tags) and needs no email binding for it.
+  A blog post dated in the future is hidden until then; the same cron refreshes the pages when its date comes (`lib/blog-release.ts`, [docs/SANITY.md](docs/SANITY.md)).
   Every new blog post is emailed once: the 15-minute cron (`*/15 * * * *`) schedules a Kit broadcast for the next weekday 7:00 AM Pacific, to the "Everything" and "n8 Notions posts" tags (`lib/newsletter/posts.ts`, `newsletter_post_emails` in `docs/DATABASE.md`).
   It uses the table from migration `0005_newsletter_post_emails.sql`; as with every migration, apply new ones (`npm run db:migrate`) before the deploy that needs them.
   A refused or unanswered broadcast is logged, reported to Sentry and never retried on its own; check Kit's broadcasts before retrying one by hand.
