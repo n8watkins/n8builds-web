@@ -106,7 +106,7 @@ E2E details:
 CI (`.github/workflows/`):
 
 - `ci.yml` on every push to `main` and every PR: lint, type-check, unit tests.
-  The browser tests run by tier (`scripts/e2e-matrix.mjs`, `tests/e2e/README.md`): a pull request runs `@smoke` and the areas it changes on Chromium and their `@cross-browser` tests on the other browsers (the whole suite on Chromium when it changes a shared file), with Lighthouse for the pages it touches; a push to `main` runs `@smoke` on Chromium.
+  The browser tests run by tier (`scripts/e2e-matrix.mjs`, `tests/e2e/README.md`): a pull request runs `@smoke` and the areas it changes on Chromium and their `@cross-browser` tests on the other browsers (the whole suite on Chromium when it changes a shared file), with Lighthouse for the pages it touches; a push to `main` runs `@smoke` on Chromium, and skips Lighthouse and the Cloudflare build.
   Everything on all six projects runs nightly, from "Run workflow", or on a pull request labelled `full-e2e`.
 - **Docs-only changes skip the browser suite and Lighthouse** (only Markdown, `docs/` or `LICENSE` changed; the "What changed" job decides). Lint, types, unit tests and the commit check still run. The deploy workflow (`.github/workflows/deploy.yml`) skips the same changes, so a docs-only merge doesn't redeploy.
 - **Branch protection on `main`** is the ruleset "release-kit: protect main" (Settings, Rules; made by the kit's protect command, now `npx release-kit protect`, replacing classic protection on 2026-10-25).
