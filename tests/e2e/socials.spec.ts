@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
-import { ALL_SOCIALS, SOCIALS, isExternal } from '../../data/socials'
+import { ALL_SOCIALS, SOCIALS, STREAMING_LABELS, isExternal } from '../../data/socials'
 
 /** A social's accessible name: an outside one also says it opens a new tab (round 7, 2026-11-09). */
 const named = (s: { label: string; href: string }) => (isExternal(s.href) ? `${s.label} (opens in a new tab)` : s.label)
@@ -30,8 +30,8 @@ test('the footer lists the enabled socials in order', { tag: '@smoke' }, async (
   for (const s of SOCIALS) {
     await expect(nav.getByRole('link', { name: named(s), exact: true })).toHaveAttribute('href', s.href)
   }
-  // Hidden links (enabled: false) are nowhere in the row.
-  for (const s of ALL_SOCIALS.filter((x) => !x.enabled)) {
+  // Hidden links (not enabled, or streaming while it is not shown) are nowhere in the row.
+  for (const s of ALL_SOCIALS.filter((x) => !SOCIALS.includes(x))) {
     await expect(nav.getByRole('link', { name: named(s), exact: true })).toHaveCount(0)
   }
 })
@@ -51,10 +51,10 @@ test('the contact panel says it briefly: a message, Tech for Pros, and only the 
   // The address stays in view, at the form's foot.
   await expect(card.getByRole('link', { name: 'contact@n8builds.dev' }).first()).toHaveAttribute('href', 'mailto:contact@n8builds.dev')
   // A streaming link only once streaming starts.
-  for (const s of ALL_SOCIALS.filter((x) => ['Twitch', 'YouTube'].includes(x.label))) {
-    await expect(card.locator('p').getByRole('link', { name: new RegExp(`^${s.label} \\(opens`) })).toHaveCount(s.enabled ? 1 : 0)
+  for (const s of ALL_SOCIALS.filter((x) => STREAMING_LABELS.includes(x.label))) {
+    await expect(card.locator('p').getByRole('link', { name: new RegExp(`^${s.label} \\(opens`) })).toHaveCount(SOCIALS.includes(s) ? 1 : 0)
   }
-  if (!ALL_SOCIALS.some((s) => ['Twitch', 'YouTube'].includes(s.label) && s.enabled)) {
+  if (!SOCIALS.some((s) => STREAMING_LABELS.includes(s.label))) {
     await expect(card).not.toContainText('Watch me build live')
   }
 })

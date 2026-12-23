@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
 import ts from 'typescript'
+import { homeSettled } from './home-settled'
 
 /**
  * The dino game's optional music (components/features/dino/DinoMusic.tsx and
@@ -115,6 +116,7 @@ const stored = (page: Page) => page.evaluate(() => localStorage.getItem('n8-dino
 // polled: on a busy machine, loading the page and the rise took longer than a
 // poll's 5s (Firefox, 2026-11-18).
 const showKit = async (page: Page) => {
+  await homeSettled(page)
   await placeKit(page)
   await page.locator(PANEL).evaluate(async (el) => {
     const reveals = [...document.querySelectorAll('.reveal')].filter((r) => r.contains(el))
@@ -281,7 +283,8 @@ test.describe('dino game music (motion allowed)', () => {
     await page.keyboard.press('Space')
     await expect(button).toHaveAttribute('aria-pressed', 'false')
     await expectSilent(page)
-    expect(await page.evaluate(() => scrollY)).toBe(y)
+    // WebKit rounds a part-pixel scroll either way.
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThanOrEqual(1)
   })
 
   test('remembered as on, it never starts by itself: the next catch of the dino starts it', { tag: '@cross-browser' }, async ({ page }) => {

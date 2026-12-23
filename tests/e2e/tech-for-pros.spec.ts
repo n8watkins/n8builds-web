@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test'
 
 /**
  * Tech for Pros (the owner's SaaS for service businesses) took over from
- * Appturnity on 2026-11-01: "What I'm working on" is its ad (with the quote
- * request since 2026-11-08) and the contact card names it. The site links to it everywhere
+ * Appturnity on 2026-11-01: "What I'm working on" is its ad (with the free site
+ * claim on it) and the contact card names it. The site links to it everywhere
  * (2026-11-01): the navbar, the cards, the contact card and the footer, each
  * through the counted n8builds.dev/techforpros short link, and nothing links
  * to Appturnity any more (n8builds.dev/appturnity still redirects).

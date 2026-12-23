@@ -29,6 +29,8 @@ export const DESTINATIONS = {
     home: 'https://techforpros.com/',
     // Its templates (round 4 of 2026-11-08: the ad's "Don't see yours? We'll build it.").
     templates: 'https://techforpros.com/#templates',
+    // Its own form, after a free site claim (owner, 2026-12-23).
+    contact: 'https://techforpros.com/#contact',
   },
 } as const
 

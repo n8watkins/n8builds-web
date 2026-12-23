@@ -6,22 +6,21 @@ import { logger } from '@/lib/logger'
 import { alertCause, alertOwner } from '@/lib/sentry/alert'
 
 /**
- * A Tech for Pros quote request (round 5 of 2026-11-02): the Work with me
- * card's email field. One email, to the owner only, tagged as a Tech for Pros
- * quote with the visitor's address (reply goes straight to them); nothing is
+ * A free site claim (owner, 2026-12-23; a quote request before): the Tech for
+ * Pros card's email field. One email, to the owner only, with the visitor's address (reply goes straight to them); nothing is
  * stored, and the visitor gets no auto-reply, so the field can't be used to
  * send mail to anyone else. In the contact emails' style; it moves to
  * techforpros.com once that site has its own form.
  */
 
-export const quoteSubject = (email: string) => `🔧 Tech for Pros quote: ${email}`
+export const quoteSubject = (email: string) => `Free site claim: ${email}`
 
 type QuoteOptions = { receivedAt?: Date; country?: string }
 
 export function createQuoteEmailHtml(email: string, { receivedAt = new Date(), country }: QuoteOptions = {}): string {
   const address = sanitizeHtml(email)
   const place = countryFor(country)
-  const reply = new URLSearchParams({ subject: 'Your Tech for Pros quote', body: 'Hi,\n\nThanks for asking about a quote from Tech for Pros. ' })
+  const reply = new URLSearchParams({ subject: 'Your free Tech for Pros website', body: 'Hi,\n\nThanks for claiming your free website from Tech for Pros. ' })
   const replyHref = `mailto:${address}?${sanitizeHtml(reply.toString().replace(/\+/g, '%20'))}`
   const row = (label: string, value: string) => `
                 <tr>
@@ -34,8 +33,8 @@ export function createQuoteEmailHtml(email: string, { receivedAt = new Date(), c
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td class="px" style="padding:30px 36px 8px;">
-                    ${pill('🔧&nbsp; Tech for Pros quote')}
-                    <h1 class="h1" style="margin:16px 0 6px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:800;color:${C.white};letter-spacing:-0.5px;">A quote request</h1>
+                    ${pill('🔧&nbsp; Free site claim')}
+                    <h1 class="h1" style="margin:16px 0 6px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:800;color:${C.white};letter-spacing:-0.5px;">A free site claim</h1>
                     <p style="margin:0;font-family:${FONT};font-size:14px;color:${C.muted};">${pacificTime(receivedAt)}</p>
                   </td>
                 </tr>
@@ -43,14 +42,14 @@ export function createQuoteEmailHtml(email: string, { receivedAt = new Date(), c
                   <td class="px" style="padding:22px 36px 6px;">
                     <table role="presentation" class="stack" width="100%" cellspacing="0" cellpadding="0" border="0">
                       ${row('Email', `<a href="mailto:${address}" style="color:${C.cyan};text-decoration:none;">${address}</a>`)}
-                      ${row('Asked for', 'A Tech for Pros quote')}
+                      ${row('Asked for', 'A free website from Tech for Pros')}
                       ${place ? row('Country', `${place.flag} ${sanitizeHtml(place.name)}`) : ''}
                     </table>
                   </td>
                 </tr>
                 <tr>
                   <td class="px" style="padding:20px 36px 32px;">
-              ${button(replyHref, 'Reply with a quote &rarr;')}
+              ${button(replyHref, 'Reply about their site &rarr;')}
                     <p style="margin:14px 0 0;font-family:${FONT};font-size:13px;line-height:20px;color:${C.muted};">Or just hit reply: it goes straight to ${address}.</p>
                   </td>
                 </tr>
@@ -63,16 +62,16 @@ export function createQuoteEmailHtml(email: string, { receivedAt = new Date(), c
               From the Tech for Pros card on <a href="${EMAIL_CONFIG.siteUrl}/#now" style="color:${C.muted};text-decoration:underline;">${EMAIL_CONFIG.siteDomain}</a>
             </td>
           </tr>`
-  return shell({ title: 'A Tech for Pros quote request', preheader: `🔧 Tech for Pros quote from ${address}`, body })
+  return shell({ title: 'A free site claim', preheader: `🔧 Free site claim from ${address}`, body })
 }
 
 export function createQuoteEmailText(email: string, { receivedAt = new Date(), country }: QuoteOptions = {}): string {
   const place = countryFor(country)
   return [
-    '🔧 Tech for Pros quote: a quote request',
+    '🔧 Tech for Pros: a free site claim',
     '',
     `Email:     ${email}`,
-    'Asked for: A Tech for Pros quote',
+    'Asked for: A free website from Tech for Pros',
     ...(place ? [`Country:   ${place.name}`] : []),
     `When:      ${pacificTime(receivedAt)}`,
     '',
@@ -82,7 +81,7 @@ export function createQuoteEmailText(email: string, { receivedAt = new Date(), c
   ].join('\n')
 }
 
-/** Sends the owner the quote request; the visitor's address is the reply-to. */
+/** Sends the owner the claim; the visitor's address is the reply-to. */
 export async function sendQuoteEmail(email: string, { country }: { country?: string } = {}): Promise<EmailResult> {
   try {
     const receivedAt = new Date()
@@ -95,11 +94,11 @@ export async function sendQuoteEmail(email: string, { country }: { country?: str
       text: createQuoteEmailText(email, { receivedAt, country }),
       images: ['logo'],
     })
-    logger.info('✅ Quote request email sent:', notificationId)
+    logger.info('✅ Free site claim email sent:', notificationId)
     return { success: true, notificationId }
   } catch (error) {
-    logger.error('❌ Quote request email error:', error)
-    alertOwner('A quote request did not reach you', { cause: alertCause(error) })
+    logger.error('❌ Free site claim email error:', error)
+    alertOwner('A free site claim did not reach you', { cause: alertCause(error) })
     return { success: false, error: 'Failed to send email. Please try again later.' }
   }
 }

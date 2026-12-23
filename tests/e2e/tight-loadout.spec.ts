@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { homeSettled } from './home-settled'
 
 // The Loadout on the tighter phone page (/preview/tight), owner's notes of 2026-12-17: the AI kit
 // in two rows with room for the dino to jump, its sound switch, Pulse and Traybay with "Try it out",
@@ -7,7 +8,11 @@ import { expect, test, type Page } from '@playwright/test'
 const KIT = '[data-dino-panel]'
 const visibleRows = (page: Page) => page.locator(`${KIT} [data-marquee-row]`).filter({ visible: true })
 
-const showKit = (page: Page) =>
+const showKit = async (page: Page) => {
+  await homeSettled(page)
+  await placeKit(page)
+}
+const placeKit = (page: Page) =>
   expect
     .poll(
       () =>

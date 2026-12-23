@@ -6,24 +6,23 @@ import { test, expect, type Page } from '@playwright/test'
  * copy about the service (never a list of trades) and no feature list; its
  * templates slide side to side in a browser window, with a timer line along
  * its bottom, a phone in front, labelled chips per trade under the window
- * and "Don't see yours? We'll build it." under them (2026-11-08). The quote
- * request (an email field and "Get my quote") is on the card itself since
- * 2026-11-08 (the booking page and the site get buttons once they exist).
+ * and "Don't see yours? We'll build it." under them (2026-11-08). The free site
+ * claim (an email field and "Claim my free site", owner, 2026-12-23) is on the card itself (the booking page and the site get buttons once they exist).
  * No What's new.
  */
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 const now = (page: Page) => page.locator('#now')
-/** The ad's quote request, right on the card (2026-11-08). */
-const quoteField = (page: Page) => now(page).getByRole('textbox', { name: 'Where should the quote go?' })
-const quoteButton = (page: Page) => now(page).getByRole('button', { name: 'Get my quote' })
+/** The ad's free site claim, right on the card. */
+const claimField = (page: Page) => now(page).getByRole('textbox', { name: 'Your email, for your free site' })
+const claimButton = (page: Page) => now(page).getByRole('button', { name: 'Claim my free site' })
 const carousel = (page: Page) => now(page).getByRole('group', { name: 'Tech for Pros templates' })
 const frame = (page: Page) => carousel(page).locator('[data-slide]').first().locator('xpath=..')
 const showing = (page: Page) => carousel(page).locator('[data-slide][aria-hidden="false"]')
 const TEMPLATES = ['Pool', 'HVAC', 'Landscaping', 'Roofing']
 
-test('the card reads like an ad: headline, the service, the quote field and the templates', async ({ page }) => {
+test('the card reads like an ad: headline, the service, the claim field and the templates', async ({ page }) => {
   await page.goto('/')
   const section = now(page)
   await section.scrollIntoViewIfNeeded()
@@ -43,11 +42,12 @@ test('the card reads like an ad: headline, the service, the quote field and the 
   await expect(title).toBeVisible()
   await expect(title.locator('xpath=..').locator('img[src*="techforpros"]')).toBeVisible()
   await expect(section).not.toContainText(/launching soon/i)
-  // The quote request in place, with no label or note on show (round 3 of 2026-11-08):
+  // The claim in place, with no label or note on show (round 3 of 2026-11-08):
   // the field is still named for screen readers.
-  await expect(quoteField(page)).toHaveAttribute('type', 'email')
-  await expect(quoteButton(page)).toBeVisible()
-  await expect(section.getByText('Where should the quote go?')).toHaveClass(/sr-only/)
+  await expect(claimField(page)).toHaveAttribute('type', 'email')
+  await expect(claimButton(page)).toBeVisible()
+  await expect(section.getByText('Your email, for your free site')).toHaveClass(/sr-only/)
+  await expect(section).not.toContainText(/quote/i)
   await expect(section).not.toContainText("this site doesn't store or share it")
   await expect(section.getByRole('link', { name: /^Get a quote/ })).toHaveCount(0)
   // The site from its name and mark at the top, in a new tab through the counted short link;
@@ -61,7 +61,6 @@ test('the card reads like an ad: headline, the service, the quote field and the 
   await expect(cta).toHaveAttribute('href', '/techforpros?from=hero&to=templates')
   await expect(cta).toHaveAttribute('target', '_blank')
   await expect(section.locator('a[href*="techforpros.com"], a[href*="appturnity"], a[href*="github.com"]')).toHaveCount(0)
-  await expect(section).not.toContainText(/free website/i)
 
   // The four templates are all in the page, the first showing and loaded in its frame.
   await expect(carousel(page)).toHaveAttribute('aria-roledescription', 'carousel')
@@ -137,17 +136,19 @@ test.describe('with motion', () => {
   })
 })
 
-test('/#quote lands on the quote field, ready to type', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
-  await page.goto('/#quote')
-  await expect(quoteButton(page)).toBeEnabled({ timeout: 20_000 })
-  await expect(quoteField(page)).toBeFocused()
-  await expect(quoteField(page)).toBeInViewport()
-})
+for (const hash of ['claim', 'quote']) {
+  test(`/#${hash} lands on the claim field, ready to type`, { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+    await page.goto(`/#${hash}`)
+    await expect(claimButton(page)).toBeEnabled({ timeout: 20_000 })
+    await expect(claimField(page)).toBeFocused()
+    await expect(claimField(page)).toBeInViewport()
+  })
+}
 
-test('the quote field sends just the email, tagged as a Tech for Pros quote, and says so', async ({ page }) => {
+test('the field sends just the email, says so, and offers the form on techforpros.com', async ({ page }) => {
   await page.goto('/')
-  const field = quoteField(page)
-  const send = quoteButton(page)
+  const field = claimField(page)
+  const send = claimButton(page)
   await field.scrollIntoViewIfNeeded()
   await expect(send).toBeEnabled({ timeout: 20_000 })
   // A bad address stays on the form, said out loud, and nothing is sent.
@@ -164,13 +165,16 @@ test('the quote field sends just the email, tagged as a Tech for Pros quote, and
   await field.fill('owner@pools.example.com')
   await send.click()
   const done = now(page).getByRole('status')
-  await expect(done).toContainText('Got it. Your quote is on its way.', { timeout: 15_000 })
-  await expect(done).toContainText('owner@pools.example.com')
+  await expect(done).toContainText("Got it. I'll email owner@pools.example.com myself, usually within a day.", { timeout: 15_000 })
+  await expect(done).not.toContainText(/quote/i)
+  const faster = done.getByRole('link', { name: 'Want to go faster? Tell me about your business on techforpros.com (opens in a new tab)' })
+  await expect(faster).toHaveAttribute('href', '/techforpros?from=hero&to=contact')
+  await expect(faster).toHaveAttribute('target', '_blank')
   expect(posted).toMatchObject({ kind: 'techforpros-quote', email: 'owner@pools.example.com', honeypot: '' })
   expect(Object.keys(posted as object).sort()).toEqual(['email', 'honeypot', 'kind', 'turnstile'])
 })
 
-test('a link to the quote preset from elsewhere fills the form on arrival, then tidies the address', async ({ page }) => {
+test('a link to the old preset from elsewhere fills the form on arrival, then tidies the address', async ({ page }) => {
   await page.goto('/?inquiry=techforpros-quote#contact')
   await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(/Tech for Pros/, { timeout: 20_000 })
   await expect(page).toHaveURL(/\/#contact$/)
@@ -186,7 +190,7 @@ test("a preset never overwrites a message the visitor already wrote", async ({ p
     const a = document.createElement('a')
     a.href = '/?inquiry=techforpros-quote#contact'
     a.id = 'preset-link'
-    a.textContent = 'Request a quote'
+    a.textContent = 'Preset'
     document.getElementById('get-in-touch')!.append(a) // in view, not under the fixed navbar
   })
   await page.locator('#preset-link').click()
@@ -208,7 +212,7 @@ for (const width of [1280, 1440]) {
     await page.goto('/')
     const section = now(page)
     await section.scrollIntoViewIfNeeded()
-    const cta = (await quoteButton(page).boundingBox())!
+    const cta = (await claimButton(page).boundingBox())!
     const shot = (await frame(page).boundingBox())!
     // The templates sit beside the copy, not under it.
     expect(shot.x).toBeGreaterThan(cta.x + cta.width)

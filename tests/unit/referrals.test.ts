@@ -67,6 +67,7 @@ describe('counted short links', () => {
     expect(isOutbound('/appturnity?from=navbar')).toBe(true)
     expect(isOutbound('/portfolio')).toBe(true)
     expect(refHref('techforpros', 'navbar')).toBe('/techforpros?from=navbar')
+    expect(refDestination('techforpros', 'hero', 'contact')).toBe('https://techforpros.com/?utm_source=n8builds.dev&utm_medium=referral&utm_content=hero#contact')
     expect(isOutbound('/techforpros?from=card')).toBe(true)
     expect(isOutbound('https://x.com')).toBe(true)
     expect(isOutbound('/builds/scribe')).toBe(false)

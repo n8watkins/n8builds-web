@@ -5,6 +5,7 @@ import FadeIn from '@/components/ui/FadeIn'
 import Reveal from '@/components/ui/Reveal'
 import CookieSettingsButton from '@/components/consent/CookieSettingsButton'
 import { CONSENT_COOKIE } from '@/lib/consent'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 
 export const metadata = pageMetadata({
   title: 'Privacy Policy | n8builds',
@@ -52,10 +53,10 @@ export default function PrivacyPolicy() {
                     connection, but never your IP address.
                   </li>
                   <li id="quote" className="scroll-mt-24">
-                    <span className="text-slate-100">Tech for Pros quote.</span> If you ask for a quote
-                    on the homepage, only your email address is sent, to me, by email, with your
-                    approximate country as above, so I can reply with the quote. This site doesn&rsquo;t
-                    store it, and no automatic email goes back to you.
+                    <span className="text-slate-100">Free site claim.</span> If you claim a free website
+                    for your service business on the homepage, only your email address is sent, to me, by
+                    email, with your approximate country as above, so I can write to you about your site.
+                    This site doesn&rsquo;t store it, and no automatic email goes back to you.
                   </li>
                   <li id="card" className="scroll-mt-24">
                     <span className="text-slate-100">My digital card.</span> If you use &ldquo;Send me
@@ -129,7 +130,7 @@ export default function PrivacyPolicy() {
                   </li>
                   <li>
                     <span className="text-slate-100">Bot protection.</span> Every form on this site
-                    (contact, quote request, waitlist, newsletter and &ldquo;Send me yours&rdquo; on my card) is
+                    (contact, free site claim, waitlist, newsletter and &ldquo;Send me yours&rdquo; on my card) is
                     protected by Cloudflare Turnstile, which collects limited device and interaction
                     signals to confirm you are a human and to block automated abuse. It runs only once you start filling in one of
                     those forms, not when you just read a page.
@@ -408,39 +409,41 @@ export default function PrivacyPolicy() {
               </section>
             </Reveal>
 
-            <Reveal>
-              <section className="space-y-3">
-                <h2 className="text-xl font-bold text-slate-100">Live streams</h2>
-                <p>
-                  While I&rsquo;m streaming, a small player in the corner of the page shows the
-                  stream from Twitch or YouTube. Those players are loaded from Twitch and YouTube
-                  only while I&rsquo;m live, and they may set their own cookies and collect viewing
-                  data under the{' '}
-                  <a
-                    href="https://www.twitch.tv/p/legal/privacy-notice/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
-                  >
-                    Twitch Privacy Notice
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>{' '}
-                  and the{' '}
-                  <a
-                    href="https://policies.google.com/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
-                  >
-                    Google Privacy Policy
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                  . YouTube streams use YouTube&rsquo;s privacy-enhanced (no-cookie) player. X
-                  streams are only linked, never embedded. Closing or minimizing the player is
-                  remembered in your browser&rsquo;s local storage, which never leaves your device.
-                </p>
-              </section>
-            </Reveal>
+            {STREAMING_SHOWN && (
+              <Reveal>
+                <section className="space-y-3">
+                  <h2 className="text-xl font-bold text-slate-100">Live streams</h2>
+                  <p>
+                    While I&rsquo;m streaming, a small player in the corner of the page shows the
+                    stream from Twitch or YouTube. Those players are loaded from Twitch and YouTube
+                    only while I&rsquo;m live, and they may set their own cookies and collect viewing
+                    data under the{' '}
+                    <a
+                      href="https://www.twitch.tv/p/legal/privacy-notice/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                    >
+                      Twitch Privacy Notice
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>{' '}
+                    and the{' '}
+                    <a
+                      href="https://policies.google.com/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
+                    >
+                      Google Privacy Policy
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                    . YouTube streams use YouTube&rsquo;s privacy-enhanced (no-cookie) player. X
+                    streams are only linked, never embedded. Closing or minimizing the player is
+                    remembered in your browser&rsquo;s local storage, which never leaves your device.
+                  </p>
+                </section>
+              </Reveal>
+            )}
 
             <Reveal>
               <section className="space-y-3">

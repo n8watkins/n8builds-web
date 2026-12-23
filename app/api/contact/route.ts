@@ -43,10 +43,10 @@ const DIRECT_EMAIL = 'contact@n8builds.dev'
  *
  * Then sends the notification email (to site owner) and auto-reply (to submitter).
  *
- * A Tech for Pros quote request (`kind: 'techforpros-quote'`, the Work with me
- * card's email field, round 5 of 2026-11-02) is just an email address: it
- * passes the same layers 1 to 5, then only the owner is emailed, tagged as a
- * quote with the visitor's address as the reply-to. No auto-reply (so no
+ * A free site claim from the Tech for Pros card (`kind: 'techforpros-quote'`,
+ * its name from when it asked for a quote, still sent by pages already open) is
+ * just an email address: it passes the same layers 1 to 5, then only the owner
+ * is emailed, with the visitor's address as the reply-to. No auto-reply (so no
  * per-recipient limit) and nothing stored.
  *
  * The developer portfolio's form posts here across sites (lib/security/contactSite.ts):
@@ -159,14 +159,14 @@ async function handle(request: NextRequest, fromPortfolio: boolean) {
       return rateLimitResponse(globalLimit)
     }
 
-    // A quote request: the owner's email only.
+    // A free site claim: the owner's email only.
     if ('kind' in validatedData) {
       const { country } = placeFrom(request.headers)
       const sent = await sendQuoteEmail(validatedData.email, { country })
       if (!sent.success) return NextResponse.json({ error: sent.error }, { status: 500 })
       after(countSent)
-      logger.info('🎉 Quote request sent')
-      return NextResponse.json({ message: 'Quote request sent!' }, { status: 200 })
+      logger.info('🎉 Free site claim sent')
+      return NextResponse.json({ message: 'Claim sent!' }, { status: 200 })
     }
 
     // STEP 6: Per-recipient auto-reply limit

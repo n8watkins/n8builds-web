@@ -24,7 +24,7 @@ When the owner decides something new, add it here (with the date) in the same ch
   Its icon (a worker in a cap holding a blue gear) is `public/brands/techforpros.png`, 256px, made from the owner's 1254px master by `scripts/gen-techforpros-icon.mjs` (the master stays out of the repo). On the site's dark navy it always sits on a light rounded tile (`components/ui/TechForProsMark.tsx`), because its navy outlines vanish on dark.
   The contact auto-reply's "While you wait" cards add Tech for Pros (its icon on a light tile, `n8builds.dev/techforpros?from=email`) after the Lab and the portfolio.
   The cards still reuse the Appturnity-era template screenshots.
-  It never claims "free websites" or AI voice agents, which were Appturnity's offer.
+  It never claims "free websites" or AI voice agents, which were Appturnity's offer. _Free websites are Tech for Pros' own offer now: see "The card claims a free site" (2026-12-23)._
   `n8builds.dev/appturnity` still counts and redirects for links already out there (sent emails); the admin's `ref:appturnity` counter keeps working.
   The Appturnity entries below are history.
 - **Projects and Lab are one.**
@@ -1762,6 +1762,35 @@ Where these conflict with an older entry above, these win; the older entries are
 - "Send message" is the Main button's white kind (`kind="white"`); the button on the page that opens the panel stays blue.
 - The panel's heading is one line at every width.
   The homepage's closing band is one line from 1024px; on a phone it keeps two, as one line there would shrink a section heading to body size.
+
+### Round 5 is live (owner, 2026-12-23)
+
+- **Owner, 2026-12-23:** "do the app turns 3 for apps and tools I've built".
+- The homepage's "Apps and tools I've built" now shows round 5's rows (`components/sections/AppTurnsRows.tsx`).
+- `/preview/app-turns`, `/preview/app-turns-2` and `/preview/app-turns-3`, the code only they used and the one-block layout (`DesktopAppsClips`) are removed.
+- `/preview/app-tours-2` still answers and shows the live page.
+
+## Streaming is hidden for now (owner, 2026-12-23)
+
+- **Owner, 2026-12-23:** "let's just remove the twitch and youtube streaming displayed for now... just disable it from being displayed, I have both those channels though so don't delete that".
+- One switch, `STREAMING_SHOWN` in `lib/streaming.ts`, is `false`; set it to `true` to bring it all back.
+- Hidden: the streaming socials, the navbar's live Twitch link, the footer's "Live" link, the corner player and its polling, the player on the n8builds build page and the privacy page's paragraph about it.
+- `/live` keeps working, is `noindex`, and Twitch leaves the structured data.
+
+## The card claims a free site (owner, 2026-12-23)
+
+- **Owner, 2026-12-23:** "it shouldn't say quote, it should say claim your site".
+- Tech for Pros offers a free website for service businesses ("Claim your free site" on techforpros.com), and the homepage card says the same: an email field and "Claim my free site".
+- After sending: "Got it. I'll email <address> myself, usually within a day.", and a link to techforpros.com's own form through the counted short link (`/techforpros?from=hero&to=contact`).
+- The email to the owner is "Free site claim: <address>"; it goes to the same inbox, and the visitor still gets no auto-reply.
+- No visitor or owner wording says "quote"; `/#quote`, `/?inquiry=techforpros-quote` and the API kind `techforpros-quote` keep working, and `/#claim` is added.
+
+## A moving background, to choose from (owner, 2026-12-23)
+
+- **Owner, 2026-12-23:** "I kinda want some movement in the background in general, or a slight change in background".
+- Two previews, unlisted and `noindex`: `/preview/background` (calm: the existing glows drifting) and `/preview/background-2` (stronger: brighter, further, and shifting color).
+- No particles, dots or patterns: an earlier dots background "went too far".
+- The live home page keeps its still glows until he picks one.
 
 ## The trade picker's icons play on the home page (owner, 2026-12-22)
 

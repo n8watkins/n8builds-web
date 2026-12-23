@@ -667,45 +667,10 @@ test.describe('Loadout tools and people', () => {
     })
   })
 
-  test("the homepage's Scribe row is short, and offers the Windows download to everyone, Full story first off Windows", async ({ browser }) => {
-    // Windows only (owner, 2026-12-13): off Windows the row says so and leads with Full story.
-    const off = 'Scribe is a desktop app for Windows.'
-    for (const [userAgent, platform, name, href, note] of [
-      ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'windows', 'Download for Windows', '/download/scribe', /^Windows 10 and 11, 64-bit · v0\.8\.0 · 12 MB$/],
-      ['Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15', 'mac', 'Download for Windows', '/download/scribe', off],
-      ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36', 'linux', 'Download for Windows', '/download/scribe', off],
-      ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', 'other', 'Download for Windows', '/download/scribe', off],
-    ] as const) {
-      // A computer, also in the phone projects: their contexts are phones by default, and Chromium
-      // then sends a phone's client hints whatever the user agent string says.
-      const context = await browser.newContext({ userAgent, viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, reducedMotion: 'reduce' })
-      const page = await context.newPage()
-      await page.goto('/')
-      const row = page.locator('#tools-i-built').getByRole('article', { name: 'Scribe' })
-      await row.scrollIntoViewIfNeeded()
-      // No stack pills or feature checks here: the build page has them.
-      await expect(row.getByRole('list')).toHaveCount(0)
-      const actions = row.locator('[data-scribe-platform]')
-      await expect(actions).toHaveAttribute('data-scribe-platform', platform)
-      const download = row.getByRole('link', { name, exact: true })
-      const story = row.getByRole('link', { name: 'Full story of Scribe' })
-      await expect(download).toHaveAttribute('href', href)
-      await expect(story).toHaveAttribute('href', '/builds/scribe')
-      // The leading button comes first; both are the same size, so nothing shifts.
-      const [first] = await actions.getByRole('link').all()
-      await expect(first).toHaveAccessibleName(platform === 'windows' ? name : 'Full story of Scribe')
-      const [d, f] = [(await download.boundingBox())!, (await story.boundingBox())!]
-      expect(Math.abs(d.width - f.width)).toBeLessThan(1)
-      expect(Math.abs(d.height - f.height)).toBeLessThan(1)
-      await expect(row.locator('#scribe-download-note')).toHaveText(note)
-      await context.close()
-    }
-  })
-
   test("the homepage has Apps and tools I've built inside its Loadout, every tool with Scribe first", async ({ page }) => {
     await page.goto('/')
     const built = page.getByRole('region', { name: "Apps and tools I've built" })
-    // As /loadout, a level down: the three app videos (2026-12-22) and the cards (h5) under the h4 subheading.
+    // As /loadout, a level down: a row for each app (home-app-videos.spec.ts) and the cards (h5) under the h4 subheading.
     // No pr-post (round 5 of 2026-11-02): The Pull Request Post's card a section above is its one place.
     // Two groups since 2026-12-02: the desktop apps, then the dev tools.
     await expect(built.getByRole('heading', { level: 4 })).toHaveText(["Desktop apps I've built", 'Dev tools I rely on daily'])
@@ -719,11 +684,11 @@ test.describe('Loadout tools and people', () => {
       /^devguard/,
       /^demo-kit/,
     ])
-    // Pulse and Traybay are on the homepage too, each linking its page.
+    // Pulse and Traybay are on the homepage too, each linking the demo on its page.
     const apps = built.getByRole('group', { name: "Desktop apps I've built" })
-    for (const [name, href] of [['Pulse', '/builds/pulse'], ['Traybay', '/builds/traybay']]) {
+    for (const [name, href] of [['Pulse', '/builds/pulse#live-demo'], ['Traybay', '/builds/traybay#live-demo']]) {
       await expect(apps.getByRole('heading', { level: 5, name })).toBeVisible()
-      await expect(apps.getByRole('link', { name: `Full story of ${name}`, exact: true })).toHaveAttribute('href', href)
+      await expect(apps.getByRole('link', { name: `Try it in your browser: ${name}`, exact: true })).toHaveAttribute('href', href)
     }
     // How I build with them, over the dev tools.
     await expect(built.getByRole('group', { name: 'Dev tools I rely on daily' }).locator('[data-philosophy]')).toContainText(

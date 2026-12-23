@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { homeSettled } from './home-settled'
 
 /**
  * The homepage's "AI kit I build with" marquee, the /loadout copy of it, and
@@ -102,7 +103,11 @@ const dino = (page: Page) => page.locator('[data-dino]')
 // Bring the panel on screen without a smooth scroll still on its way.
 // Jump there, and again if the page moves it away (a reload restores the old
 // scroll position after load, and late content can shift the page).
-const showKit = (page: Page, selector: string) =>
+const showKit = async (page: Page, selector: string) => {
+  await homeSettled(page)
+  await placeKit(page, selector)
+}
+const placeKit = (page: Page, selector: string) =>
   expect
     .poll(
       () =>
@@ -1109,9 +1114,10 @@ test.describe('dino easter egg (motion allowed)', () => {
     const row = (await page.locator('[data-dino-panel] [data-marquee-row]').first().boundingBox())!
     await page.mouse.move(row.x + row.width / 2, row.y + row.height / 2)
     await page.waitForTimeout(300)
-    // The tile nearest the middle of the paused row, and the middle of its name.
+    // The tile nearest the middle of the paused row, and the middle of its name. That row only:
+    // on a phone the floating Sections button can cover a tile of a lower one.
     const [cx, cy] = await page.evaluate(() => {
-      const names = [...document.querySelectorAll<HTMLElement>('[data-dino-panel] [data-marquee-row] [data-tile-name]')]
+      const names = [...document.querySelector('[data-dino-panel] [data-marquee-row]')!.querySelectorAll<HTMLElement>('[data-tile-name]')]
       const mid = innerWidth / 2
       const box = names
         .map((el) => el.getBoundingClientRect())

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
 import { LINKEDIN_URL } from '@/lib/links'
 import { CHANNELS } from '@/lib/live-shared'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 
 /**
  * Per-page search and share metadata.
@@ -128,7 +129,7 @@ export const siteJsonLd = {
         'https://github.com/n8watkins',
         'https://x.com/n8watkins',
         LINKEDIN_URL,
-        CHANNELS.twitch.url,
+        ...(STREAMING_SHOWN ? [CHANNELS.twitch.url] : []),
         'https://portfolio.n8builds.dev',
         TECH_FOR_PROS.url,
       ],

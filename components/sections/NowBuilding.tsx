@@ -10,14 +10,13 @@ import type { ReactNode } from 'react'
 
 /**
  * One now-item as an ad (round 3 of 2026-11-02, the original layout): brand,
- * headline, pitch, then the quote request (QuoteForm: an email field and "Get
- * my quote", owner, 2026-11-08; a "Get a quote" button down to it before) and
- * any other buttons on the left; its templates in a browser window, one after
+ * headline, pitch, then the free site claim (QuoteForm: an email field and
+ * "Claim my free site", owner, 2026-12-23) and any other buttons on the left; its templates in a browser window, one after
  * another, with a phone in front, on the right.
  */
 const Card = ({ now, quoteForm }: { now: NowState; quoteForm: ReactNode }) => (
   // One grid: from lg up the copy sits in the left column from the top (so the
-  // first screen's sneak peek shows the title row) and the quote form at its
+  // first screen's sneak peek shows the title row) and the claim form at its
   // foot, level with the foot of the picture beside it (its chips and "Don't
   // see yours?", round 4 of 2026-11-08); below lg the picture comes between
   // the copy and the form.
@@ -65,7 +64,7 @@ const Card = ({ now, quoteForm }: { now: NowState; quoteForm: ReactNode }) => (
       <TemplateCarousel slides={now.templates} phone={now.phone} />
     </div>
 
-    {/* The quote request and any buttons: under the copy from lg up, under the picture below that. */}
+    {/* The claim field and any buttons: under the copy from lg up, under the picture below that. */}
     <div className="lg:col-start-1 lg:row-start-3 lg:mt-2 lg:self-end">
       {now.quote && quoteForm}
       {now.ctas.length > 0 && (

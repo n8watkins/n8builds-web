@@ -179,7 +179,7 @@ export default async function ScribePage({ build }: { build: Build }) {
 
           {/* 3. A working copy of the window beside what it does: hover previews a feature, a click hands it to the visitor. */}
           <div className={`relative ${wrap}`} data-scribe-band>
-            {/* Where the homepage's "Try it in your browser" lands (/preview/app-turns-2). A mark of its own that takes no room,
+            {/* Where the homepage's "Try it in your browser" lands (AppTurnsRows). A mark of its own that takes no room,
                 not the demo's box, which rises 40px as it is revealed. It sits partway down `gap`'s space over the demo, so the
                 "Try it" line shows right under the site's bar and, below 1024px, the app's (StickyAppBar). */}
             <span id="live-demo" aria-hidden className="absolute top-9 sm:top-17 lg:top-28" />

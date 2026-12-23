@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_SOCIALS, SOCIALS, isExternal } from '@/data/socials'
+import { ALL_SOCIALS, SOCIALS, isExternal, shownSocials } from '@/data/socials'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 
 describe('the socials list (data/socials.ts)', () => {
   it('keeps the owner\'s order: GitHub, LinkedIn, Email, X, Twitch, YouTube, Ko-fi', () => {
@@ -15,10 +16,17 @@ describe('the socials list (data/socials.ts)', () => {
   })
 
   it('shows only the enabled links, in the same order', () => {
-    expect(SOCIALS).toEqual(ALL_SOCIALS.filter((s) => s.enabled))
+    expect(SOCIALS).toEqual(shownSocials(ALL_SOCIALS, STREAMING_SHOWN))
+    expect(shownSocials(ALL_SOCIALS, true)).toEqual(ALL_SOCIALS.filter((s) => s.enabled))
   })
 
-  it('hides the streaming links until the owner starts streaming', () => {
+  it('shows an enabled streaming link only while streaming is shown', () => {
+    const on = ALL_SOCIALS.map((s) => ({ ...s, enabled: true }))
+    expect(shownSocials(on, true).map((s) => s.label)).toEqual(ALL_SOCIALS.map((s) => s.label))
+    expect(shownSocials(on, false).map((s) => s.label)).toEqual(['GitHub', 'LinkedIn', 'Email', 'X (Twitter)', 'Ko-fi'])
+  })
+
+  it('shows no streaming link today', () => {
     const shown = SOCIALS.map((s) => s.label)
     expect(shown).not.toContain('Twitch')
     expect(shown).not.toContain('YouTube')

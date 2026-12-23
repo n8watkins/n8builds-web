@@ -10,14 +10,19 @@ import FadeIn from '@/components/ui/FadeIn'
 import { latestBuilds } from '@/lib/latest-builds'
 import { CHANNELS, LIVE_TEST_COOKIE, getLiveStatus, isLiveTestMode } from '@/lib/live'
 import { pageMetadata } from '@/lib/seo'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 
-export const metadata = pageMetadata({
-  title: 'Live | n8builds',
-  description:
-    'Watch Nathan Watkins build software live. This link always goes to wherever the stream is right now: Twitch, YouTube or X.',
-  shareDescription: 'Watch me build software live, wherever the stream is right now.',
-  path: '/live',
-})
+export const metadata = {
+  ...pageMetadata({
+    title: 'Live | n8builds',
+    description:
+      'Watch Nathan Watkins build software live. This link always goes to wherever the stream is right now: Twitch, YouTube or X.',
+    shareDescription: 'Watch me build software live, wherever the stream is right now.',
+    path: '/live',
+  }),
+  // Nothing links here while streaming is not shown (lib/streaming.ts), and search engines skip it.
+  ...(STREAMING_SHOWN ? {} : { robots: { index: false } }),
+}
 
 /**
  * n8builds.dev/live, the one link to share: a 307 to wherever the stream is
