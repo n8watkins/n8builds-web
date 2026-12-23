@@ -109,3 +109,11 @@ jobs:
         env:
           E2E_REMOTE_URL: https://n8builds.dev
         run: npx playwright test tests/e2e/pages.spec.ts --project=chromium --grep " / renders without errors" --reporter=github
+
+      # Each build keeps its page cache in its own folder of the R2 cache bucket,
+      # and only the live build's is read; this removes all but the newest two
+      # (scripts/prune-build-cache.mjs). A failure here never fails the deploy.
+      - name: Remove old builds' page caches
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        run: node scripts/prune-build-cache.mjs

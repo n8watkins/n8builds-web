@@ -23,6 +23,7 @@ The site runs on Cloudflare Workers as the `n8builds-web` Worker in the owner's 
   OpenNext marks a resized picture cacheable (`public, max-age=315360000, immutable`) only when its source is under `/_next/static/media/`; a `public/` source gets no Cache-Control, so the edge and the browser make and fetch it again on every visit.
   So pictures and clips that change under the same file name (the game pages') live in `media/` and go through `lib/media.ts`, which serves each at a content-hashed `/_next/static/media/` URL.
 - ISR (`export const revalidate`, revalidated fetches) is kept in the R2 bucket `n8builds-web-opennext-cache`, with a regional Cache API layer and a Durable Object queue (`DOQueueHandler`) for background revalidation (`open-next.config.ts`).
+  Each build has its own folder there (90 to 100 MB) and only the live build's is read, so after the live checks each deploy removes all but the newest two (`scripts/prune-build-cache.mjs`).
   A Durable Object tag cache (`DOShardedTagCache`) tracks the site's own cache tags, so publishing in Sanity refreshes the blog at once ([docs/SANITY.md](docs/SANITY.md)).
 - In front of that, Workers Cache keeps every page Next marks the same for everyone (ISR, static, the image optimizer's answers) at the edge, so a repeat view costs no CPU time (`worker/edge-cache.js`).
   The default entrypoint runs on every request and sends only cacheable ones to the cached `CachedPages` entrypoint; drafts, form posts, videos, www and workers.dev never touch the cache.
@@ -102,6 +103,7 @@ The deployed site is in production mode, so the specs that need the test modes (
 Run `npx wrangler deployments list` to see recent deployments, or `npx wrangler versions list` to see versions.
 Run `npx wrangler rollback` to return to the previous version, or `npx wrangler rollback <version-id>` for a specific one.
 Static assets are versioned with the Worker, so a rollback restores the old pages too.
+Only the newest two builds keep their page cache, so after a rollback of more than one build the first visits render the pages again.
 Fix forward afterwards by reverting the commit and deploying again, so the repository matches what is live.
 
 ## How n8builds.dev moved over (historical)
