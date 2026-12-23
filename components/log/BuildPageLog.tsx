@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FiArrowUpRight, FiChevronDown } from 'react-icons/fi'
+import { FiArrowRight, FiChevronDown } from 'react-icons/fi'
 import Reveal from '@/components/ui/Reveal'
 import LogRow from '@/components/log/LogRow'
 import { monthLabel, type LogEntry } from '@/lib/build-log'
@@ -128,7 +128,7 @@ export default function BuildPageLog({
             className="group flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:border-emerald-400/40 hover:bg-white/8 hover:text-emerald-200"
           >
             {limit && slug ? `See all ${count(entries.length)}` : 'See the log for every build'}
-            <FiArrowUpRight aria-hidden className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <FiArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </section>
