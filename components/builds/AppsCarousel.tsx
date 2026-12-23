@@ -123,7 +123,7 @@ export default function AppsCarousel({ label, ids, children }: { label: string; 
   return (
     <div
       ref={root}
-      role="region"
+      role="group"
       aria-roledescription="carousel"
       aria-label={label}
       className="mt-6"

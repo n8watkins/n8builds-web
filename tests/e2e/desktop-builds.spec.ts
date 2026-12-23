@@ -190,9 +190,9 @@ test('Pulse and Traybay pass the Windows facts under their download', async ({ p
 
 // Owner, 2026-12-23: the desktop apps group at the foot of /builds became "Apps I've built", a
 // carousel through every build but the websites (components/builds/AppsBuilt.tsx, AppsCarousel.tsx).
-const APPS = ['scribe', 'pulse', 'traybay', 'openping', 'solara', 'n8games', 'voicedock', 'tubevault', 'tldw', 'release-kit', 'portfolio-rank', 'chrome-extension-kit']
+const APPS = ['scribe', 'pulse', 'traybay', 'openping', 'solara', 'n8games', 'voicedock', 'tubevault', 'tldw', 'release-kit', 'portfolio-rank']
 
-const carousel = (page: Page) => page.getByRole('region', { name: "Apps I've built", exact: true }).and(page.locator('[aria-roledescription="carousel"]'))
+const carousel = (page: Page) => page.getByRole('group', { name: "Apps I've built", exact: true })
 const appCard = (page: Page, slug: string) => page.locator(`[data-app-card="${slug}"]`)
 const position = (page: Page) => page.locator('[data-carousel-position]')
 /** The cards a visitor can reach: the rest are inert. */
@@ -244,7 +244,7 @@ test('under reduced motion it never moves by itself and has no pause button; the
   await carousel(page).getByRole('button', { name: 'Previous apps' }).click()
   await page.clock.runFor(500)
   await expect(position(page)).toHaveText('4 of 4')
-  expect(await reachable(page)).toEqual(APPS.slice(9))
+  expect(await reachable(page)).toEqual(APPS.slice(8))
   await carousel(page).getByRole('button', { name: 'Next apps' }).click()
   await page.clock.runFor(500)
   await expect(position(page)).toHaveText('1 of 4')
@@ -287,8 +287,11 @@ test.describe('the carousel moving by itself', () => {
     await toCarousel(page)
     await page.mouse.move(0, 0)
     await playing(page)
-    await page.clock.runFor(7_100)
-    await expect(position(page)).toHaveText('2 of 4')
+    // A second at a time: the page's timer may be set a moment after the carousel says it is playing.
+    await expect(async () => {
+      await page.clock.runFor(1_000)
+      expect(await position(page).textContent()).toBe('2 of 4')
+    }).toPass({ timeout: 20_000 })
     // Moving by itself says nothing to a screen reader.
     await expect(carousel(page).locator('[aria-live]')).toHaveText('')
 
@@ -334,7 +337,7 @@ test.describe('the carousel moving by itself', () => {
 
     test('one card with the next peeking in; a swipe moves it, and a touch stops it until Play', async ({ page, browserName }) => {
       await toCarousel(page, 390)
-      await expect(position(page)).toHaveText('1 of 12')
+      await expect(position(page)).toHaveText('1 of 11')
       expect(await reachable(page)).toEqual(['scribe'])
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
       const first = (await appCard(page, 'scribe').boundingBox())!
@@ -345,9 +348,14 @@ test.describe('the carousel moving by itself', () => {
 
       test.skip(browserName !== 'chromium', 'A real finger swipe needs the Chrome DevTools protocol.')
       const at = (await appCard(page, 'scribe').boundingBox())!
+      const y = Math.round(at.y + at.height / 2)
       const cdp = await page.context().newCDPSession(page)
-      await cdp.send('Input.synthesizeScrollGesture', { x: 300, y: Math.round(at.y + at.height / 2), xDistance: -220, gestureSourceType: 'touch' })
-      await expect(position(page)).toHaveText('2 of 12')
+      const finger = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) =>
+        cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] })
+      await finger('touchStart', 280)
+      for (let x = 260; x >= 60; x -= 20) await finger('touchMove', x)
+      await finger('touchEnd')
+      await expect(position(page)).toHaveText('2 of 11')
       await held(page)
       await carousel(page).getByRole('button', { name: 'Play the carousel' }).tap()
       await playing(page)

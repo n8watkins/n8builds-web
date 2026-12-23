@@ -1758,5 +1758,6 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Owner, 2026-12-23:** "the desktop apps I've built at the footer should not just be desktop apps but should be a carousel going through all my applications, kinda like on portfolio, but instead it can be a list of 3 as we move through them."
 - The group at the foot of /builds is "Apps I've built": every build in `data/builds.tsx` but the websites, three at a time from 1024px, two from 640px, one on a phone with the next peeking in, a page every 7 seconds (`components/builds/AppsBuilt.tsx`, `AppsCarousel.tsx`).
   It keeps the `#desktop-builds` anchor, so old links still land.
-- Order: Scribe, Pulse, Traybay, OpenPing, Solara, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Portfolio Rank, Chrome Extension Launch Kit.
+- Order: Scribe, Pulse, Traybay, OpenPing, Solara, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Portfolio Rank.
+  The hidden builds (Chrome Extension Launch Kit) have no page, so they are not in it.
 

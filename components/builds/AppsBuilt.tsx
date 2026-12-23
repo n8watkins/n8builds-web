@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from '@/components/ui/IntentLink'
-import { FiArrowRight, FiPackage } from 'react-icons/fi'
+import { FiArrowRight } from 'react-icons/fi'
 import { FaWindows } from 'react-icons/fa6'
 import AppsCarousel from '@/components/builds/AppsCarousel'
 import { builds, isWindowsOnly, type Build } from '@/data/builds'
@@ -9,8 +9,8 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 /**
  * "Apps I've built" at the foot of /builds (owner, 2026-12-23: "should not just
  * be desktop apps but should be a carousel going through all my applications ...
- * a list of 3 as we move through them"). Every build in data/builds.tsx but the
- * websites, three at a time (AppsCarousel).
+ * a list of 3 as we move through them"). Every build in data/builds.tsx (not its
+ * hidden ones) but the websites, three at a time (AppsCarousel).
  */
 
 /** The most recognizable first; a build not named here follows, in data order. */
@@ -26,7 +26,6 @@ const ORDER = [
   'tldw',
   'release-kit',
   'portfolio-rank',
-  'chrome-extension-kit',
 ]
 
 const rank = (b: Build) => (ORDER.indexOf(b.slug) + 1 || ORDER.length + 1) - 1
@@ -39,11 +38,7 @@ function AppCard({ app }: { app: Build }) {
     <div className="relative flex h-full flex-col rounded-2xl border border-white/8 bg-white/2 p-5 transition-colors hover:border-cyan-400/45 hover:bg-white/5">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-darkBlue ring-1 ring-white/10">
-          {icon ? (
-            <Image src={icon} alt="" width={28} height={28} unoptimized={icon.endsWith('.svg')} className="h-7 w-7 rounded-lg" />
-          ) : (
-            <FiPackage aria-hidden="true" className="h-5 w-5 text-cyan-300" />
-          )}
+          {icon && <Image src={icon} alt="" width={28} height={28} unoptimized={icon.endsWith('.svg')} className="h-7 w-7 rounded-lg" />}
         </span>
         <div className="min-w-0">
           <h3 className="text-lg leading-tight font-bold text-slate-50">
