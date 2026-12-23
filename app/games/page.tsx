@@ -167,7 +167,7 @@ export default function GamesPage() {
             <N8gamesAd id="n8games-feature" priority />
           </FadeIn>
 
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:mt-6 lg:gap-6">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-6 lg:gap-6">
             {GAMES.map((game, index) => (
               <GameCard key={game.slug} game={game} index={index} />
             ))}

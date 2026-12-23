@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowUpRight } from 'react-icons/fi'
+import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi'
 import { ReleaseBadge } from '@/components/log/ReleaseBadge'
 import { RELEASE_NOTES_SHOWN } from '@/lib/build-log-display'
 import type { HighlightKind, LogEntry, ReleaseSection } from '@/lib/build-log'
@@ -60,6 +60,7 @@ function Title({ entry }: { entry: LogEntry }) {
   if (!entry.url) return text
 
   const external = /^https?:/.test(entry.url)
+  const Arrow = external ? FiArrowUpRight : FiArrowRight
   return (
     <a
       href={entry.url}
@@ -70,7 +71,9 @@ function Title({ entry }: { entry: LogEntry }) {
       className="group/link -my-0.5 inline-block rounded-sm py-0.5 transition-colors hover:text-cyan-200"
     >
       {text}
-      <FiArrowUpRight className="ml-1 inline-block h-3.5 w-3.5 align-[-0.1em] text-slate-475 transition-all group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:text-cyan-300" />
+      <Arrow
+        className={`ml-1 inline-block h-3.5 w-3.5 align-[-0.1em] text-slate-475 transition-all group-hover/link:translate-x-0.5 group-hover/link:text-cyan-300 ${external ? 'group-hover/link:-translate-y-0.5' : ''}`}
+      />
       {external && <span className="sr-only"> (opens in a new tab)</span>}
     </a>
   )

@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { FiArrowLeft, FiArrowUpRight, FiChevronDown, FiDownload, FiGithub } from 'react-icons/fi'
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiChevronDown, FiDownload, FiGithub } from 'react-icons/fi'
 import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
 import Navbar from '@/components/layout/Navbar'
 import { isWindowsOnly, type Build } from '@/data/builds'
@@ -655,6 +655,12 @@ const outline =
 const away = (href: string) =>
   /^https?:/.test(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
+/** The arrow says which it is: up and right leaves the site, right stays on it. */
+function ActionArrow({ href }: { href: string }) {
+  const Arrow = /^https?:/.test(href) ? FiArrowUpRight : FiArrowRight
+  return <Arrow aria-hidden className="h-4 w-4" />
+}
+
 /**
  * The page's actions (owner, 2026-11-08): the build's one main action to the
  * live thing (the same as its Lab row's), then every other way in that the row
@@ -711,14 +717,14 @@ async function BuildActions({ build, caption, left = false }: { build: Build; ca
         {more.map((action) => (
           <a key={action.href} href={action.href} {...away(action.href)} className={outline}>
             {action.label}
-            <FiArrowUpRight aria-hidden className="h-4 w-4" />
+            <ActionArrow href={action.href} />
             {/^https?:/.test(action.href) && <span className="sr-only"> (opens in a new tab)</span>}
           </a>
         ))}
         {live ? (
           <a href={live} {...away(live)} className={outline}>
             {build.liveSiteIsLanding ? 'Visit the landing page' : 'Visit live site'}
-            <FiArrowUpRight aria-hidden className="h-4 w-4" />
+            <ActionArrow href={live} />
             {/^https?:/.test(live) && <span className="sr-only"> (opens in a new tab)</span>}
           </a>
         ) : null}
