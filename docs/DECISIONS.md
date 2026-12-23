@@ -1728,3 +1728,10 @@ Where these conflict with an older entry above, these win; the older entries are
   The Windows download is the quieter second, and "Full story" is gone because the main button leads to the same page.
 - **Turns:** as in round 3, but the turn also follows the page on wide screens, as one screen holds one or two apps: the one that comes to the middle takes it, and the round goes round those well on screen.
   The one pause control sits beside the name of the app that is playing, at every width; paused, each app shows Play.
+
+## The trade picker's icons play on the home page (owner, 2026-12-22)
+
+- **Owner, 2026-12-22:** "where are the pool hvac landscaling and roofing animations not included".
+  They had picked them on 2026-12-16 ("Tabs with icons that play") and only `/preview/wire` had them.
+- `PlayTabs` is now the only picker in `TemplateCarousel`: the frame springs to the picked trade, and its icon plays when it is picked, pressed again, pointed at, or when the slide moves on by itself.
+  Under reduced motion the icons are still.

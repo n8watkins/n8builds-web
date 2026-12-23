@@ -1,12 +1,10 @@
 'use client'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
-import type { IconType } from 'react-icons'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { refHref } from '@/lib/referrals'
-import { LuFan, LuHouse, LuTrees, LuWaves } from 'react-icons/lu'
 import type { NowShot } from '@/data/now'
-import type PlayTabs from '@/components/wire/PlayTabs'
+import PlayTabs, { type Trade } from '@/components/wire/PlayTabs'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { latestEntry } from '@/lib/intersection'
 
@@ -19,12 +17,8 @@ export type TemplateSlide = {
   /** The browser frame's label, e.g. "Pool service template". */
   label: string
   /** Which picker icon it gets (icons can't cross from the server as props). */
-  kind: TemplateKind
+  kind: Trade
 }
-
-export type TemplateKind = 'pool' | 'hvac' | 'landscaping' | 'roofing'
-
-const ICONS: Record<TemplateKind, IconType> = { pool: LuWaves, hvac: LuFan, landscaping: LuTrees, roofing: LuHouse }
 
 /** How long each template shows; the timer line under the window fills over it. */
 export const TEMPLATE_EVERY_MS = 5000
@@ -47,12 +41,9 @@ export const TEMPLATE_EVERY_MS = 5000
 export default function TemplateCarousel({
   slides,
   phone,
-  Tabs,
 }: {
   slides: TemplateSlide[]
   phone: NowShot
-  /** The preview's picker (owner, 2026-12-16): its frame springs to the picked trade and the trade's icon plays. Handed in, so `/` never loads it. */
-  Tabs?: typeof PlayTabs
 }) {
   const [index, setIndex] = useState(0)
   const [prev, setPrev] = useState<number | null>(null)
@@ -233,40 +224,15 @@ export default function TemplateCarousel({
 
       {/* The picker (owner, 2026-11-08): one labelled chip per trade, so each
           one is clear, then the caption, under the window: on its right from
-          640px, two by two on phones, where one row doesn't fit. */}
+          640px, two by two on phones, where one row doesn't fit. The frame springs to
+          the picked trade and its icon plays (owner's pick, 2026-12-16). */}
       <div className="relative mt-3">
-        {Tabs ? (
-          <Tabs
-            className="mx-auto grid max-w-xs grid-cols-2 gap-1.5 sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-end sm:gap-2 lg:gap-1"
-            tabs={slides.map((slide) => ({ id: slide.src, name: slide.name, label: `Show the ${slide.label}`, kind: slide.kind }))}
-            index={index}
-            onPick={pick}
-          />
-        ) : (
-        <div className="mx-auto grid max-w-xs grid-cols-2 gap-1.5 sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-end sm:gap-2 lg:gap-1">
-          {slides.map((slide, i) => {
-            const Icon = ICONS[slide.kind]
-            const current = i === index
-            return (
-              <button
-                key={slide.src}
-                type="button"
-                aria-label={`Show the ${slide.label}`}
-                aria-current={current}
-                onClick={() => pick(i)}
-                className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-300 sm:px-3 sm:text-[13px] lg:h-7 lg:gap-1 lg:px-2 lg:text-xs ${
-                  current
-                    ? 'border-cyan-300/45 bg-cyan-400/15 text-cyan-100'
-                    : 'border-white/12 bg-white/4 text-slate-300 hover:border-white/20 hover:bg-white/8 hover:text-slate-100'
-                }`}
-              >
-                <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                {slide.name}
-              </button>
-            )
-          })}
-        </div>
-        )}
+        <PlayTabs
+          className="mx-auto grid max-w-xs grid-cols-2 gap-1.5 sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-end sm:gap-2 lg:gap-1"
+          tabs={slides.map((slide) => ({ id: slide.src, name: slide.name, label: `Show the ${slide.label}`, kind: slide.kind }))}
+          index={index}
+          onPick={pick}
+        />
         {/* A small ad of its own (owner, round 3 of 2026-11-08): Tech for Pros' templates,
             through the counted short link, in a new tab (round 4). */}
         <p className="mt-3 text-center sm:text-right">
