@@ -108,7 +108,7 @@ test.describe('the CSP blocks nothing the site uses', () => {
     // The address opens the contact panel on arrival.
     await page.goto('/#contact')
     const form = page.locator('#contact-panel form')
-    await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled({ timeout: 15_000 }) // the panel opens once the page hydrates
+    await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled({ timeout: 15_000 }) // the panel opens once the page hydrates
 
     // Turnstile's script and challenge run on the first input (hooks/useTurnstileOnIntent.tsx).
     await form.getByLabel('Name').fill('Test Visitor')
@@ -116,8 +116,8 @@ test.describe('the CSP blocks nothing the site uses', () => {
     await form.getByLabel('Email').fill('visitor@example.com')
     await form.getByLabel('Topic').fill('A CSP test')
     await form.getByLabel('Message').fill('Hello! This is an end-to-end CSP test message.')
-    await page.getByRole('button', { name: /Send Message/ }).click()
-    await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+    await page.getByRole('button', { name: 'Send message' }).click()
+    await expect(page.getByText('Sent. I will reply by email.')).toBeVisible({ timeout: SEND_TIMEOUT })
 
     expect(await violations()).toEqual([])
   })

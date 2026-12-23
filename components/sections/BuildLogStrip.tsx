@@ -1,8 +1,7 @@
-import Link from 'next/link'
-import { FiArrowRight } from 'react-icons/fi'
 import Reveal from '@/components/ui/Reveal'
 import LabSubheader from '@/components/sections/LabSubheader'
 import type { ButtonPart } from '@/components/ui/buttonPart'
+import SectionButton from '@/components/ui/SectionButton'
 import { ScrollIcon } from '@/components/ui/PartIcons'
 import BuildLogMonths, { LogMonthProvider } from '@/components/sections/BuildLogMonths'
 import { getLogMonthRows, getLogMonths } from '@/lib/log-months'
@@ -22,7 +21,7 @@ import { getLogMonthRows, getLogMonths } from '@/lib/log-months'
 // It sits right under "What I'm working on" (2026-11-08), in its own green wash.
 // It reads as a log (mono dates, build icons), not an ad.
 
-export default async function BuildLogStrip({ Button }: { /** A preview's own button (HomePage's `parts`). */ Button?: ButtonPart }) {
+export default async function BuildLogStrip({ Button = SectionButton }: { /** A preview's own button (HomePage's `parts`). */ Button?: ButtonPart }) {
   // The card's months (small), and only the first month's rows: an earlier month's load when
   // the visitor goes back to it (lib/log-months.ts, /api/build-log/[month]).
   const months = await getLogMonths()
@@ -45,19 +44,9 @@ export default async function BuildLogStrip({ Button }: { /** A preview's own bu
             <div className="flex flex-wrap items-end justify-between gap-x-6 tight:flex-nowrap tight:items-center tight:gap-x-3">
               {/* "Build log" is the heading; the month is named once, on the card (round 4 of 2026-11-08). */}
               <LabSubheader id="build-log-heading" title="Build log" icon={<ScrollIcon />} />
-              {Button ? (
-                <Button href="/builds" className="mb-8 -mt-3 sm:mt-0">
-                  See the full build log
-                </Button>
-              ) : (
-              <Link
-                href="/builds"
-                className="group mb-8 -mt-3 flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:border-cyan-400/40 hover:bg-white/8 hover:text-cyan-200 sm:mt-0 tight:mt-0 tight:mb-3 tight:gap-1 tight:rounded-lg tight:px-2.5 tight:py-1.5 tight:text-xs"
-              >
+              <Button href="/builds" className="mb-8 -mt-3 sm:mt-0 tight:mt-0 tight:mb-3">
                 See the full build log
-                <FiArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              )}
+              </Button>
             </div>
 
             {/* Month card | its updates, side by side from 768px, across the full width. */}

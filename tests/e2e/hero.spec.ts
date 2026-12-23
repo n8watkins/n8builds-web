@@ -270,7 +270,7 @@ for (const [width, height] of [
 
     const tag = width === 1280 || width === 390 ? ['@cross-browser'] : []
 
-    test('has no sideways scroll and its copy clears the navbar and the sidebar', { tag }, async ({ page }) => {
+    test('has no sideways scroll and its copy clears the navbar', { tag }, async ({ page }) => {
       await page.goto('/')
       // The site styles its scrollbar (::-webkit-scrollbar), and WebKit then draws a classic 8px one and
       // measures media queries without it, so the sizes here are content widths: widen the window by it.
@@ -279,9 +279,8 @@ for (const [width, height] of [
       expect(await sidewaysCulprits(page)).toEqual({ over: 0, culprits: '' })
 
       const navbar = (await page.getByRole('navigation', { name: 'Primary' }).boundingBox())!
-      const sidebar = page.getByTestId('home-sidebar')
-      const rail = (await sidebar.isVisible()) ? await sidebar.boundingBox() : null
-      expect(rail !== null, 'the sidebar rail shows from 1280px').toBe(width >= 1280)
+      // The section row waits until the hero has gone by.
+      await expect(page.locator('[data-section-row]')).toHaveCSS('opacity', '0')
       const blocks = await page.locator('#home [data-card-block]').all()
       expect(blocks).toHaveLength(4)
       for (const block of blocks) {
@@ -289,10 +288,6 @@ for (const [width, height] of [
         expect(box.y, 'under the navbar').toBeGreaterThanOrEqual(navbar.y + navbar.height)
         expect(box.x, 'inside the screen, left').toBeGreaterThanOrEqual(0)
         expect(box.x + box.width, 'inside the screen, right').toBeLessThanOrEqual(width + gutter)
-        if (rail) {
-          const apart = box.x >= rail.x + rail.width || box.x + box.width <= rail.x || box.y >= rail.y + rail.height || box.y + box.height <= rail.y
-          expect(apart, 'clear of the sidebar rail').toBe(true)
-        }
       }
     })
 

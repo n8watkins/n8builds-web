@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { MdRadioButtonChecked } from 'react-icons/md'
 import {
   LuBackpack,
@@ -14,20 +14,12 @@ import {
   LuUsers,
   LuX,
 } from 'react-icons/lu'
+import HomeSectionRow from '@/components/sections/HomeSectionRow'
 import BubblingFlask from '@/components/ui/BubblingFlask'
 import { HammerIcon, PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/components/ui/PartIcons'
 
 /** `href`: where the row's link goes, when not to its section (`id` is then only where the page is). */
-type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[]; href?: string }
-
-/** What a preview's own section links get (HomeSectionRow.tsx). */
-export interface SectionRowProps {
-  sections: Part[]
-  current?: string
-  /** Once the hero has gone by. */
-  shown: boolean
-  go: (id: string) => (event: React.MouseEvent) => void
-}
+export type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[]; href?: string }
 
 /** How many of each thing the page shows, where the data says (the rest carry no count). */
 export type SidebarCounts = { upcoming: number; games: number; notions: number }
@@ -40,7 +32,7 @@ const partIcon = 'size-3.5 shrink-0'
  * The homepage's sections in page order; a section's parts show while it is the
  * one on screen. Each icon is the one its section's heading wears where it has
  * one (the Lab's flask, the parts' animated icons from components/ui/PartIcons.tsx,
- * the Notions' pen), so the sidebar and the page read as one.
+ * the Notions' pen), so the links and the page read as one.
  */
 const sections = (counts: SidebarCounts): Part[] => [
   { id: 'now', label: 'Working on', icon: <MdRadioButtonChecked className={icon} aria-hidden /> },
@@ -74,43 +66,22 @@ const sections = (counts: SidebarCounts): Part[] => [
   { id: 'get-in-touch', label: 'Contact', href: '/#contact', icon: <LuMail className={icon} aria-hidden /> },
 ]
 
-/** The easing every moving part of the sidebar shares, so they move as one. */
+/** The easing every moving part of the sheet's list shares, so they move as one. */
 const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
 
 /**
- * The homepage's sidebar (owner, 2026-12-12: "the John Rush approach ... I
- * have to scroll through so much to see what's happening", then "I want the
- * main page to still be the main page"): the page itself is unchanged, and
- * this lists its sections, each with an icon and a count where there is one,
- * so a visitor can jump to any of them.
+ * The homepage's section links, so a visitor can jump to any part of a long page (owner,
+ * 2026-12-12: "I have to scroll through so much to see what's happening").
  *
- * Second round, the same day ("a little bit too far to the side", "it kind
- * of just abruptly gets larger", "the icons ... should be better"):
- * - It shows from the first paint, in the hero too, and sits a constant
- *   1.5rem left of the content column's text (--edge), not at the screen's edge.
- * - Every icon sits in a chip on one wire, as on the Lab's old rail
- *   (components/ui/RailRows.tsx): the wire fills down to where you are, a
- *   light rides the end of the fill, the current chip is lit with a comet
- *   circling it, and a highlight slides between rows instead of popping.
- * - A section's parts open and close with a height and opacity transition
- *   (grid rows 0fr to 1fr), and the rail is placed from a fixed top worked out
- *   from its closed height (--rows), not centered on its live height: opening
- *   the Lab moves only the rows under it, never the rows above.
+ * From 1280px they are a centered row under the navbar (HomeSectionRow.tsx; owner, 2026-12-22:
+ * "i liked it better when it was more of a centered vs side bar"), which replaced a sidebar in the
+ * left gutter. Below that they are a "Sections" button, bottom left, that opens the list as a sheet.
  *
- * Third round (2026-12-12: "the lab section ... could be indented slightly.
- * And same thing with loadout"): a section's parts are indented from its row.
- * It is the page's sidebar on / now, over the live hero too: checked at 1280, 1440,
- * 1536 and 1920px wide, the rail clears the hero's text and its terminal.
- *
- * From 1536px it sits open in the left gutter. From 1280px the gutter is too
- * narrow for labels, so it is a column of icon chips (the open section's
- * parts too) that opens over the page on hover or keyboard focus. Below that
- * it is a "Sections" button, bottom left, that opens the same list as a sheet.
- *
- * `Row` (owner, 2026-12-21, /preview/section-row): from 1280px the sections are a centered row
- * under the navbar instead of the rail. Below that nothing changes. Handed in, so `/` never loads it.
+ * In the sheet every icon sits in a chip on one wire: the wire fills down to where you are, a
+ * light rides the end of the fill, and the current chip is lit with a comet circling it. The
+ * current section's parts are open under it, indented from its row.
  */
-export default function HomeSidebar({ counts, Row }: { counts: SidebarCounts; Row?: ComponentType<SectionRowProps> }) {
+export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
   const list = sections(counts)
   const [present, setPresent] = useState<Set<string> | null>(null)
   const [current, setCurrent] = useState('')
@@ -200,13 +171,8 @@ export default function HomeSidebar({ counts, Row }: { counts: SidebarCounts; Ro
     : undefined
   const partFill = partIndex < 0 ? '0px' : `calc(var(--part) * ${partIndex} + var(--part) / 2)`
 
-  /** The rows, for the gutter (`compact`: labels hidden until the rail opens) and for the sheet. */
-  const rows = (compact: boolean) => {
-    // Labels: in the gutter, hidden below 1536px until the rail opens on hover or focus.
-    const label = compact
-      ? 'max-w-0 opacity-0 transition-[max-width,opacity,margin] duration-200 group-hover/side:ml-2.5 group-hover/side:max-w-44 group-hover/side:opacity-100 group-focus-within/side:ml-2.5 group-focus-within/side:max-w-44 group-focus-within/side:opacity-100 2xl:ml-2.5 2xl:max-w-44 2xl:opacity-100 motion-reduce:transition-none'
-      : 'ml-2.5'
-    return (
+  /** The sheet's rows. */
+  const rows = (
       <ul
         className="relative [--chip:2rem] [--indent:0.5rem] [--part:2rem] [--row:2.5rem]"
         style={{ '--fill': fill, '--part-fill': partFill } as CSSProperties}
@@ -251,7 +217,7 @@ export default function HomeSidebar({ counts, Row }: { counts: SidebarCounts; Ro
                 <Chip size="size-(--chip)" on={on}>
                   {s.icon}
                 </Chip>
-                <span className={`flex flex-1 items-center gap-2 overflow-hidden ${label}`}>
+                <span className="ml-2.5 flex flex-1 items-center gap-2 overflow-hidden">
                   {s.label}
                   {s.count ? (
                     <span className="ml-auto rounded-md bg-white/8 px-1.5 py-px font-mono text-[0.68rem] font-medium text-slate-300">{s.count}</span>
@@ -299,7 +265,7 @@ export default function HomeSidebar({ counts, Row }: { counts: SidebarCounts; Ro
                                 {p.icon}
                               </Chip>
                             </span>
-                            <span className={`flex flex-1 items-center gap-2 overflow-hidden ${label}`}>
+                            <span className="ml-2.5 flex flex-1 items-center gap-2 overflow-hidden">
                               {p.label}
                               {p.count ? <span className="ml-auto font-mono text-[0.68rem] text-slate-400">{p.count}</span> : null}
                             </span>
@@ -314,28 +280,11 @@ export default function HomeSidebar({ counts, Row }: { counts: SidebarCounts; Ro
           )
         })}
       </ul>
-    )
-  }
+  )
 
   return (
     <>
-      {/* The gutter: icon chips from 1280px (open on hover or focus), open from 1536px.
-          Placed from --edge, 1.5rem left of the content column's text (its
-          px-8 padding less the gap), and from a fixed top worked out from its
-          closed height, so opening a section never moves the rows above it. */}
-      {Row ? <Row sections={visible} current={currentSection?.id} shown={pastHero} go={go} /> : null}
-      {Row ? null : (
-      <nav
-        aria-label="Page sections"
-        data-testid="home-sidebar"
-        data-icons-by-current=""
-        data-ready={present ? '' : undefined}
-        style={{ '--rows': visible.length } as CSSProperties}
-        className={`group/side fixed top-[max(5.5rem,calc(50vh-var(--rows)*1.25rem-0.375rem))] left-[calc((100%-var(--container-site))/2+0.5rem-3.25rem)] z-40 hidden rounded-2xl border border-transparent p-1.5 transition-[background-color,border-color,box-shadow] duration-300 hover:border-white/10 hover:bg-[#070c1a] hover:shadow-xl hover:shadow-black/50 focus-within:border-white/10 focus-within:bg-[#070c1a] focus-within:shadow-xl focus-within:shadow-black/50 xl:block 2xl:left-[calc((100%-var(--container-site))/2+0.5rem-11.75rem)] 2xl:w-[11.75rem] 2xl:hover:border-transparent 2xl:hover:bg-transparent 2xl:hover:shadow-none 2xl:focus-within:border-transparent 2xl:focus-within:bg-transparent 2xl:focus-within:shadow-none motion-reduce:transition-none`}
-      >
-        {rows(true)}
-      </nav>
-      )}
+      <HomeSectionRow sections={visible} current={currentSection?.id} shown={pastHero} ready={present !== null} go={go} />
 
       {/* Phones and tablets: a button, bottom left, that opens the list as a sheet. It waits
           until the hero has gone by, so it never sits over the hero's links. */}
@@ -371,7 +320,7 @@ export default function HomeSidebar({ counts, Row }: { counts: SidebarCounts; Ro
                 <span className="sr-only">Close</span>
               </button>
             </div>
-            {rows(false)}
+            {rows}
           </div>
         </div>
       ) : null}

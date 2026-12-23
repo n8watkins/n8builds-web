@@ -120,9 +120,12 @@ for (const width of [1280, 390]) {
 }
 
 test('the Lab has no tools part any more, in its own links, the navbar menu or the footer', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  // The page sidebar lists the Lab's parts under its row (in the page at every width).
-  const parts = page.getByTestId('home-sidebar').locator('a[href="#featured"], a[href="#extensions"], a[href="#upcoming"]')
+  // The phone's sections sheet lists the Lab's parts under its row.
+  await page.locator('#now').scrollIntoViewIfNeeded()
+  await page.getByTestId('home-sidebar-button').click()
+  const parts = page.getByRole('dialog', { name: 'Page sections' }).locator('a[href="#featured"], a[href="#extensions"], a[href="#upcoming"]')
   await expect(parts).toHaveCount(3)
   await expect(page.locator('#template')).toHaveCount(0)
   // Neither the old Tools grid nor My tools: nothing links to them.

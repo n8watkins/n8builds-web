@@ -1,6 +1,7 @@
 'use client'
-import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { FiArrowRight, FiCheck } from 'react-icons/fi'
+import { useEffect, useRef, useState } from 'react'
+import { FiCheck } from 'react-icons/fi'
+import MainButton from '@/components/kit-parts/MainButton'
 import { useHydrated } from '@/hooks/useHydrated'
 import { useTurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
 
@@ -16,9 +17,6 @@ type State =
   | { kind: 'sending' }
   | { kind: 'error'; message: string }
   | { kind: 'done'; email: string }
-
-/** A preview's own button (HomePage's `parts`), in place of "Get my quote". */
-export type QuoteButton = ComponentType<{ state: 'ready' | 'busy' | 'failed'; hydrated: boolean }>
 
 const postQuote = (body: object) =>
   fetch('/api/contact', {
@@ -36,16 +34,7 @@ const postQuote = (body: object) =>
  * is stored. Invisible Turnstile and a hidden honeypot, as the waitlist and the
  * contact form. Arriving at #quote focuses the field. A clear success state replaces the form.
  */
-export default function QuoteForm({
-  turnstileSiteKey,
-  Button,
-  post = postQuote,
-}: {
-  turnstileSiteKey: string
-  Button?: QuoteButton
-  /** How the request goes out. A preview plays it instead, so trying it emails no one. */
-  post?: (body: object) => Promise<Response>
-}) {
+export default function QuoteForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
   const hydrated = useHydrated()
   // Turnstile runs on the first focus or input in the form (useTurnstileOnIntent).
   const turnstile = useTurnstileOnIntent(turnstileSiteKey)
@@ -82,7 +71,7 @@ export default function QuoteForm({
     // Tokens are single-use: this one is spent once sent.
     turnstile.spend()
     try {
-      const response = await post({ kind: 'techforpros-quote', email: address, turnstile: token, honeypot })
+      const response = await postQuote({ kind: 'techforpros-quote', email: address, turnstile: token, honeypot })
       const data = await response.json().catch(() => ({}))
       if (response.ok) return setState({ kind: 'done', email: address })
       setState({ kind: 'error', message: typeof data.error === 'string' ? data.error : FALLBACK_ERROR })
@@ -175,18 +164,16 @@ export default function QuoteForm({
               : 'border-white/12 hover:border-white/20 focus:border-sky-400/60'
           }`}
         />
-        {Button ? (
-          <Button state={busy ? 'busy' : state.kind === 'error' ? 'failed' : 'ready'} hydrated={hydrated} />
-        ) : (
-        <button
-          type="submit"
-          disabled={!hydrated || busy}
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1066f4] px-4 text-sm font-bold text-white transition-all duration-200 hover:bg-[#3b82f6] focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-70"
+        {/* The form says how it went in words, so the button stays silent. Before hydration a press would reload the page. */}
+        <MainButton
+          type={hydrated ? 'submit' : 'button'}
+          state={busy ? 'busy' : state.kind === 'error' ? 'failed' : 'ready'}
+          labels={{ busy: 'Sending', failed: 'Try again' }}
+          silent
+          className="shrink-0"
         >
-          {busy ? 'Sending...' : 'Get my quote'}
-          {!busy && <FiArrowRight aria-hidden="true" className="h-4 w-4" />}
-        </button>
-        )}
+          Get my quote
+        </MainButton>
       </div>
       {invalid && (
         <p id={errorId} role="alert" className="mt-2 text-sm text-rose-300">

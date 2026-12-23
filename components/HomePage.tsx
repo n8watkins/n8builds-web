@@ -1,5 +1,6 @@
 import React from 'react'
-import { FiArrowRight, FiCheck } from 'react-icons/fi'
+import { FiCheck } from 'react-icons/fi'
+import MainButton from '@/components/kit-parts/MainButton'
 import BubblingFlask from '@/components/ui/BubblingFlask'
 import HeroV2 from '@/components/sections/HeroV2'
 import Navbar from '@/components/layout/Navbar'
@@ -16,7 +17,7 @@ import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
 import HomeStack from '@/components/sections/HomeStack'
 import HomePeople from '@/components/sections/HomePeople'
-import HomeSidebar, { type SectionRowProps } from '@/components/sections/HomeSidebar'
+import HomeSidebar from '@/components/sections/HomeSidebar'
 import type { ButtonPart } from '@/components/ui/buttonPart'
 import type PlayTabs from '@/components/wire/PlayTabs'
 import { UPCOMING_LISTED } from '@/data/upcoming'
@@ -47,12 +48,6 @@ export interface HomeParts {
   Button?: ButtonPart
   /** The template picker (owner, 2026-12-16): its icons play. */
   TemplateTabs?: typeof PlayTabs
-  /** The section links (owner, 2026-12-21, /preview/section-row): a centered row under the navbar instead of the sidebar, from 1280px. */
-  SectionRow?: React.ComponentType<SectionRowProps>
-  /** The kit's buttons (owner, 2026-12-22, /preview/new-buttons): the ad's quote request, "See the full loadout", and "Send me a message" at the end. */
-  quoteForm?: React.ReactNode
-  loadoutButton?: React.ReactNode
-  contactButton?: React.ReactNode
 }
 
 /**
@@ -145,8 +140,8 @@ export default async function HomePage({
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
         <HomeEffects glows={parts.glows} />
-        {/* The whole-page sidebar, from the first paint. */}
-        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} Row={parts.SectionRow} />
+        {/* The section links: a centered row under the navbar on desktop, a "Sections" button below 1280px. */}
+        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 
         <SectionErrorBoundary sectionName="Hero Section">
           {/* The redesigned hero, the home page's own since 2026-12-13. */}
@@ -156,7 +151,7 @@ export default async function HomePage({
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
           <SectionErrorBoundary sectionName="Currently Building">
-            <NowBuilding Tabs={parts.TemplateTabs} unifiedHeading={headings} quoteForm={parts.quoteForm} />
+            <NowBuilding Tabs={parts.TemplateTabs} unifiedHeading={headings} />
           </SectionErrorBoundary>
         </Band>
 
@@ -262,7 +257,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack action={parts.loadoutButton} setupPicker={parts.setupPicker} apps={parts.apps} tight={tight} appTours={appTours} />
+            <HomeStack setupPicker={parts.setupPicker} apps={parts.apps} tight={tight} appTours={appTours} />
           </SectionErrorBoundary>
         </Band>
 
@@ -279,16 +274,9 @@ export default async function HomePage({
               Want to work together or{' '}
               <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
             </h2>
-            {parts.contactButton ?? (
-            <a
-              href="#contact"
-              aria-haspopup="dialog"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-6 text-base font-bold text-white shadow-lg shadow-cyan-950/50 transition-all duration-200 hover:scale-[1.02] hover:from-blue-500 hover:to-cyan-400 focus-visible:focus-ring motion-reduce:hover:scale-100"
-            >
+            <MainButton href="#contact" opensDialog>
               Send me a message
-              <FiArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            )}
+            </MainButton>
             <p className="text-sm text-slate-400">
               It goes straight to my inbox. Or email me at{' '}
               <a href="mailto:contact@n8builds.dev" className="text-cyan-400 underline underline-offset-2 hover:text-cyan-300">

@@ -215,14 +215,13 @@ Every free check runs before the first rate-limit counter, so requests without a
 - **Fail closed:** in production, a missing Turnstile secret, a Turnstile error, a missing counters binding, or a counter error or 3-second timeout all reject the submission, with a message telling the visitor to email directly.
 - **Turnstile** (`lib/security/turnstile.ts`): tokens must be issued on `n8builds.dev` or `www.n8builds.dev` (`TURNSTILE_ALLOWED_HOSTNAMES` overrides).
   Verification is skipped only under `next dev`.
-- **Client** (`components/ContactForm/`): Send is disabled until the form hydrates (`hooks/useHydrated.ts`), so an early click is never silently lost.
+- **Client** (`components/ContactForm/`): the form is only ever drawn in the browser, inside the contact panel, so there is no early click to lose.
   Turnstile runs only on intent (2026-11-10): nothing loads with the page or on scroll; the first focus or input in a field loads Cloudflare's script and executes the challenge (`hooks/useTurnstileOnIntent.tsx`, `lib/security/turnstileGate.ts`, used by every form with Turnstile: contact, quote, waitlist, leaving the waitlist).
   Tokens issued on page views were never sent, and Cloudflare warned that siteverify wasn't being called.
   A spent or expired token is replaced on the next intent or send, never in the background; a failed send asks for a fresh one at once.
-  If Turnstile has not issued a token when Send is clicked, the button shows "Verifying..." and submits once it arrives.
+  If Turnstile has not issued a token when Send is clicked, the form shows it is sending and submits once it arrives.
   After 15s it explains the failure (often an ad or privacy blocker).
   Server error messages are shown to the visitor.
-  The success confetti is lazily loaded and has its own error boundary: if its chunk fails, the confetti is dropped and the success message stays.
 - **Emails** (`lib/email/`): the shared mailroom Worker's `MAILROOM` service binding (app `n8builds-web`), from contact@n8builds.dev (`lib/email/send.ts`, see `DEPLOY.md`). A refused send is a failure, never retried.
   Notifications go to contact@n8builds.dev (`CONTACT_EMAIL_TO`), which Cloudflare Email Routing forwards to the owner's inbox, so no personal address is in the public repo (2026-12-03).
   All user input is HTML-escaped exactly once at template time.
@@ -256,8 +255,6 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
   Only an empty layer ships up front; the game is a lazy chunk loaded when the panel nears the viewport, runs on requestAnimationFrame, stops off screen and in hidden tabs, and doesn't exist under reduced motion. `tests/e2e/ai-kit.spec.ts` covers it.
 - Tailwind 4 applies `hover:` only on devices that can hover, so anything revealed on hover also needs a focus/tap path (`StackTile` reveals on `focus:` too).
   `tests/e2e/reduced-motion.spec.ts` covers this.
-- Known dev-only noise: `next dev` (Turbopack) logs a 404 for a stale preload hint of the lazily loaded confetti chunk (`ConfettiPlayer`).
-  The chunk itself loads and the confetti renders; the production build is unaffected.
 - Lighthouse: `npm run build && npm run lighthouse` runs `scripts/lighthouse.mjs` (Lighthouse 13 directly; `@lhci/cli` was dropped as unmaintained and the source of most `npm audit` findings).
   Budgets live in that script; reports go to `.lighthouse/` (a CI artifact of every CI run, the nightly one included), not to public storage.
   Under WSL set `CHROME_PATH` to a Linux Chrome (Playwright's works: `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`).

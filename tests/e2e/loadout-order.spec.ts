@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test'
  * The Loadout's order (owner, 2026-12-13: "the loadout setup should start with
  * the ai kit. then the tech stack then what ive built and then the dev setup as
  * a kinda round off"), wherever its parts appear: the homepage's Loadout, its
- * parts in the homepage sidebar (tests/e2e/home-sidebar.spec.ts checks the
+ * parts in the homepage's sections sheet (tests/e2e/home-sidebar.spec.ts checks the
  * rail itself), and /loadout's parts, pills and side rail.
  */
 
@@ -33,14 +33,6 @@ for (const path of ['/', '/preview/sidebar']) {
     expect(setup!.y).toBeGreaterThan((await page.locator('#tools-i-built').boundingBox())!.y)
   })
 }
-
-test("the sidebar lists the Loadout's parts in the page's order", async ({ page }) => {
-  await page.goto('/')
-  const hrefs = await page
-    .locator('nav[data-testid="home-sidebar"] a[href="#loadout-band"] + div a')
-    .evaluateAll((els) => els.map((el) => el.getAttribute('href')))
-  expect(hrefs).toEqual(HOME_PARTS.map((id) => `#${id}`))
-})
 
 test('/loadout: the AI kit first and the dev setup as the round-off, in its parts, pills and rail', async ({ page }) => {
   await page.goto('/loadout')
