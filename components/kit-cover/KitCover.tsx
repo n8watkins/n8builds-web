@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FiActivity, FiExternalLink, FiGrid } from 'react-icons/fi'
 import CoverArt from './CoverArt'
+import CoverField from './CoverField'
 import { COVER_ART, KIT_LINE, KIT_NAME, REPO } from './cover'
 import styles from './KitCover.module.css'
 
@@ -28,13 +29,13 @@ function PageLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 /**
- * The component library's front door: one screen with the kit's name, one line and two ways in, over a picture
- * (cover.ts). Page links sit at the top left, the small print at the bottom right (owner, 2026-12-21).
+ * The component library's front door: one screen with the kit's name, one line and two ways in, over living
+ * dots, or a picture once there is one (cover.ts). Page links sit at the top left, the small print at the bottom right (owner, 2026-12-21).
  */
 export default function KitCover() {
   return (
     <div data-kit-cover="" className="relative isolate grid min-h-svh grid-rows-[auto_1fr_auto] overflow-hidden bg-darkBlue">
-      {COVER_ART && <CoverArt art={COVER_ART} />}
+      {COVER_ART ? <CoverArt art={COVER_ART} /> : <CoverField />}
 
       <header className="px-3 pt-2 sm:px-5 [@media(min-width:40rem)_and_(min-height:30rem)]:pt-4">
         <nav aria-label="Kit pages" className="flex w-fit">
