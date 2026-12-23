@@ -4,6 +4,7 @@ import Reveal from '@/components/ui/Reveal'
 import CookieSettingsButton from '@/components/consent/CookieSettingsButton'
 import { SOCIALS, isExternal, type Social } from '@/data/socials'
 import { isOutbound, refHref } from '@/lib/referrals'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
 
 /**
@@ -31,7 +32,7 @@ const SITEMAP: { heading: string; links: { label: string; href: string; strong?:
       // "Full build log": it opens /builds, unlike the navbar's Build log, which scrolls to the homepage's (2026-11-08).
       { label: 'Full build log', href: '/builds' },
       { label: 'Notions', href: '/blog' },
-      { label: 'Live', href: '/live' },
+      ...(STREAMING_SHOWN ? [{ label: 'Live', href: '/live' }] : []),
       { label: 'People I follow', href: '/#people' },
       { label: 'Loadout', href: '/#loadout' },
       // The two builds with no card anywhere: /builds dropped its list of every build on 2026-12-22.

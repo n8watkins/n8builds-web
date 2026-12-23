@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { FiMenu, FiX, FiChevronDown, FiBriefcase } from 'react-icons/fi'
 import { useLiveStatus } from '@/components/live/liveStore'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 import NavLiveDot from '@/components/live/NavLiveDot'
 import { refHref } from '@/lib/referrals'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
@@ -163,8 +164,10 @@ const Navbar = () => {
     { label: 'Contact', href: '/#contact' },
   ]
   // Twitch shows only while live (with a live dot, pointing at the stream):
-  // the owner streams on YouTube and X, so it stays hidden otherwise.
-  const twitchLive = useLiveStatus()?.streams.find((s) => s.platform === 'twitch')
+  // the owner streams on YouTube and X, so it stays hidden otherwise. Never while
+  // streaming is not shown (lib/streaming.ts).
+  const liveStreams = useLiveStatus()?.streams
+  const twitchLive = STREAMING_SHOWN ? liveStreams?.find((s) => s.platform === 'twitch') : undefined
   const socialLinks = [
     twitchLive && {
       label: 'Twitch',

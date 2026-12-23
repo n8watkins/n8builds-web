@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { FiX } from 'react-icons/fi'
 import ContactForm from '@/components/ContactForm'
 import { ContactFormErrorBoundary } from '@/components/ContactFormErrorBoundary'
-import { SOCIALS, type Social } from '@/data/socials'
+import { SOCIALS, STREAMING_LABELS, type Social } from '@/data/socials'
 import type { ContactPresetId } from '@/lib/contactPresets'
 import { lockPageScroll } from '@/lib/pageScrollLock'
 import { refHref } from '@/lib/referrals'
@@ -27,9 +27,9 @@ export interface ContactPanelProps {
 const LINK =
   'text-cyan-400 underline decoration-cyan-400/40 underline-offset-2 transition-colors hover:text-cyan-300 hover:decoration-cyan-300'
 
-// The streaming links come from the socials list, so a hidden link
-// (enabled: false in data/socials.ts) drops out of the sentence too.
-const stream = SOCIALS.filter((s) => ['Twitch', 'YouTube'].includes(s.label))
+// The streaming links come from the socials list, so a hidden link (enabled: false in
+// data/socials.ts, or STREAMING_SHOWN false) drops out of the sentence, and with none the line goes.
+const stream = SOCIALS.filter((s) => STREAMING_LABELS.includes(s.label))
 
 /** "A", "A and B": inline links to some of the socials. */
 const SocialLinks = ({ links }: { links: Social[] }) => (

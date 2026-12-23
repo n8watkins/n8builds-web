@@ -7,6 +7,7 @@
  * Change a number only when the source it cites changes.
  */
 
+import { STREAMING_SHOWN } from '@/lib/streaming'
 import { VERSIONS } from '@/lib/versions'
 
 export type FeatureIcon = 'layers' | 'edit' | 'shield' | 'lock' | 'image' | 'tag' | 'activity' | 'radio'
@@ -29,12 +30,8 @@ export interface Feature {
 const shot = (name: string, alt: string, label?: string) => ({ src: `/builds/n8builds/features/${name}.webp`, alt, label })
 const card = (name: string, alt: string, label: string) => ({ ...shot(name, alt, label), width: 1200, height: 630 })
 
-/**
- * What a fork starts with, the features you can see: each with pictures of it
- * on this site and how it works (owner, round 12 of 2026-11-09: a real selling
- * point, so people use this site as the template for theirs).
- */
-export const FEATURES: Feature[] = [
+/** Every feature, shown or not (FEATURES is what the page lists). */
+const ALL_FEATURES: Feature[] = [
   {
     icon: 'image',
     title: 'A share card for every page',
@@ -108,6 +105,14 @@ export const FEATURES: Feature[] = [
     ],
   },
 ]
+
+/**
+ * What a fork starts with, the features you can see: each with pictures of it
+ * on this site and how it works (owner, round 12 of 2026-11-09: a real selling
+ * point, so people use this site as the template for theirs). The corner player
+ * is listed only while streaming is shown (lib/streaming.ts).
+ */
+export const FEATURES = ALL_FEATURES.filter((f) => STREAMING_SHOWN || f.icon !== 'radio')
 
 /** The rest of what a fork starts with: nothing to look at, so a line each. */
 export const UNDER_THE_HOOD: Feature[] = [

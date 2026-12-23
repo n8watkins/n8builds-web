@@ -2,6 +2,7 @@
 
 Written 2026-10-23, revised 2026-10-24.
 Status: part 1 built (2026-10-23): the player, `/live`, the navbar dot, the Studio switch and the test mode; Twitch and YouTube detection are in the code and switch on once their credentials are set as Worker secrets (see HANDOFF, "Live streams"; the site runs on Cloudflare Workers now, and this plan was written when it ran on Vercel, so "Vercel" below means the Worker's secrets).
+Since 2026-12-23 it is hidden: set `STREAMING_SHOWN` in `lib/streaming.ts` to `true` to bring it back.
 
 ## Recommendation in one paragraph
 

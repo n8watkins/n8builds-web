@@ -1748,6 +1748,13 @@ Where these conflict with an older entry above, these win; the older entries are
 - `/preview/app-turns`, `/preview/app-turns-2` and `/preview/app-turns-3`, the code only they used and the one-block layout (`DesktopAppsClips`) are removed.
 - `/preview/app-tours-2` still answers and shows the live page.
 
+## Streaming is hidden for now (owner, 2026-12-23)
+
+- **Owner, 2026-12-23:** "let's just remove the twitch and youtube streaming displayed for now... just disable it from being displayed, I have both those channels though so don't delete that".
+- One switch, `STREAMING_SHOWN` in `lib/streaming.ts`, is `false`; set it to `true` to bring it all back.
+- Hidden: the streaming socials, the navbar's live Twitch link, the footer's "Live" link, the corner player and its polling, the player on the n8builds build page and the privacy page's paragraph about it.
+- `/live` keeps working, is `noindex`, and Twitch leaves the structured data.
+
 ## The trade picker's icons play on the home page (owner, 2026-12-22)
 
 - **Owner, 2026-12-22:** "where are the pool hvac landscaling and roofing animations not included".

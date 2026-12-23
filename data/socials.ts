@@ -5,13 +5,15 @@ import { CiLinkedin } from 'react-icons/ci'
 import { SiKofi } from 'react-icons/si'
 import { LINKEDIN_URL } from '@/lib/links'
 import { CHANNELS } from '@/lib/live-shared'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 
 /**
  * The owner's social links: one list for the contact card and the site
  * footer, in this order. Flip `enabled` to show or hide a link everywhere.
  * The streaming links (Twitch, YouTube) switch on once the owner starts
- * streaming (docs/DECISIONS.md, "Streaming"); the navbar's Twitch link is
- * separate (it carries the live dot).
+ * streaming (docs/DECISIONS.md, "Streaming"), and are hidden whatever
+ * `enabled` says while STREAMING_SHOWN is false (lib/streaming.ts); the
+ * navbar's Twitch link is separate (it carries the live dot).
  */
 export interface Social {
   label: string
@@ -36,7 +38,13 @@ export const ALL_SOCIALS: Social[] = [
   { label: 'Ko-fi', href: 'https://ko-fi.com/n8watkins', Icon: SiKofi, enabled: true, size: 'md' },
 ]
 
+/** The links to where he streams: they show only while streaming does. */
+export const STREAMING_LABELS = ['Twitch', 'YouTube']
+
+/** The enabled ones, without the streaming links unless streaming is shown. */
+export const shownSocials = (all: Social[], streaming: boolean) => all.filter((s) => s.enabled && (streaming || !STREAMING_LABELS.includes(s.label)))
+
 /** The links to show (in ALL_SOCIALS order). */
-export const SOCIALS = ALL_SOCIALS.filter((s) => s.enabled)
+export const SOCIALS = shownSocials(ALL_SOCIALS, STREAMING_SHOWN)
 
 export const isExternal = (href: string) => href.startsWith('http')

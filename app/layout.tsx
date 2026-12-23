@@ -6,6 +6,7 @@ import ErrorBoundary from '@/components/ErrorBoundary'
 import { WebVitals } from './web-vitals'
 import { WebVitalsHUD } from '@/components/WebVitalsHUD'
 import LiveLoader from '@/components/live/LiveLoader'
+import { STREAMING_SHOWN } from '@/lib/streaming'
 import ContactPanelLoader from '@/components/ContactForm/ContactPanelLoader'
 import SiteFooter from '@/components/layout/SiteFooter'
 import { DEFAULT_PREVIEW, SITE_NAME, SITE_URL } from '@/lib/seo'
@@ -126,8 +127,8 @@ export default function RootLayout({
           <SiteFooter />
           {/* Opens the contact panel for any link to #contact; the form loads only when wanted. */}
           <ContactPanelLoader />
-          {/* Checks /api/live after load; the corner player loads only while live. */}
-          <LiveLoader />
+          {/* Checks /api/live after load; the corner player loads only while live. Off while streaming is not shown. */}
+          {STREAMING_SHOWN && <LiveLoader />}
           {/* Asks European visitors about analytics; the banner itself loads only when needed. */}
           {process.env.NEXT_PUBLIC_GA_ID && <ConsentLoader />}
           <WebVitals />

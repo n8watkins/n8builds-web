@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { STREAMING_SHOWN } from '../../../lib/streaming'
 
 /**
  * /api/live and the /live share link, against the server's fake live mode
@@ -60,5 +61,7 @@ test.describe('/live', () => {
     const latest = html.slice(html.indexOf('id="live-latest"')).split('data-site-footer')[0]
     expect([...latest.matchAll(/href="\/builds\/([^"]+)"/g)].map((m) => m[1])).toEqual(['n8builds', 'solara', 'tldw'])
     expect(html).toContain('<link rel="canonical" href="https://n8builds.dev/live"')
+    // Search engines are sent here only while streaming is shown (lib/streaming.ts).
+    expect(html.includes('<meta name="robots" content="noindex"')).toBe(!STREAMING_SHOWN)
   })
 })

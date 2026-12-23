@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
+import { STREAMING_SHOWN } from '../../lib/streaming'
 import { E2E_BASE_URL } from '../e2e-env'
 
 /**
@@ -8,6 +9,9 @@ import { E2E_BASE_URL } from '../e2e-env'
  * cookie. The Twitch and YouTube players are stubbed at the network layer,
  * after the browser's CSP check, so tests never depend on the real platforms.
  */
+
+// Run again the moment STREAMING_SHOWN is true; streaming-hidden.spec.ts covers it while false.
+test.skip(!STREAMING_SHOWN, 'streaming is not shown (lib/streaming.ts)')
 
 const LIVE_TIMEOUT = 20_000
 const DESKTOP = { width: 1280, height: 800 }

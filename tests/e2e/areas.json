@@ -325,7 +325,7 @@
       "sources": ["components/consent/**", "components/ClickCounts.tsx", "app/api/count/**", "components/WebAnalytics.tsx", "lib/consent.ts", "lib/analytics.ts"]
     },
     "live": {
-      "specs": ["tests/e2e/live.spec.ts", "tests/e2e/api/live.spec.ts"],
+      "specs": ["tests/e2e/live.spec.ts", "tests/e2e/streaming-hidden.spec.ts", "tests/e2e/api/live.spec.ts"],
       "sources": ["components/live/**", "app/live/**", "app/api/live/**", "lib/live.ts", "lib/live-shared.ts"]
     },
     "blog": {
