@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { test, expect, type Page } from '@playwright/test'
 import { APP_JS } from './app-js'
 import { asLinux, asMac, asPhone, asWindows } from './platform'
@@ -187,23 +188,173 @@ test('Pulse and Traybay pass the Windows facts under their download', async ({ p
   )
 })
 
-test('/builds groups the desktop apps, with what runs on each system', async ({ page }) => {
+// Owner, 2026-12-23: the desktop apps group at the foot of /builds became "Apps I've built", a
+// carousel through every build but the websites (components/builds/AppsBuilt.tsx, AppsCarousel.tsx).
+const APPS = ['scribe', 'pulse', 'traybay', 'openping', 'solara', 'n8games', 'voicedock', 'tubevault', 'tldw', 'release-kit', 'portfolio-rank', 'chrome-extension-kit']
+
+const carousel = (page: Page) => page.getByRole('region', { name: "Apps I've built", exact: true }).and(page.locator('[aria-roledescription="carousel"]'))
+const appCard = (page: Page, slug: string) => page.locator(`[data-app-card="${slug}"]`)
+const position = (page: Page) => page.locator('[data-carousel-position]')
+/** The cards a visitor can reach: the rest are inert. */
+const reachable = (page: Page) => page.locator('[data-app-card]:not([inert])').evaluateAll((els) => els.map((el) => el.getAttribute('data-app-card')))
+
+/** /builds with the carousel on screen, measured. */
+async function toCarousel(page: Page, width = 1280) {
+  await page.setViewportSize({ width, height: 900 })
   await page.goto('/builds')
-  const group = page.locator('[data-desktop-builds]')
-  // "Desktop builds" until 2026-12-02.
-  await expect(group.getByRole('heading', { level: 2, name: "Desktop apps I've built" })).toBeVisible()
-  const cards = group.locator('[data-desktop-build]')
-  expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-desktop-build')))).toEqual(['scribe', 'pulse', 'traybay'])
+  await carousel(page).scrollIntoViewIfNeeded()
+  await expect(position(page)).toHaveText(/^1 of \d+$/)
+}
+
+test("/builds ends with every app I've built, three at a time, under the old anchor", async ({ page }) => {
+  await toCarousel(page)
+  const section = page.locator('#desktop-builds')
+  await expect(section.getByRole('heading', { level: 2, name: "Apps I've built" })).toBeVisible()
+  const cards = section.locator('[data-app-card]')
+  expect(await cards.evaluateAll((els) => els.map((el) => el.getAttribute('data-app-card')))).toEqual(APPS)
+  for (const slug of APPS) await expect(appCard(page, slug).locator('a')).toHaveAttribute('href', `/builds/${slug}`)
   // Windows-only apps say so in one line (owner, 2026-12-10).
-  for (const i of [0, 1, 2]) {
-    await expect(cards.nth(i).locator('[data-windows-only]')).toHaveText('Windows only')
-    await expect(cards.nth(i).locator('dd')).toHaveCount(0)
-  }
-  await expect(group.getByRole('link', { name: 'Pulse' })).toHaveAttribute('href', '/builds/pulse')
-  await expect(group.getByRole('link', { name: 'Traybay' })).toHaveAttribute('href', '/builds/traybay')
-  // The page's back link goes to the group.
+  await expect(cards.locator('[data-windows-only]')).toHaveText(['Windows only', 'Windows only', 'Windows only'])
+  await expect(position(page)).toHaveText('1 of 4')
+  expect(await reachable(page)).toEqual(APPS.slice(0, 3))
+  // Three whole cards in the row, every card one height.
+  const track = (await page.locator('[data-carousel-track]').boundingBox())!
+  const boxes = await cards.evaluateAll((els) => els.map((el) => el.firstElementChild!.getBoundingClientRect().toJSON() as DOMRect))
+  expect(Math.abs(boxes[0].x - track.x)).toBeLessThan(1)
+  expect(Math.abs(boxes[2].right - (track.x + track.width))).toBeLessThan(1)
+  expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBe(1)
+  // The page's back link goes to it, by its name.
   await page.goto('/builds/pulse')
-  await expect(page.getByRole('link', { name: "Back to Desktop apps I've built" })).toHaveAttribute('href', '/builds#desktop-builds')
+  await expect(page.getByRole('link', { name: "Back to Apps I've built" })).toHaveAttribute('href', '/builds#desktop-builds')
+})
+
+test('the carousel passes the accessibility checks', async ({ page }) => {
+  await toCarousel(page)
+  expect((await new AxeBuilder({ page }).include('#desktop-builds').analyze()).violations).toEqual([])
+})
+
+test('under reduced motion it never moves by itself and has no pause button; the arrows step and wrap', async ({ page }) => {
+  await page.clock.install()
+  await toCarousel(page)
+  await expect(carousel(page).getByRole('button', { name: /(Pause|Play) the carousel/ })).toHaveCount(0)
+  await page.mouse.move(0, 0)
+  await page.clock.runFor(30_000)
+  await expect(position(page)).toHaveText('1 of 4')
+  await expect(carousel(page)).not.toHaveAttribute('data-playing')
+  await carousel(page).getByRole('button', { name: 'Previous apps' }).click()
+  await page.clock.runFor(500)
+  await expect(position(page)).toHaveText('4 of 4')
+  expect(await reachable(page)).toEqual(APPS.slice(9))
+  await carousel(page).getByRole('button', { name: 'Next apps' }).click()
+  await page.clock.runFor(500)
+  await expect(position(page)).toHaveText('1 of 4')
+})
+
+test('the arrow keys move a page and the focus goes with it; only visible cards are tab stops', async ({ page }) => {
+  await toCarousel(page)
+  await appCard(page, 'scribe').getByRole('link').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(position(page)).toHaveText('2 of 4')
+  await expect(appCard(page, 'openping').getByRole('link')).toBeFocused()
+  await expect(appCard(page, 'openping')).toBeInViewport()
+  await expect(carousel(page).locator('[aria-live]')).toHaveText('Page 2 of 4')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(appCard(page, 'n8games').getByRole('link')).toBeFocused()
+  // Past the last card in view comes the previous button, not a card out of sight.
+  await page.keyboard.press('Tab')
+  await expect(carousel(page).getByRole('button', { name: 'Previous apps' })).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(position(page)).toHaveText('1 of 4')
+  await expect(carousel(page).getByRole('button', { name: 'Previous apps' })).toBeFocused()
+})
+
+test('two at a time on a tablet', async ({ page }) => {
+  await toCarousel(page, 768)
+  await expect(position(page)).toHaveText('1 of 6')
+  expect(await reachable(page)).toEqual(APPS.slice(0, 2))
+})
+
+test.describe('the carousel moving by itself', () => {
+  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
+
+  const playing = (page: Page) => expect(carousel(page)).toHaveAttribute('data-playing', '')
+  const held = (page: Page) => expect(carousel(page)).not.toHaveAttribute('data-playing')
+
+  test('a page every seven seconds, held by the pointer, focus, the pause button, scrolling away and a hidden tab', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Hover is a desktop pointer; touch is below.')
+    await page.clock.install()
+    await toCarousel(page)
+    await page.mouse.move(0, 0)
+    await playing(page)
+    await page.clock.runFor(7_100)
+    await expect(position(page)).toHaveText('2 of 4')
+    // Moving by itself says nothing to a screen reader.
+    await expect(carousel(page).locator('[aria-live]')).toHaveText('')
+
+    await appCard(page, 'openping').hover()
+    await held(page)
+    await page.clock.runFor(30_000)
+    await expect(position(page)).toHaveText('2 of 4')
+    await page.mouse.move(0, 0)
+    await playing(page)
+
+    await appCard(page, 'openping').getByRole('link').focus()
+    await held(page)
+    await appCard(page, 'openping').getByRole('link').blur()
+    await playing(page)
+
+    await carousel(page).getByRole('button', { name: 'Pause the carousel' }).click()
+    await page.mouse.move(0, 0)
+    await page.locator('body').click({ position: { x: 1, y: 300 } })
+    await held(page)
+    // Play means play, with the pointer and the focus still on the button.
+    await carousel(page).getByRole('button', { name: 'Play the carousel' }).click()
+    await playing(page)
+    await page.mouse.move(0, 0)
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await held(page)
+    await carousel(page).scrollIntoViewIfNeeded()
+    await playing(page)
+
+    const tab = (state: string) =>
+      page.evaluate((s) => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s })
+        document.dispatchEvent(new Event('visibilitychange'))
+      }, state)
+    await tab('hidden')
+    await held(page)
+    await tab('visible')
+    await playing(page)
+  })
+
+  test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+    test('one card with the next peeking in; a swipe moves it, and a touch stops it until Play', async ({ page, browserName }) => {
+      await toCarousel(page, 390)
+      await expect(position(page)).toHaveText('1 of 12')
+      expect(await reachable(page)).toEqual(['scribe'])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+      const first = (await appCard(page, 'scribe').boundingBox())!
+      const next = (await appCard(page, 'pulse').boundingBox())!
+      expect(next.x).toBeGreaterThan(first.x + first.width)
+      expect(390 - next.x).toBeGreaterThan(20)
+      await playing(page)
+
+      test.skip(browserName !== 'chromium', 'A real finger swipe needs the Chrome DevTools protocol.')
+      const at = (await appCard(page, 'scribe').boundingBox())!
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Input.synthesizeScrollGesture', { x: 300, y: Math.round(at.y + at.height / 2), xDistance: -220, gestureSourceType: 'touch' })
+      await expect(position(page)).toHaveText('2 of 12')
+      await held(page)
+      await carousel(page).getByRole('button', { name: 'Play the carousel' }).tap()
+      await playing(page)
+      await carousel(page).getByRole('button', { name: 'Pause the carousel' }).tap()
+      await held(page)
+    })
+  })
 })
 
 // Slint's royalty-free license asks for its badge on a public page of each app built with it.

@@ -22,8 +22,9 @@ export const shelfMeta: Record<Shelf, ShelfMeta> = {
   mine: { id: 'mine', href: '/loadout#desktop-apps', label: "Desktop apps I've built" },
   featured: { id: 'featured', href: '/#featured', label: 'Featured' },
   extension: { id: 'extension', href: '/#extensions', label: 'Extensions' },
-  // The desktop apps group on /builds (owner, 2026-11-29 as "Desktop builds", renamed 2026-12-02): Pulse and Traybay, with Scribe's page leading it.
-  desktop: { id: 'desktop', href: '/builds#desktop-builds', label: "Desktop apps I've built" },
+  // Pulse's and Traybay's shelf: the carousel on /builds, "Apps I've built" since 2026-12-23. The id and
+  // the #desktop-builds anchor keep their names so old links still land.
+  desktop: { id: 'desktop', href: '/builds#desktop-builds', label: "Apps I've built" },
   // A build that isn't on the homepage (Portfolio Rank): /builds lists its entries.
   index: { id: 'index', href: '/builds', label: 'all builds' },
 }

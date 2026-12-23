@@ -7,7 +7,7 @@ import FlapBoard from '@/components/log/FlapBoard'
 import LogList from '@/components/log/LogList'
 import { LogDayFocusProvider } from '@/components/log/LogDayFocus'
 import ReleaseKitAd from '@/components/sections/ReleaseKitAd'
-import DesktopBuilds from '@/components/builds/DesktopBuilds'
+import AppsBuilt from '@/components/builds/AppsBuilt'
 import { builds } from '@/data/builds'
 import { getBuildLog, getBuildLogSample, monthLabel } from '@/lib/build-log'
 import { BUILD_ICONS, logKind } from '@/lib/build-meta'
@@ -125,7 +125,7 @@ export default async function BuildLogCompactPreview() {
             </section>
           </LogDayFocusProvider>
 
-          <DesktopBuilds />
+          <AppsBuilt />
 
           <div className="mt-12 overflow-hidden rounded-2xl border border-white/8 bg-[#0a1526]/70">
             <ReleaseKitAd />

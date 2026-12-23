@@ -1,6 +1,6 @@
 import { FiGithub } from 'react-icons/fi'
 import Navbar from '@/components/layout/Navbar'
-import DesktopBuilds from '@/components/builds/DesktopBuilds'
+import AppsBuilt from '@/components/builds/AppsBuilt'
 import ActivityCard from '@/components/log/ActivityCard'
 import BuildLogOverview from '@/components/log/BuildLogOverview'
 import { LogDayFocusProvider } from '@/components/log/LogDayFocus'
@@ -20,7 +20,7 @@ import { releasesIn, weight } from '@/lib/log-stats'
 /**
  * The build log page (owner, 2026-12-22: "yes, put the homepage videos and new build log live"): the
  * figures in one pill, the changes per day beside six months of public and private activity, the latest
- * activity as one searchable list, then the desktop apps and the release-kit card. /builds, and
+ * activity as one searchable list, then the carousel of apps and the release-kit card. /builds, and
  * /preview/build-log-5, where he approved it.
  *
  * It fades in on load, a step at a time (owner, round 3 of 2026-11-08: "the build log should have
@@ -148,7 +148,7 @@ export default async function BuildLogView({
             </section>
           </LogDayFocusProvider>
 
-          <DesktopBuilds />
+          <AppsBuilt />
 
           <Reveal className="mt-12 overflow-hidden rounded-2xl border border-white/8 bg-[#0a1526]/70">
             <ReleaseKitAd />

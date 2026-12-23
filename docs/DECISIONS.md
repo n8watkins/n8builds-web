@@ -1747,3 +1747,16 @@ Where these conflict with an older entry above, these win; the older entries are
   They had picked them on 2026-12-16 ("Tabs with icons that play") and only `/preview/wire` had them.
 - `PlayTabs` is now the only picker in `TemplateCarousel`: the frame springs to the picked trade, and its icon plays when it is picked, pressed again, pointed at, or when the slide moves on by itself.
   Under reduced motion the icons are still.
+
+## /builds: one column in the latest activity, and every app in a carousel (owner, 2026-12-23, live)
+
+- **Owner, 2026-12-23** (dictated): "for the latest activity in the .builds I think this content should be indented slightly, and the two columns for the title and the bullets for description should be one column.
+  I'm ok with it being slightly taller if we can fit the title to be in one line.
+  Also I think Show more should be centered not left aligned."
+- From 640px an entry is its icon, its build, one column of what changed (the title, then its lines) and the date; the row is indented from the list's edge; "Show more" is centered.
+  A title that does not fit one line wraps and is never cut.
+- **Owner, 2026-12-23:** "the desktop apps I've built at the footer should not just be desktop apps but should be a carousel going through all my applications, kinda like on portfolio, but instead it can be a list of 3 as we move through them."
+- The group at the foot of /builds is "Apps I've built": every build in `data/builds.tsx` but the websites, three at a time from 1024px, two from 640px, one on a phone with the next peeking in, a page every 7 seconds (`components/builds/AppsBuilt.tsx`, `AppsCarousel.tsx`).
+  It keeps the `#desktop-builds` anchor, so old links still land.
+- Order: Scribe, Pulse, Traybay, OpenPing, Solara, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Portfolio Rank, Chrome Extension Launch Kit.
+
