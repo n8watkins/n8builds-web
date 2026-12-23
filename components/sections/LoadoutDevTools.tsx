@@ -189,7 +189,7 @@ export const BuiltToolCard = ({ tool, heading: Heading }: { tool: BuiltTool; hea
     {/* The smaller tools inside this repo (my dotfiles), side by side from 640px;
         like the credit tile, they take up any height the row adds. */}
     {tool.parts && (
-      <ul className="mt-3 grid flex-1 gap-2 sm:grid-cols-3 tight:hidden" data-tool-parts>
+      <ul className="mt-3 grid flex-1 gap-2 sm:grid-cols-2 tight:hidden" data-tool-parts>
         {tool.parts.map((part) => (
           <li key={part.name} className={partTile}>
             <a href={part.href} target="_blank" rel="noopener noreferrer" className={`${builtName} text-sm`}>

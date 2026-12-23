@@ -99,9 +99,9 @@ test("Apps and tools I've built is two groups, its tool cards the size and style
   const dev = part.getByRole('group', { name: 'Dev tools I rely on daily' })
   await expect(dev.getByRole('heading', { level: 4 })).toHaveText([/^pass-env/, /^dotfiles/, /^release-kit/, /^devguard/, /^demo-kit/])
   await expect(part.getByRole('group', { name: 'Other things I built' })).toHaveCount(0)
-  // My dotfiles card holds its three tools, each linked into the repo.
+  // My dotfiles card holds its two tools, each linked into the repo.
   const dotfiles = dev.getByRole('article', { name: 'dotfiles' })
-  await expect(dotfiles.locator('[data-tool-parts] a')).toHaveText([/^Command guard/, /^agent-lock/, /^trash/])
+  await expect(dotfiles.locator('[data-tool-parts] a')).toHaveText([/^Command guard/, /^trash/])
 
   // The same card as Tools I use: padding, corners, border, background and icon size.
   const look = (el: Element) => {
