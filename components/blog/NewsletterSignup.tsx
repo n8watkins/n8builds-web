@@ -117,7 +117,7 @@ export default function NewsletterSignup({
           <form
             {...turnstile.intentProps}
             noValidate
-            className={rail ? 'mt-4' : strip ? 'mt-4 lg:mt-1 lg:w-[28rem] lg:shrink-0' : 'mt-5'}
+            className={rail ? 'mt-4' : strip ? 'mt-4 lg:mt-1 lg:w-[30rem] lg:shrink-0' : 'mt-5'}
             onSubmit={async (e) => {
               e.preventDefault()
               if (!ready) return
