@@ -14,6 +14,7 @@ import LitButton from '@/components/wire/LitButton'
 import LiveDots from '@/components/wire/LiveDots'
 import PlayTabs, { type PlayTab } from '@/components/wire/PlayTabs'
 import ToolCardLights from '@/components/wire/ToolCardLights'
+import { KIT_NAME } from '@/components/kit-cover/cover'
 import type { CreatureName } from '@/components/wire/creatures'
 import { EXAMPLES, type Example } from './catalog'
 import { BlockProgressStage, EmptyResultStage, MainButtonStage, NotFoundStage, PressStage, RecoveryStage, SendingStage } from './waits'
@@ -226,12 +227,12 @@ function FadeStage({ values, run }: StageProps) {
   )
 }
 
-const STAGES: Record<string, Pick<KitExample, 'Stage' | 'flush' | 'wide'>> = {
+const STAGES: Record<string, Pick<KitExample, 'Stage' | 'flush'>> = {
   'lit-button': { Stage: LitStage },
   tabs: { Stage: TabsStage },
   'tool-card': { Stage: ToolStage },
   'section-heading': { Stage: HeadingStage },
-  'flow-diagram': { Stage: FlowStage, wide: true },
+  'flow-diagram': { Stage: FlowStage },
   'build-loop': { Stage: BuildLoopStage },
   'live-dots': { Stage: DotsStage, flush: true },
   'working-icons': { Stage: IconsStage },
@@ -248,5 +249,5 @@ const STAGES: Record<string, Pick<KitExample, 'Stage' | 'flush' | 'wide'>> = {
 const KIT: KitExample[] = EXAMPLES.map((e: Example) => ({ ...e, ...STAGES[e.id] }))
 
 export default function ComponentsLibrary({ slots, codeBase }: { slots: Record<string, ReactNode>; codeBase: string }) {
-  return <Library examples={KIT} slots={slots} codeBase={codeBase} />
+  return <Library name={KIT_NAME} home="/preview/kit" examples={KIT} slots={slots} codeBase={codeBase} />
 }
