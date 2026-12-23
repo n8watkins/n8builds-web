@@ -1541,7 +1541,12 @@ Where these conflict with an older entry above, these win; the older entries are
   - People I follow: each person's links on one line as icons alone, all one size (Nick Saraev's YouTube button was wider than the rest), their names still read out; The Pull Request Post's card much smaller (the name, its one line and the buttons).
   - Kun Chen's "Check out how he works" goes to https://www.youtube.com/watch?v=qAfbI1Y8hzk, on the live page too.
 
-## The build log, made short (owner, 2026-12-17; preview, pending his look)
+## The build log, made short (owner, 2026-12-17; live since 2026-12-22)
+
+- **Live (owner, 2026-12-22: "yes, put the homepage videos and new build log live").**
+  `/builds` is round 5 below, and shares `components/log/BuildLogView.tsx` with `/preview/build-log-5`.
+  When GitHub can't be read, `/builds` keeps its last good page; only the preview ever shows sample data.
+  The list of every build is gone, so the footer links the two build pages nothing else links: "How I built this site" and "How I built my portfolio".
 
 - **Owner, 2026-12-17**, after the heatmap preview at `/preview/build-log-stats`: "the build log is too long for a normal visit"; it needs to be "vertically truncated dramatically".
 - He asked for four changes, previewed at `/preview/build-log` (unlisted, `noindex`, linked from nowhere) on the real data and parts.
@@ -1589,11 +1594,11 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The token:** the numbers depend on what the Worker's `GITHUB_TOKEN` may read.
   When it sees no private commits the card says it counts public repos only; `data-commit-scope` on the card says which reading it is (`all`, `partial`, `public`, `followed`).
 
-### Round 5 (owner, 2026-12-21; preview, pending his look)
+### Round 5 (owner, 2026-12-21; live since 2026-12-22)
 
 - **Owner, 2026-12-21**, on round 4: "I don't like the changes you've made to the commits. What I want to do is display my activity on private commits, and I want there to just be a color differentiation between private commits and public commits. So I don't mind the legend on the bottom."
   "I think that it being as tall as it is for the year is a bit much. Maybe we could just do it for six months, and then we can make it so that the other one on the left is not as tall."
-- Previewed at `/preview/build-log-5` (unlisted, `noindex`); `/builds` and the earlier rounds are unchanged.
+- Previewed at `/preview/build-log-5` (unlisted, `noindex`).
   The width of "Latest activity" is undecided and stays as in round 4; the pill is round 4's ring until he picks.
 - **Color:** green (`#10b981`) is public, blue (`#3b82f6`) is private, and a day with both is split, green over blue, by how much of each it had.
   Brighter is busier, in three steps; a dimmer fourth made the two too alike.
@@ -1654,11 +1659,12 @@ Where these conflict with an older entry above, these win; the older entries are
 - `/preview/app-tours` (unlisted, `noindex`) is the live homepage with Pulse's and Traybay's cards showing their tour clips above their names at every width, the way Scribe's row shows Scribe: the full 16:10 clip, muted, looping and inline, loading nothing but its poster until it is on screen, pausing off screen, with its pause button, and only the poster under reduced motion.
   `/` is unchanged; making it live is HomePage's `appTours` prop on `app/page.tsx`.
 
-### Round 2: only the app, filling the frame (owner, 2026-12-21; preview at /preview/app-tours-2, pending his look)
+### Round 2: only the app, filling the frame (owner, 2026-12-21; live since 2026-12-22)
 
 - **Owner, 2026-12-21**, on Scribe's homepage video: "the entire component is the video and it's full screen. I like that ... I'm previewing the app", and "I don't want extra space."
   Then, on new Pulse and Traybay clips that show only their windows: "yes, build the homepage preview with these videos".
 - **The rule for app videos:** the video is the app's own window, edge to edge at its own shape, with no bars, stage, padding, caption or feature list.
 - `/preview/app-tours-2` (unlisted, `noindex`) is the live homepage with the three desktop apps as one block (`components/sections/DesktopAppsClips.tsx`).
   From 1024px, Scribe sits over Traybay on the left and Pulse's tall window fills the right, both sides ending level; from 640px Scribe runs across the top with the other two at one height under it; a phone stacks them.
-- `/` is unchanged; making it live is handing HomePage the same `parts.apps` on `app/page.tsx`.
+- **Live (owner, 2026-12-22: "yes, put the homepage videos and new build log live"):** the three videos are the homepage's own desktop apps.
+  `/preview/tight`, `/preview/app-tours` and `/preview/sidebar` keep theirs.

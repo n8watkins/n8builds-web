@@ -117,8 +117,8 @@ export default async function HomePage({
   /** The preview's section headings (/preview/headings): the four odd ones take the shared size and weight (SectionMark). */
   headings?: boolean
   /**
-   * The preview's desktop app clips (owner, 2026-12-20, /preview/app-tours): Pulse and Traybay show
-   * their tour videos at every width, the way Scribe's row shows Scribe's. Turning it on for `/` is this prop.
+   * The earlier round of the desktop apps' videos (owner, 2026-12-20, /preview/app-tours): Scribe's row over
+   * Pulse and Traybay, each showing its tour. The live page shows each app's own window (DesktopAppsClips).
    */
   appTours?: boolean
   /**

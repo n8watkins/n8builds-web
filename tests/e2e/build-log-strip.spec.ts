@@ -118,7 +118,7 @@ test('a row opens its build in the full log, filtered', { tag: '@smoke' }, async
   const build = new URL((await link.getAttribute('href'))!, 'http://x').searchParams.get('build')!
   await link.click()
   await expect(page).toHaveURL(new RegExp(`/builds\\?build=${build}$`))
-  await expect(page.locator('#activity li[data-kind]').first()).toHaveAttribute('data-build', build)
+  await expect(page.locator('#activity li[data-entry]').first()).toHaveAttribute('data-build', build)
 })
 
 test("the card shows the month's changes and a bar per day, all in the HTML", async ({ page, request }) => {
@@ -546,7 +546,7 @@ test('phones show three updates at a time too, with the date on the name line', 
   expect(await strip(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
 
-test('on /builds, under the overview, an ad for release-kit: what it sets up, its one-command install, and Get release-kit with its stars', { tag: '@cross-browser' }, async ({ page }) => {
+test('on /builds, an ad for release-kit: what it sets up, its one-command install, and Get release-kit with its stars', { tag: '@cross-browser' }, async ({ page }) => {
   // Not in the homepage's build log any more (owner, 2026-12-12: it did not fit there).
   await page.goto('/')
   await expect(strip(page).getByRole('complementary')).toHaveCount(0)

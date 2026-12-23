@@ -57,5 +57,7 @@
   Cache-Control: public, max-age=86400
 /work/*
   Cache-Control: public, max-age=86400
+/x-posts/*
+  Cache-Control: public, max-age=86400
 /footer-grid.svg
   Cache-Control: public, max-age=86400

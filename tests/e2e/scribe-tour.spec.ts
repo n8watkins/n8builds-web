@@ -4,7 +4,8 @@ import { test, expect, type Page } from '@playwright/test'
  * Scribe's row shows the app, not its landing page (round 4 of 2026-11-02): a
  * silent, looping screen recording of someone using it (round 5), like a GIF, where the other rows
  * have screenshots. It plays only on screen, stays on its first frame under
- * reduced motion. It has no separate landing page (owner, 2026-11-30).
+ * reduced motion. It has no separate landing page (owner, 2026-11-30). On the
+ * homepage it is one of the three app videos (home-app-videos.spec.ts).
  */
 
 const tourOf = (page: Page, path: string) =>
@@ -12,7 +13,7 @@ const tourOf = (page: Page, path: string) =>
 
 const isPlaying = (page: Page, path: string) => tourOf(page, path).evaluate((v: HTMLVideoElement) => !v.paused)
 
-for (const path of ['/loadout', '/']) {
+for (const path of ['/loadout']) {
   test.describe(`Scribe's tour on ${path}`, () => {
     test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
@@ -44,7 +45,7 @@ for (const path of ['/loadout', '/']) {
       expect(Math.abs(box.width / box.height - 1.6)).toBeLessThan(0.02)
     })
 
-    test('plays on screen, muted, pauses off screen, and its button pauses and resumes it', { tag: path === '/' ? ['@cross-browser', '@smoke'] : '@cross-browser' }, async ({ page }) => {
+    test('plays on screen, muted, pauses off screen, and its button pauses and resumes it', { tag: '@cross-browser' }, async ({ page }) => {
       await page.goto(path)
       const video = tourOf(page, path)
       // Nothing loads or plays before the row is in view.

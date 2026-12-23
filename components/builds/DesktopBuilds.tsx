@@ -13,7 +13,7 @@ import { BUILD_ICONS } from '@/lib/build-meta'
  * Windows, macOS and Linux today, so a visitor sees at a glance which of them
  * is for their system. Driven by `availableOn` in data/builds.tsx, the same
  * data as the table on each app's page. The same card shows Pulse and Traybay
- * under Scribe's row in "Apps and tools I've built" (/loadout and the homepage).
+ * under Scribe's row in "Apps and tools I've built" (/loadout).
  */
 const OSES: { key: 'windows' | 'mac' | 'linux'; name: string; icon: IconType }[] = [
   { key: 'windows', name: 'Windows', icon: FaWindows },

@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FaWindows } from 'react-icons/fa6'
 import { FiDownload, FiFileText } from 'react-icons/fi'
 import { desktopApps } from '@/components/builds/DesktopBuilds'
@@ -160,7 +160,7 @@ async function AppCard({ app, heading: Heading }: { app: Build; heading: 'h4' | 
  * cards, three across from 1024px and stacked below that, in data/builds.tsx's
  * order. Each has its window, its line, its download (Scribe's knows the
  * visitor's system, ScribeActions), Full story and Star | GitHub. The live
- * homepage keeps Scribe's row over the two smaller cards (BuiltToolsGrid).
+ * homepage shows each as a video of its window (DesktopAppsClips).
  */
 export default function DesktopAppsEven({ heading = 'h5' }: { heading?: 'h4' | 'h5' }) {
   return (
