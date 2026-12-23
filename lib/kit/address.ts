@@ -34,10 +34,14 @@ export type Control = ChoiceControl | RangeControl
 /** An example's settings by control key, each as it is written in the address. */
 export type Values = Readonly<Record<string, string>>
 
+/** The library's two sides, in the order they are shown. */
+export const SIDES = ['Components', 'Motion'] as const
+export type Side = (typeof SIDES)[number]
+
 export interface ExampleMeta {
   id: string
   name: string
-  group: 'Components' | 'Motion'
+  group: Side
   controls: readonly Control[]
 }
 
