@@ -117,7 +117,7 @@ test.describe('tight Loadout at 390px', () => {
     const points = page.locator('[data-tool-points]').filter({ visible: true })
     await points.first().scrollIntoViewIfNeeded()
     await expect(points).toHaveCount(1)
-    await expect(points.locator('li')).toHaveCount(3)
+    await expect(points.locator('li')).toHaveCount(2)
     await expect(page.locator('[data-tool-parts]').filter({ visible: true })).toHaveCount(0)
     // The rail of dev tool cards that holds the dotfiles card.
     const heights = await points

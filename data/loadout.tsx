@@ -271,7 +271,7 @@ export interface BuiltTool {
   credit?: { author: NamedLink; org?: NamedLink; note: string }
   /**
    * Smaller tools that live inside this repo, each linked to its own file
-   * (my dotfiles: the command guard, agent-lock and trash). A card with parts
+   * (my dotfiles: the command guard and trash). A card with parts
    * is twice as wide from 1024px, its parts listed in it.
    */
   parts?: { name: string; href: string; text: string }[]
@@ -309,7 +309,7 @@ export const toolsIBuilt: BuiltTool[] = [
   {
     // From its README and bin/ (n8watkins/dotfiles, public, MIT; checked 2026-12-02).
     // Second, beside pass-env (2026-12-13): the two cards with an extra part (the fork's
-    // credit, the three smaller tools) share a row, so the three plain cards make an even
+    // credit, the two smaller tools) share a row, so the three plain cards make an even
     // row of their own and no card holds an empty band (BuiltToolsGrid).
     id: 'dotfiles',
     name: 'dotfiles',
@@ -323,11 +323,6 @@ export const toolsIBuilt: BuiltTool[] = [
         name: 'Command guard',
         href: 'https://github.com/n8watkins/dotfiles#destructive-command-guard',
         text: 'Blocks destructive commands.',
-      },
-      {
-        name: 'agent-lock',
-        href: 'https://github.com/n8watkins/dotfiles#config-lock',
-        text: 'Flags unapproved agent config.',
       },
       {
         name: 'trash',
