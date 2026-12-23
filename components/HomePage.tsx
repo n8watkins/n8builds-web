@@ -114,7 +114,7 @@ export default async function HomePage({
   headings?: boolean
   /**
    * The earlier round of the desktop apps' videos (owner, 2026-12-20, /preview/app-tours): Scribe's row over
-   * Pulse and Traybay, each showing its tour. The live page shows each app's own window (DesktopAppsClips).
+   * Pulse and Traybay, each showing its tour. The live page gives each app a row of its own (AppTurnsRows).
    */
   appTours?: boolean
   /**

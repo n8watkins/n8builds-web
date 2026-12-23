@@ -1741,6 +1741,13 @@ Where these conflict with an older entry above, these win; the older entries are
 - The panel's heading is one line at every width.
   The homepage's closing band is one line from 1024px; on a phone it keeps two, as one line there would shrink a section heading to body size.
 
+### Round 5 is live (owner, 2026-12-23)
+
+- **Owner, 2026-12-23:** "do the app turns 3 for apps and tools I've built".
+- The homepage's "Apps and tools I've built" now shows round 5's rows (`components/sections/AppTurnsRows.tsx`).
+- `/preview/app-turns`, `/preview/app-turns-2` and `/preview/app-turns-3`, the code only they used and the one-block layout (`DesktopAppsClips`) are removed.
+- `/preview/app-tours-2` still answers and shows the live page.
+
 ## The trade picker's icons play on the home page (owner, 2026-12-22)
 
 - **Owner, 2026-12-22:** "where are the pool hvac landscaling and roofing animations not included".

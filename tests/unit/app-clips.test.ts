@@ -5,14 +5,14 @@ import { describe, expect, it } from 'vitest'
 /**
  * Pulse's and Traybay's clips of their own windows (owner, 2026-12-21,
  * /preview/app-tours-2): small enough for the homepage, silent by construction,
- * and exactly the shape their frames are drawn at (DesktopAppsClips), so
+ * and exactly the shape their frames are drawn at (AppTurnsRows), so
  * nothing is cropped.
  */
 const CLIPS = [
   { app: 'pulse', width: 1140, height: 1860 },
   { app: 'traybay', width: 1140, height: 1200 },
 ]
-const component = readFileSync(path.join(process.cwd(), 'components/sections/DesktopAppsClips.tsx'), 'utf8')
+const component = readFileSync(path.join(process.cwd(), 'components/sections/AppTurnsRows.tsx'), 'utf8')
 
 describe.each(CLIPS)("$app's clip", ({ app, width, height }) => {
   const file = (name: string) => path.join(process.cwd(), 'public/builds', app, name)
