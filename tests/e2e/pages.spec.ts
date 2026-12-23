@@ -162,3 +162,20 @@ test("the developer portfolio's page moved to /builds/portfolio: the old path la
   await expect(page.locator('a[href="https://github.com/n8watkins/dev-portfolio"]').first()).toBeAttached()
   await expect(page.locator('a[href^="/builds/dev-portfolio"]')).toHaveCount(0)
 })
+
+test('a missing page shows the dino looking for the zero, and one way home', async ({ page }) => {
+  // The narrowest and the shortest phone: nothing may sit under the fixed navbar or run off the side.
+  for (const size of [{ width: 320, height: 568 }, { width: 667, height: 375 }]) {
+    await page.setViewportSize(size)
+    const response = await page.goto('/no-such-page')
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('404. Nothing in the lab at this address')
+    await expect(page.locator('[data-looking-dino]')).toBeVisible()
+    const piece = (await page.locator('[data-not-found]').boundingBox())!
+    const navbar = (await page.getByRole('navigation').first().boundingBox())!
+    expect(piece.y, `${size.width}px: clear of the navbar`).toBeGreaterThanOrEqual(navbar.y + navbar.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${size.width}px: no sideways scroll`).toBe(true)
+  }
+  await page.getByRole('main').getByRole('link', { name: 'Back to n8builds' }).click()
+  await expect(page).toHaveURL((url) => url.pathname === '/')
+})

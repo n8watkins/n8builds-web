@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import NotFoundPiece from '@/components/kit-parts/NotFoundPiece'
 import Navbar from '@/components/layout/Navbar'
 
 export const metadata: Metadata = {
@@ -7,23 +7,14 @@ export const metadata: Metadata = {
   description: 'Nothing in the lab at this address.',
 }
 
+/** The kit's 404 (owner, 2026-12-22): the zero is missing and the dino is looking for it. */
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-darkBlue flex items-center justify-center">
+    <div className="flex min-h-svh items-center justify-center bg-darkBlue">
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="text-center px-5 focus:outline-none">
-        <h1 className="text-6xl font-bold mb-4">
-          <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">404</span>
-        </h1>
-        <p className="text-xl text-slate-300 mb-8">
-          Nothing in the lab at this address
-        </p>
-        <Link
-          href="/"
-          className="inline-flex items-center px-6 py-3 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold transition-all duration-200 hover:scale-[1.02]"
-        >
-          Back to n8builds
-        </Link>
+      {/* The padding keeps it clear of the fixed navbar on a short screen. */}
+      <main id="main-content" tabIndex={-1} className="flex w-full justify-center px-5 pt-24 pb-10 focus:outline-none">
+        <NotFoundPiece heading="h1" />
       </main>
     </div>
   )
