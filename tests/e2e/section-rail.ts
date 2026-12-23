@@ -146,21 +146,3 @@ export async function placeIcon(page: Page, partId: string, offset: number) {
     .toBe(true)
   await page.evaluate(() => window.dispatchEvent(new Event('scroll')))
 }
-
-/**
- * Round 10 of 2026-11-09 (owner): a rail's item switches to a part when that part's
- * heading icon is halfway up the window, its middle on the window's middle line, so
- * the rail's icon and the heading's play together. For each part after the first:
- * with its icon a little under the line the part before is still lit, and a little
- * over it, this one is.
- */
-export async function expectSwitchAtIconMidline(page: Page, rail: Locator, parts: readonly { id: string; label: string }[]) {
-  for (let i = 1; i < parts.length; i++) {
-    await placeIcon(page, parts[i].id, 12)
-    // The rail shows on a frame after the scroll: a loaded WebKit can take several seconds.
-    await expect(rail).toBeVisible({ timeout: 15_000 })
-    await expect(rail.locator('[aria-current]'), `${parts[i].id}: icon under the line`).toHaveAccessibleName(parts[i - 1].label)
-    await placeIcon(page, parts[i].id, -12)
-    await expect(rail.locator('[aria-current]'), `${parts[i].id}: icon over the line`).toHaveAccessibleName(parts[i].label)
-  }
-}

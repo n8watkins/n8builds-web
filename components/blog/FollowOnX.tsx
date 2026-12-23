@@ -2,8 +2,6 @@ import Image from 'next/image'
 import { FaXTwitter } from 'react-icons/fa6'
 import { X_PROFILE } from '@/lib/x-profile'
 
-export const X_PROFILE_URL = X_PROFILE.url
-
 const count = new Intl.NumberFormat('en-US')
 
 // X's verified check, the same path the post cards draw (tweet-card.tsx).
