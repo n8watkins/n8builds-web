@@ -186,7 +186,9 @@ export default async function BuildPageView({
             {build.demo ? (
               <FadeIn
                 delay={0.12}
-                className={`mt-8 md:mt-10 lg:mt-0 ${onDemo ? 'lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:row-span-2' : ''}`}
+                // Where the homepage's "Try it in your browser" lands (/preview/app-turns-2), clear of the site's bar.
+                id="live-demo"
+                className={`mt-8 scroll-mt-6 md:mt-10 lg:mt-0 ${onDemo ? 'lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:row-span-2' : ''}`}
                 data-build-picture=""
               >
                 <AppDemoFrame

@@ -27,9 +27,17 @@ const INTENT_MS = 150
 /** How long a clip may stand still while it should play (a slow connection) before the round moves on. */
 const STALL_MS = 8000
 const CHECK_MS = 500
+/** In rows: how much of a video has to show (of what fits on the screen) for it to be given a turn. */
+const WELL_SEEN = 0.6
 /** From here the apps sit side by side (Tailwind's `sm`); under it they stack and the middle one has the turn. */
 const SIDE_BY_SIDE = '(min-width: 640px)'
 
+/** How much of a video shows, from 0 to 1: of its own height, or of the screen's if that is less. */
+const shareSeen = (el: Element | null) => {
+  if (!el) return 0
+  const { top, bottom, height } = el.getBoundingClientRect()
+  return Math.max(0, Math.min(bottom, window.innerHeight) - Math.max(top, 0)) / Math.min(height, window.innerHeight)
+}
 const isStacked = () => !window.matchMedia(SIDE_BY_SIDE).matches
 /** Whether any pointer on this device can hover: a phone's emulated mouse never takes a turn. */
 const canHover = () => window.matchMedia('(any-hover: hover)').matches
@@ -39,6 +47,11 @@ interface Round {
   lit: number | null
   /** Whether the videos can play at all, so whether they are buttons. */
   live: boolean
+  /** The app that has the turn, paused or not. */
+  current: number
+  paused: boolean
+  /** Pauses the round, or starts it again: with `app`, from that one. */
+  toggle: (app?: number) => void
   point: (app: number) => void
   leave: () => void
   focus: (app: number) => void
@@ -46,15 +59,21 @@ interface Round {
 }
 const RoundContext = createContext<Round | null>(null)
 
-export function AppTurnsRound({ children }: { children: ReactNode }) {
+/**
+ * `rows`: each app has a row of its own (AppTurnsRows), so one screen holds one or two of them.
+ * The turn then follows the page at every width, not only on a phone: the app that comes to the
+ * middle takes it, the round goes round those well on screen, and each app shows the pause control
+ * beside its name while it plays (AppTurnToggle) in place of the one over the section.
+ */
+export function AppTurnsRound({ rows = false, children }: { rows?: boolean; children: ReactNode }) {
   return (
     <ClipTurns count={APPS * 2}>
-      <RoundControl>{children}</RoundControl>
+      <RoundControl rows={rows}>{children}</RoundControl>
     </ClipTurns>
   )
 }
 
-function RoundControl({ children }: { children: ReactNode }) {
+function RoundControl({ rows, children }: { rows: boolean; children: ReactNode }) {
   const turns = useClipTurns()!
   const current = Math.floor(turns.active / 2)
   const beat = turns.active % 2 === 1
@@ -64,7 +83,7 @@ function RoundControl({ children }: { children: ReactNode }) {
   const [seen, setSeen] = useState<number[]>([])
   /** Clips that would not load or play. The round passes them by until the visitor asks for one. */
   const failed = useRef(new Set<number>())
-  /** On a phone: the app last found in the middle, so a tapped one keeps its turn until the page scrolls on. */
+  /** On a phone, or in rows: the app last found in the middle, so a tapped one keeps its turn until the page scrolls on. */
   const middle = useRef(-1)
   const pointing = useRef<ReturnType<typeof setTimeout>>(undefined)
   const hydrated = useHydrated()
@@ -77,6 +96,7 @@ function RoundControl({ children }: { children: ReactNode }) {
   const video = (app: number) => root.current?.querySelector<HTMLVideoElement>(`[data-clip-slot="${app * 2}"] video`) ?? null
   const start = (app: number) => turns.pick(app * 2)
   const rest = (app: number) => turns.pick(app * 2 + 1)
+  const followsPage = () => rows || isStacked()
   const nearest = () => {
     const off = Array.from({ length: APPS }, (_, app) => {
       const box = video(app)?.getBoundingClientRect()
@@ -89,6 +109,14 @@ function RoundControl({ children }: { children: ReactNode }) {
     if (isStacked()) {
       const app = nearest()
       return failed.current.has(app) ? null : app
+    }
+    if (rows) {
+      const can = (app: number) => !failed.current.has(app)
+      for (let step = 1; step <= APPS; step++) {
+        const app = (current + step) % APPS
+        if (can(app) && shareSeen(video(app)) >= WELL_SEEN) return app
+      }
+      return can(nearest()) ? nearest() : null
     }
     for (let step = 1; step <= APPS; step++) {
       const app = (current + step) % APPS
@@ -132,7 +160,7 @@ function RoundControl({ children }: { children: ReactNode }) {
   // Scrolled past the app whose turn it is, with others still on screen: one of those takes over.
   const lost = onScreen && !beat && !seen.includes(current)
   const handOver = useEffectEvent(() => {
-    const app = isStacked() ? null : next()
+    const app = !rows && isStacked() ? null : next()
     if (app !== null) start(app)
   })
   useEffect(() => {
@@ -141,13 +169,13 @@ function RoundControl({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [lost, seen])
 
-  // On a phone the app in the middle of the screen has the turn.
+  // On a phone, and in rows, the app in the middle of the screen has the turn.
   const settle = useEffectEvent((app: number) => {
     if (app === current) return
     if (failed.current.has(app)) rest(app)
     else start(app)
   })
-  const findMiddle = useEffectEvent(() => (isStacked() ? nearest() : -1))
+  const findMiddle = useEffectEvent(() => (followsPage() ? nearest() : -1))
   useEffect(() => {
     if (!running) return
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -221,20 +249,30 @@ function RoundControl({ children }: { children: ReactNode }) {
   const press = (app: number) => {
     clearTimeout(pointing.current)
     if (failed.current.delete(app)) video(app)?.load()
-    if (isStacked()) middle.current = nearest()
+    if (followsPage()) middle.current = nearest()
     setPaused(false)
     if (turns.active !== app * 2) start(app)
     // Its turn already: paused on a frame, so on from there (ProjectTour stops it again if it is off screen).
     else if (video(app)?.paused) video(app)?.play().catch(() => {})
   }
+  const toggle = (app = followsPage() ? nearest() : current) => {
+    if (!paused) return setPaused(true)
+    for (const other of failed.current) video(other)?.load()
+    failed.current.clear()
+    press(app)
+  }
   const round: Round = {
     lit: running ? current : null,
     live,
+    current,
+    paused,
+    toggle,
     point: (app) => {
       clearTimeout(pointing.current)
       if (!running || !canHover()) return
       pointing.current = setTimeout(() => {
-        if (!failed.current.has(app)) start(app)
+        // In rows the page may have scrolled an app's words under a resting pointer, its video still off screen.
+        if (!failed.current.has(app) && (!rows || shareSeen(video(app)) >= WELL_SEEN)) start(app)
       }, INTENT_MS)
     },
     leave: () => clearTimeout(pointing.current),
@@ -247,16 +285,11 @@ function RoundControl({ children }: { children: ReactNode }) {
   return (
     <RoundContext.Provider value={round}>
       <div ref={root} className="relative" data-app-turns={paused ? 'paused' : beat ? 'beat' : 'playing'}>
-        {live && (
+        {live && !rows && (
           // On the line of the group's heading ("Desktop apps", BuiltToolsGrid), so it takes no room of its own.
           <button
             type="button"
-            onClick={() => {
-              if (!paused) return setPaused(true)
-              for (const app of failed.current) video(app)?.load()
-              failed.current.clear()
-              press(isStacked() ? nearest() : current)
-            }}
+            onClick={() => toggle()}
             data-app-turns-toggle
             className="absolute -top-[3.125rem] -right-2 inline-flex h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-300 transition-colors hover:text-white focus-visible:focus-ring"
           >
@@ -289,6 +322,30 @@ export function AppTurn({ app, className, labelledBy, slug, children }: { app: n
     >
       {children}
     </article>
+  )
+}
+
+/**
+ * The round's pause control beside an app's name, for a section taller than the screen (AppTurnsRows).
+ * Only the app whose turn it is shows it, so there is one to press, next to what is moving. Paused, every
+ * app shows Play, which starts the round there. A keyboard's focus keeps it shown when the turn moves on.
+ */
+export function AppTurnToggle({ app }: { app: number }) {
+  const round = useContext(RoundContext)
+  if (!round?.live) return null
+  const { paused, current } = round
+  const shown = paused || current === app
+  return (
+    <button
+      type="button"
+      onClick={() => round.toggle(app)}
+      data-app-turns-toggle
+      aria-label={paused ? 'Play videos' : 'Pause videos'}
+      className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-300 transition-colors hover:text-white focus-visible:focus-ring ${shown ? '' : '[&:not(:focus-visible)]:invisible'}`}
+    >
+      {paused ? <FiPlay aria-hidden="true" className="size-4 fill-current" /> : <FiPause aria-hidden="true" className="size-4" />}
+      {paused ? 'Play' : 'Pause'}
+    </button>
   )
 }
 

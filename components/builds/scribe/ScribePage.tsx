@@ -178,7 +178,10 @@ export default async function ScribePage({ build }: { build: Build }) {
           </div>
 
           {/* 3. A working copy of the window beside what it does: hover previews a feature, a click hands it to the visitor. */}
-          <div className={wrap} data-scribe-band>
+          {/* `live-demo`: where the homepage's "Try it in your browser" lands (/preview/app-turns-2). It is on this box, not on
+              the demo's own, which rises 40px as it is revealed. The negative margin takes back `gap`'s space over the demo,
+              so its "Try it" line shows right under the site's bar and, below 1024px, the app's (StickyAppBar). */}
+          <div id="live-demo" className={`${wrap} -scroll-mt-9 sm:-scroll-mt-17 lg:-scroll-mt-28`} data-scribe-band>
             <Reveal>
               <DemoSceneProvider>
                 <div

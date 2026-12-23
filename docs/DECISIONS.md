@@ -1709,3 +1709,18 @@ Where these conflict with an older entry above, these win; the older entries are
   One "Pause videos" button holds the whole round.
 - **More room:** each app keeps its video, name, one line, its download and a "Full story" text link; Star and GitHub are left to the app's own page.
   All three sit in one block from 1280px, where Scribe and Traybay are wide enough to read; under that Scribe takes the full width with the other two level beneath it.
+
+### Round 4: a row for each app, and its demo up front (owner, 2026-12-22; preview at /preview/app-turns-2, pending his look)
+
+- **Owner, 2026-12-22**, on round 3's `/preview/app-turns`: "there's not enough space between them and I feel like the Pulse one is too big. I want more commentary on it, and the full build also has full preview you can interact [with], which we should be advertising for each of these."
+- `/preview/app-turns-2` (unlisted, `noindex`) is the live homepage with only this section changed (`components/sections/AppTurnsRows.tsx`); `/` and `/preview/app-turns` are unchanged.
+- **Space:** each app has a row of its own, its window on one side and its words on the other, changing sides from row to row.
+  The rows are 144px apart from 1024px, 112px from 640px and 96px on a phone (56 to 64px in round 3).
+  Under 1024px Scribe's wide window takes the full width with its words under it.
+- **Sizes:** Pulse and Traybay show at one width, so at one scale: 340px at 1440 (Pulse was about 450px), and never over 380px, their windows' real width, beside their words.
+  From 640px up Pulse's window covers less of the screen than Scribe's.
+- **Words:** what the app does, why I built it and what the clip shows, in sentences, no bullets.
+- **The demo leads:** "Try it in your browser" is each app's main button, on every system, and lands on the live demo itself (`#live-demo` on the three build pages).
+  The Windows download is the quieter second, and "Full story" is gone because the main button leads to the same page.
+- **Turns:** as in round 3, but the turn also follows the page on wide screens, as one screen holds one or two apps: the one that comes to the middle takes it, and the round goes round those well on screen.
+  The one pause control sits beside the name of the app that is playing, at every width; paused, each app shows Play.
