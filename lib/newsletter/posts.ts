@@ -4,6 +4,7 @@ import type { IssueDesign, PostEmail } from '@/lib/newsletter/issue'
 import { KitError, type KitClient } from '@/lib/newsletter/kit'
 import { readSwitch } from '@/lib/newsletter/switch'
 import { topicTags } from '@/lib/newsletter/topics'
+import { isDue } from '@/lib/post-date'
 
 /**
  * The per-post newsletter email (docs/DECISIONS.md "Every new post is
@@ -308,7 +309,7 @@ export async function sanityQuery<T = NewsletterPost>(f: typeof globalThis.fetch
  * Read-only; nothing is claimed or sent.
  */
 export async function sanityRecentPosts(f: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init)): Promise<NewsletterPost[]> {
-  return (await sanityQuery(f, RECENT_POSTS_QUERY)).filter(isPost)
+  return (await sanityQuery(f, RECENT_POSTS_QUERY)).filter(isPost).filter((p) => isDue(p.publishedAt))
 }
 
 /**
@@ -427,10 +428,10 @@ export class PostEmails {
       return { state: 'idle' }
     }
 
-    // A post dated in the future waits for its date: it is on the site at once, but its email never goes before that.
+    // A post dated in the future waits for its date: neither the site nor its email shows it before then.
     const fresh = found
       .filter(isPost)
-      .filter((p) => !known.ids.has(p._id) && Date.parse(p.publishedAt) <= now.getTime())
+      .filter((p) => !known.ids.has(p._id) && isDue(p.publishedAt, now))
       .sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt))
 
     const skip = async (post: NewsletterPost, reason: SkipReason) => {
