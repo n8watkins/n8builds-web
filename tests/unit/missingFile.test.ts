@@ -100,6 +100,12 @@ describe('missingFileResponse', () => {
     expect(await missingFileResponse(at('/.s3cfg'))?.text()).toBe('Not found')
   })
 
+  it("is never kept for a build's own file, which may be there a moment later while a deploy spreads", () => {
+    const response = missingFileResponse(at('/_next/static/chunks/2ty94tw5_ff14.css'))
+    expect(response?.status).toBe(404)
+    expect(response?.headers.get('cache-control')).toBe('no-store')
+  })
+
   it('leaves everything else to Next, including its own 404 page', () => {
     expect(missingFileResponse(at('/nope'))).toBeNull()
     expect(missingFileResponse(at('/blog/rss.xml'))).toBeNull()
