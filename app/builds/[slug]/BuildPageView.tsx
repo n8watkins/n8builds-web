@@ -183,6 +183,9 @@ export default async function BuildPageView({
             {/* The product: a live demo on sample data (AppDemoFrame), its clip
                 and Try it live (ProductStage), or for a build without them its
                 first screenshot, large. */}
+            {/* Where the homepage's "Try it in your browser" lands (/preview/app-turns-2). A mark of its own that takes no
+                room, not the demo's box: that one is sticky from 1024px, and Firefox scrolls too far for a sticky target. */}
+            {build.demo ? <span id="live-demo" aria-hidden className="absolute lg:scroll-mt-4" /> : null}
             {build.demo ? (
               <FadeIn
                 delay={0.12}
