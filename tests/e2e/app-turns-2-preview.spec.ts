@@ -10,6 +10,11 @@ const PATH = '/preview/app-turns-2'
 const APPS = ['scribe', 'pulse', 'traybay'] as const
 type App = (typeof APPS)[number]
 const NAMES = { scribe: 'Scribe', pulse: 'Pulse', traybay: 'Traybay' } as const
+/**
+ * How far under the bars a demo may start: Scribe's "Try it" line sits over its demo, and its page's headline can lose a
+ * line above it (52px) when its own font arrives after the landing.
+ */
+const NEAR = 140
 /** Each clip's own shape, width over height. */
 const SHAPE = { scribe: 1280 / 800, pulse: 1140 / 1860, traybay: 1140 / 1200 } as const
 
@@ -18,7 +23,7 @@ const video = (page: Page, app: App) => card(page, app).locator('video')
 const toggle = (page: Page, app: App) => card(page, app).locator('[data-app-turns-toggle]')
 const tryIt = (page: Page, app: App) => card(page, app).getByRole('link', { name: `Try it in your browser: ${NAMES[app]}`, exact: true })
 const center = (page: Page, app: App) => video(page, app).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-const ready = (page: Page) => expect(page.getByRole('button', { name: 'Play the Scribe clip', exact: true })).toBeAttached()
+const ready = (page: Page) => expect(page.getByRole('button', { name: 'Play the Scribe clip', exact: true })).toBeAttached({ timeout: 20_000 })
 
 /** Which videos' pictures move, over a short look. */
 const moving = (page: Page) =>
@@ -70,7 +75,8 @@ for (const viewport of [
         await page.goto(PATH)
         await ready(page)
         await tryIt(page, app).click()
-        await expect(page).toHaveURL(new RegExp(`/builds/${app}#live-demo$`))
+        // A page the server has not opened yet takes a few seconds on a busy machine.
+        await expect(page).toHaveURL(new RegExp(`/builds/${app}#live-demo$`), { timeout: 20_000 })
         // The whole demo, from its own label down (Scribe's "Try it" line is over that), under whichever bar is the lowest.
         const spot = () =>
           page.evaluate(() => {
@@ -80,12 +86,12 @@ for (const viewport of [
             const box = demo.getBoundingClientRect()
             return { gap: box.top - Math.max(...bars.map((b) => Math.min(b.bottom, 130))), over: box.bottom - window.innerHeight }
           })
-        await expect.poll(async () => (await spot()).gap, { timeout: 15_000 }).toBeLessThan(110)
+        await expect.poll(async () => (await spot()).gap, { timeout: 15_000 }).toBeLessThan(NEAR)
         // Let the page's own rise finish before the last word.
         await page.waitForTimeout(1200)
         const { gap, over } = await spot()
         expect(gap, 'under the bars').toBeGreaterThanOrEqual(0)
-        expect(gap, 'near the top').toBeLessThan(110)
+        expect(gap, 'near the top').toBeLessThan(NEAR)
         expect(over, 'all on screen').toBeLessThanOrEqual(0)
       })
     }
@@ -103,7 +109,7 @@ test.describe('app rows on a desktop', () => {
     await center(page, 'pulse')
     await expectPlaying(page, 'pulse')
     await nearEnd(page, 'pulse')
-    await expect(page.locator('[data-app-turns="beat"]')).toBeAttached()
+    await expect(page.locator('[data-app-turns="beat"]')).toBeAttached({ timeout: 20_000 })
     await expectPlaying(page, 'pulse')
     // The end of Pulse's window and all of Traybay's on one screen.
     await video(page, 'traybay').evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().bottom - window.innerHeight + 10, behavior: 'instant' }))
@@ -156,7 +162,7 @@ test.describe('app rows on a desktop', () => {
     await video(page, 'traybay').evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().bottom - window.innerHeight + 10, behavior: 'instant' }))
     await expectPlaying(page, 'traybay')
     await nearEnd(page, 'traybay')
-    await expect(page.locator('[data-app-turns="beat"]')).toBeAttached()
+    await expect(page.locator('[data-app-turns="beat"]')).toBeAttached({ timeout: 20_000 })
     await expectPlaying(page, 'traybay')
   })
 
@@ -210,22 +216,25 @@ for (const viewport of [
 
     test('room between the apps, windows at their own shape, and Pulse no larger than Scribe', async ({ page }) => {
       await page.goto(PATH)
+      // The page's own breakpoints: WebKit leaves the scrollbar out of the width it matches them against.
+      const from = (width: number) => page.evaluate((w) => window.matchMedia(`(min-width: ${w}px)`).matches, width)
+      const [beside, wide] = [await from(640), await from(1024)]
       const [scribe, pulse, traybay] = await Promise.all(APPS.map(async (app) => (await video(page, app).boundingBox())!))
       for (const [app, v] of [['scribe', scribe], ['pulse', pulse], ['traybay', traybay]] as const) {
         expect(Math.abs(v.width / v.height / SHAPE[app] - 1), app).toBeLessThan(0.01)
       }
       // One scale for the two windows that are 380px wide for real, and never far over it.
       expect(Math.abs(pulse.width - traybay.width)).toBeLessThanOrEqual(1)
-      expect(pulse.width).toBeLessThanOrEqual(viewport.width < 640 ? 400 : 380)
+      expect(pulse.width).toBeLessThanOrEqual(beside ? 380 : 400)
       // Scribe's frame has a 1px border on each side, which its video sits inside.
       expect(pulse.width).toBeLessThanOrEqual(scribe.width + 2.5)
-      if (viewport.width >= 640) expect(pulse.width * pulse.height).toBeLessThan(scribe.width * scribe.height)
+      if (beside) expect(pulse.width * pulse.height).toBeLessThan(scribe.width * scribe.height)
 
       const rows = await Promise.all(APPS.map(async (app) => (await card(page, app).boundingBox())!))
-      const room = viewport.width >= 1024 ? 144 : viewport.width >= 640 ? 112 : 96
+      const room = wide ? 144 : beside ? 112 : 96
       for (const i of [0, 1]) expect(rows[i + 1].y - (rows[i].y + rows[i].height)).toBeGreaterThanOrEqual(room - 1)
       // Beside its words, each window is flush with one side of the section, changing sides.
-      if (viewport.width >= 640) {
+      if (beside) {
         expect(Math.abs(pulse.x + pulse.width - (rows[1].x + rows[1].width))).toBeLessThanOrEqual(1)
         expect(Math.abs(traybay.x - rows[2].x)).toBeLessThanOrEqual(1)
       }
