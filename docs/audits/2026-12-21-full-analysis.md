@@ -137,7 +137,7 @@ The text is in [data/builds.tsx](https://github.com/n8watkins/n8builds-web/blob/
 #### 5. Embedded X posts are broken in two blog posts
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #430.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -202,7 +202,7 @@ The table lists each one.
 #### 8. The actions that matter most are not counted
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -291,7 +291,7 @@ Compared the live homepage with the previews, and with the plan in [N8BUILDS_PLA
 #### 12. Keyboard users get lost in the moving rows on the homepage
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -339,7 +339,7 @@ They look like faults in the tests, not in the site.
 #### 14. The flood guard is tight enough to block real visitors
 
 - Severity: medium.
-- Status: open.
+- Status: partly fixed in #433 (fewer preloads; the rule itself is the owner's decision).
 - Needs: an owner decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -430,7 +430,7 @@ The uptime address answers before the site itself runs, so it stays green while 
 #### 18. Two of the numbers sent to Google Analytics are wrong
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -580,7 +580,7 @@ Drop model version numbers so they stop going stale.
 #### 25. The month is cut off on the homepage on every computer
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -728,7 +728,7 @@ The page is 1 MB before packing, with about 5,000 elements.
 #### 32. The Pulse page is the slowest to show its main picture
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -747,7 +747,7 @@ The picture is added by script in [WasmDemo.tsx](https://github.com/n8watkins/n8
 #### 33. An invisible "Sections" button takes the focus on phones
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -806,7 +806,7 @@ Live page source for [Pulse](https://n8builds.dev/builds/pulse) and [Scribe](htt
 #### 36. Every homepage visitor downloads some preview-only code
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -998,7 +998,7 @@ Read from the live pages and compared with the projects.
 #### 45. Build log titles are cut to one line on build pages
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -1034,7 +1034,7 @@ Use the same order as [the builds page](https://n8builds.dev/builds).
 #### 47. Smaller design fixes
 
 - Severity: low.
-- Status: open.
+- Status: partly fixed in #433 (the sideways scroll and the bad email message).
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -1057,7 +1057,7 @@ Seen in screenshots and measured with scripts, in Chromium only.
 #### 48. Icons and clips are checked again on every visit
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -1075,7 +1075,7 @@ The files answer with a keep time of zero.
 #### 49. What's cookin' loads its first picture late
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #433.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -1112,7 +1112,7 @@ Two separate runs, 5,305 and 5,325 KB.
 #### 51. Smaller accessibility fixes
 
 - Severity: low.
-- Status: open.
+- Status: partly fixed in #433 (all but the pause button, which is the owner's decision).
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 

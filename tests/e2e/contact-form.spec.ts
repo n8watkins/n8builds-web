@@ -336,6 +336,25 @@ test('client-side validation blocks an empty submission', { tag: ['@cross-browse
   expect(calls).toBe(0)
 })
 
+test('a bad email says so on leaving the field, not only on Send', { tag: '@cross-browser' }, async ({ page }) => {
+  await openContactForm(page)
+  const form = page.locator('#contact-panel form')
+  const email = form.getByLabel('Email')
+  // Passing through an empty field says nothing.
+  await email.focus()
+  await form.getByLabel('Topic').focus()
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true')
+  await email.fill('visitor@example')
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true')
+  await form.getByLabel('Topic').focus()
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+  await expect(email).toHaveAccessibleDescription(/email/i)
+  // Only the email: the fields not reached yet stay quiet.
+  await expect(form.getByLabel('Message')).not.toHaveAttribute('aria-invalid', 'true')
+  await email.fill('visitor@example.com')
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true')
+})
+
 test('pressing Enter in a field submits the form, like Go on a phone keyboard', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
   await fillForm(page)

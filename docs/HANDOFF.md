@@ -112,7 +112,7 @@ CI (`.github/workflows/`):
 - **Branch protection on `main`** is the ruleset "release-kit: protect main" (Settings, Rules; made by the kit's protect command, now `npx release-kit protect`, replacing classic protection on 2026-10-25).
   It requires two checks: "CI result" (a summary job that passes when every CI job passed or was skipped on purpose) and "check" (commit messages), and blocks deletion and force pushes.
   Docs-only PRs pass in about a minute.
-  Changes land through pull requests, releases included; no person may bypass it.
+  Changes land through pull requests; no person may bypass it.
   One key still may, the deploy key "release-kit train", which only the retired release train used: the owner can delete it, its bypass and the `RELEASE_TRAIN_KEY` secret.
 - Work goes through pull requests (see `docs/BUILD_PLAN.md`); full browser runs happen in Actions, not on the dev machine.
 - `nightly.yml` at 09:00 UTC and on demand: the full `ci.yml` (called as a reusable workflow: every test on every browser project, plus the Lighthouse budgets), and the build log's repo check (`scripts/check-build-repos.mjs`, see "Build log").
@@ -141,7 +141,7 @@ Plan and rationale: `docs/BUILDS_LOG_PLAN.md`.
   To switch a repo to releases-only, set `log: 'releases'` on its entry in `data/builds.tsx`.
 - **Internal work stays out:** commits about sprints, audits, batches, coverage, compliance or phase codes (P7a), and number-heavy operations logs, are dropped (`INTERNAL` and `NUMBER_HEAVY` in `lib/build-log.ts`).
 - **Hiding one entry:** add a phrase from its title to `logHide` on the build in `data/builds.tsx`; any commit-based entry containing it (case-insensitive) disappears on the next refresh, within six hours.
-- **Filtered links:** `/builds?build=x` hides the prerendered, unfiltered feed until the filter applies (an inline script in `components/log/LogFeed.tsx`), so a slow phone never flashes every build.
+- **Filtered links:** `/builds?build=x` hides the prerendered, unfiltered feed until the filter applies (an inline script in `components/log/logFilter.tsx`), so a slow phone never flashes every build.
   A build without a `repo` (n8builds itself) or with `log: 'off'` is left out of the log entirely, index and feed, rather than shown as "nothing logged".
   Builds without a public `github` link (Solara today) get no links into their repo.
 - **Highlights:** a Sanity `logEntry` document (date, build slug, title up to 90 characters, optional note, link and image, kind: shipped / fixed / learned / next) is pinned above the automatic entries of its month and styled as featured.
@@ -188,17 +188,15 @@ While Nathan is live, every page shows a floating corner player, the navbar's Tw
   `tests/e2e/live.spec.ts` stubs the Twitch and YouTube players with `context.route` (after the browser's CSP check); `tests/e2e/api/live.spec.ts` covers `/api/live` and the `/live` redirects; `tests/unit/live.test.ts` covers the resolver.
   To look at the player locally: `LIVE_TEST_MODE=1 npm run dev`, then set the `n8-live-test` cookie to a scenario in the browser's devtools.
 
-## Releases
+## Commits and versions
 
-This repo follows the n8 release standard (`RELEASING.md`; the kit is public at https://github.com/n8watkins/release-kit, adopted 2026-10-25; installed as a dev dependency pinned to a release tag, see `release-kit` in `package.json` for the current tag; Dependabot opens the update PR when the kit releases, and `npm run release:check` warns if it falls behind).
+This repo is on the light level of the n8 release standard (the kit is public at https://github.com/n8watkins/release-kit, adopted 2026-10-25; installed as a dev dependency pinned to a release tag, see `release-kit` in `package.json` for the current tag; Dependabot opens the update PR when the kit releases, and `npm run release:check` warns if it falls behind).
 - Commit messages are Conventional Commits, checked by `.husky/commit-msg` and the "Commit messages" workflow on every push and PR.
-- Every merge to `main` deploys; a release is a milestone on top of that, cut by hand. The weekly release train was removed on 2026-12-21 (owner).
-- To release: `npm run release -- --push` from a clean, up-to-date `main` (`--dry-run` shows the version and the notes only).
-  It runs `release:check` first, goes through a pull request where the ruleset asks for one, and undoes the commit and tag if the push is rejected.
-- A failed Release run: fix the cause, then run the Release workflow on the tag (Run workflow, "Use workflow from" the tag). Never move or re-push a pushed tag.
-- `release:check` is lint, types and unit tests; the browser suite already gates every PR, and the release commit gets all of CI like any other.
-- Changelog dates are in Los Angeles (`.release.json` `timeZone`); the workflows use Node 24 (`.release.json` `node`), like CI.
-- Don't edit `CHANGELOG.md` or versions by hand.
+- Every merge to `main` deploys, and the site cuts no versioned releases since 2026-12-22 (owner; `docs/DECISIONS.md`).
+  v1.3.0 is the last version; its tag, GitHub Release and `CHANGELOG.md` stay as they are.
+- There is no weekly OSV scan at this level; Dependabot alerts report known vulnerabilities.
+- `release:check` is lint, types and unit tests; the browser suite already gates every PR.
+- Don't bump the version, edit `CHANGELOG.md` or create `v*` tags.
 
 ## Contact form
 

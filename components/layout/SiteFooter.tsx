@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import Reveal from '@/components/ui/Reveal'
 import CookieSettingsButton from '@/components/consent/CookieSettingsButton'
 import { SOCIALS, isExternal, type Social } from '@/data/socials'
@@ -34,6 +34,9 @@ const SITEMAP: { heading: string; links: { label: string; href: string; strong?:
       { label: 'Live', href: '/live' },
       { label: 'People I follow', href: '/#people' },
       { label: 'Loadout', href: '/#loadout' },
+      // The two builds with no card anywhere: /builds dropped its list of every build on 2026-12-22.
+      { label: 'How I built this site', href: '/builds/n8builds' },
+      { label: 'How I built my portfolio', href: '/builds/portfolio' },
     ],
   },
   {
@@ -79,10 +82,11 @@ const SiteFooter = () => (
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex h-11 w-fit items-center gap-1.5 text-sm sm:h-6 text-slate-300 transition-colors hover:text-cyan-200"
+                      className="flex min-h-11 w-fit items-center gap-1.5 text-sm sm:min-h-6 text-slate-300 transition-colors hover:text-cyan-200"
                     >
-                      {/* One text run, so a wrapped label keeps its arrow on the last line. */}
-                      <span>
+                      {/* One text run, so a wrapped label keeps its arrow on the last line. With large text on a
+                          small phone a long label breaks instead of pushing the page sideways. */}
+                      <span className="wrap-anywhere">
                         {link.label}
                         <span aria-hidden="true" className="ml-1.5 text-slate-500">↗</span>
                         <span className="sr-only"> (opens in a new tab)</span>

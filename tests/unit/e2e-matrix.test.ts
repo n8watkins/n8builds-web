@@ -146,7 +146,7 @@ describe('choosing the specs for a pull request', () => {
 
   it("runs a section's own area, the areas that contain it, and the always-on group", () => {
     expect(select('components/sections/HeroV2.tsx').specs).toEqual(specsOf('hero', 'home', ...areas.always))
-    expect(select('components/log/LogFeed.tsx').specs).toEqual(specsOf('build-log', ...areas.always))
+    expect(select('components/log/LogList.tsx').specs).toEqual(specsOf('build-log', ...areas.always))
   })
 
   it('follows a building block to every area that imports it', () => {
@@ -261,7 +261,7 @@ describe('a change to the area map itself', () => {
     })
 
     it('runs everything, Lighthouse too, when the new map does not parse', () => {
-      const plan = planFor('pull_request', '', ['components/log/LogFeed.tsx'], areas, file('new.json', '{ "groups": '))
+      const plan = planFor('pull_request', '', ['components/log/LogList.tsx'], areas, file('new.json', '{ "groups": '))
       expect(plan).toMatchObject({ tier: 'pr', jobs: matrix.pr, lighthouse: { pages: 'all' } })
     })
   })
@@ -273,10 +273,10 @@ describe('the affected tier', () => {
   it('runs the pull request tier for a shared change and the affected tier otherwise', () => {
     expect(jobsFor('app/layout.tsx').tier).toBe('pr')
     expect(jobsFor('app/layout.tsx').jobs).toEqual(matrix.pr)
-    expect(jobsFor('components/log/LogFeed.tsx').tier).toBe('affected')
-    expect(planFor('pull_request', 'true', ['components/log/LogFeed.tsx']).tier).toBe('full')
+    expect(jobsFor('components/log/LogList.tsx').tier).toBe('affected')
+    expect(planFor('pull_request', 'true', ['components/log/LogList.tsx']).tier).toBe('full')
     expect(planFor('pull_request', '', null).tier).toBe('pr')
-    expect(planFor('push', '', ['components/log/LogFeed.tsx']).tier).toBe('smoke')
+    expect(planFor('push', '', ['components/log/LogList.tsx']).tier).toBe('smoke')
   })
 
   it('always runs @smoke on Chromium, even when no area changed', () => {
@@ -306,7 +306,7 @@ describe('the affected tier', () => {
   })
 
   it('takes four jobs for a small change: Safari is not split, and Firefox shares with mobile Chrome', () => {
-    for (const changed of ['app/preview/headings/page.tsx', 'components/sections/HeroV2.tsx', 'components/log/LogFeed.tsx'])
+    for (const changed of ['app/preview/headings/page.tsx', 'components/sections/HeroV2.tsx', 'components/log/LogList.tsx'])
       expect(jobsFor(changed).jobs.map((j) => [j.project, j.shard]), changed).toEqual([
         ['api chromium', ''],
         ['firefox mobile-chrome', ''],
@@ -316,7 +316,7 @@ describe('the affected tier', () => {
   })
 
   it("runs the selected specs' @cross-browser tests on every other browser, and only specs that have some", () => {
-    const { jobs } = jobsFor('components/log/LogFeed.tsx')
+    const { jobs } = jobsFor('components/log/LogList.tsx')
     const others = jobs.filter((j) => !j.project.split(' ').includes('chromium'))
     expect(new Set(others.flatMap((j) => j.project.split(' ')))).toEqual(new Set(['firefox', 'webkit', 'mobile-chrome', 'mobile-safari']))
     for (const job of others) {
@@ -335,7 +335,7 @@ describe('the affected tier', () => {
   })
 
   it('gives every job a distinct name and an id fit for an artifact name', () => {
-    for (const changed of [['components/log/LogFeed.tsx'], ['lib/logger.ts'], ['tests/unit/seo.test.ts']]) {
+    for (const changed of [['components/log/LogList.tsx'], ['lib/logger.ts'], ['tests/unit/seo.test.ts']]) {
       const { jobs } = jobsFor(...changed)
       expect(new Set(jobs.map((j) => j.name)).size).toBe(jobs.length)
       expect(new Set(jobs.map((j) => j.id)).size).toBe(jobs.length)
@@ -377,10 +377,10 @@ describe('Lighthouse on a pull request', () => {
   })
 
   it('audits only the pages whose route uses the change', () => {
-    expect(pagesFor('components/log/LogFeed.tsx')).toEqual(['/builds'])
+    expect(pagesFor('components/log/LogList.tsx')).toEqual(['/builds'])
     expect(pagesFor('components/sections/HeroV2.tsx')).toEqual(['/'])
     expect(pagesFor('components/builds/BuildSidebar.tsx')).toEqual(['/builds/solara'])
-    expect(pagesFor('components/sections/HeroV2.tsx', 'components/log/LogFeed.tsx')).toEqual(['/', '/builds'])
+    expect(pagesFor('components/sections/HeroV2.tsx', 'components/log/LogList.tsx')).toEqual(['/', '/builds'])
   })
 
   it("audits an image's pages through the areas that own it, and every page for one no area owns", () => {

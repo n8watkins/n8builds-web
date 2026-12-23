@@ -1,277 +1,185 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const getTweet = vi.hoisted(() => vi.fn())
-vi.mock('react-tweet/api', () => ({ getTweet }))
+const captureMessage = vi.hoisted(() => vi.fn())
+vi.mock('@sentry/nextjs', () => ({ captureMessage }))
 
 import { PortableTextRenderer } from '@/components/blog/portable-text'
-import { TweetCard } from '@/components/blog/tweet-card'
 import { TweetVideoView } from '@/components/blog/tweet-video'
+import { X_POSTS, type XPost } from '@/lib/x-posts'
 
-const ID = '2125508105262043195'
-const URL_ = `https://x.com/levelsio/status/${ID}`
-const html = async (props: { caption?: string; hideMedia?: boolean; autoplay?: boolean; hideQuote?: boolean } = {}) =>
-  renderToStaticMarkup(await TweetCard({ id: ID, url: URL_, caption: props.caption ?? '', hideMedia: props.hideMedia, autoplay: props.autoplay, hideQuote: props.hideQuote }))
+const BLENDI = '2121594536153718972'
+const BLENDI_URL = `https://x.com/BlendiByl/status/${BLENDI}`
+const VIDEO = 'https://video.twimg.com/a.mp4'
+const PICTURE = `/x-posts/${BLENDI}/1.webp`
+const AVATAR = `/x-posts/${BLENDI}/avatar.webp`
 
-const user = (name: string, screen_name: string, extra = {}) => ({
-  id_str: '1',
-  name,
-  screen_name,
-  profile_image_url_https: `https://pbs.twimg.com/profile_images/1/${screen_name}_normal.jpg`,
-  profile_image_shape: 'Circle',
-  verified: false,
-  is_blue_verified: true,
+const photo = { type: 'photo' as const, image: PICTURE, width: 1200, height: 675, alt: 'A chart' }
+const video = { type: 'video' as const, image: PICTURE, width: 1200, height: 675, alt: 'A still', duration: '0:22', video: VIDEO }
+const make = (extra: Partial<XPost> = {}): XPost => ({
+  handle: 'maker',
+  name: 'A Maker',
+  verified: 'blue',
+  avatar: AVATAR,
+  date: '2026-11-25',
+  text: ['hi ', { link: '@sama' }, ' look'],
   ...extra,
 })
-const video = {
-  type: 'video',
-  media_url_https: 'https://pbs.twimg.com/amplify_video_thumb/1/img/poster.jpg',
-  original_info: { width: 1920, height: 1080 },
-  video_info: { duration_millis: 22000, variants: [{ content_type: 'video/mp4', url: 'https://video.twimg.com/a.mp4' }] },
+
+/** Saves a post for one test. */
+const added: string[] = []
+const save = (id: string, extra?: Partial<XPost>) => {
+  X_POSTS[id] = make(extra)
+  added.push(id)
 }
-const photo = {
-  type: 'photo',
-  media_url_https: 'https://pbs.twimg.com/media/photo.jpg',
-  original_info: { width: 1200, height: 800 },
-  ext_alt_text: 'A chart',
-}
-const quote = {
-  id_str: '2125315491522650299',
-  text: 'You can now install Claude artifacts as desktop apps. https://t.co/media',
-  display_text_range: [0, 54],
-  created_at: '2026-11-24T19:47:54.000Z',
-  user: user('ClaudeDevs', 'ClaudeDevs', { highlighted_label: { badge: { url: 'https://pbs.twimg.com/profile_images/9/a_bigger.jpg' } } }),
-  entities: { media: [{ indices: [55, 72] }] },
-  mediaDetails: [video],
-  reply_count: 1532,
-  retweet_count: 4986,
-  favorite_count: 72617,
-}
-const post = (extra = {}) => ({
-  text: 'I told you they will eat everything',
-  display_text_range: [0, 35],
-  created_at: '2026-11-25T08:33:16.000Z',
-  user: user('Levels', 'levelsio'),
-  entities: {},
-  conversation_count: 212,
-  favorite_count: 4421,
-  quoted_tweet: quote,
-  ...extra,
-})
+
+const render = (...blocks: object[]) => renderToStaticMarkup(createElement(PortableTextRenderer, { value: blocks }))
+const card = (id: string, extra: object = {}) => render({ _type: 'tweet', _key: 't', url: `https://x.com/maker/status/${id}`, ...extra })
 
 beforeEach(() => {
-  getTweet.mockReset()
+  captureMessage.mockReset()
   vi.spyOn(console, 'error').mockImplementation(() => {})
+  // No card may ask anybody for anything while the page renders.
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('no network'))))
+})
+afterEach(() => {
+  expect(fetch).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
+  for (const id of added.splice(0)) delete X_POSTS[id]
 })
 
-describe('TweetCard', () => {
-  it('shows the card with a caption under it', async () => {
-    getTweet.mockResolvedValue(post())
-    const out = await html({ caption: 'Levels on the launch' })
-    // A User-Agent is required: the endpoint answers 400 without one, as a Worker's fetch sends none.
-    expect(getTweet).toHaveBeenCalledWith(
-      ID,
-      expect.objectContaining({ signal: expect.anything(), headers: { 'User-Agent': expect.stringContaining('n8builds') } }),
-    )
-    expect(out).toContain('I told you they will eat everything')
-    expect(out).toContain('Levels')
-    expect(out).toContain('@levelsio')
-    expect(out).toContain('Nov 25, 2026')
-    expect(out).not.toMatch(/\d:\d\d (AM|PM)/)
-    expect(out).toContain('<figcaption')
-    expect(out).toContain('Levels on the launch')
-    // The whole card links to the post in a new tab, with the screen reader hint.
-    expect(out).toContain(`href="${URL_}" target="_blank" rel="noopener noreferrer"`)
+describe('the X post card', () => {
+  it('shows the Beyond Prompting post from its saved copy: author, text, poster, date, link and caption', () => {
+    const out = render({ _type: 'tweet', _key: 't', url: BLENDI_URL, autoplay: true, hideQuote: true, caption: 'A wizard sandbox game' })
+    expect(out).toContain('>Blendi<')
+    expect(out).toContain('@BlendiByl')
+    expect(out).toContain('i used fable 5.2 to make this wizard sandbox game in 1 day 🧙‍♂️\n\nthere are 7 spells right now')
+    expect(out).toContain('<span class="text-tweet-blue">patch.gg/play/blendi/sm…</span>')
+    expect(out).toContain('Nov 14, 2026')
+    expect(out).toMatch(/<figcaption[^>]*>A wizard sandbox game</)
+    expect(out).toContain(`href="${BLENDI_URL}" target="_blank" rel="noopener noreferrer"`)
     expect(out).toContain('(opens in a new tab)')
-    expect(out).not.toMatch(/Follow|Copy link|Read \d+ repl/)
+    expect(out).toMatch(/<img[^>]*alt="A game seen in first person/)
+    expect(out).toContain('data-src="https://video.twimg.com/amplify_video/')
+    expect(captureMessage).not.toHaveBeenCalled()
   })
 
-  it('has no caption element when none is given', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined }))
-    expect(await html()).not.toContain('figcaption')
+  it('takes every picture from this site and shows no counts, which would go stale', () => {
+    const out = render({ _type: 'tweet', _key: 't', url: BLENDI_URL, autoplay: true, hideQuote: true })
+    expect(out).not.toContain('pbs.twimg.com')
+    expect(out).not.toMatch(/replies|likes/)
   })
 
-  it('shows the quoted post with its text, short date and the video poster with a duration pill', async () => {
-    getTweet.mockResolvedValue(post())
-    const out = await html()
-    expect(out).toContain('ClaudeDevs')
-    expect(out).toContain('@ClaudeDevs')
-    expect(out).toContain('Nov 24')
-    expect(out).toContain('You can now install Claude artifacts as desktop apps.')
-    // The trailing media link is cut by the display range.
-    expect(out).not.toContain('t.co')
-    expect(out).toContain('src="https://pbs.twimg.com/amplify_video_thumb/1/img/poster.jpg"')
-    expect(out).toContain('0:22')
-    expect(out).not.toContain('<video')
-    expect(out).not.toContain('video.twimg.com')
+  it('has no caption element when none is given', () => {
+    save('11')
+    expect(card('11')).not.toContain('figcaption')
   })
 
-  it('autoplay on: a lone video renders a muted looping <video> with the poster, above the card link', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { duration_millis: 22000, variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
-    const out = await html({ autoplay: true })
-    // The file is fetched without a Referer and played from a blob, so the address is data-src, not src.
-    expect(out).toMatch(/<video[^>]*data-src="https:\/\/video\.twimg\.com\/a\.mp4"/)
-    expect(out).not.toMatch(/<video[^>]*\ssrc=/)
-    expect(out).toContain('poster="https://pbs.twimg.com/amplify_video_thumb/1/img/poster.jpg"')
-    for (const attr of ['muted', 'loop', 'playsInline', 'preload="auto"']) expect(out).toContain(attr)
-    expect(out).not.toMatch(/\sautoplay=/i)
-  })
-
-  it('autoplay on: the video is a sibling stacked above the card link (z-20 over z-10), not inside it', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
-    const out = await html({ autoplay: true })
-    const link = out.match(/<a [^>]*class="[^"]*\bz-10\b[^"]*"[\s\S]*?<\/a>/)![0]
-    expect(link).not.toContain('<video')
-    expect(out.match(/<video[^>]*class="[^"]*\bz-20\b/)).not.toBeNull()
+  it('styles links and mentions without nesting anchors in the card link', () => {
+    save('12')
+    const out = card('12')
+    expect(out).toContain('hi <span class="text-tweet-blue">@sama</span> look')
     expect(out.match(/<a /g)).toHaveLength(1)
   })
 
-  it('autoplay off, hideMedia on, or a photo: no <video>', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [video] }))
-    expect(await html()).not.toContain('<video')
-    expect(await html({ autoplay: true, hideMedia: true })).not.toContain('<video')
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [photo] }))
-    expect(await html({ autoplay: true })).not.toContain('<video')
+  it('shows a photo with its alt text, and a video as a poster with its length', () => {
+    save('13', { media: [photo] })
+    expect(card('13', { autoplay: true })).toContain('alt="A chart"')
+    expect(card('13', { autoplay: true })).not.toContain('<video')
+    save('14', { media: [video] })
+    const out = card('14')
+    expect(out).toContain('0:22')
+    expect(out).not.toContain('<video')
   })
 
-  it('autoplay on: until the file is there the player ignores taps (poster only) and has no controls', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [{ ...video, video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/a.mp4' }] } }] }))
-    const out = await html({ autoplay: true })
+  it('autoplay on: a lone video is a muted looping player above the card link, not inside it', () => {
+    save('15', { media: [video] })
+    const out = card('15', { autoplay: true })
+    // The file is fetched without a Referer and played from a blob, so the address is data-src, not src.
+    expect(out).toMatch(/<video[^>]*data-src="https:\/\/video\.twimg\.com\/a\.mp4"/)
+    expect(out).not.toMatch(/<video[^>]*\ssrc=/)
+    expect(out).toMatch(/<video[^>]*class="[^"]*\bz-20\b/)
     expect(out).toMatch(/<video[^>]*class="[^"]*pointer-events-none/)
-    expect(out).not.toMatch(/<video[^>]*\scontrols/)
+    for (const attr of ['poster="', 'muted', 'loop', 'playsInline', 'preload="auto"']) expect(out).toContain(attr)
+    expect(out).not.toMatch(/\sautoplay=|<video[^>]*\scontrols/i)
+    expect(out.match(/<a [\s\S]*?<\/a>/)![0]).not.toContain('<video')
   })
 
-  it('a failed player renders no <video>, only the duration pill, so the card links as a plain one', () => {
-    const props = { blobUrl: null, src: 'https://video.twimg.com/a.mp4', poster: 'p.jpg', width: 16, height: 9, label: 'x', pill: '0:22' }
+  it('autoplay on, but media hidden or several items: no player', () => {
+    save('16', { media: [video] })
+    const hidden = card('16', { autoplay: true, hideMedia: true })
+    expect(hidden).not.toMatch(/<video|alt="A still"|0:22/)
+    expect(hidden).toContain('hi ')
+    save('17', { media: [video, { ...photo, image: AVATAR }] })
+    expect(card('17', { autoplay: true })).not.toContain('<video')
+  })
+
+  it('draws a saved quoted post in its box, and nothing of it with "Hide the quoted post" on', () => {
+    save('18', { quotes: '19' })
+    save('19', { name: 'Quoted Person', handle: 'quoted', text: ['the quoted words'], media: [video] })
+    const out = card('18', { autoplay: true })
+    expect(out).toContain('Quoted Person')
+    expect(out).toContain('the quoted words')
+    expect(out).toContain('Nov 25')
+    // The quoted post's video is only ever a poster.
+    expect(out).toContain('0:22')
+    expect(out).not.toContain('<video')
+    expect(card('18', { hideMedia: true })).not.toContain('0:22')
+    expect(card('18', { hideQuote: true })).not.toMatch(/Quoted Person|the quoted words|0:22/)
+  })
+
+  it('says so, and raises an alert, when the quoted post has no saved copy', () => {
+    save('20', { quotes: '9020' })
+    expect(card('20')).toContain('Quotes another post on X')
+    expect(captureMessage).toHaveBeenCalledTimes(1)
+    expect(captureMessage.mock.calls[0][0]).toContain('9020')
+  })
+})
+
+describe('a post with no saved copy', () => {
+  it('is a card in the same look that says whose post it is and links to it, with the caption', () => {
+    const out = card('9001', { caption: 'A maker on the launch' })
+    expect(out).toContain('<article')
+    expect(out).toContain('@maker on X')
+    expect(out).toContain('Read the post on X')
+    expect(out).toContain('href="https://x.com/maker/status/9001" target="_blank" rel="noopener noreferrer"')
+    expect(out).toMatch(/<figcaption[^>]*>A maker on the launch</)
+  })
+
+  it('names nobody when the link does not', () => {
+    expect(render({ _type: 'tweet', _key: 't', url: 'https://x.com/i/web/status/9002' })).toContain('A post on X')
+  })
+
+  it('raises one alert per post however often the page renders, all in one Sentry issue', () => {
+    for (let i = 0; i < 5; i++) card('9003')
+    card('9004')
+    expect(captureMessage).toHaveBeenCalledTimes(2)
+    const [first, second] = captureMessage.mock.calls
+    expect(first[0]).toContain('9003')
+    expect(first[1]).toMatchObject({ level: 'warning' })
+    expect(second[1].fingerprint).toEqual(first[1].fingerprint)
+  })
+})
+
+describe('the video player', () => {
+  const props = { blobUrl: null, src: VIDEO, poster: 'p.jpg', width: 16, height: 9, label: 'x', pill: '0:22' }
+
+  it('when it failed, renders no <video>, only the duration pill, so the card links as a plain one', () => {
     const failed = renderToStaticMarkup(createElement(TweetVideoView, { ...props, status: 'failed' }))
     expect(failed).not.toContain('<video')
     expect(failed).toContain('0:22')
     expect(renderToStaticMarkup(createElement(TweetVideoView, { ...props, pill: null, status: 'failed' }))).toBe('')
+  })
+
+  it('has controls once the file is there', () => {
     const ready = renderToStaticMarkup(createElement(TweetVideoView, { ...props, blobUrl: 'blob:x', status: 'ready' }))
     expect(ready).toMatch(/<video[^>]*\scontrols/)
     expect(ready).not.toContain('pointer-events-none')
   })
-
-  it('hideQuote on: the quoted post is not drawn at all, off: it is', async () => {
-    getTweet.mockResolvedValue(post())
-    const on = await html({ hideQuote: true })
-    expect(on).not.toContain('ClaudeDevs')
-    expect(on).not.toContain('You can now install Claude artifacts')
-    expect(on).not.toContain('poster.jpg')
-    expect(on).not.toContain('mt-3 overflow-hidden rounded-2xl border')
-    expect(await html()).toContain('ClaudeDevs')
-  })
-
-  it('hideQuote on: the own text, media and stats stay, and the quoted post media never counts for autoplay', async () => {
-    const quotedVideo = { ...video, media_url_https: 'https://pbs.twimg.com/amplify_video_thumb/9/img/quoted.jpg', video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/quoted.mp4' }] } }
-    const own = { ...video, video_info: { variants: [{ content_type: 'video/mp4', bitrate: 832000, url: 'https://video.twimg.com/own.mp4' }] } }
-    getTweet.mockResolvedValue(post({ mediaDetails: [own], quoted_tweet: { ...quote, mediaDetails: [quotedVideo] } }))
-    const out = await html({ autoplay: true, hideQuote: true })
-    expect(out).toContain('data-src="https://video.twimg.com/own.mp4"')
-    expect(out).toContain('I told you they will eat everything')
-    expect(out).toContain('4.4K')
-    expect(out).not.toContain('quoted.mp4')
-    expect(out).not.toContain('quoted.jpg')
-    // With the quote shown, its media is still only a poster, never a player.
-    const shown = await html({ autoplay: true })
-    expect(shown).toContain('quoted.jpg')
-    expect(shown).not.toContain('quoted.mp4')
-  })
-
-  it('passes hideQuote from the block to the card', () => {
-    const el = PortableTextRenderer({ value: [{ _type: 'tweet', _key: 't', url: URL_, hideQuote: true }] }) as any
-    expect(JSON.stringify(el)).toContain('"hideQuote":true')
-  })
-
-  it('passes autoplay from the block to the card', () => {
-    const el = PortableTextRenderer({ value: [{ _type: 'tweet', _key: 't', url: URL_, autoplay: true }] }) as any
-    expect(JSON.stringify(el)).toContain('"autoplay":true')
-  })
-
-  it('shows photos with their alt text when media is on', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [photo] }))
-    const out = await html()
-    expect(out).toContain('src="https://pbs.twimg.com/media/photo.jpg"')
-    expect(out).toContain('alt="A chart"')
-  })
-
-  it('shows only text with hideMedia: no photos, posters or duration, for the post and the quote', async () => {
-    getTweet.mockResolvedValue(post({ mediaDetails: [photo] }))
-    const out = await html({ hideMedia: true })
-    expect(out).toContain('I told you they will eat everything')
-    expect(out).toContain('You can now install Claude artifacts as desktop apps.')
-    expect(out).not.toContain('photo.jpg')
-    expect(out).not.toContain('poster.jpg')
-    expect(out).not.toContain('0:22')
-    // Avatars are not post media and stay.
-    expect(out).toContain('levelsio_bigger.jpg')
-  })
-
-  it('shows a stats row with only the numbers the data has: replies and likes', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined }))
-    const out = await html()
-    expect(out).toContain('>212<')
-    expect(out).toContain('>4.4K<')
-    expect(out).toContain('212 replies')
-    expect(out).toContain('4421 likes')
-    expect(out).not.toMatch(/repost|bookmark|views/i)
-  })
-
-  it('leaves out the stats row (and its hairline) when there are no counts, and a zero count', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, conversation_count: 0, favorite_count: 0 }))
-    expect(await html()).not.toMatch(/border-t[\s"]/)
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, conversation_count: 0 }))
-    const out = await html()
-    expect(out).toMatch(/border-t[\s"]/)
-    expect(out).not.toContain('replies')
-  })
-
-  it('styles links and mentions without nesting anchors in the card link', async () => {
-    getTweet.mockResolvedValue(
-      post({
-        quoted_tweet: undefined,
-        text: 'hi @sama see https://t.co/abc',
-        display_text_range: [0, 29],
-        entities: {
-          user_mentions: [{ indices: [3, 8] }],
-          urls: [{ indices: [13, 29], display_url: 'example.com/x', expanded_url: 'https://example.com/x' }],
-        },
-      }),
-    )
-    const out = await html()
-    expect(out).toContain('<span class="text-tweet-blue">@sama</span>')
-    expect(out).toContain('example.com/x')
-    expect(out.match(/<a /g)).toHaveLength(1)
-  })
-
-  it('falls back to a plain link for a deleted or protected post (nothing returned)', async () => {
-    getTweet.mockResolvedValue(undefined)
-    const out = await html({ caption: 'Levels on the launch' })
-    expect(out).not.toContain('<article')
-    expect(out).toContain(`href="${URL_}"`)
-    expect(out).toContain('rel="noopener noreferrer"')
-    expect(out).toContain('Levels on the launch<span class="sr-only"> (opens in a new tab)</span></a>')
-  })
-
-  it('falls back to a plain link when the endpoint fails or hangs, with a default label', async () => {
-    getTweet.mockRejectedValue(new Error('Failed to fetch tweet'))
-    const out = await html()
-    expect(out).not.toContain('<article')
-    expect(out).toContain(`href="${URL_}"`)
-    expect(out).toContain('View this post on X<span')
-  })
 })
 
 describe('PortableTextRenderer tweet block', () => {
-  it('passes hideMedia from the block to the card', async () => {
-    getTweet.mockResolvedValue(post({ quoted_tweet: undefined, mediaDetails: [photo] }))
-    const el = PortableTextRenderer({ value: [{ _type: 'tweet', _key: 't', url: URL_, hideMedia: true }] }) as any
-    expect(JSON.stringify(el)).toContain('"hideMedia":true')
-  })
-
-  const render = (...blocks: object[]) => renderToStaticMarkup(createElement(PortableTextRenderer, { value: blocks }))
-
   it.each([[undefined], [''], ['https://example.com/post'], ['javascript:alert(1)'], ['https://x.com/levelsio']])(
     'renders nothing for url %j',
     (url) => {

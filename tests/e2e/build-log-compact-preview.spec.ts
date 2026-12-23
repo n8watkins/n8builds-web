@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test'
 
 // The short build log (owner, 2026-12-17): unlisted at /preview/build-log, the recorded GitHub fixture
 // (BUILD_LOG_FIXTURE=1). One flap pill of figures, the two charts, and one list with a search, the
-// chips and "Show more". /builds itself is unchanged (build-log.spec.ts).
+// chips and "Show more". Round 5 of it is /builds since 2026-12-22 (build-log-page.spec.ts).
 const URL = '/preview/build-log'
 
 test.describe('compact build log preview', () => {
   for (const width of [360, 390]) {
-    test(`fits ${width}px with no sideways scroll, and is far shorter than /builds`, async ({ page }) => {
+    test(`fits ${width}px with no sideways scroll, and is far shorter than the old /builds`, async ({ page }) => {
       const errors: string[] = []
       page.on('pageerror', (e) => errors.push(e.message))
       await page.setViewportSize({ width, height: 800 })
@@ -30,9 +30,8 @@ test.describe('compact build log preview', () => {
       expect(tile.height).toBeGreaterThanOrEqual(22)
       expect(tile.width).toBeGreaterThanOrEqual(15)
 
-      await page.goto('/builds')
-      const long = await page.evaluate(() => document.querySelector('main')!.getBoundingClientRect().height)
-      expect(short).toBeLessThan(long / 3)
+      // The old /builds, about 15,500px, is on no page any more: under a third of it.
+      expect(short).toBeLessThan(5000)
       expect(errors).toEqual([])
     })
   }

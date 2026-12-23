@@ -44,7 +44,6 @@ import {
   SiDrizzle,
   SiEsbuild,
   SiBetterauth,
-  SiBrevo,
   SiFirebase,
   SiGithub,
   SiGithubactions,
@@ -236,7 +235,6 @@ export const stackToolIcons: Record<string, ReactElement> = {
   'Auth.js': mark(LuKeyRound, '#c4b5fd'),
   'Better Auth': mark(SiBetterauth, LIGHT),
   Stripe: mark(SiStripe, '#8b84ff'),
-  Brevo: mark(SiBrevo, '#0bc57f'),
   Resend: mark(SiResend, LIGHT),
   Playwright: <Image src="/tech/playwright.svg" alt="" width={16} height={16} unoptimized />,
   axe: mark(LuAccessibility, '#a5b4fc'),
@@ -275,7 +273,7 @@ export const layers: { name: string; tools: string[] }[] = [
   { name: 'Sign-in', tools: ['Auth.js', 'Better Auth', 'Firebase Auth'] },
   { name: 'Payments', tools: ['Stripe'] },
   // Cloudflare's Email Service, through the shared mailroom Worker (lib/email/send.ts).
-  { name: 'Email', tools: ['Email Service', 'Brevo', 'Resend'] },
+  { name: 'Email', tools: ['Email Service', 'Resend'] },
   { name: 'Testing', tools: ['Playwright', 'axe', 'Vitest'] },
   { name: 'Monitoring', tools: ['Sentry'] },
   // The workflow guards are release-kit's CI lanes (and Solara's quality workflow).

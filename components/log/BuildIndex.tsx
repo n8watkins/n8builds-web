@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { Suspense, useLayoutEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { FiArrowUpRight, FiFilter } from 'react-icons/fi'
-import { setFilter, useFilterListener } from '@/components/log/LogFeed'
+import { setFilter, useFilterListener } from '@/components/log/logFilter'
 import type { BuildActivity } from '@/lib/build-log'
 import { BUILD_ICONS } from '@/lib/build-meta'
 
-// The builds index that leads /builds: a card per build, most recently active
+// The builds index /builds had until 2026-12-22, kept for the round at
+// /preview/build-log-stats: a card per build, most recently active
 // first, with when it last shipped (a month, never "N months ago", so a quiet
 // build reads as finished rather than abandoned) and its newest entries.
 //
@@ -17,7 +18,7 @@ import { BUILD_ICONS } from '@/lib/build-meta'
 // `?build=` as the chips) and marks the card; a second click, or "All", clears
 // it. "Full story" on the card goes to the build's page.
 
-/** Reports the URL's `?build=`; in its own Suspense boundary so the cards still prerender (see LogFeed's UrlFilter). */
+/** Reports the URL's `?build=`; in its own Suspense boundary so the cards still prerender (see logFilter's UrlFilter). */
 function UrlBuild({ onChange }: { onChange: (build: string | null) => void }) {
   const build = useSearchParams().get('build')
   // The hook only says when to look: while this boundary hydrates, Next can still hold the URL it

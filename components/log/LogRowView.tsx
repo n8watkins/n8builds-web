@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FiArrowUpRight } from 'react-icons/fi'
 import { ReleaseBadge } from '@/components/log/ReleaseBadge'
 import type { LogRowData } from '@/lib/log-row'
@@ -74,7 +74,7 @@ export default function LogRowView({
           )}
         </p>
         <div className={twoLines ? 'h-11 overflow-hidden' : undefined} data-row-text={twoLines ? '' : undefined}>
-          <p className="line-clamp-1 text-base leading-snug font-semibold text-slate-100 transition-colors group-hover:text-cyan-100">
+          <p className={`${twoLines ? 'line-clamp-1' : 'line-clamp-2'} text-base leading-snug font-semibold text-slate-100 transition-colors group-hover:text-cyan-100`}>
             {version ? (
               <>
                 Shipped <span className="font-mono text-[0.92em] text-cyan-300">{version}</span>

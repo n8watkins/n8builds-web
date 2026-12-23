@@ -56,7 +56,8 @@ test.describe('/live', () => {
     expect(html).toContain('href="https://x.com/n8watkins"')
     expect(html).toContain('Next stream')
     // "Latest builds" are the most recently active ones in the build log's test fixture, not the first three in the data file.
-    const latest = html.slice(html.indexOf('id="live-latest"'))
+    // Up to the footer, which links two build pages of its own.
+    const latest = html.slice(html.indexOf('id="live-latest"')).split('data-site-footer')[0]
     expect([...latest.matchAll(/href="\/builds\/([^"]+)"/g)].map((m) => m[1])).toEqual(['n8builds', 'solara', 'tldw'])
     expect(html).toContain('<link rel="canonical" href="https://n8builds.dev/live"')
   })

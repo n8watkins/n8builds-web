@@ -10,18 +10,46 @@ import HomeEffects from '@/components/HomeEffects'
 import NowBuilding from '@/components/sections/NowBuilding'
 import BuildLogStrip from '@/components/sections/BuildLogStrip'
 import FeaturedProjects from '@/components/sections/FeaturedProjects'
-import GamesBandV2 from '@/components/sections/GamesBandV2'
+import GamesBandV2, { type GamesDecor } from '@/components/sections/GamesBandV2'
 import UpcomingStrip from '@/components/sections/UpcomingStrip'
-import FeaturedSlim from '@/components/sections/FeaturedSlim'
-import UpcomingSlim from '@/components/sections/UpcomingSlim'
 import NotionsStrip from '@/components/sections/NotionsStrip'
 import ExtensionsShowcase from '@/components/sections/ExtensionsShowcase'
 import HomeStack from '@/components/sections/HomeStack'
 import HomePeople from '@/components/sections/HomePeople'
-import HomeSidebar from '@/components/sections/HomeSidebar'
+import HomeSidebar, { type SectionRowProps } from '@/components/sections/HomeSidebar'
+import type { ButtonPart } from '@/components/ui/buttonPart'
+import type PlayTabs from '@/components/wire/PlayTabs'
 import { UPCOMING_LISTED } from '@/data/upcoming'
 import { GAMES } from '@/data/games'
 import type { Post } from '@/lib/sanity'
+
+/**
+ * What a preview puts in place of the live page's own parts. Each preview page imports what it
+ * shows and hands it in here, because anything this file or a section imports is sent with `/` too,
+ * shown or not. So a new preview part goes here, never behind a true or false switch.
+ */
+export interface HomeParts {
+  /** The slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal. */
+  featured?: React.ReactNode
+  /** The slimmer Lab's three What's cookin' rows. */
+  upcoming?: React.ReactNode
+  /** The interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
+  setupPicker?: React.ReactNode
+  /** The desktop apps: three equal cards (owner, 2026-12-13), or videos of their own windows (2026-12-21, /preview/app-tours-2). */
+  apps?: React.ReactNode
+  /** The games band's decoration (owner, 2026-12-13): each game's little character on its chip, and the robot and checkered flag around the words. */
+  gamesDecor?: GamesDecor
+  /** The newsletter sign-up at the end of the N8's Notions band (owner, 2026-12-13). */
+  notionsCta?: React.ReactNode
+  /** The page's glows, drifting slowly (owner, 2026-12-13). */
+  glows?: React.ReactNode
+  /** The build log's and notes' buttons (owner, 2026-12-16): they lift off a lit edge. */
+  Button?: ButtonPart
+  /** The template picker (owner, 2026-12-16): its icons play. */
+  TemplateTabs?: typeof PlayTabs
+  /** The section links (owner, 2026-12-21, /preview/section-row): a centered row under the navbar instead of the sidebar, from 1280px. */
+  SectionRow?: React.ComponentType<SectionRowProps>
+}
 
 /**
  * Under "The Lab": true of its featured builds, extensions and templates (each
@@ -78,57 +106,30 @@ function Band({
  */
 export default async function HomePage({
   posts,
-  labSlim = false,
+  parts = {},
   extensionsSlim = false,
-  setupPicker = false,
-  gamesDecor = false,
-  notionsCta = false,
-  ambient = false,
-  appsEven = false,
-  lively = false,
   tight = false,
   appTours = false,
-  appClips = false,
   headings = false,
-  sectionRow = false,
 }: {
-  /** The preview's section links (owner, 2026-12-21, /preview/section-row): a centered row under the navbar instead of the sidebar, from 1280px. */
-  sectionRow?: boolean
+  /** A preview's own parts (HomeParts). */
+  parts?: HomeParts
   /** The preview's section headings (/preview/headings): the four odd ones take the shared size and weight (SectionMark). */
   headings?: boolean
   /**
-   * The preview's desktop app clips (owner, 2026-12-20, /preview/app-tours): Pulse and Traybay show
-   * their tour videos at every width, the way Scribe's row shows Scribe's. Turning it on for `/` is this prop.
+   * The earlier round of the desktop apps' videos (owner, 2026-12-20, /preview/app-tours): Scribe's row over
+   * Pulse and Traybay, each showing its tour. The live page shows each app's own window (DesktopAppsClips).
    */
   appTours?: boolean
-  /**
-   * The preview's desktop apps as videos of their own windows and nothing else (owner, 2026-12-21,
-   * /preview/app-tours-2): Scribe, Pulse and Traybay together (DesktopAppsClips).
-   */
-  appClips?: boolean
   /**
    * The preview's tighter phone page (owner, 2026-12-16: "dramatically tighter" on phones, /preview/tight):
    * marks <main> with data-tight, which turns on every `tight:` class (app/globals.css) under 640px,
    * and swaps the Chrome extensions' phone cards for rows. Desktop is unchanged.
    */
   tight?: boolean
-  /** The preview's ambient movement (owner, 2026-12-13): the page's glows drift slowly. */
-  ambient?: boolean
   posts: Post[]
-  /** The preview's slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal, and three What's cookin' rows. */
-  labSlim?: boolean
   /** The preview's slimmer Chrome extensions on a phone (owner, 2026-12-13): compact cards; stars on the name's line at every width. */
   extensionsSlim?: boolean
-  /** The preview's interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
-  setupPicker?: boolean
-  /** The preview's games band decoration (owner, 2026-12-13): each game's little character on its chip, and the robot and checkered flag around the words. */
-  gamesDecor?: boolean
-  /** The preview's newsletter sign-up at the end of the N8's Notions band (owner, 2026-12-13). */
-  notionsCta?: boolean
-  /** The preview's desktop apps as three equal cards, Scribe no bigger than Pulse and Traybay (owner, 2026-12-13). */
-  appsEven?: boolean
-  /** The preview's hover effects (owner, 2026-12-16): the template picker's icons play, and the build log's and notes' buttons lift off a lit edge. */
-  lively?: boolean
 }) {
   return (
     <>
@@ -139,9 +140,9 @@ export default async function HomePage({
         data-tight={tight || undefined}
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
-        <HomeEffects ambient={ambient} />
+        <HomeEffects glows={parts.glows} />
         {/* The whole-page sidebar, from the first paint. */}
-        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} row={sectionRow} />
+        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} Row={parts.SectionRow} />
 
         <SectionErrorBoundary sectionName="Hero Section">
           {/* The redesigned hero, the home page's own since 2026-12-13. */}
@@ -151,14 +152,14 @@ export default async function HomePage({
         {/* What I'm working on: flows straight out of the hero. */}
         <Band fadeIn>
           <SectionErrorBoundary sectionName="Currently Building">
-            <NowBuilding lively={lively} unifiedHeading={headings} />
+            <NowBuilding Tabs={parts.TemplateTabs} unifiedHeading={headings} />
           </SectionErrorBoundary>
         </Band>
 
         {/* What shipped lately, right under what I'm working on (owner, 2026-11-08;
              the Lab's first part from 2026-11-02). Hidden if the log can't load. */}
         <SectionErrorBoundary sectionName="Build Log">
-          <BuildLogStrip lively={lively} />
+          <BuildLogStrip Button={parts.Button} />
         </SectionErrorBoundary>
 
         {/* ===== THE LAB: one section in parts, each in its own colour wash
@@ -210,7 +211,7 @@ export default async function HomePage({
           </div>
 
           <SectionErrorBoundary sectionName="Featured Projects">
-            {labSlim ? <FeaturedSlim /> : <FeaturedProjects />}
+            {parts.featured ?? <FeaturedProjects />}
           </SectionErrorBoundary>
 
           <SectionErrorBoundary sectionName="Extensions">
@@ -223,7 +224,7 @@ export default async function HomePage({
                waitlist (owner, 2026-11-01). The full detail lives on /upcoming. */}
           <SectionErrorBoundary sectionName="Upcoming">
             <Reveal>
-              {labSlim ? <UpcomingSlim /> : <UpcomingStrip />}
+              {parts.upcoming ?? <UpcomingStrip />}
             </Reveal>
           </SectionErrorBoundary>
         </div>
@@ -234,7 +235,7 @@ export default async function HomePage({
         <Band id="games">
           <SectionErrorBoundary sectionName="n8games Ad">
             <div className="py-10 tight:py-2">
-              <GamesBandV2 decor={gamesDecor} />
+              <GamesBandV2 decor={parts.gamesDecor} />
             </div>
           </SectionErrorBoundary>
         </Band>
@@ -242,7 +243,7 @@ export default async function HomePage({
         {/* N8's Notions: latest blog posts */}
         <Band tone="raised">
           <SectionErrorBoundary sectionName="N8's Notions">
-            <NotionsStrip posts={posts} cta={notionsCta} lively={lively} />
+            <NotionsStrip posts={posts} cta={parts.notionsCta} Button={parts.Button} />
           </SectionErrorBoundary>
         </Band>
 
@@ -257,7 +258,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={setupPicker} appsEven={appsEven} tight={tight} appTours={appTours} appClips={appClips} />
+            <HomeStack setupPicker={parts.setupPicker} apps={parts.apps} tight={tight} appTours={appTours} />
           </SectionErrorBoundary>
         </Band>
 

@@ -44,7 +44,7 @@ npx playwright test --project=webkit --grep @cross-browser
 - `always`: areas that join every pull request that runs any area (`site`: every page renders cleanly, and the security headers).
 
 A changed file runs the specs of its own areas and of every area owning a file that imports it, however indirectly; `scripts/e2e-matrix.mjs` reads the imports itself.
-So a change to `components/ui/Reveal.tsx` runs every area that uses it, and a change to `components/log/LogFeed.tsx` only the build log's.
+So a change to `components/ui/Reveal.tsx` runs every area that uses it, and a change to `components/log/LogList.tsx` only the build log's.
 A changed spec runs itself, and a changed test helper the specs that import it.
 A file the map doesn't name runs everything.
 

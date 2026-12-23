@@ -1,8 +1,8 @@
 'use client'
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import LogEntryItem, { Timeline } from '@/components/log/LogEntryItem'
+import { HIDDEN_UNTIL_FILTERED, setFilter, UrlFilter, useFilterListener, useShowFiltered } from '@/components/log/logFilter'
 import type { LogEntry } from '@/lib/build-log'
 import { LOG_KINDS, type LogKind } from '@/lib/build-meta'
 import { useLogDayFocus } from '@/components/log/LogDayFocus'
@@ -10,7 +10,8 @@ import { useLogDayFocus } from '@/components/log/LogDayFocus'
 /** The releases an entry stands for (as lib/log-stats.ts counts them; that module is the server's). */
 const releasesIn = (e: LogEntry) => (e.kind === 'release' ? (e.releases ?? 1) : 0)
 
-// The activity feed on /builds: month by month, newest first, with two
+// The activity feed /builds had until 2026-12-22 (LogList since), kept for the round at
+// /preview/build-log-stats: month by month, newest first, with two
 // filters: the kind of build (Tools, Web apps, Chrome extensions, This site)
 // and the build itself (chips with each build's icon, like the N8 Notions
 // topic filter), each with its count. Both live in the URL
@@ -29,62 +30,6 @@ type FeedProps = {
   /** Builds in index order, for the chips and entry labels. */
   builds: { slug: string; name: string; href: string; kind: LogKind; icon?: string }[]
   months: Record<string, string>
-}
-
-// Runs while the page parses: a shared filtered link (?build=x, ?kind=x) hides the
-// prerendered, unfiltered feed until the filter applies, so a slow phone never
-// shows every build and then collapses. It marks <html>, which suppresses
-// hydration warnings for exactly this kind of attribute.
-const HIDE_UNFILTERED = `var q=new URLSearchParams(location.search);if(q.get('build')||q.get('kind'))document.documentElement.dataset.logFiltered=''`
-
-/**
- * Reports the URL's `?build=` and `?kind=` to the feed. useSearchParams opts everything up
- * to the nearest Suspense boundary out of prerendering, and that boundary is
- * rendered again on the client, so it gets a boundary of its own and renders
- * nothing. (Around the whole feed, every visitor's prerendered feed was thrown
- * away on hydration and rendered again, hidden, then faded back in.) Its
- * fallback, which only the prerendered HTML has, is the script above.
- */
-function UrlFilter({ onChange }: { onChange: (build: string | null, kind: string | null) => void }) {
-  const params = useSearchParams()
-  const build = params.get('build')
-  const kind = params.get('kind')
-  // Before paint, so neither hydration nor a client navigation shows a frame of the wrong feed.
-  // The hook only says when to look: while this boundary hydrates, Next can still hold the URL it
-  // loaded with, so a filter picked in the meantime would be reset. The address bar is the truth.
-  useLayoutEffect(() => {
-    const q = new URLSearchParams(window.location.search)
-    onChange(q.get('build'), q.get('kind'))
-  }, [build, kind, onChange])
-  return null
-}
-
-/** Sets the filters in the URL: a kind, and optionally one of its builds. The build cards above the feed use it too. */
-export function setFilter({ kind = null, build = null }: { kind?: LogKind | null; build?: string | null }) {
-  const url = new URL(window.location.href)
-  url.searchParams.delete('kind')
-  url.searchParams.delete('build')
-  if (kind) url.searchParams.set('kind', kind)
-  if (build) url.searchParams.set('build', build)
-  // Next.js syncs useSearchParams with the native history API, but only for a
-  // null (or app-owned) state: a state carrying Next's own router internals is
-  // taken as Next's own call and not synced, and the filter would never apply.
-  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
-  // Told directly too: Next patches replaceState only once its router has mounted, so a click
-  // that lands first changes the URL and nothing else (the card and chips never showed it picked,
-  // the feed never filtered). The listeners below never depend on that patch.
-  for (const listener of filterListeners) listener(build, kind)
-}
-
-const filterListeners = new Set<(build: string | null, kind: string | null) => void>()
-
-/** Listens for filters set with setFilter, whether or not Next has synced them to useSearchParams yet. */
-export function useFilterListener(listener: (build: string | null, kind: string | null) => void) {
-  // In the layout phase, so a click right after hydration is already heard.
-  useLayoutEffect(() => {
-    filterListeners.add(listener)
-    return () => void filterListeners.delete(listener)
-  }, [listener])
 }
 
 export default function LogFeed({ entries, builds, months }: FeedProps) {
@@ -111,10 +56,7 @@ export default function LogFeed({ entries, builds, months }: FeedProps) {
     [bySlug],
   )
   useFilterListener(onUrl)
-  // The URL's filter has applied: show what the inline script hid.
-  useLayoutEffect(() => {
-    if (synced) delete document.documentElement.dataset.logFiltered
-  }, [synced])
+  useShowFiltered(synced)
 
   const visible = active
     ? entries.filter((e) => e.build === active)
@@ -196,10 +138,8 @@ export default function LogFeed({ entries, builds, months }: FeedProps) {
   const emptyName = active ? bySlug[active].name : kinds.find((k) => k.id === kind)?.label
 
   return (
-    <div className="[[data-log-filtered]_&]:invisible">
-      <Suspense fallback={<script dangerouslySetInnerHTML={{ __html: HIDE_UNFILTERED }} />}>
-        <UrlFilter onChange={onUrl} />
-      </Suspense>
+    <div className={HIDDEN_UNTIL_FILTERED}>
+      <UrlFilter onChange={onUrl} />
 
       {withEntries.length > 1 && (
         <div className="mt-6 flex flex-col gap-3">

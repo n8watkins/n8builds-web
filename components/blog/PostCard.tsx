@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import IntentLink from '@/components/ui/IntentLink'
 import { FiArrowUpRight } from 'react-icons/fi'
 import CoverBanner from '@/components/blog/CoverBanner'
 import { coverAccent } from '@/lib/blog-cover'
@@ -48,8 +49,10 @@ function MetaLine({ post, className = '' }: { post: Post; className?: string }) 
 // band (owner, 2026-12-12: "vertically tighter"): a wider, shorter cover and
 // less padding; /blog keeps the full card.
 export default function PostCard({ post, priority = false, compact = false }: { post: Post; priority?: boolean; compact?: boolean }) {
+  // On /blog opening a note is what the page is for, so its cards preload in view; the homepage's when reached for.
+  const Card = compact ? IntentLink : Link
   return (
-    <Link
+    <Card
       href={`/blog/${post.slug.current}`}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-white/2 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4 motion-reduce:hover:translate-y-0"
     >
@@ -82,7 +85,7 @@ export default function PostCard({ post, priority = false, compact = false }: { 
           </span>
         )}
       </div>
-    </Link>
+    </Card>
   )
 }
 
@@ -94,7 +97,7 @@ export default function PostCard({ post, priority = false, compact = false }: { 
  */
 export function FeaturedPostCard({ post }: { post: Post }) {
   return (
-    <Link
+    <IntentLink
       href={`/blog/${post.slug.current}`}
       data-featured-post
       className="group relative grid overflow-hidden rounded-2xl border border-cyan-400/20 bg-linear-to-br from-cyan-500/[0.06] via-white/2 to-blue-600/[0.04] shadow-xl shadow-cyan-950/30 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40 motion-reduce:hover:translate-y-0 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
@@ -127,7 +130,7 @@ export function FeaturedPostCard({ post }: { post: Post }) {
           <FiArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </span>
       </div>
-    </Link>
+    </IntentLink>
   )
 }
 
@@ -139,7 +142,7 @@ export function FeaturedPostCard({ post }: { post: Post }) {
  */
 export function PostRow({ post }: { post: Post }) {
   return (
-    <Link
+    <IntentLink
       href={`/blog/${post.slug.current}`}
       // On the tight phone page (`tight:`, app/globals.css), a line of one list with a smaller picture, not a card.
       className="group flex items-start gap-3 rounded-xl border border-white/8 bg-white/2 p-2.5 transition-[border-color,background-color,translate] duration-200 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/4 motion-reduce:hover:translate-y-0 tight:rounded-none tight:border-0 tight:bg-transparent tight:px-3 tight:py-2.5"
@@ -163,6 +166,6 @@ export function PostRow({ post }: { post: Post }) {
         <h3 className="mt-0.5 line-clamp-2 font-bold leading-snug text-balance text-slate-50 group-hover:text-cyan-100 tight:text-[15px] tight:leading-tight">{post.title}</h3>
         {post.excerpt && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted-blue tight:mt-0.5 tight:line-clamp-1">{post.excerpt}</p>}
       </div>
-    </Link>
+    </IntentLink>
   )
 }

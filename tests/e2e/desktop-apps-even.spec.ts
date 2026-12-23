@@ -98,8 +98,8 @@ test("each card keeps its app's own actions: download, Full story and Star | Git
   }
 })
 
-test('the live homepage keeps Scribe’s row over the Pulse and Traybay cards', async ({ page }) => {
+test('the live homepage shows the three as videos instead', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[data-desktop-apps-even]')).toHaveCount(0)
-  await expect(page.locator('#tools-i-built [data-desktop-build]')).toHaveCount(2)
+  await expect(page.locator('#tools-i-built [data-app-clip]')).toHaveCount(3)
 })

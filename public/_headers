@@ -12,3 +12,52 @@
 # the worker first (run_worker_first), so worker/range.js sets the same header.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Pictures and clips in public/ keep their name when they change, so browsers
+# keep them for one day, the time the image optimizer's answers get
+# (worker/edge-cache.js): a visitor reading on, or back the same day, asks for
+# none of them again, and a replaced one is at most a day late. Never
+# "immutable" and never longer here; a file that must stay for good goes in
+# media/, which gives it a new address when it changes. By folder, not by file
+# type: two rules matching one path would join their values. Pages under these
+# paths come from the worker, which these rules do not reach.
+/brand/*
+  Cache-Control: public, max-age=86400
+/brands/*
+  Cache-Control: public, max-age=86400
+/bridge/*
+  Cache-Control: public, max-age=86400
+/builds/*
+  Cache-Control: public, max-age=86400
+/email/*
+  Cache-Control: public, max-age=86400
+/games/*
+  Cache-Control: public, max-age=86400
+/hero/*
+  Cache-Control: public, max-age=86400
+/loadout/*
+  Cache-Control: public, max-age=86400
+/log/*
+  Cache-Control: public, max-age=86400
+/now/*
+  Cache-Control: public, max-age=86400
+/people/*
+  Cache-Control: public, max-age=86400
+/projectIcons/*
+  Cache-Control: public, max-age=86400
+/projects/*
+  Cache-Control: public, max-age=86400
+/stack-icons/*
+  Cache-Control: public, max-age=86400
+/tab/*
+  Cache-Control: public, max-age=86400
+/tech/*
+  Cache-Control: public, max-age=86400
+/upcoming/*
+  Cache-Control: public, max-age=86400
+/work/*
+  Cache-Control: public, max-age=86400
+/x-posts/*
+  Cache-Control: public, max-age=86400
+/footer-grid.svg
+  Cache-Control: public, max-age=86400

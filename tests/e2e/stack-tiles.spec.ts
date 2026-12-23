@@ -89,10 +89,11 @@ test.describe('AI kit tiles (motion allowed)', () => {
       await expect(pr).toHaveAttribute('href', '/builds/portfolio-rank')
     await expect(links.filter({ hasText: "N8's Notions" })).toHaveAttribute('href', '/blog')
     // NetTrailers has its page on the portfolio, opened in a new tab that says so.
-    const netTrailers = links.filter({ hasText: 'NetTrailers' })
-    await expect(netTrailers).toHaveAttribute('href', 'https://portfolio.n8builds.dev/projects/net-trailers')
-    await expect(netTrailers).toHaveAttribute('target', '_blank')
-    await expect(netTrailers).toHaveAccessibleName('NetTrailers (opens in a new tab)')
+    for (const netTrailers of await links.filter({ hasText: 'NetTrailers' }).all()) {
+      await expect(netTrailers).toHaveAttribute('href', 'https://portfolio.n8builds.dev/projects/net-trailers')
+      await expect(netTrailers).toHaveAttribute('target', '_blank')
+      await expect(netTrailers).toHaveAccessibleName('NetTrailers (opens in a new tab)')
+    }
     // Wren left this site (owner, 2026-11-11): no tile names it or links to it.
     await expect(page.locator('[data-dino-panel]')).not.toContainText(/\bWren\b/)
     await expect(page.locator('[data-dino-panel] a[href*="wren"]')).toHaveCount(0)

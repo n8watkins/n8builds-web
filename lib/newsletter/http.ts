@@ -29,6 +29,8 @@ export const subscribeSchema = z.object({
   turnstile: z.string().min(1),
   // Hidden from people; a bot that fills every field fills this too.
   honeypot: z.string().max(0),
+  // The page the form was on, for the daily count by page. Never a reason to refuse a sign-up.
+  page: z.string().max(200).optional().catch(undefined),
 })
 
 export const closed = () => fail(503, `The newsletter isn't open yet. Until then, follow along with RSS.`, 'closed')

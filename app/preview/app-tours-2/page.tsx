@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import HomePage from '@/components/HomePage'
 import { getRecentPosts, type Post } from '@/lib/sanity'
 
-// The live homepage with Scribe, Pulse and Traybay each shown as a video of its own window and nothing
-// else (owner, 2026-12-21: "yes, build the homepage preview with these videos"): HomePage's `appClips`,
-// laid out by components/sections/DesktopAppsClips.tsx. Everything else is the live page exactly.
+// The round the owner approved for the live homepage (2026-12-22): Scribe, Pulse and Traybay each shown as a
+// video of its own window and nothing else (components/sections/DesktopAppsClips.tsx). It is the live page
+// now, kept here so his link still answers.
 // Unlisted: no link leads here and search engines are told to skip it.
 export const metadata: Metadata = {
   title: 'App videos preview | n8builds',
@@ -22,5 +22,5 @@ async function recentPosts(): Promise<Post[]> {
 }
 
 export default async function AppClipsPreview() {
-  return <HomePage posts={await recentPosts()} appClips />
+  return <HomePage posts={await recentPosts()} />
 }

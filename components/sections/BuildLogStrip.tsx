@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { FiArrowUpRight } from 'react-icons/fi'
 import Reveal from '@/components/ui/Reveal'
 import LabSubheader from '@/components/sections/LabSubheader'
-import LitButton from '@/components/wire/LitButton'
+import type { ButtonPart } from '@/components/ui/buttonPart'
 import { ScrollIcon } from '@/components/ui/PartIcons'
 import BuildLogMonths, { LogMonthProvider } from '@/components/sections/BuildLogMonths'
 import { getLogMonthRows, getLogMonths } from '@/lib/log-months'
@@ -22,7 +22,7 @@ import { getLogMonthRows, getLogMonths } from '@/lib/log-months'
 // It sits right under "What I'm working on" (2026-11-08), in its own green wash.
 // It reads as a log (mono dates, build icons), not an ad.
 
-export default async function BuildLogStrip({ lively = false }: { /** The preview's button, which lifts off a lit edge (owner, 2026-12-16). */ lively?: boolean }) {
+export default async function BuildLogStrip({ Button }: { /** A preview's own button (HomePage's `parts`). */ Button?: ButtonPart }) {
   // The card's months (small), and only the first month's rows: an earlier month's load when
   // the visitor goes back to it (lib/log-months.ts, /api/build-log/[month]).
   const months = await getLogMonths()
@@ -45,10 +45,10 @@ export default async function BuildLogStrip({ lively = false }: { /** The previe
             <div className="flex flex-wrap items-end justify-between gap-x-6 tight:flex-nowrap tight:items-center tight:gap-x-3">
               {/* "Build log" is the heading; the month is named once, on the card (round 4 of 2026-11-08). */}
               <LabSubheader id="build-log-heading" title="Build log" icon={<ScrollIcon />} />
-              {lively ? (
-                <LitButton href="/builds" className="mb-8 -mt-3 sm:mt-0">
+              {Button ? (
+                <Button href="/builds" className="mb-8 -mt-3 sm:mt-0">
                   See the full build log
-                </LitButton>
+                </Button>
               ) : (
               <Link
                 href="/builds"

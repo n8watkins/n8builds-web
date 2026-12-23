@@ -69,6 +69,6 @@ test.describe('leaving the homepage', () => {
       )
     })
     await link.click()
-    await expect(page.locator('#builds-heading')).toBeVisible()
+    await expect(page.locator('#activity-heading')).toBeVisible()
   })
 })

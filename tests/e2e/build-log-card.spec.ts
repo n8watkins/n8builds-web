@@ -6,7 +6,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
  * owner, 2026-11-25: "the updated build log component we have in portfolio
  * should also be available to n8builds, both on the main page and also on the
  * build logs page"). On the homepage it sits in the build log beside the
- * latest changes; on /builds it leads the page at its wide size.
+ * latest changes; on /builds it leads the page beside the activity card.
  *
  * Against the recorded GitHub fixture (BUILD_LOG_FIXTURE=1): October 2026 has
  * 13, 33, 32, 1, 21 and 1 changes on the 21st to the 26th (101 in all, the
@@ -431,7 +431,8 @@ test.describe('on a touch screen', () => {
     await see.tap()
     const first = page.locator('#activity li[data-day="2026-10-22"]').first()
     await expect(first).toBeInViewport()
-    await expect(first).toHaveAttribute('data-picked', '')
+    await expect(page.locator('#activity [data-log-count]')).toHaveText(/on Oct 22, 2026$/)
+    await expect(page.locator('#activity li[data-entry]:not([data-day="2026-10-22"])')).toHaveCount(0)
   })
 
   test("on the homepage, a tapped day's entries take the list's place; a tap elsewhere brings it back", async ({
@@ -603,8 +604,14 @@ test('on /builds, a hovered day is previewed: its count on the card, its entries
   await page.goto('/builds')
   const card = await showCard(page, '[data-log-overview]')
   const entries = page.locator('#activity li[data-day="2026-10-23"]')
+  // As many as the filter below finds, of which the list shows its newest few.
+  await expect(async () => {
+    await page.locator('#activity [data-log-more]').click()
+    await expect(page.locator('#activity li[data-entry]')).toHaveCount(26, { timeout: 500 })
+  }).toPass()
   const count = await entries.count()
   expect(count).toBeGreaterThan(0)
+  await showCard(page, '[data-log-overview]')
   const top = await page.evaluate(() => window.scrollY)
   await dayButton(card, 'Friday, October 23').hover()
   await expect(
@@ -679,106 +686,94 @@ test.describe('on the homepage', () => {
   })
 })
 
+test('the longest month name fits its heading at every width', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.goto('/')
+  const month = page.locator('#build-log [data-month]')
+  await expect(month).toBeAttached()
+  for (const width of [1024, 1100, 1280, 1440, 1920, 768, 390, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    const cut = await month.evaluate((el) => {
+      const shown = el.textContent
+      const over = ['September 2026', 'December 2026', 'November 2028'].filter((name) => {
+        el.textContent = name
+        return el.scrollWidth > el.clientWidth
+      })
+      el.textContent = shown
+      return over
+    })
+    expect(cut, `cut off at ${width}px`).toEqual([])
+  }
+})
+
 test.describe('on /builds', () => {
-  test('leads the page, above the builds and the feed, at the wide size', async ({ page }) => {
+  test('leads the page over the list, at the size of the homepage card', async ({ page }) => {
     await page.goto('/builds')
     const card = await showCard(page, '[data-log-overview]')
-    await expect(card).toHaveAttribute('data-size', 'wide')
+    await expect(card).toHaveAttribute('data-size', 'compact')
     await expect(card.getByRole('heading', { level: 2, name: 'October 2026' })).toBeVisible()
-    const [overview, builds, feed] = await Promise.all(
-      ['[data-log-overview]', '#builds-heading', '#activity'].map(
-        async (s) => (await page.locator(s).boundingBox())!
-      )
+    const [overview, list] = await Promise.all(
+      ['[data-log-overview]', '#activity'].map(async (s) => (await page.locator(s).boundingBox())!)
     )
-    expect(overview.y).toBeLessThan(builds.y)
-    expect(builds.y).toBeLessThan(feed.y)
-    // Taller than the homepage's chart: 14 levels of blocks, not 10.
-    const chart = (await card.locator('[data-chart]').boundingBox())!
-    expect(chart.height).toBeGreaterThan(90)
+    expect(overview.y + overview.height).toBeLessThan(list.y)
   })
 
-  test('from 1024px the chart sits beside the readout, and nothing is wider than the screen', async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, 'A desktop layout.')
+  test('the chart sits under the readout at every width, and nothing is wider than the screen', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'It sets its own widths.')
     for (const width of [1440, 1024, 390]) {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/builds')
       const card = await showCard(page, '[data-log-overview]')
-      const [readout, chart] = [
-        await card.locator('[data-readout]').boundingBox(),
-        await card.locator('[data-chart]').boundingBox(),
-      ]
-      // By the page's own width: a browser with classic scrollbars (WebKit on Linux) has a
-      // 1024px window but a page under 1024px, which is the stacked layout.
-      const wide = await page.evaluate(() => matchMedia('(width >= 64rem)').matches)
-      if (wide) expect(chart!.x, `${width}`).toBeGreaterThan(readout!.x + readout!.width)
-      else expect(chart!.y, `${width}`).toBeGreaterThan(readout!.y + readout!.height)
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
-      ).toBe(true)
+      const readout = (await card.locator('[data-readout]').boundingBox())!
+      const chart = (await card.locator('[data-chart]').boundingBox())!
+      expect(chart.y, `${width}`).toBeGreaterThanOrEqual(readout.y + readout.height)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     }
   })
 
-  test('a clicked day brings its entries into view in the feed and lights them; Enter does too', async ({
-    page,
-    isMobile,
-  }) => {
+  test('a clicked day filters the list to that day and focuses its first entry; Enter does too', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Phones tap, and a tap only looks (see above).')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/builds')
     const card = await showCard(page, '[data-log-overview]')
-    const entries = page.locator('#activity li[data-day="2026-10-23"]')
+    const rows = page.locator('#activity li[data-entry]')
+    const days = () => rows.evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute('data-day')))])
     await dayButton(card, 'Friday, October 23').click()
-    await expect(entries.first()).toBeInViewport()
-    await expect(entries.first()).toBeFocused()
-    expect(await entries.count()).toBeGreaterThan(0)
-    for (const entry of await entries.all()) await expect(entry).toHaveAttribute('data-picked', '')
-    // Only that day's.
-    await expect(
-      page.locator('#activity li[data-picked]:not([data-day="2026-10-23"])')
-    ).toHaveCount(0)
+    await expect.poll(days).toEqual(['2026-10-23'])
+    await expect(rows.first()).toBeInViewport()
+    await expect(rows.first().getByRole('link')).toBeFocused()
 
-    // A day a month back, past the first page of the feed: it loads as far as that day.
+    // A day months back, far past the first entries.
     await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await card.getByRole('button', { name: 'Older month' }).click()
     await card.getByRole('button', { name: 'Older month' }).click()
     await expect(card.locator('[data-month]')).toHaveText('June 2026')
-    const june = dayButton(card, 'Saturday, June 20')
-    await june.focus()
+    await dayButton(card, 'Saturday, June 20').focus()
     await page.keyboard.press('Enter')
-    const juneEntry = page.locator('#activity li[data-day="2026-06-20"]').first()
-    await expect(juneEntry).toBeInViewport()
-    await expect(juneEntry).toHaveAttribute('data-picked', '')
-    await expect(page.locator('#activity li[data-day="2026-10-23"][data-picked]')).toHaveCount(0)
+    await expect.poll(days).toEqual(['2026-06-20'])
+    await expect(rows.first()).toBeInViewport()
+    await expect(rows.first().getByRole('link')).toBeFocused()
+
+    // And back to all of it.
+    await page.getByRole('button', { name: 'Every day' }).click()
+    await expect(rows).toHaveCount(6)
   })
 
-  test('a day the filter hides clears the filter, so its entries show', async ({
-    page,
-    isMobile,
-  }) => {
+  test('a day the filter hides clears the filter, so its entries show', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Phones tap, and a tap only looks (see above).')
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/builds')
-    // A build with entries, but none on October 22.
-    const builds = await page.locator('#activity li[data-kind]').evaluateAll((els) =>
-      els.map((el) => ({
-        build: el.getAttribute('data-build')!,
-        day: el.getAttribute('data-day')!,
-      }))
-    )
-    const on22 = new Set(builds.filter((b) => b.day === '2026-10-22').map((b) => b.build))
-    const other = builds.find((b) => !on22.has(b.build))!.build
-    await page.goto(`/builds?build=${other}`)
-    await expect(page.locator('#activity li[data-kind]').first()).toHaveAttribute(
-      'data-build',
-      other
-    )
+    // TubeVault has nothing on October 22.
+    await page.goto('/builds?build=tubevault')
+    const rows = page.locator('#activity li[data-entry]')
+    await expect(rows.first()).toHaveAttribute('data-build', 'tubevault')
     const card = await showCard(page, '[data-log-overview]')
     await dayButton(card, 'Thursday, October 22').click()
     await expect(page).toHaveURL(/\/builds$/)
-    await expect(page.locator('#activity li[data-day="2026-10-22"]').first()).toBeInViewport()
+    await expect(rows.first()).toHaveAttribute('data-day', '2026-10-22')
+    await expect(rows.first()).toBeInViewport()
+    // A build's chip after that lets the day go.
+    await page.locator('[data-build-chip="scribe"]').click()
+    await expect(rows.first()).toHaveAttribute('data-build', 'scribe')
+    await expect(page.getByRole('button', { name: 'Every day' })).toHaveCount(0)
   })
 
   test('the months move on by themselves, and hold when hovered or after an arrow', async ({

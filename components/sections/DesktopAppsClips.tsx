@@ -110,9 +110,9 @@ function App({ app, className, children }: { app: Build; className: string; chil
 }
 
 /**
- * Scribe, Pulse and Traybay as videos of their own windows (owner, 2026-12-21,
- * previewed at /preview/app-tours-2; his standard is "the entire component is
- * the video"). One wide window and two tall ones, fitted so no side is left
+ * Scribe, Pulse and Traybay as videos of their own windows, on the homepage
+ * (owner, 2026-12-21, live since 2026-12-22; his standard is "the entire
+ * component is the video"). One wide window and two tall ones, fitted so no side is left
  * short:
  *
  * - from 1024px, one block: Scribe over Traybay on the left, Pulse's full

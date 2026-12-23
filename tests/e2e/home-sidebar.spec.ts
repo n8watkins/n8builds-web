@@ -96,6 +96,21 @@ test.describe('on a phone', () => {
     await page.setViewportSize({ width: 390, height: 844 })
   })
 
+  test('the Sections button takes no focus while it is hidden at the top of the page', { tag: '@cross-browser' }, async ({ page }) => {
+    await openHome(page)
+    const button = page.getByTestId('home-sidebar-button')
+    const takesFocus = () =>
+      button.evaluate((el) => {
+        el.focus()
+        const took = document.activeElement === el
+        el.blur()
+        return took
+      })
+    expect(await takesFocus()).toBe(false)
+    await page.locator('#now').scrollIntoViewIfNeeded()
+    await expect.poll(takesFocus).toBe(true)
+  })
+
   test('a Sections button opens the list as a sheet, jumps to a section and closes', async ({ page }) => {
     await openHome(page)
     const button = page.getByTestId('home-sidebar-button')

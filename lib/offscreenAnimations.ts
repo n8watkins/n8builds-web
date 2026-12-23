@@ -18,6 +18,11 @@
  * slide) are picked up from `animationstart`. Finite animations (reveals,
  * one-shot effects) are left alone: they end by themselves.
  *
+ * Once a script has called play() or pause() on a CSS animation, the browser ignores its
+ * `animation-play-state` for good. The marquee pauses its tracks with that property while a
+ * visitor holds a row, so after one trip off screen its rows ran on under the pointer. Elements
+ * marked `data-hold="css"` are therefore held with the same property, inline.
+ *
  * The part icons' loops (`part-*`) keep their shared beat (components/ui/PartIconClock.tsx):
  * resumed, they are put back on the document's clock instead of carrying on
  * from where they stopped.
@@ -48,6 +53,10 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
     el.getAnimations({ subtree: true }).filter((a) => (a.effect as KeyframeEffect | null)?.target === el && isLoop(a))
 
   const hold = (el: Element) => {
+    if (heldByCss(el)) {
+      el.style.animationPlayState = 'paused'
+      return
+    }
     for (const a of loops(el)) {
       if (a.playState !== 'running') continue
       a.pause()
@@ -55,6 +64,10 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
     }
   }
   const resume = (el: Element) => {
+    if (heldByCss(el)) {
+      el.style.animationPlayState = ''
+      return
+    }
     for (const a of loops(el)) {
       if (!paused.delete(a)) continue
       if (isPartIcon(a)) a.startTime = 0
@@ -161,6 +174,7 @@ export function pauseOffscreenAnimations(root: Document = document): () => void 
       else a.play()
     }
     paused.clear()
+    for (const el of watched) if (heldByCss(el)) el.style.animationPlayState = ''
     watched.clear()
     members.clear()
   }
@@ -174,6 +188,11 @@ export function leavesPage(event: MouseEvent): boolean {
   if (link.target && link.target !== '_self') return false
   const to = new URL(link.href, location.href)
   return to.origin === location.origin && to.pathname !== location.pathname
+}
+
+/** An element whose own component pauses it with `animation-play-state` (the marquee's tracks). */
+function heldByCss(el: Element): el is HTMLElement {
+  return typeof HTMLElement !== 'undefined' && el instanceof HTMLElement && el.dataset.hold === 'css'
 }
 
 function isLoop(a: Animation): boolean {

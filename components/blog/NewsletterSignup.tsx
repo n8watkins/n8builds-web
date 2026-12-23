@@ -138,7 +138,7 @@ export default function NewsletterSignup({
                 const response = await fetch('/api/newsletter', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ email: address, topics, turnstile: token, honeypot }),
+                  body: JSON.stringify({ email: address, topics, turnstile: token, honeypot, page: window.location.pathname }),
                 })
                 const data = (await response.json().catch(() => ({}))) as { error?: unknown }
                 if (response.ok) {

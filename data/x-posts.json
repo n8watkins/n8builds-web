@@ -1,0 +1,50 @@
+{
+  "2121594536153718972": {
+    "handle": "BlendiByl",
+    "name": "Blendi",
+    "verified": "blue",
+    "avatar": "/x-posts/2121594536153718972/avatar.webp",
+    "badge": "/x-posts/2121594536153718972/badge.webp",
+    "date": "2026-11-14",
+    "text": [
+      "i used fable 5.2 to make this wizard sandbox game in 1 day 🧙‍♂️\n\nthere are 7 spells right now, about 1800 physics pieces to destroy and zero 3D models or textures, it's ALL CODE, and runs in the browser.\n\nopen source and playable, go build something cool! ",
+      {
+        "link": "patch.gg/play/blendi/sm…"
+      }
+    ],
+    "media": [
+      {
+        "type": "video",
+        "image": "/x-posts/2121594536153718972/1.webp",
+        "width": 1200,
+        "height": 675,
+        "alt": "A game seen in first person: a twisted wooden wand with red crystals, over a flower meadow with a cottage, a stone tower and a windmill. Seven spell icons run along the top, with Explosion selected.",
+        "duration": "0:54",
+        "video": "https://video.twimg.com/amplify_video/2121593955557179392/vid/avc1/640x360/nzsO22jtAkJ28T81.mp4"
+      }
+    ],
+    "quotes": "2119855388988518794"
+  },
+  "2125508105262043195": {
+    "handle": "levelsio",
+    "name": "@levelsio",
+    "verified": "blue",
+    "avatar": "/x-posts/2125508105262043195/avatar.webp",
+    "date": "2026-11-25",
+    "text": [
+      "I told you they will eat everything"
+    ],
+    "quotes": "2125315491522650299"
+  },
+  "2125580011214393800": {
+    "handle": "aakashgupta",
+    "name": "Aakash Gupta",
+    "verified": "blue",
+    "avatar": "/x-posts/2125580011214393800/avatar.webp",
+    "date": "2026-11-25",
+    "text": [
+      "You can now type one sentence into Claude and get a real app on your Mac or PC. Apple never sees it, and Apple doesn't get a dime.\n\nAnthropic's own demo was literally \"build me an app that tracks every piece of space junk in orbit.\" It came back as a desktop app with a spinning…"
+    ],
+    "quotes": "2125315491522650299"
+  }
+}

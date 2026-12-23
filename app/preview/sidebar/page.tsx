@@ -1,5 +1,14 @@
 import type { Metadata } from 'next'
+import NewsletterSignup from '@/components/blog/NewsletterSignup'
+import DriftingGlows from '@/components/DriftingGlows'
 import HomePage from '@/components/HomePage'
+import DesktopAppsEven from '@/components/sections/DesktopAppsEven'
+import DevSetupPicker from '@/components/sections/DevSetupPicker'
+import FeaturedSlim from '@/components/sections/FeaturedSlim'
+import { gamesDecor } from '@/components/sections/GamesBandDecor'
+import { SETUP_PICKS } from '@/components/sections/setupPicks'
+import UpcomingSlim from '@/components/sections/UpcomingSlim'
+import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import { getRecentPosts, type Post } from '@/lib/sanity'
 
 // The homepage for the owner to try new bands on before they replace the live ones: the games band
@@ -21,5 +30,19 @@ async function recentPosts(): Promise<Post[]> {
 }
 
 export default async function SidebarPreview() {
-  return <HomePage posts={await recentPosts()} labSlim extensionsSlim setupPicker ambient notionsCta appsEven gamesDecor />
+  return (
+    <HomePage
+      posts={await recentPosts()}
+      extensionsSlim
+      parts={{
+        featured: <FeaturedSlim />,
+        upcoming: <UpcomingSlim />,
+        setupPicker: <DevSetupPicker picks={SETUP_PICKS} />,
+        apps: <DesktopAppsEven heading="h5" />,
+        gamesDecor,
+        notionsCta: <NewsletterSignup variant="strip" turnstileSiteKey={turnstileSiteKey()} />,
+        glows: <DriftingGlows />,
+      }}
+    />
+  )
 }

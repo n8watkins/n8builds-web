@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FiArrowUpRight, FiPlay } from 'react-icons/fi'
 import { ProjectTour, type ProjectTourVideo } from '@/components/sections/FeaturedProjectIslands'
 import { FaApple, FaLinux, FaWindows } from 'react-icons/fa6'
@@ -13,7 +13,7 @@ import { BUILD_ICONS } from '@/lib/build-meta'
  * Windows, macOS and Linux today, so a visitor sees at a glance which of them
  * is for their system. Driven by `availableOn` in data/builds.tsx, the same
  * data as the table on each app's page. The same card shows Pulse and Traybay
- * under Scribe's row in "Apps and tools I've built" (/loadout and the homepage).
+ * under Scribe's row in "Apps and tools I've built" (/loadout).
  */
 const OSES: { key: 'windows' | 'mac' | 'linux'; name: string; icon: IconType }[] = [
   { key: 'windows', name: 'Windows', icon: FaWindows },
@@ -76,7 +76,7 @@ export function DesktopAppCard({
 }) {
   const icon = BUILD_ICONS[app.slug]
   const tour = tight || tours ? APP_TOURS[app.slug] : undefined
-  // In the page's dark look where the app has one (Pulse's demo still is its light panel).
+  // In the page's dark look where the app has one.
   const still = tight && !tour ? (app.images.find((i) => i.src.endsWith('-dark.webp') && i.src.includes('panel')) ?? app.demo?.still) : undefined
   return (
     <li

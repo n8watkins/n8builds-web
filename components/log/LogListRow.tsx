@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import type { LogEntry } from '@/lib/build-log'
 
 // One entry of the wide build log list (round 4, owner, 2026-12-21: the list "is not taking up the full

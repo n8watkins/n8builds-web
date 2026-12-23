@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { APP_JS } from './app-js'
 
 /**
@@ -32,9 +32,90 @@ test('a tile focused before hydration pauses its marquee', { tag: '@cross-browse
   await expect(tile).toBeFocused()
   const playStates = () =>
     tile.evaluate((el) =>
-      [...el.closest('.overflow-hidden:has(> .animate-marquee)')!.children].map(
+      [...el.closest('[data-marquee-row]')!.children].map(
         (t) => getComputedStyle(t).animationPlayState
       )
     )
   await expect.poll(playStates).toEqual(['paused', 'paused', 'paused', 'paused'])
 })
+
+/** Where the focused tile is in its row's window, and its name. */
+const focusedTile = (page: Page) =>
+  page.evaluate(() => {
+    const tile = document.activeElement?.closest('[data-marquee-row] figure')
+    if (!tile) return null
+    const r = tile.getBoundingClientRect()
+    return { left: Math.round(r.left), right: Math.round(r.right), width: window.innerWidth }
+  })
+
+for (const width of [390, 1440]) {
+  test(`at ${width}px every tile the keyboard reaches is on screen`, { tag: '@cross-browser' }, async ({ page, browserName }) => {
+    // Safari's Tab skips what isn't a form control or a link, unless Option is held.
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const row = page.locator('[data-marquee-row]').first()
+    await expect.poll(() => row.locator('> *').count()).toBe(4)
+    await row.scrollIntoViewIfNeeded()
+    // Far enough on that the first tiles have left the screen.
+    await row.evaluate((el) => {
+      for (const track of el.children) for (const a of track.getAnimations()) a.currentTime = 30_000
+    })
+    // From just before the row, the way a visitor tabs into it.
+    await row.evaluate((el) => {
+      const before = document.createElement('button')
+      el.before(before)
+      before.focus()
+    })
+    let seen = 0
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press(tab)
+      const tile = await focusedTile(page)
+      if (!tile) continue
+      seen++
+      await expect
+        .poll(async () => {
+          const at = await focusedTile(page)
+          return !!at && at.left >= 0 && at.right <= at.width
+        }, `stop ${i + 1}: ${JSON.stringify(tile)}`)
+        .toBe(true)
+    }
+    expect(seen).toBeGreaterThan(10)
+  })
+}
+
+test('a row still stops under the pointer after a trip off screen', { tag: '@cross-browser' }, async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'no pointer to rest on a row')
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/')
+  const row = page.locator('[data-marquee-row]').first()
+  const track = row.locator('> *').first()
+  await expect(row.locator('> *')).toHaveCount(4)
+  // The page opens at the top, so the row has been held off screen; it runs again in view.
+  await expect.poll(() => track.evaluate((el) => (el as HTMLElement).style.animationPlayState)).toBe('paused')
+  await row.scrollIntoViewIfNeeded()
+  await expect.poll(() => track.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('running')
+  await row.hover()
+  await expect(row).toHaveAttribute('data-paused', 'true')
+  const at = () => track.evaluate((el) => el.getBoundingClientRect().left)
+  // Two frames for the pause to take effect, then half a second in which nothing may move.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  const held = await at()
+  await page.waitForTimeout(500)
+  expect(Math.abs((await at()) - held)).toBeLessThan(1)
+})
+
+for (const width of [390, 1440]) {
+  test(`with reduced motion the AI kit has its full height from the server at ${width}px`, async ({ browser, baseURL }) => {
+    const height = async (javaScriptEnabled: boolean) => {
+      const context = await browser.newContext({ baseURL, javaScriptEnabled, reducedMotion: 'reduce', viewport: { width, height: 900 } })
+      const page = await context.newPage()
+      await page.goto('/')
+      if (javaScriptEnabled) await expect(page.locator('[data-marquee-row][role="region"]').first()).toBeAttached()
+      const box = await page.locator('#ai-kit').boundingBox()
+      await context.close()
+      return Math.round(box!.height)
+    }
+    expect(Math.abs((await height(true)) - (await height(false)))).toBeLessThanOrEqual(2)
+  })
+}

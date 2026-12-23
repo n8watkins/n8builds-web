@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Scribe, Pulse and Traybay as videos of their own windows on the homepage, previewed at
-// /preview/app-tours-2 (owner, 2026-12-21: "yes, build the homepage preview with these videos", and on
-// Scribe's: "the entire component is the video ... I don't want extra space"). The live / is unchanged.
+// Scribe, Pulse and Traybay as videos of their own windows on the homepage, live since 2026-12-22 (owner,
+// 2026-12-21, on Scribe's: "the entire component is the video ... I don't want extra space").
+// /preview/app-tours-2, where he approved them, shows the live page.
 
-const PATH = '/preview/app-tours-2'
+const PATH = '/'
 const APPS = ['scribe', 'pulse', 'traybay'] as const
 type App = (typeof APPS)[number]
 const NAMES = { scribe: 'Scribe', pulse: 'Pulse', traybay: 'Traybay' } as const
@@ -148,7 +148,7 @@ test.describe('app videos under reduced motion', () => {
   })
 })
 
-test.describe('the app videos preview stays a preview', () => {
+test.describe('the app videos on a desktop', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
   test('each app keeps its name, download, story and repo', async ({ page }) => {
@@ -163,10 +163,23 @@ test.describe('the app videos preview stays a preview', () => {
     }
   })
 
-  test('the live homepage has none of it', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('#tools-i-built [data-desktop-build]')).toHaveCount(2)
-    await expect(page.locator('[data-app-clip]')).toHaveCount(0)
-    expect(await page.content()).not.toContain('clip-app')
+  test('the pause button stops a clip and starts it again', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto(PATH)
+    await center(page, 'scribe')
+    await expect.poll(() => moving(page, 'scribe'), { timeout: 20_000 }).toBe(true)
+    await page.getByRole('button', { name: 'Pause the Scribe clip' }).click()
+    await expect.poll(() => moving(page, 'scribe')).toBe(false)
+    await page.getByRole('button', { name: 'Play the Scribe clip' }).click()
+    await expect.poll(() => moving(page, 'scribe')).toBe(true)
+  })
+
+  test('the round he approved still answers, unlisted; the earlier looks are gone from the live page', async ({ page }) => {
+    await page.goto('/preview/app-tours-2')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.locator('#tools-i-built [data-app-clip]')).toHaveCount(3)
+    await page.goto(PATH)
+    await expect(page.locator('#tools-i-built [data-app-clip]')).toHaveCount(3)
+    await expect(page.locator('#tools-i-built :is([data-desktop-build], [data-app-tour])')).toHaveCount(0)
   })
 })
