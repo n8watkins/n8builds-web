@@ -74,6 +74,10 @@ for (const viewport of [
         if (app !== 'scribe') await stubDemoPack(page, app, { pulse: app === 'pulse' })
         await page.goto(PATH)
         await ready(page)
+        // Scrolled to, the section rises 40px as it is revealed. A click in that moment can press the button and let go
+        // beside it, which no browser follows, so wait until it stands still, as a visitor does.
+        await center(page, app)
+        await expect.poll(() => card(page, app).evaluate((el) => getComputedStyle(el.closest('.reveal') ?? el).transform)).toBe('none')
         await tryIt(page, app).click()
         // A page the server has not opened yet takes a few seconds on a busy machine.
         await expect(page).toHaveURL(new RegExp(`/builds/${app}#live-demo$`), { timeout: 20_000 })
