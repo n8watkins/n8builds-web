@@ -62,7 +62,7 @@
   "components/sections/FeaturedProjects.tsx": 1,
   "components/sections/FeaturedSlim.tsx": 1,
   "components/sections/GamesBandV2.tsx": 9,
-  "components/sections/HomeSidebar.tsx": 6,
+  "components/sections/HomeSidebar.tsx": 8,
   "components/sections/HomeStack.tsx": 5,
   "components/sections/Loadout.tsx": 4,
   "components/sections/LoadoutDevTools.tsx": 7,

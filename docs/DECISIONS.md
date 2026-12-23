@@ -878,16 +878,13 @@ Where these conflict with an older entry above, these win; the older entries are
   The two cards (what each template is for, what you get) are gone with the part.
   Each Lab menu item, on desktop and in the phone menu, wears the icon its heading and the sidebar use, and the Lab link wears the flask.
 
-## The section links as a centered row (owner, 2026-12-21; on the home page 2026-12-22)
+## The section links are the sidebar again (owner, 2026-12-23)
 
-- **Owner, on the desktop sidebar:** "I'm not really sure if I like the sidebar on desktop view as much. Maybe it should also be centered."
-  Offered no sidebar or a centered row, the owner chose to see the row.
-- **On `/` (owner, 2026-12-22):** "i liked it better when it was more of a centered vs side bar".
-  From 1280px the section links are a slim centered row under the navbar (`components/sections/HomeSectionRow.tsx`) and the sidebar is gone.
-  Below 1280px nothing changes: the "Sections" button opens the same list as a sheet.
-  `/preview/section-row` is deleted, since the home page is that page now.
-- The row comes in once the hero has gone by, because the portrait and name sit right under the navbar.
-  It lists the sections only, not the parts of The Lab and Loadout.
+- **On `/` (owner, 2026-12-23):** "why are we not on it in the sidebar?", then a yes to bringing the sidebar back in place of the row on top.
+  From 1280px the section links are the sidebar in the left gutter, with the parts of The Lab and Loadout under their rows; below that the "Sections" button opens the same list as a sheet.
+- **For one day (2026-12-22) they were a centered row under the navbar**, after "Maybe it should also be centered" (2026-12-21) and "i liked it better when it was more of a centered vs side bar".
+  The row (`HomeSectionRow.tsx`, #445) listed the sections only, so nothing in it led to the desktop apps.
+  The rest of #445, its buttons and contact form, stays.
 
 ## Stars on the extension tabs, and a new games band as a preview (owner, 2026-12-12)
 

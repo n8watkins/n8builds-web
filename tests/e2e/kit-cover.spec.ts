@@ -141,6 +141,9 @@ test.describe('kit cover', () => {
       })
 
     test('move, are decoration only, and shift nothing', async ({ page }) => {
+      // Without the web font: on a slow machine it lands after the first paint and the words settle by
+      // a hair (0.01), which is the font's shift and not the dots' (CI, 2026-12-23).
+      await page.route(/\.woff2?(\?|$)/, (route) => route.abort())
       await page.goto('/preview/kit')
       await expect(field(page)).toHaveAttribute('aria-hidden', 'true')
       const first = await drawn(page)
