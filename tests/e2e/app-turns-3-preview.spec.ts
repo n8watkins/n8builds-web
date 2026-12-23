@@ -58,6 +58,8 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
 
     test('the buttons line up, fit, and are easy to press', async ({ page }) => {
       await page.goto(PATH)
+      // The newsletter strip above gives its room back once it hears the switch is off: measure after that.
+      await expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0)
       for (const slug of Object.keys(APPS)) {
         const row = page.locator(`#tools-i-built [data-turn-app="${slug}"] [data-app-actions]`)
         const room = (await row.boundingBox())!

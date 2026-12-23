@@ -19,7 +19,7 @@ The sections below this one describe how each area works; where a date inside th
 - Live at https://n8builds.dev on Cloudflare Workers through OpenNext, deployed from `main` (`DEPLOY.md`).
   The typo domain `n8build.dev` redirects to n8builds.dev.
   Email goes through the shared mailroom Worker, never SES or Resend.
-- The newsletter runs on Kit with a per-post email (cron, weekdays at 7 AM Pacific) behind an on/off switch kept in D1 and controlled from the admin's Newsletter page; the switch has been on since 2026-12-03 (`DEPLOY.md`, `docs/DATABASE.md`).
+- The newsletter runs on Kit with a per-post draft the owner sends (made by the cron, never scheduled) behind an on/off switch kept in D1 and controlled from the admin's Newsletter page; the switch has been on since 2026-12-03 (`DEPLOY.md`, `docs/DATABASE.md`).
 - The unlisted networking card is live: `/card`, `/card/show`, `/card/nathan-watkins.vcf` and `POST /api/card`, configured in `lib/card.ts` ("Networking card" in `docs/DECISIONS.md`).
 - The site content since 2026-12-02: Tend is on What's cookin' (`data/upcoming.ts`, slug `tend`); the Loadout and the homepage have "Desktop apps I've built" (Scribe, Pulse, Traybay) and "Dev tools I rely on daily"; VibeLog is not a build any more.
 - Retired for good: `scribe.n8builds.dev` (Scribe lives at `n8builds.dev/builds/scribe`), `strollz.n8builds.dev`, `vibelogs.dev` and every VibeLog Worker.
@@ -289,7 +289,7 @@ The owner's standing decisions live in [DECISIONS.md](DECISIONS.md), the one pla
 - `app/layout.tsx`: site-wide metadata defaults, GA (gated on `NEXT_PUBLIC_GA_ID`), Cloudflare Web Analytics (gated on `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`), providers.
 - `app/api/contact/route.ts`, `app/api/card/route.ts` ("Send me yours"), `app/api/health/route.ts` (liveness ping), `app/api/live/route.ts` (live status), `app/api/newsletter/`, `app/api/waitlist/`.
 - `lib/card.ts`, `app/card/`, `components/card/`: the networking card.
-- `lib/newsletter/`, `worker/index.js` (`NewsletterAdmin`, `Announcements` and `WaitlistAdmin` entrypoints, and the crons): the newsletter, its switch and the per-post emails.
+- `lib/newsletter/`, `worker/index.js` (`NewsletterAdmin`, `Announcements` and `WaitlistAdmin` entrypoints, and the crons): the newsletter, its switch and the per-post drafts.
 - `lib/live.ts`, `lib/live-shared.ts`, `components/live/`, `app/live/page.tsx`: live streams (see "Live streams").
 - `components/sections/`: `Hero`, `NowBuilding`, `FeaturedProjects`, `LabSubheader`, `ExtensionsShowcase`, `UpcomingStrip` (What's cookin'), `BuildLogStrip`, `HomeStack`, `HomePeople`, `NotionsStrip`, `N8gamesAd`, `Loadout` (with `LoadoutDevTools`: tools I use, people I follow, desktop apps and dev tools I built), `BuildStacks`.
 - `components/layout/`: `Navbar` (`labMenu[]` drives the Lab dropdown), `Footer` (contact card and form).

@@ -15,10 +15,10 @@
  *   diagnostics     read-only setup check for the admin: account, forms, tags.
  *   existingTagIds  the ids of tags that already exist, by name, read-only
  *                   (never creates one, unlike a sign-up).
- *   createBroadcast schedules one broadcast. Only the per-post email
- *                   (lib/newsletter/posts.ts) calls it, once per new blog
- *                   post, from the cron; the owner can still write his own
- *                   broadcasts in Kit.
+ *   createDraft     makes one broadcast as a draft, never scheduled or sent:
+ *                   the owner sends or deletes it in Kit. Only the per-post
+ *                   email (lib/newsletter/posts.ts) calls it, once per new
+ *                   blog post, from the cron.
  *
  * Only the API key authenticates (header X-Kit-Api-Key): a Worker secret,
  * KIT_API_KEY, never in code or logs. Errors never carry an address. Every
@@ -49,23 +49,20 @@ export type KitDiagnostics = {
 }
 
 /**
- * A broadcast to create (POST /v4/broadcasts). The template is the account's
- * default unless templateId names another; on a Classic template `content` is the body only and Kit adds the
- * unsubscribe link and postal address when it sends.
+ * A draft broadcast to create (POST /v4/broadcasts). There is deliberately no
+ * send time and no "publish to the web" here: createDraft always posts
+ * send_at null (Kit: "To save a draft, set send_at to null") and public false.
+ * The template is the account's default unless templateId names another; on a
+ * Classic template `content` is the body only and Kit adds the unsubscribe
+ * link and postal address when it sends.
  */
-export type BroadcastInput = {
+export type DraftInput = {
   subject: string
   /** HTML. */
   content: string
   /** Kit's internal name for it, shown in Kit's broadcast list. */
   description: string
   previewText: string
-  /** Shown on Kit's public web feed when true. */
-  public: boolean
-  /** ISO 8601. */
-  publishedAt: string
-  /** ISO 8601: when Kit sends it. Always set here, so it is scheduled, never a draft or sent at once. */
-  sendAt: string
   thumbnailUrl?: string | null
   thumbnailAlt?: string | null
   /** The Kit email template to wrap it in; left out, the account's default. */
@@ -80,7 +77,7 @@ export type KitClient = {
   confirmedCount(): Promise<number>
   diagnostics(): Promise<KitDiagnostics>
   existingTagIds(names: string[]): Promise<Map<string, string>>
-  createBroadcast(input: BroadcastInput): Promise<{ id: string; status: string | null }>
+  createDraft(input: DraftInput): Promise<{ id: string; status: string | null }>
 }
 
 /** Strips anything address-like from a message before it can reach a log. */
@@ -213,19 +210,18 @@ export function kitClient({
       return new Map((await allTags()).filter((t) => wanted.has(t.name)).map((t) => [t.name, String(t.id)]))
     },
 
-    async createBroadcast(input) {
+    async createDraft(input) {
       const ids = input.tagIds.map(Number)
       // Kit sends to every subscriber when the filter is empty: never let that happen.
       if (ids.length === 0 || ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) throw new KitError('kit broadcast needs tag ids', 0)
-      if (!input.sendAt || Number.isNaN(Date.parse(input.sendAt))) throw new KitError('kit broadcast needs a send time', 0)
       const data: { broadcast?: { id?: number | string; status?: string } } = await call('POST', '/broadcasts', {
         subject: input.subject,
         content: input.content,
         description: input.description,
         preview_text: input.previewText,
-        public: input.public,
-        published_at: input.publishedAt,
-        send_at: input.sendAt,
+        // Never anything else: a draft, off Kit's public feed, until the owner sends it.
+        public: false,
+        send_at: null,
         thumbnail_url: input.thumbnailUrl ?? null,
         thumbnail_alt: input.thumbnailAlt ?? null,
         ...(input.templateId ? { email_template_id: input.templateId } : {}),

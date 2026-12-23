@@ -35,6 +35,8 @@ for (const viewport of [
 
     test('each video fills its frame at its own shape, and the block leaves no side short', async ({ page }) => {
       await page.goto(PATH)
+      // The newsletter strip above gives its room back once it hears the switch is off: measure after that.
+      await expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0)
       // Scribe's buttons swap once the page learns the visitor's system; measure after that.
       await expect(page.locator('[data-clip-app="scribe"] [data-scribe-platform]')).toHaveAttribute('data-scribe-platform', /\w+/)
       for (const app of APPS) {

@@ -7,73 +7,60 @@ import { topicTags } from '@/lib/newsletter/topics'
 import { isDue } from '@/lib/post-date'
 
 /**
- * The per-post newsletter email (docs/DECISIONS.md "Every new post is
- * emailed", owner, 2026-12-01): each new N8's Notions post becomes one Kit
- * broadcast, scheduled by the 15-minute cron (worker/index.js), with nothing
- * for the owner to do. Kit's own RSS automation is paid; this is the free way.
+ * The per-post newsletter draft (docs/DECISIONS.md "A new post is drafted, the
+ * owner sends it", owner, 2026-12-23): each new N8's Notions post becomes one
+ * Kit broadcast DRAFT, made by the 15-minute cron (worker/index.js), and the
+ * owner gets one email saying it is ready to review. He opens it in Kit and
+ * sends or deletes it. Nothing here can schedule or send one: createDraft
+ * takes no send time.
  *
  * The rules, in the order they protect subscribers:
  *
  * - Only posts that newly go live, never one that was there before. The
  *   first run with the newsletter on (and the first after each time it is
  *   turned back on) is a baseline: every post published at that moment gets a
- *   settled row ('existing') and nothing is sent. From then on a published
+ *   settled row ('existing') and nothing is drafted. From then on a published
  *   post without a row is one that went live since the run before
  *   (SETTLED_KEY), which is how the site knows when that was: Sanity keeps no
  *   such time, and the typed publishedAt can be days off.
- * - When in doubt, no email. An unpublished post can't be seen, so one that
+ * - When in doubt, no draft. An unpublished post can't be seen, so one that
  *   comes back may look new. The typed date is only overruled for a post that
  *   was both created and dated after the baseline (judge); any other has to
  *   be dated within MAX_POST_AGE_MS, and one created or dated before the
- *   feature began ('posts_since') never goes. A post under an address that
- *   already had its row is the same post again.
+ *   feature began ('posts_since') never gets one. A post under an address
+ *   that already had its row is the same post again. So editing an old
+ *   article, or unpublishing and publishing it again, makes nothing.
  * - A skipped post is reported to the owner (worker/index.js), once: he can
- *   still send it by hand in Kit.
+ *   still write it by hand in Kit.
  * - Exactly once. A post is claimed in newsletter_post_emails (unique on its
  *   Sanity _id) before Kit is called, and Kit's broadcast id is stored after.
  *   A claimed post is never tried again: not after a crash between the two
  *   (the row stays 'claimed' for the owner to check in Kit), not after a
  *   refusal or timeout ('failed'), not when the post is edited or republished.
- * - A typo window and a set time. Kit sends it at the next weekday 7:00 AM
- *   Pacific at least an hour after it was published and found (sendAtFor);
- *   until then the owner can fix or cancel it in Kit.
- * - No flood. At most one broadcast per run, DAILY_CAP claimed in any 24
- *   hours, and DAILY_CAP sent on any one day: posts from a weekend all wait
- *   for Monday, so a third one for the same morning moves to the next
- *   weekday. A post that went live more than MAX_POST_AGE_MS before its turn
- *   comes (when it would be claimed, not when it is sent) is skipped.
- * - Only to those who asked for posts: subscribers tagged "Everything" or
- *   "n8 Notions posts". Neither tag in Kit yet means no one could want it:
- *   the post is skipped (no_audience), never sent to the whole list.
+ * - The owner is told once, right after the draft is stored. A notice that
+ *   fails never touches the draft or makes another: the run reports it, and
+ *   it reaches him through Sentry.
+ * - No flood. At most one draft per run and DAILY_CAP claimed in any 24
+ *   hours. A post that went live more than MAX_POST_AGE_MS before its turn
+ *   comes is skipped.
+ * - Addressed only to those who asked for posts: subscribers tagged
+ *   "Everything" or "n8 Notions posts". Neither tag in Kit yet means no one
+ *   could want it: the post is skipped (no_audience), never drafted to the
+ *   whole list.
  * - Off means nothing: with the switch off or no KIT_API_KEY nothing is read,
- *   claimed or sent.
+ *   claimed or drafted.
+ *
+ * A row's status says 'scheduled' once Kit has the draft, with send_at null
+ * (the table's CHECK allows no other name, and nothing is scheduled). A row
+ * with a send_at is from before 2026-12-23, when the cron did schedule them.
  *
  * Logs carry the post's id and slug, never an address (Kit keeps those).
  */
 
 export const SITE = 'https://n8builds.dev'
-/**
- * The typo window: an email goes at least this long after the later of the
- * post's publishedAt and now (the run that finds it), so the owner can fix
- * or cancel it in Kit first.
- */
-export const MIN_GAP_MS = 60 * 60 * 1000
-/**
- * The hour of day emails go out, in SEND_ZONE, on SEND_WEEKDAYS (owner,
- * 2026-12-01: weekdays at 7 AM Pacific, his Kit default sending time). Set
- * it to null to send MIN_GAP_MS after publishing instead, any day.
- */
-export const SEND_LOCAL_HOUR: number | null = 7
-export const SEND_ZONE = 'America/Los_Angeles'
-/** The days emails go out, as Date.getUTCDay() numbers of the SEND_ZONE date: Monday (1) to Friday (5). */
-export const SEND_WEEKDAYS: readonly number[] = [1, 2, 3, 4, 5]
-/**
- * At most this many broadcasts claimed in any 24 hours, whatever their
- * outcome, and at most this many sent on any one SEND_ZONE day (a third post
- * for a full day moves on to the next slot).
- */
+/** At most this many drafts claimed in any 24 hours, whatever their outcome. */
 export const DAILY_CAP = 2
-/** A post live for longer than this when its turn comes is skipped (an outage or a bulk publish never sends stale posts). */
+/** A post live for longer than this when its turn comes is skipped (an outage or a bulk publish never drafts stale posts). */
 export const MAX_POST_AGE_MS = 3 * 24 * 60 * 60 * 1000
 /** The Kit tags whose subscribers get a post: the "Everything" and "n8 Notions" topics. */
 export const POST_TAGS = topicTags(['everything', 'notions'])
@@ -115,6 +102,9 @@ export type NewsletterPost = {
 /** Every published post, whatever its date. */
 export type PostSource = () => Promise<NewsletterPost[]>
 
+/** Tells the owner a draft is ready to review (lib/newsletter/draftNotice.ts); throws when it can't. */
+export type DraftNotice = (draft: { title: string; slug: string }) => Promise<void>
+
 export type PostEmailStatus = 'claimed' | 'scheduled' | 'failed' | 'skipped'
 
 export type PostEmailRow = {
@@ -131,7 +121,7 @@ export type PostEmailRow = {
 }
 
 /**
- * Why a post was not emailed:
+ * Why a post got no draft:
  * - existing: it was live at a baseline
  * - before_start: created or dated before the per-post emails began (or dated before the switch was last turned on)
  * - too_old: it waited, or is dated, too long ago
@@ -145,76 +135,14 @@ type PostRunOutcome =
   | { state: 'capped' }
   | { state: 'error'; error: string }
   | { state: 'idle' }
-  | { state: 'scheduled'; postId: string; slug: string; broadcastId: string; sendAt: string }
+  /** `noticeError`: why the owner's "ready to review" email did not go, or null when it did. */
+  | { state: 'drafted'; postId: string; slug: string; broadcastId: string; noticeError: string | null }
   | { state: 'failed'; postId: string; slug: string; error: string }
 
 export type PostRunReport =
   | { state: 'off'; reason: 'no_key' | 'switch_off' | 'switch_unreadable' }
   /** `skipped` and `stuck` (slugs) hold only what this run found: each post is in one report, once. */
   | (PostRunOutcome & { since: string; skipped: SkippedPost[]; stuck: string[] })
-
-/** A zone's wall clock at an instant, read as if it were UTC (so wall - instant is the zone's offset). */
-function wallClockMs(instant: number, zone: string): number {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
-      .formatToParts(new Date(instant))
-      .map((p) => [p.type, Number(p.value)])
-  )
-  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second)
-}
-
-/** The instant a zone's wall clock shows this date and hour (daylight saving included: the offset is read for that day). */
-function zonedHour(year: number, month: number, day: number, hour: number, zone: string): number {
-  const asUtc = Date.UTC(year, month, day, hour)
-  let instant = asUtc - (wallClockMs(asUtc, zone) - asUtc)
-  // Once more with the offset at the result, for a day on which the offset changes.
-  instant = asUtc - (wallClockMs(instant, zone) - instant)
-  return instant
-}
-
-export type SendSchedule = { hour?: number | null; zone?: string; weekdays?: readonly number[] }
-
-/**
- * The first send slot at or after `earliest`: SEND_LOCAL_HOUR:00 in SEND_ZONE
- * on one of SEND_WEEKDAYS. With the hour null, `earliest` itself.
- */
-export function nextSendSlot(earliest: number, { hour = SEND_LOCAL_HOUR, zone = SEND_ZONE, weekdays = SEND_WEEKDAYS }: SendSchedule = {}): Date {
-  if (hour === null) return new Date(earliest)
-  const local = new Date(wallClockMs(earliest, zone))
-  // Eight days always reach an allowed weekday's slot after `earliest`.
-  for (let days = 0; days <= 8; days++) {
-    const date = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + days))
-    if (!weekdays.includes(date.getUTCDay())) continue
-    const at = zonedHour(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hour, zone)
-    if (at >= earliest) return new Date(at)
-  }
-  throw new Error('no send weekday configured')
-}
-
-/**
- * When Kit should send a post's email: the first weekday SEND_LOCAL_HOUR:00
- * in SEND_ZONE at least MIN_GAP_MS after the later of publishedAt and now
- * (Tuesday 05:00 Pacific: Tuesday 07:00; Tuesday 06:30: Wednesday 07:00;
- * Friday 14:00 or any time at the weekend: Monday 07:00). With
- * SEND_LOCAL_HOUR null, simply MIN_GAP_MS after that.
- */
-export function sendAtFor(publishedAt: string, now: Date, schedule: SendSchedule = {}): Date {
-  const published = Date.parse(publishedAt)
-  return nextSendSlot(Math.max(Number.isFinite(published) ? published : 0, now.getTime()) + MIN_GAP_MS, schedule)
-}
-
-/** The SEND_ZONE calendar day an instant falls on, as [start, end) instants. */
-export function sendDay(instant: Date, zone = SEND_ZONE): { start: Date; end: Date } {
-  const local = new Date(wallClockMs(instant.getTime(), zone))
-  const [y, m, d] = [local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()]
-  return { start: new Date(zonedHour(y, m, d, 0, zone)), end: new Date(zonedHour(y, m, d + 1, 0, zone)) }
-}
-
-/** The next slot after a full send day: the next allowed slot, or (with no send hour) the same time a day later. */
-function slotAfterFullDay(sendAt: Date, dayEnd: Date, schedule: SendSchedule = {}): Date {
-  const hour = schedule.hour === undefined ? SEND_LOCAL_HOUR : schedule.hour
-  return hour === null ? new Date(sendAt.getTime() + DAY_MS) : nextSendSlot(dayEnd.getTime(), schedule)
-}
 
 export const postUrl = (slug: string) => `${SITE}/blog/${encodeURIComponent(slug)}`
 
@@ -261,8 +189,8 @@ export function renderPostEmail(post: NewsletterPost) {
 
 /**
  * The email the cron hands Kit. A redesigned one reads more of the post from
- * Sanity; the post is already claimed by then, so if that read fails it still
- * goes out, as the plain one in Kit's default template.
+ * Sanity; the post is already claimed by then, so if that read fails it is
+ * still drafted, as the plain one in Kit's default template.
  */
 export async function postEmail(post: NewsletterPost, choice = POST_EMAIL): Promise<PostEmail & { templateId?: number }> {
   if (choice.design === 'plain') return renderPostEmail(post)
@@ -270,7 +198,7 @@ export async function postEmail(post: NewsletterPost, choice = POST_EMAIL): Prom
     const { renderIssueEmail, sanityIssueContent } = await import('@/lib/newsletter/issue')
     return { ...renderIssueEmail(await sanityIssueContent(post), choice.design), templateId: choice.templateId }
   } catch (error) {
-    logger.error('Newsletter posts: the designed email failed, sending the plain one:', error instanceof Error ? error.message : 'error')
+    logger.error('Newsletter posts: the designed email failed, drafting the plain one:', error instanceof Error ? error.message : 'error')
     return renderPostEmail(post)
   }
 }
@@ -306,7 +234,7 @@ export async function sanityQuery<T = NewsletterPost>(f: typeof globalThis.fetch
 /**
  * The newest published posts (up to 50), newest first, with the same fields and the same
  * published-only read as the cron: for the email preview, which renders them with renderPostEmail.
- * Read-only; nothing is claimed or sent.
+ * Read-only; nothing is claimed or drafted.
  */
 export async function sanityRecentPosts(f: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init)): Promise<NewsletterPost[]> {
   return (await sanityQuery(f, RECENT_POSTS_QUERY)).filter(isPost).filter((p) => isDue(p.publishedAt))
@@ -370,6 +298,7 @@ export type PostEmailDeps = {
   db: D1Database
   kit: KitClient | null
   posts: PostSource
+  notify: DraftNotice
   now?: () => Date
 }
 
@@ -382,7 +311,7 @@ export class PostEmails {
     this.now = deps.now ?? (() => new Date())
   }
 
-  /** One cron run: schedules at most one new post's email. */
+  /** One cron run: drafts at most one new post's email and tells the owner. */
   async run(): Promise<PostRunReport> {
     let switchState
     try {
@@ -473,47 +402,55 @@ export class PostEmails {
     }
 
     for (const post of current) {
-      const slot = await this.openSlot(sendAtFor(post.publishedAt, now))
-      if (!slot) return { state: 'capped' }
-      const sendAt = slot.toISOString()
-      const claim = await this.claim(post, nowIso, slot, now)
+      const claim = await this.claim(post, nowIso, now)
       if (claim === 'taken') continue
       if (claim === 'capped') return { state: 'capped' }
-      logger.notice('Newsletter posts: claimed', JSON.stringify({ postId: post._id, slug: post.slug, sendAt }))
-
-      const email = await postEmail(post)
-      try {
-        const broadcast = await kit.createBroadcast({
-          subject: email.subject,
-          content: email.content,
-          description: email.description,
-          previewText: email.previewText,
-          public: false,
-          publishedAt: post.publishedAt,
-          sendAt,
-          thumbnailUrl: email.thumbnailUrl,
-          thumbnailAlt: email.thumbnailAlt,
-          templateId: email.templateId,
-          tagIds,
-        })
-        await this.db
-          .prepare("UPDATE newsletter_post_emails SET status = 'scheduled', broadcast_id = ?, done_at = ? WHERE post_id = ? AND status = 'claimed'")
-          .bind(broadcast.id, this.now().toISOString(), post._id)
-          .run()
-        logger.notice('Newsletter posts: scheduled', JSON.stringify({ postId: post._id, slug: post.slug, broadcastId: broadcast.id, sendAt }))
-        return { state: 'scheduled', postId: post._id, slug: post.slug, broadcastId: broadcast.id, sendAt }
-      } catch (error) {
-        // KitError messages carry no address (lib/newsletter/kit.ts).
-        const message = (error instanceof KitError ? error.message : error instanceof Error ? error.message : 'error').slice(0, 300)
-        await this.db
-          .prepare("UPDATE newsletter_post_emails SET status = 'failed', error = ?, done_at = ? WHERE post_id = ? AND status = 'claimed'")
-          .bind(message, this.now().toISOString(), post._id)
-          .run()
-        logger.error('Newsletter posts: Kit refused the broadcast:', JSON.stringify({ postId: post._id, slug: post.slug, error: message }))
-        return { state: 'failed', postId: post._id, slug: post.slug, error: message }
-      }
+      logger.notice('Newsletter posts: claimed', JSON.stringify({ postId: post._id, slug: post.slug }))
+      return this.draft(kit, post, tagIds)
     }
     return { state: 'idle' }
+  }
+
+  /** Makes the claimed post's draft in Kit, stores it, then tells the owner. */
+  private async draft(kit: KitClient, post: NewsletterPost, tagIds: string[]): Promise<PostRunOutcome> {
+    const email = await postEmail(post)
+    let broadcastId: string
+    try {
+      const broadcast = await kit.createDraft({
+        subject: email.subject,
+        content: email.content,
+        description: email.description,
+        previewText: email.previewText,
+        thumbnailUrl: email.thumbnailUrl,
+        thumbnailAlt: email.thumbnailAlt,
+        templateId: email.templateId,
+        tagIds,
+      })
+      broadcastId = broadcast.id
+      await this.db
+        .prepare("UPDATE newsletter_post_emails SET status = 'scheduled', broadcast_id = ?, done_at = ? WHERE post_id = ? AND status = 'claimed'")
+        .bind(broadcastId, this.now().toISOString(), post._id)
+        .run()
+    } catch (error) {
+      // KitError messages carry no address (lib/newsletter/kit.ts).
+      const message = (error instanceof Error ? error.message : 'error').slice(0, 300)
+      await this.db
+        .prepare("UPDATE newsletter_post_emails SET status = 'failed', error = ?, done_at = ? WHERE post_id = ? AND status = 'claimed'")
+        .bind(message, this.now().toISOString(), post._id)
+        .run()
+      logger.error('Newsletter posts: no draft was made:', JSON.stringify({ postId: post._id, slug: post.slug, error: message }))
+      return { state: 'failed', postId: post._id, slug: post.slug, error: message }
+    }
+    logger.notice('Newsletter posts: drafted', JSON.stringify({ postId: post._id, slug: post.slug, broadcastId }))
+
+    let noticeError: string | null = null
+    try {
+      await this.deps.notify({ title: post.title, slug: post.slug })
+    } catch (error) {
+      noticeError = (error instanceof Error ? error.message : 'error').replace(/[^\s@]+@[^\s@]+/g, '[email]').slice(0, 300)
+      logger.error('Newsletter posts: the draft notice failed:', JSON.stringify({ postId: post._id, slug: post.slug, error: noticeError }))
+    }
+    return { state: 'drafted', postId: post._id, slug: post.slug, broadcastId, noticeError }
   }
 
   /** The newest rows first, for the admin, without the posts a baseline settled. */
@@ -593,21 +530,6 @@ export class PostEmails {
     return row?.n ?? 0
   }
 
-  /** The first slot from `sendAt` on whose day has fewer than DAILY_CAP emails; null if none in two weeks (cannot happen with the claim cap). */
-  private async openSlot(sendAt: Date): Promise<Date | null> {
-    let slot = sendAt
-    for (let tries = 0; tries < 14; tries++) {
-      const day = sendDay(slot)
-      const row = await this.db
-        .prepare("SELECT COUNT(*) AS n FROM newsletter_post_emails WHERE status <> 'skipped' AND send_at >= ? AND send_at < ?")
-        .bind(day.start.toISOString(), day.end.toISOString())
-        .first<{ n: number }>()
-      if ((row?.n ?? 0) < DAILY_CAP) return slot
-      slot = slotAfterFullDay(slot, day.end)
-    }
-    return null
-  }
-
   /** Every post that has its row, by id and by address. */
   private async known(): Promise<{ ids: Set<string>; slugs: Set<string> }> {
     const { results } = await this.db.prepare('SELECT post_id, slug FROM newsletter_post_emails').all<{ post_id: string; slug: string }>()
@@ -615,34 +537,19 @@ export class PostEmails {
   }
 
   /**
-   * Claims a post before Kit is called. Both caps (claims in 24 hours, sends
-   * on the send day) are checked by the insert itself, so two runs at once
-   * can't both get past them, and the primary key makes a second claim of
-   * the same post a no-op.
+   * Claims a post before Kit is called. The cap on claims in 24 hours is
+   * checked by the insert itself, so two runs at once can't both get past it,
+   * and the primary key makes a second claim of the same post a no-op.
    */
-  private async claim(post: NewsletterPost, nowIso: string, sendAt: Date, now: Date): Promise<'claimed' | 'taken' | 'capped'> {
-    const day = sendDay(sendAt)
+  private async claim(post: NewsletterPost, nowIso: string, now: Date): Promise<'claimed' | 'taken' | 'capped'> {
     const result = await this.db
       .prepare(
-        `INSERT INTO newsletter_post_emails (post_id, slug, title, published_at, status, claimed_at, send_at)
-         SELECT ?, ?, ?, ?, 'claimed', ?, ?
+        `INSERT INTO newsletter_post_emails (post_id, slug, title, published_at, status, claimed_at)
+         SELECT ?, ?, ?, ?, 'claimed', ?
          WHERE (SELECT COUNT(*) FROM newsletter_post_emails WHERE status <> 'skipped' AND claimed_at > ?) < ?
-           AND (SELECT COUNT(*) FROM newsletter_post_emails WHERE status <> 'skipped' AND send_at >= ? AND send_at < ?) < ?
          ON CONFLICT (post_id) DO NOTHING`
       )
-      .bind(
-        post._id,
-        post.slug,
-        post.title.slice(0, 300),
-        post.publishedAt,
-        nowIso,
-        sendAt.toISOString(),
-        new Date(now.getTime() - DAY_MS).toISOString(),
-        DAILY_CAP,
-        day.start.toISOString(),
-        day.end.toISOString(),
-        DAILY_CAP
-      )
+      .bind(post._id, post.slug, post.title.slice(0, 300), post.publishedAt, nowIso, new Date(now.getTime() - DAY_MS).toISOString(), DAILY_CAP)
       .run()
     if (result.meta.changes > 0) return 'claimed'
     const exists = await this.db.prepare('SELECT 1 AS x FROM newsletter_post_emails WHERE post_id = ?').bind(post._id).first()

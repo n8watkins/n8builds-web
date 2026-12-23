@@ -17,6 +17,8 @@ const NAMES = { scribe: 'Scribe', pulse: 'Pulse', traybay: 'Traybay' } as const
 
 async function appsGroup(page: Page) {
   await page.goto('/preview/sidebar')
+  // The newsletter strip above gives its room back once it hears the switch is off: measure after that.
+  await expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0)
   const group = page.locator('#tools-i-built').getByRole('group', { name: "Desktop apps I've built" })
   await group.scrollIntoViewIfNeeded()
   return group

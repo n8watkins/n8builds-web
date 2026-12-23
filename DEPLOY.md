@@ -35,12 +35,14 @@ The site runs on Cloudflare Workers as the `n8builds-web` Worker in the owner's 
 - The newsletter runs on Kit (kit.com, `lib/newsletter/kit.ts`): Kit keeps the list, sends the double opt-in confirm email and every broadcast, and handles unsubscribes.
   The site signs people up (with their topic or waitlist tags) and needs no email binding for it.
   A blog post dated in the future is hidden until then; the same cron refreshes the pages when its date comes (`lib/blog-release.ts`, [docs/SANITY.md](docs/SANITY.md)).
-  Every new blog post is emailed once: the 15-minute cron (`*/15 * * * *`) schedules a Kit broadcast for the next weekday 7:00 AM Pacific, to the "Everything" and "n8 Notions posts" tags (`lib/newsletter/posts.ts`, `newsletter_post_emails` in `docs/DATABASE.md`).
+  Every new blog post becomes one Kit draft: the 15-minute cron (`*/15 * * * *`) creates it with no send time, addressed to the "Everything" and "n8 Notions posts" tags (`lib/newsletter/posts.ts`, `newsletter_post_emails` in `docs/DATABASE.md`).
+  The owner gets one "ready to review" email through the `MAILROOM` binding (kind `contact-notice`) and sends or deletes the draft in Kit; code never schedules or sends one.
+  A broadcast the cron had already scheduled before 2026-12-23 stays scheduled in Kit until it is cancelled there.
   It uses the table from migration `0005_newsletter_post_emails.sql`; as with every migration, apply new ones (`npm run db:migrate`) before the deploy that needs them.
-  A refused or unanswered broadcast is logged, reported to Sentry and never retried on its own; check Kit's broadcasts before retrying one by hand.
+  A refused or unanswered draft is logged, reported to Sentry and never retried on its own; check Kit's broadcasts before retrying one by hand.
   Kit refuses broadcasts (403) until it has approved the account.
   It approved this one on 2026-12-02, and creating a broadcast through the API works on the Free plan: `scripts/kit-draft-probe.mjs` creates a never-sent draft and deletes it (201, then 204).
-  Run it again if the per-post emails start failing with 403.
+  Run it again if the per-post drafts start failing with 403.
   It is live only while the owner's switch is on (tables `newsletter_settings` and `newsletter_switch_log` in `n8builds-waitlist`, set from `admin.n8builds.dev/newsletter` over the admin's `NEWSLETTER` service binding to the `NewsletterAdmin` RPC entrypoint; on since 2026-12-03) and `KIT_API_KEY` is set; otherwise every newsletter form is hidden and the waitlist keeps its own double opt-in.
   Sending from updates@n8builds.dev needs n8builds.dev verified as a sending domain in Kit (Kit shows the DNS records to add in Cloudflare).
   The footer's postal address is Kit's own (Settings, Email), so no home address is printed: https://help.kit.com/en/articles/2502494-alternatives-for-your-physical-address

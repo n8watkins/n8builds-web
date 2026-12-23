@@ -1219,10 +1219,21 @@ Where these conflict with an older entry above, these win; the older entries are
   On (and `KIT_API_KEY` set): the forms show on /blog and at the end of every post, and waitlist sign-ups go to Kit with their project tags instead of the waitlist database and mailroom; the waitlist form says Kit sends the email.
   Both forms keep Turnstile, the honeypot and their rate limits; past the per-address limit the answer is the same and Kit isn't called.
   Only a sign-up Kit accepted counts toward that limit; failed tries have their own (five a day per address), past which the form says it isn't working and to try tomorrow (2026-12-22).
-  The site creates one kind of broadcast only, the per-post email below; the owner writes any other broadcast in Kit.
+  The site creates one kind of broadcast only, the per-post draft below; the owner writes any other broadcast in Kit.
   The old `/newsletter/confirm` and `/newsletter/unsubscribe` pages redirect to /blog, without their token.
   _Note (2026-12-03): the owner turned the switch on on 2026-12-03, so the newsletter is live. The form in use is Kit form id 10272595 ("n8builds", double opt-in), set as the `KIT_FORM_ID` var in `wrangler.jsonc`._
-- **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
+- **A new post is drafted, the owner sends it** (owner, 2026-12-23: "newsletters should be disabled atm and it should be something that we have to approve... I want to make sure that we don't issue new newsletters if I make an update to an old article.").
+  Sign-ups stay open: the admin's off switch is not the way, as it hides every form.
+  Each newly published N8's Notions post becomes one Kit broadcast **draft** with no send time, off Kit's public feed (`send_at` null, `public` false; `lib/newsletter/posts.ts`).
+  The owner gets one email saying it is ready to review, with the post's title and a link to Kit's Broadcasts page; he sends or deletes it there.
+  Nothing is ever scheduled or sent by code.
+  Editing an old article, or unpublishing and publishing it again, makes nothing: one row per post forever, and only posts that newly go live get one.
+  It is addressed only to subscribers tagged "Everything" or "n8 Notions posts"; while neither tag exists in Kit, a post is skipped for good rather than drafted to the whole list.
+  At most one draft per cron run and two claimed in any 24 hours; a post that went live more than three days before its turn is skipped, and a skipped post raises an alert.
+  A notice that can't be sent never loses the draft or makes a second one, and raises a Sentry warning.
+- **The homepage's N8's Notions band ends with the sign-up** (2026-12-23, approved design): the one-line form, hidden while the newsletter switch is off.
+- _Superseded 2026-12-23 by "A new post is drafted, the owner sends it" above; kept for the record._
+  **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
   Each newly published N8's Notions post becomes one Kit broadcast, with nothing for the owner to do per email (`lib/newsletter/posts.ts`).
   Kit's own RSS campaigns and sequences are paid, so the site's 15-minute cron creates the broadcast through Kit's V4 API, scheduled rather than sent at once.
   It goes at the first 7:00 AM Pacific on a weekday, Monday to Friday (`America/Los_Angeles`, daylight saving included), at least an hour after the post was published and found, so there is time to fix a typo or cancel it in Kit.
