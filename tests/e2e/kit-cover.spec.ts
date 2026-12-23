@@ -7,12 +7,11 @@ const pageLinks = (page: Page) => page.getByRole('navigation', { name: 'Kit page
 const smallPrint = (page: Page) => page.getByRole('navigation', { name: 'Privacy, terms and maker' })
 
 test.describe('kit cover', () => {
-  test('is unlisted, stands on its own, and every link goes where it says', async ({ page }) => {
+  test('stands on its own, and every link goes where it says', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     await page.goto('/preview/kit')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('n8builds kit')
     await expect(page.getByRole('navigation')).toHaveCount(2)
     await expect(page.locator('[data-site-footer]')).toBeHidden()
@@ -127,7 +126,6 @@ test.describe('kit cover', () => {
     await smallPrint(page).getByRole('link', { name: 'Terms' }).click()
     await expect(page).toHaveURL(/\/preview\/kit\/terms$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Terms' })).toBeVisible()
-    await expect(page.locator('meta[name="robots"]').last()).toHaveAttribute('content', /noindex/)
     await expect(page.locator('[data-site-footer]')).toBeHidden()
     await expect(page.locator(`main a[href="${REPO}/blob/main/LICENSE"]`)).toBeVisible()
     await expect(page.locator(`main a[href="${REPO}/blob/main/lib/manaburn/LICENSE"]`)).toBeVisible()

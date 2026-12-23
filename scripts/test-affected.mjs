@@ -12,7 +12,7 @@
 //                                            --project replaces the default two)
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { ROOT, buildImporters, loadAreas, selectFor } from './e2e-matrix.mjs'
+import { AREAS_FILE, ROOT, buildImporters, loadAreas, selectFor } from './e2e-matrix.mjs'
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)
 
@@ -24,14 +24,21 @@ try {
   process.exit(2)
 }
 const changed = [
-  ...new Set([...git('diff', '--name-only', base), ...git('ls-files', '--others', '--exclude-standard')]),
+  ...new Set([...git('diff', '--name-only', '--no-renames', base), ...git('ls-files', '--others', '--exclude-standard')]),
 ].sort()
 
 const args = process.argv.slice(2)
 const listOnly = args.includes('--list')
 const passThrough = args.filter((a) => a !== '--list')
 
-const selection = selectFor(changed, loadAreas(), buildImporters())
+// The area map as it was, so a change to it runs only the areas it changed.
+let before = null
+try {
+  before = JSON.parse(execFileSync('git', ['show', `${base}:${AREAS_FILE}`], { cwd: ROOT, encoding: 'utf8' }))
+} catch {
+  // Unknown: a changed map then counts as a shared file.
+}
+const selection = selectFor(changed, loadAreas(), buildImporters(), before)
 for (const [path, r] of Object.entries(selection.reasons)) {
   const runs = r.kind === 'none' ? 'nothing' : r.kind === 'full' ? `everything (${r.why})` : r.groups.join(', ') || 'its own spec'
   console.log(`  ${path}: ${runs}`)

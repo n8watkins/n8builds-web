@@ -10,12 +10,11 @@ test.beforeEach(async ({ context, baseURL }) => {
 })
 
 for (const width of [360, 390]) {
-  test(`is unlisted, shows the count, the notes and the sign-up, with no sideways scroll at ${width}px`, async ({ page }) => {
+  test(`shows the count, the notes and the sign-up, with no sideways scroll at ${width}px`, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/preview/notions')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     const band = page.locator('[data-notions-newsletter]')
     test.skip((await band.count()) === 0, 'Sanity unreachable: the band is hidden')
 

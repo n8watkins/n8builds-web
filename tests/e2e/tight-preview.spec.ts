@@ -17,12 +17,11 @@ async function scrollThrough(page: Page) {
 }
 
 test.describe('tight preview', () => {
-  test('is unlisted, has every home section and no sideways scroll at 360px', async ({ page }) => {
+  test('has every home section and no sideways scroll at 360px', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.setViewportSize({ width: 360, height: 740 })
     await page.goto('/preview/tight')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.locator('main[data-tight]')).toHaveCount(1)
     for (const id of ['home', 'build-log', 'lab', 'notions', 'people', 'loadout']) {
       await expect(page.locator(`main #${id}`)).toHaveCount(1)

@@ -15,6 +15,9 @@ CI (`.github/workflows/ci.yml`) picks its Playwright jobs from `scripts/e2e-matr
 | A push to `main` | The tests tagged `@smoke` on `chromium` (the pull request already ran the rest on this code) |
 | Nightly, "Run workflow", and a pull request labelled `full-e2e` | Every test on every project |
 
+GitHub's free plan runs 20 jobs at once across all of the owner's repos, and each browser job spends about 1.7 minutes starting up, so the jobs are kept few:
+the API specs run in Chromium's job, Firefox's `@cross-browser` tests share one with mobile Chrome's, and a pull request's selection is split into shards only when it is large.
+
 "Run workflow" has a `full` box, ticked by default; untick it to run the whole-suite pull request tier instead.
 Labelling a pull request `full-e2e` starts a full run on its branch at once (`.github/workflows/full-e2e.yml`), and every later push to it runs in full too.
 Use it when a change reaches further than its imports show: a change in how the site behaves everywhere, a risky refactor, or a release-blocking fix.
@@ -35,7 +38,7 @@ npx playwright test --project=webkit --grep @cross-browser
 - `groups`: each area's spec files (`specs`) and the files that own it (`sources`): its route under `app/`, its sections and components, its data and its images under `public/`.
 - `inherit`: building blocks with no area of their own (`lib/`, `hooks/`, `data/`, `components/ui/`, the test helpers).
   They take the areas of whatever imports them.
-- `shared`: files every page depends on (the layout, `globals.css`, the fonts, the Next, Playwright and TypeScript config, `package.json` and the lockfile, the Sentry setup, the D1 migrations, the workflows, and this map itself).
+- `shared`: files every page depends on (the layout, `globals.css`, the fonts, the Next, Playwright and TypeScript config, `package.json` and the lockfile, the Sentry setup, the D1 migrations, and the workflows).
   A change to one runs the whole suite.
 - `none`: files no browser test depends on (unit tests, scripts, docs, the Worker, lint config).
 - `always`: areas that join every pull request that runs any area (`site`: every page renders cleanly, and the security headers).
@@ -44,6 +47,9 @@ A changed file runs the specs of its own areas and of every area owning a file t
 So a change to `components/ui/Reveal.tsx` runs every area that uses it, and a change to `components/log/LogList.tsx` only the build log's.
 A changed spec runs itself, and a changed test helper the specs that import it.
 A file the map doesn't name runs everything.
+
+A change to the map itself runs the areas whose entries were added or changed, beside whatever the other changed files select.
+It runs everything when it can't be sure: a list outside `groups` changed, an area was removed or renamed, or either version of the map can't be read.
 
 To see what a change would run:
 
@@ -57,6 +63,9 @@ So a new spec, section or route needs a line here in the same pull request:
 - A new spec: add it to the area whose source it tests.
 - A new section, component folder or route: add it to an area's `sources` (a new area needs its own specs).
 - A new building block under `lib/`, `hooks/`, `data/` or `components/ui/`: nothing to do, unless only shared files import it (then add it to `shared`).
+
+A new preview under `app/preview/` needs no test for staying out of search: `api/previews-unlisted.spec.ts` reads the folder and checks every page.
+One with a `[parameter]` in its address needs its values listed there.
 
 ## Lighthouse on a pull request
 

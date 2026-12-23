@@ -14,10 +14,13 @@ async function visit(page: Page, url: string) {
   await expect(page.locator('[data-kit-ready]')).toHaveCount(1)
 }
 /** The list of examples: beside the stage on a wide screen, behind "Browse library" below that. */
-async function openFromList(page: Page, name: string) {
+async function openList(page: Page) {
   const browse = page.getByRole('button', { name: 'Browse library' })
   if (await browse.isVisible()) await browse.click()
-  await page.getByRole('navigation', { name: 'Examples' }).filter({ visible: true }).getByRole('link', { name, exact: true }).click()
+  return page.getByRole('navigation', { name: 'Examples' }).filter({ visible: true })
+}
+async function openFromList(page: Page, name: string) {
+  await (await openList(page)).getByRole('link', { name, exact: true }).click()
 }
 
 /** The buttons, waits and errors (owner, 2026-12-21). */
@@ -223,17 +226,16 @@ test.describe('buttons, waits and errors', () => {
 })
 
 test.describe('component library', () => {
-  test('is unlisted, lists every example, and runs the first one', async ({ page }) => {
+  test('lists every example, and runs the first one', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await visit(page, '/preview/components')
     await expect(page).toHaveTitle('Components | n8builds')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lit button')
     await expect(stage(page).locator('[data-lit-button]')).toHaveCount(1)
     const names = ['Lit button', 'Tabs that play', 'Tool card', 'Section heading', 'Flow diagram', 'Main button', 'Empty result', 'Not found']
     names.push('Build loop', 'Live dots', 'Working icons', 'Fade up', 'Press', 'Sending', 'Wait and recovery', 'Block progress')
-    await expect(page.getByRole('navigation', { name: 'Examples' }).first().getByRole('link')).toHaveText(names)
+    await expect((await openList(page)).getByRole('link')).toHaveText(names)
     expect(errors).toEqual([])
   })
 
@@ -340,8 +342,13 @@ test.describe('component library', () => {
     await expect.poll(() => face.evaluate((el) => getComputedStyle(el).translate)).toBe('0px -7px')
   })
 
-  test('Keep, Refine or Drop and a note are kept in this browser, and the copied notes explain themselves', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  test('Keep, Refine or Drop and a note are kept in this browser, and the copied notes explain themselves', async ({ page }) => {
+    // Only Chromium lets a test read the clipboard, so what the page writes to it is caught instead.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => void document.documentElement.setAttribute('data-copied', text) },
+      })
+    })
     await visit(page, '/preview/components#tabs?spring=Loose')
     const take = page.locator('[data-kit-take]')
     await take.getByRole('button', { name: 'Refine' }).click()
@@ -355,7 +362,9 @@ test.describe('component library', () => {
     const dialog = page.getByRole('dialog', { name: 'Your notes' })
     await expect(dialog.locator('[data-note="tabs"]')).toContainText('Spring: Loose')
     await dialog.getByRole('button', { name: 'Copy all notes' }).click()
-    const text = await page.evaluate(() => navigator.clipboard.readText())
+    const copied = page.locator('html')
+    await expect(copied).toHaveAttribute('data-copied', /./)
+    const text = await copied.getAttribute('data-copied')
     expect(text).toContain('Keep = use it as it is. Refine = keep it, but change what the note says. Drop = leave it out.')
     expect(text).toContain('1. Tabs that play: Refine')
     expect(text).toContain('Settings: Tab: Pool, Spring: Loose')

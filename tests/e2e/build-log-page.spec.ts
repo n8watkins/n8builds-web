@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { setPageWidth } from './page-width'
 
 // The build log page, live since 2026-12-22 (owner: "yes, put the homepage videos and new build log live") after
 // /preview/build-log-5, which shows the same page. The recorded GitHub log and made-up counts
@@ -56,6 +57,7 @@ test.describe('the build log page', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
       await page.goto(URL)
+      await setPageWidth(page, width, 900)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 
       const log = await box(page, '[data-log-overview]')
@@ -84,7 +86,11 @@ test.describe('the build log page', () => {
     await page.goto(URL)
     const card = page.locator('[data-activity-card]')
     await expect(card).toHaveAttribute('data-activity-counts', 'all')
-    const paint = (kind: string) => card.locator(`[data-day][data-kind="${kind}"][data-level="3"], [data-legend] [data-kind="${kind}"]`).first().evaluate((el) => { const { backgroundColor, backgroundImage } = getComputedStyle(el); return { backgroundColor, backgroundImage } })
+    const paint = (kind: string) => card.locator(`[data-day][data-kind="${kind}"][data-level="3"], [data-legend] [data-kind="${kind}"]`).first().evaluate((el) => {
+      // Picked out by name: only Chromium hands a whole computed style back with its values.
+      const { backgroundColor, backgroundImage } = getComputedStyle(el)
+      return { backgroundColor, backgroundImage }
+    })
     expect((await paint('public')).backgroundColor).toBe('rgb(16, 185, 129)')
     expect((await paint('private')).backgroundColor).toBe('rgb(59, 130, 246)')
     expect((await paint('both')).backgroundImage).toMatch(/16, 185, 129.*59, 130, 246/)

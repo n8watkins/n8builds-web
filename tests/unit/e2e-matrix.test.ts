@@ -1,15 +1,17 @@
 // The Playwright jobs ci.yml runs for each tier (scripts/e2e-matrix.mjs).
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
-import { MATRIX as matrix, buildImporters, explain, globToRegExp, lighthouseFor, lighthouseOutput, loadAreas, matchesAny, planFor, selectFor, tierFor } from '@/scripts/e2e-matrix.mjs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, describe, expect, it } from 'vitest'
+import { AREAS_FILE, MATRIX as matrix, affectedMatrix, buildImporters, explain, globToRegExp, lighthouseFor, lighthouseOutput, loadAreas, mapChange, matchesAny, planFor, selectFor, tierFor } from '@/scripts/e2e-matrix.mjs'
 
 type Job = (typeof matrix)['full'][number]
 const PROJECTS = ['api', 'chromium', 'firefox', 'webkit', 'mobile-chrome', 'mobile-safari']
 
 /** Every project's jobs, shard by shard, so a missing or doubled shard shows. */
 const shardsOf = (jobs: Job[]) =>
-  Object.fromEntries(PROJECTS.map((p) => [p, jobs.filter((j) => j.project === p).map((j) => j.shard || 'all')]))
+  Object.fromEntries(PROJECTS.map((p) => [p, jobs.filter((j) => j.project.split(' ').includes(p)).map((j) => j.shard || 'all')]))
 
 describe('the E2E tiers', () => {
   it('runs everything when the full input is on, whatever started the run', () => {
@@ -31,7 +33,7 @@ describe('the E2E tiers', () => {
 
   it('runs every project in full, each shard once, with no filter', () => {
     expect(shardsOf(matrix.full)).toEqual({
-      api: ['all'],
+      api: ['1/2', '2/2'],
       chromium: ['1/2', '2/2'],
       firefox: ['1/2', '2/2'],
       webkit: ['1/3', '2/3', '3/3'],
@@ -42,7 +44,7 @@ describe('the E2E tiers', () => {
   })
 
   it('runs the API and Chromium whole on a pull request, and only @cross-browser on the other browsers', () => {
-    for (const job of matrix.pr) expect(job.grep, job.name).toBe(['api', 'chromium'].includes(job.project) ? '' : '@cross-browser')
+    for (const job of matrix.pr) expect(job.grep, job.name).toBe(job.project === 'api chromium' ? '' : '@cross-browser')
     const shards = shardsOf(matrix.pr)
     for (const project of PROJECTS) {
       const count = shards[project].length
@@ -173,6 +175,98 @@ describe('choosing the specs for a pull request', () => {
   })
 })
 
+// Adding a preview or a test edits the map, and used to run the whole suite for it.
+describe('a change to the area map itself', () => {
+  type Map = ReturnType<typeof loadAreas>
+  /** The map as it was, given what this change did to it. */
+  const before = (edit: (map: Map) => void) => {
+    const map = structuredClone(areas)
+    edit(map)
+    return map
+  }
+  const select = (old: unknown, ...others: string[]) => selectFor([AREAS_FILE, ...others], areas, importers, old)
+
+  it('runs only the areas whose entries changed, and what the other changed files select', () => {
+    const oldHero = before((m) => m.groups.hero.sources.pop())
+    expect(select(oldHero)).toMatchObject({ full: false, specs: specsOf('hero', ...areas.always) })
+    expect(select(oldHero, 'components/log/LogFeed.tsx').specs).toEqual(specsOf('hero', 'build-log', ...areas.always))
+    // A new spec in an area, and a whole new area.
+    expect(select(before((m) => m.groups.hero.specs.pop())).specs).toEqual(specsOf('hero', ...areas.always))
+    expect(select(before((m) => delete m.groups.hero)).specs).toEqual(specsOf('hero', ...areas.always))
+    // A source or a spec taken out of an area still runs the area it left.
+    expect(select(before((m) => m.groups.hero.sources.push('components/Old.tsx'))).specs).toEqual(specsOf('hero', ...areas.always))
+    expect(select(before((m) => m.groups.hero.specs.push('tests/e2e/old.spec.ts'))).specs).toEqual(specsOf('hero', ...areas.always))
+  })
+
+  it('takes the small-change jobs, not the whole suite', () => {
+    const plan = planFor('pull_request', '', [AREAS_FILE, 'app/preview/headings/page.tsx'], before((m) => m.groups.home.sources.pop()))
+    expect(plan.tier).toBe('affected')
+    expect(plan.jobs).toHaveLength(4)
+  })
+
+  it('runs nothing more for its comment or its layout', () => {
+    expect(mapChange(before((m) => Object.assign(m, { $comment: ['old words'] })), areas)).toEqual({ kind: 'none' })
+    expect(mapChange(structuredClone(areas), areas)).toEqual({ kind: 'none' })
+  })
+
+  it('runs everything when a list that decides for every area changed', () => {
+    for (const key of ['shared', 'none', 'inherit', 'always'] as const) expect(select(before((m) => m[key].pop())).full, key).toBe(true)
+    expect(select(before((m) => m.lighthouse.skip.pop())).full, 'lighthouse').toBe(true)
+    expect(select(before((m) => Object.assign(m, { extra: [] }))).full, 'a key it does not know').toBe(true)
+  })
+
+  it('runs everything when an area was removed or renamed', () => {
+    expect(select(before((m) => Object.assign(m.groups, { gone: { specs: [], sources: [] } }))).full).toBe(true)
+    const renamed = before((m) => {
+      m.groups.heroes = m.groups.hero
+      delete m.groups.hero
+    })
+    expect(select(renamed).full).toBe(true)
+  })
+
+  it('runs everything when either version cannot be understood', () => {
+    for (const old of [null, undefined, '', [], {}, { groups: {} }]) expect(select(old).full, JSON.stringify(old)).toBe(true)
+    const broken: ((m: Map) => void)[] = [
+      (m) => Object.assign(m, { groups: [] }),
+      (m) => Object.assign(m, { shared: 'app/layout.tsx' }),
+      (m) => Object.assign(m, { always: ['nowhere'] }),
+      (m) => Object.assign(m.groups, { hero: null }),
+      (m) => Object.assign(m.groups, { hero: { spec: m.groups.hero.specs, sources: m.groups.hero.sources } }),
+      (m) => Object.assign(m.groups, { hero: { ...m.groups.hero, specs: [1] } }),
+    ]
+    for (const [i, edit] of broken.entries()) {
+      expect(mapChange(before(edit), areas).kind, `old ${i}`).toBe('full')
+      expect(mapChange(areas, before(edit)).kind, `new ${i}`).toBe('full')
+    }
+    // An area left with no specs to run.
+    expect(mapChange(areas, before((m) => (m.groups.hero.specs = []))).kind).toBe('full')
+  })
+
+  describe('through the command ci.yml runs', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'areas-'))
+    afterAll(() => rmSync(dir, { recursive: true }))
+    const file = (name: string, text: string) => {
+      writeFileSync(join(dir, name), text)
+      return join(dir, name)
+    }
+    const changed = file('changed.txt', `${AREAS_FILE}\n`)
+    const tier = (...args: string[]) => execFileSync('node', ['scripts/e2e-matrix.mjs', 'pull_request', '', changed, ...args], { encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } }).split('\n')[0]
+
+    it('compares with the old map, and runs everything without one or when it does not parse', () => {
+      expect(tier(file('old.json', JSON.stringify(before((m) => m.groups.hero.sources.pop()))))).toBe('tier=affected')
+      expect(tier()).toBe('tier=pr')
+      expect(tier(join(dir, 'missing.json'))).toBe('tier=pr')
+      expect(tier(file('empty.json', ''))).toBe('tier=pr')
+      expect(tier(file('conflict.json', `<<<<<<< HEAD\n${JSON.stringify(areas)}`))).toBe('tier=pr')
+    })
+
+    it('runs everything, Lighthouse too, when the new map does not parse', () => {
+      const plan = planFor('pull_request', '', ['components/log/LogList.tsx'], areas, file('new.json', '{ "groups": '))
+      expect(plan).toMatchObject({ tier: 'pr', jobs: matrix.pr, lighthouse: { pages: 'all' } })
+    })
+  })
+})
+
 describe('the affected tier', () => {
   const jobsFor = (...changed: string[]) => planFor('pull_request', '', changed)
 
@@ -191,7 +285,7 @@ describe('the affected tier', () => {
   })
 
   it('runs @smoke and the selected files in one Chromium filter that names each file exactly', () => {
-    const chromium = jobsFor('components/sections/HeroV2.tsx').jobs.filter((j) => j.project === 'chromium')
+    const chromium = jobsFor('components/sections/HeroV2.tsx').jobs.filter((j) => j.project.split(' ').includes('chromium'))
     expect(chromium.length).toBeGreaterThan(0)
     const grep = new RegExp(chromium[0].grep)
     expect(grep.test('chromium hero.spec.ts the hero fits')).toBe(true)
@@ -201,16 +295,30 @@ describe('the affected tier', () => {
     expect(grep.test('api api/hero.spec.ts x')).toBe(false)
   })
 
-  it('runs the API project only for selected API specs', () => {
-    expect(jobsFor('components/sections/HeroV2.tsx').jobs.some((j) => j.project === 'api')).toBe(false)
-    const api = jobsFor('app/api/contact/route.ts').jobs.filter((j) => j.project === 'api')
-    expect(api.map((j) => j.files)).toEqual(['tests/e2e/api/contact.spec.ts'])
+  it('runs the selected API specs in the Chromium job, and the API project only when there are some', () => {
+    const { jobs } = jobsFor('app/api/contact/route.ts')
+    const withApi = jobs.filter((j) => j.project.split(' ').includes('api'))
+    expect(withApi.map((j) => j.project)).toEqual(['api chromium'])
+    const grep = new RegExp(withApi[0].grep)
+    expect(grep.test('api api/contact.spec.ts sends')).toBe(true)
+    expect(grep.test('api api/seo.spec.ts x')).toBe(false)
+    expect(affectedMatrix(['tests/e2e/hero.spec.ts'])[0].project).toBe('chromium')
+  })
+
+  it('takes four jobs for a small change: Safari is not split, and Firefox shares with mobile Chrome', () => {
+    for (const changed of ['app/preview/headings/page.tsx', 'components/sections/HeroV2.tsx', 'components/log/LogList.tsx'])
+      expect(jobsFor(changed).jobs.map((j) => [j.project, j.shard]), changed).toEqual([
+        ['api chromium', ''],
+        ['firefox mobile-chrome', ''],
+        ['webkit', ''],
+        ['mobile-safari', ''],
+      ])
   })
 
   it("runs the selected specs' @cross-browser tests on every other browser, and only specs that have some", () => {
     const { jobs } = jobsFor('components/log/LogList.tsx')
-    const others = jobs.filter((j) => !['api', 'chromium'].includes(j.project))
-    expect(new Set(others.map((j) => j.project))).toEqual(new Set(['firefox', 'webkit', 'mobile-chrome', 'mobile-safari']))
+    const others = jobs.filter((j) => !j.project.split(' ').includes('chromium'))
+    expect(new Set(others.flatMap((j) => j.project.split(' ')))).toEqual(new Set(['firefox', 'webkit', 'mobile-chrome', 'mobile-safari']))
     for (const job of others) {
       expect(job.grep).toBe('@cross-browser')
       for (const file of job.files.split(' ')) expect(readFileSync(file, 'utf8')).toContain('@cross-browser')
@@ -237,7 +345,8 @@ describe('the affected tier', () => {
 
   it('reads the changed files ci.yml lists, and the full-e2e label', () => {
     const ci = readFileSync('.github/workflows/ci.yml', 'utf8')
-    expect(ci).toContain('node scripts/e2e-matrix.mjs "$EVENT" "$FULL" "$RUNNER_TEMP/changed-files.txt"')
+    expect(ci).toContain('node scripts/e2e-matrix.mjs "$EVENT" "$FULL" "$RUNNER_TEMP/changed-files.txt" "$RUNNER_TEMP/base-areas.json"')
+    expect(ci).toContain(':tests/e2e/areas.json" > "$RUNNER_TEMP/base-areas.json"')
     expect(ci).toContain('echo "$files" > "$RUNNER_TEMP/changed-files.txt"')
     expect(ci).toContain("contains(github.event.pull_request.labels.*.name, 'full-e2e')")
     expect(ci).toContain('FILES: ${{ matrix.files }}')

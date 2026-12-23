@@ -101,6 +101,32 @@ test.describe('hover on the tech stack items', () => {
     expect(await layoutOf(page, '[data-lift-tile]')).toEqual(before)
   })
 
+  test('/loadout: a chip hovered near its lower edge stays up, instead of bobbing', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'touch screens have no hover')
+    await page.goto('/loadout')
+    const chip = page.locator('[data-lift-tile]').first()
+    await scrollToRest(chip)
+    // The card around the chips lifts too: measure the chip with the card already up.
+    await chip.hover()
+    await expect(chip).toHaveCSS('translate', /^0px -3px$/)
+    const up = (await chip.boundingBox())!
+    const [x, bottom] = [up.x + up.width / 2, up.y + up.height + 3]
+    for (const fromBottom of [1, 2, 4]) {
+      await page.mouse.move(x, up.y + up.height / 2)
+      await page.mouse.move(x, bottom - fromBottom)
+      const seen = await chip.evaluate(async (el) => {
+        const values = new Set<string>()
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        for (const end = performance.now() + 600; performance.now() < end; ) {
+          await new Promise(requestAnimationFrame)
+          values.add(getComputedStyle(el).translate)
+        }
+        return [...values]
+      })
+      expect(seen, `${fromBottom}px above its resting lower edge`).toEqual(['0px -3px'])
+    }
+  })
+
   test.describe('reduced motion', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } })
     test('the item does not move, and its content stays', async ({ page, isMobile }) => {
@@ -125,9 +151,17 @@ test.describe('the dev setup picker lists everything behind a pick', () => {
     await expect(setup(page).getByRole('tab', { selected: true })).toHaveAttribute('tabindex', '0')
   }
 
+  /** Picks a chip, again if the click came before the page was live (the server's HTML looks the same). */
+  async function pick(page: Page, name: string) {
+    await expect(async () => {
+      await tab(page, name).click()
+      await expect(tab(page, name)).toHaveAttribute('aria-selected', 'true', { timeout: 500 })
+    }).toPass()
+  }
+
   test('Monitor lists every piece of hardware in the setup', async ({ page }) => {
     await open(page)
-    await tab(page, 'Monitor').click()
+    await pick(page, 'Monitor')
     const lists = setup(page).locator('[data-setup-lists]')
     await expect(lists).toBeVisible()
     const expected = loadout.flatMap((g) => g.items.map((i) => i.name))
@@ -137,7 +171,7 @@ test.describe('the dev setup picker lists everything behind a pick', () => {
 
   test('Claude Code lists every agent and AI tool', async ({ page }) => {
     await open(page)
-    await tab(page, 'Claude Code').click()
+    await pick(page, 'Claude Code')
     const lists = setup(page).locator('[data-setup-lists]')
     await expect(lists).toBeVisible()
     const shown = await lists.locator('[data-setup-item]').allTextContents()
@@ -152,8 +186,8 @@ test.describe('the dev setup picker lists everything behind a pick', () => {
 
   test('a pick with no longer list shows none, and picking never moves the page sideways', async ({ page }) => {
     await open(page)
-    await tab(page, 'Monitor').click()
-    await tab(page, 'tmux').click()
+    await pick(page, 'Monitor')
+    await pick(page, 'tmux')
     await expect(setup(page).locator('[data-setup-lists]')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth))
   })

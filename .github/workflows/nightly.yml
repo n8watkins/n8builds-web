@@ -36,3 +36,32 @@ jobs:
   ci:
     name: Full CI
     uses: ./.github/workflows/ci.yml
+
+  # It was red for weeks and nobody was told: a failed scheduled run opens an
+  # issue, or comments on the one still open, as the backups do.
+  report:
+    name: Report a failure
+    needs: [build-repos, ci]
+    if: always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write # nothing else: this job reads no code
+    steps:
+      - name: Open an issue on failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BUILD_REPOS: ${{ needs.build-repos.result }}
+          FULL_CI: ${{ needs.ci.result }}
+        run: |
+          title="Nightly run failed"
+          results="Build log repos: $BUILD_REPOS. Full CI: $FULL_CI."
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "Failed again: $URL. $results"
+          else
+            gh issue create --title "$title" --body "The nightly run failed: $URL. $results Close this issue once it is fixed; until then, later failures are added here." >/dev/null
+          fi
