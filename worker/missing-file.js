@@ -54,15 +54,21 @@ export function isMissingFile(pathname) {
 /**
  * The 404 for a missing file, or null for everything else. Small, no cookies,
  * and kept briefly by browsers and the edge so a scanner's repeat costs less.
+ *
+ * Never kept for a build's own files (/_next/static): while a deploy spreads
+ * over Cloudflare's locations, a visitor can get the new page a moment before
+ * its new style sheet is there, and a kept 404 would leave the page unstyled
+ * for minutes instead of one load.
  * @param {Request} request
  */
 export function missingFileResponse(request) {
-  if (!isMissingFile(new URL(request.url).pathname)) return null
+  const { pathname } = new URL(request.url)
+  if (!isMissingFile(pathname)) return null
   return new Response('Not found', {
     status: 404,
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'public, max-age=60, s-maxage=300',
+      'Cache-Control': pathname.startsWith('/_next/static/') ? 'no-store' : 'public, max-age=60, s-maxage=300',
     },
   })
 }
