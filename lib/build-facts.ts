@@ -42,6 +42,7 @@ export async function buildFacts(build: Build, activity: LogEntry[]): Promise<Bu
     license: license ?? undefined,
     version,
     lastShipped: newest ? shippedFormat.format(new Date(newest.date)) : undefined,
+    privacy: build.privacy,
     repo: build.github && repo ? { href: build.github, label: repo } : undefined,
   }
 }

@@ -66,7 +66,7 @@ test('a click picks a piece and shows what it is for, and its link', async ({ pa
   await expect(panel(page).getByRole('link', { name: 'More on herdr' })).toHaveAttribute('href', '/loadout#herdr')
   // A piece with no line of its own shows what it sits with.
   await tabs(page).getByRole('tab', { name: 'WSL2 Ubuntu' }).click()
-  await expect(panel(page)).toContainText('Set up with: 20 GB RAM (+ 16 GB swap), 8 processors, Mirrored networking')
+  await expect(panel(page)).toContainText('Set up with: 16 GB RAM (+ 16 GB swap), 14 processors, Mirrored networking')
 })
 
 test('a tap picks a piece, including one scrolled in from the end of the row', async ({ page, isMobile }) => {

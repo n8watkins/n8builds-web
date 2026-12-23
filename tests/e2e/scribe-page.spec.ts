@@ -19,7 +19,7 @@ test.describe("Scribe's page", () => {
 
   test('is indexable, and leads with a promise, Download and Play sample', { tag: ['@smoke', '@cross-browser'] }, async ({ page }) => {
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
-    await expect(page).toHaveTitle('Scribe | n8builds')
+    await expect(page).toHaveTitle('Scribe: Speech-to-text for Windows | n8builds')
     const hero = page.locator('[data-scribe-hero]')
     await expect(hero.getByRole('heading', { level: 1, name: 'Scribe' })).toBeVisible()
     await expect(hero.locator('[data-headline]')).toHaveText('Talk in any app. It types for you.')

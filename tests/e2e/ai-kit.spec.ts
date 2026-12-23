@@ -22,7 +22,7 @@ test.describe('AI kit content', () => {
       // The rest of the AI kit (2026-10-29), and a third row: the stack I ship with.
       const agents = page.getByRole('region', { name: 'AI agents' })
       // Claude Fable 5.2, the orchestrator, joined on 2026-11-25 (owner).
-      for (const tool of ['Claude Opus 5.5', 'Claude Fable 5.2', 'ChatGPT', 'Codex', 'Pi']) {
+      for (const tool of ['Claude Opus 5.6', 'Claude Fable 5.2', 'ChatGPT', 'Codex', 'Pi']) {
         await expect(agents.getByText(tool, { exact: true })).toBeVisible()
       }
       const dev = page.getByRole('region', { name: 'Dev stack' })
@@ -47,7 +47,7 @@ test.describe('AI kit content', () => {
     for (const tool of ['ChatGPT', 'Claude Code', 'Codex and Gemini']) {
       await expect(workflow.getByRole('heading', { name: tool, exact: true })).toBeVisible()
     }
-    await expect(workflow.getByText('Claude Opus 5.5')).toBeVisible()
+    await expect(workflow.getByText('Claude Opus', { exact: true })).toBeVisible()
     await expect(workflow.getByText('Pi', { exact: true })).toBeVisible()
     // The tech stack marquee is gone from /loadout.
     await expect(page.locator('[data-marquee-row]')).toHaveCount(0)

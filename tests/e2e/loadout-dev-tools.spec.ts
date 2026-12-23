@@ -329,7 +329,7 @@ test.describe('Loadout tools and people', () => {
       'Shipping',
     ])
     await expect(setup.locator('pre')).toHaveText(
-      '[wsl2]\nnetworkingMode=mirrored\nmemory=20GB\nprocessors=8\nswap=16GB\n\n[experimental]\nautoMemoryReclaim=dropcache\nsparseVhd=true',
+      '[wsl2]\nnetworkingMode=mirrored\nmemory=16GB\nprocessors=14\nswap=16GB\n\n[experimental]\nautoMemoryReclaim=dropcache\nsparseVhd=true',
     )
     // Agent tooling points at the Tools I use cards instead of repeating them.
     for (const [name, id] of [['no-mistakes', 'no-mistakes'], ['gh-axi', 'gh-axi'], ['chrome-devtools-axi', 'chrome-devtools-axi']]) {
@@ -581,8 +581,9 @@ test.describe('Loadout tools and people', () => {
     await expect(stacks).not.toContainText('WXT')
     // Every tool carries its mark, 16px.
     const icons = stacks.getByRole('article').locator('[data-stack-icon] svg')
-    // 28 since round 11 of 2026-11-09: the Cloudflare stack lists eight pieces (it had ten).
-    await expect(icons).toHaveCount(28)
+    // 29 since 2026-12-22: the Local-first stack names Slint, which Pulse and Traybay are drawn with.
+    await expect(toolsOf('Local-first stack')).toContainText(['Slint', 'Tauri', 'Rust'])
+    await expect(icons).toHaveCount(29)
     for (const height of await icons.evaluateAll((svgs) => svgs.map((svg) => Math.round(svg.getBoundingClientRect().height)))) expect(height).toBe(16)
     // Every tool name stays on one line, and the cards in a row are the same height.
     for (const height of await stacks.locator('[data-stack-tool]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)))

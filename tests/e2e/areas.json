@@ -349,6 +349,7 @@
         "app/api/sanity/**",
         "app/notions-cover/**",
         "components/blog/**",
+        "public/x-posts/**",
         "components/sections/NotionsStrip.tsx",
         "app/preview/notions/**"
       ]
@@ -371,6 +372,7 @@
         "components/JsonLd.tsx",
         "public/og/**",
         "public/tab/**",
+        "public/favicon.ico",
         "public/robots.txt"
       ]
     }

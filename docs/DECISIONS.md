@@ -559,7 +559,9 @@ Where these conflict with an older entry above, these win; the older entries are
 ## Publishing and releases (2026-10-25)
 
 - **Articles are always site first.** Every article is written and published on n8builds.dev (N8's Notions, in Sanity); posting or reposting it on X is a separate, later step, never the primary copy.
-- **Releases are cut by hand** (owner, 2026-12-21, replacing the Monday release train confirmed on 2026-10-25): `npm run release -- --push` when there is something worth a version.
+- **This site cuts no versioned releases** (owner, 2026-12-22): it is on release-kit's light level, which keeps the commit checks, the pre-push guard and dependency updates.
+  v1.3.0 is its last version; past tags, GitHub Releases and `CHANGELOG.md` stay.
+  This replaces releases cut by hand (2026-12-21), which replaced the Monday release train (2026-10-25).
 - **release-kit is a dev dependency in every project** (2026-10-27, the owner's call, replacing "the owner applies it later"): each repo pins `github:n8watkins/release-kit` at a tag, Dependabot opens an update PR on every kit release, and notes default to the plain style (New, Fixed, Faster, Safer).
 - **portfolio.n8builds.dev stays a separate site and a separate repo:** it is the developer-portfolio (hire-me) segment, a repo the owner can share on its own (renamed from Portfolio2.0 to `dev-portfolio` on 2026-10-25); n8builds.dev is the build-in-public workshop. Not a page of n8builds.dev.
 - **The portfolio features Echo, Scout, GeminiGPT and Net-Trailer, not Scribe or Solara** (2026-10-25; Echo, Scout and GeminiGPT retired on 2026-11-08, see below). It shows more builds as links to their n8builds.dev pages, and the Render demos' live status from OpenPing (until those demos came down).
@@ -594,8 +596,9 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Posts cited as reactions use the comment variant.**
   When posts react to something above them (a video, say), the `tweet` block's `variant` is `comment`: only the author's avatar, name, badge, handle and own words with likes and replies, no quoted post, no media, no date, no caption.
   Consecutive comments render as one tight thread under a small "Comments from X" label, like the comment section of the block above.
+  (Since 2026-12-22 no likes or replies are shown: the posts are saved copies, and a saved count goes stale. The owner has not confirmed this yet.)
   The owner: "lets remove the added context since we know what these people are talking about lets just treat these as comments kinda to the video".
-- **A post that X's public data cuts off** (it flags a long post with `note_tweet` and ends its text mid-sentence) ends with an ellipsis, so it does not read as a finished sentence.
+- **A post that X's public data cuts off** (it ends a long post mid-sentence) ends with an ellipsis, so it does not read as a finished sentence.
 
 - **Share image shown as it is** (owner, 2026-11-30): a share image that already carries its own text can be shown as it is, with no title drawn over it.
   It is the post's "Use the share image as it is" switch (off by default) and applies only to the uploaded share image, never the cover.

@@ -50,14 +50,13 @@ describe('buildContentSecurityPolicy', () => {
     expect(directive(csp, 'img-src')).toContain('https://cdn.sanity.io')
   })
 
-  it('allows X post images (avatars, photos, posters) and nothing else from X', () => {
+  it('allows nothing from X but the video host: a post is drawn from its saved copy', () => {
     const csp = buildContentSecurityPolicy()
-    expect(directive(csp, 'img-src')).toContain('https://pbs.twimg.com')
-    for (const name of ['script-src', 'frame-src', 'style-src']) {
+    expect(csp).not.toContain('pbs.twimg.com')
+    for (const name of ['script-src', 'frame-src', 'style-src', 'img-src']) {
       expect(directive(csp, name)).not.toMatch(/twimg\.com|twitter\.com|x\.com/)
     }
-    // connect-src has video.twimg.com only (the card fetches its video file without a Referer).
-    expect(directive(csp, 'connect-src')).not.toMatch(/pbs\.twimg\.com|twitter\.com|x\.com/)
+    expect(directive(csp, 'connect-src')).not.toMatch(/twitter\.com|x\.com/)
   })
 
   it('allows X post video from video.twimg.com in media-src and connect-src only', () => {

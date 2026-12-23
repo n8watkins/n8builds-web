@@ -41,7 +41,8 @@ export interface LiveStatus {
   checkedAt: string
 }
 
-export const TWITCH_CHANNEL = 'n8watkins'
+// The owner's Twitch name is n8builds; X (like GitHub and LinkedIn) is n8watkins. Every link reads them from here.
+export const TWITCH_CHANNEL = 'n8builds'
 export const X_HANDLE = 'n8watkins'
 
 export const CHANNELS = {

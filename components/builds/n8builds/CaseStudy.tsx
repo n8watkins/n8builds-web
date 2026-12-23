@@ -178,8 +178,8 @@ function Pipeline() {
           </div>
         </div>
         <figcaption className="mt-6 border-t border-white/8 pt-4 text-sm leading-relaxed text-slate-400">
-          From <code className="font-mono text-slate-300">.github/workflows/ci.yml</code>. The three lanes run in parallel, and WebKit and
-          iPhone 14 are split into two shards each. A nightly run repeats everything against main, since blog posts change
+          From <code className="font-mono text-slate-300">.github/workflows/ci.yml</code>. The three lanes run in parallel, each with
+          what the change can affect. A nightly run does everything against main, on every browser, since blog posts change
           without a commit.
         </figcaption>
       </figure>
@@ -294,11 +294,11 @@ export default function CaseStudy({ build, activity }: { build: Build; activity:
 
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-28 sm:px-8 md:pt-32">
         <Link
-          href="/#template"
+          href="/builds"
           className="-my-2.5 inline-flex items-center gap-2 py-2.5 text-sm font-semibold text-slate-400 transition-colors hover:text-cyan-300"
         >
           <FiArrowLeft className="h-4 w-4" />
-          Back to Use as a template
+          Back to all builds
         </Link>
 
         {/* Hero */}
@@ -448,7 +448,7 @@ export default function CaseStudy({ build, activity }: { build: Build; activity:
                   Nothing merges <Accent>until it&apos;s green</Accent>
                 </>
               }
-              lead="Every pull request runs the whole suite. Branch protection waits on one check, and that check passes only when every job does."
+              lead="Every pull request runs the tests for what it changed, and the whole suite runs every night. Branch protection waits on one check, and that check passes only when every job does."
             />
           </Reveal>
           <div className="mt-8">
@@ -489,7 +489,7 @@ export default function CaseStudy({ build, activity }: { build: Build; activity:
                 <p className="text-sm font-bold text-cyan-300">The layout shift hunt</p>
                 <p className="mt-2 leading-relaxed text-slate-300">
                   The nightly Lighthouse run failed the homepage at CLS 0.29. A 6x slower CPU made it 0.91: the browser painted the
-                  centred hero before the page finished streaming in, and it re-centred as it grew. Top-aligning the hero and mounting its glows after hydration fixed it,
+                  centered hero before the page finished streaming in, and it re-centered as it grew. Top-aligning the hero and mounting its glows after hydration fixed it,
                   and CLS now measures 0.000 at 1x, 4x and 6x slowdown.
                 </p>
               </div>

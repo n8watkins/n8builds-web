@@ -44,7 +44,6 @@ import {
   SiDrizzle,
   SiEsbuild,
   SiBetterauth,
-  SiBrevo,
   SiFirebase,
   SiGithub,
   SiGithubactions,
@@ -72,6 +71,7 @@ import {
   SiVite,
 } from 'react-icons/si'
 import { GgmlMark, PiperMark } from '@/data/stack'
+import { TECH } from '@/lib/tech-icons'
 
 export interface BuildStack {
   /** Its id, for its card's heading. */
@@ -103,7 +103,7 @@ export const buildStacks: BuildStack[] = [
     // Round 11 of 2026-11-09 (owner): push it to Vercel, with Better Auth for sign-in in both
     // stacks (Wren runs better-auth 1.7; Auth.js is now maintained by the Better Auth team,
     // and the older apps on next-auth v5 beta move over). Turso stays: Pivot, Feelium,
-    // Portfolio Rank and Net Trailers keep their data there.
+    // Portfolio Rank and NetTrailers keep their data there.
     tagline: 'Push it to Vercel',
     host: 'Vercel',
     tools: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Better Auth'],
@@ -135,7 +135,8 @@ export const buildStacks: BuildStack[] = [
     id: 'local-first',
     name: 'Local-first stack',
     tagline: 'Desktop apps and local AI',
-    tools: ['Tauri', 'Rust', 'SQLite', 'whisper.cpp', 'Piper', 'Kokoro'],
+    // Pulse and Traybay are drawn with Slint; the Scribe people download is still its Tauri build.
+    tools: ['Slint', 'Tauri', 'Rust', 'SQLite', 'whisper.cpp', 'Piper', 'Kokoro'],
     // A desktop app runs on the user's own PC; Scribe's installer ships as a GitHub release (lib/downloads.ts).
     hosting: ['Your PC', 'GitHub Releases'],
     accent: 'teal',
@@ -203,6 +204,7 @@ export const stackToolIcons: Record<string, ReactElement> = {
   Vercel: mark(SiVercel, LIGHT),
   'Firebase Auth': mark(SiFirebase, '#ffca28'),
   Firestore: mark(SiFirebase, '#ffca28'),
+  Slint: mark(TECH.slint.Icon, TECH.slint.color),
   Tauri: mark(SiTauri, '#24c8db'),
   Rust: mark(SiRust, LIGHT),
   SQLite: mark(SiSqlite, '#97d9f6'),
@@ -233,8 +235,6 @@ export const stackToolIcons: Record<string, ReactElement> = {
   'Auth.js': mark(LuKeyRound, '#c4b5fd'),
   'Better Auth': mark(SiBetterauth, LIGHT),
   Stripe: mark(SiStripe, '#8b84ff'),
-  Nodemailer: mark(LuMail, '#7dd3fc'),
-  Brevo: mark(SiBrevo, '#0bc57f'),
   Resend: mark(SiResend, LIGHT),
   Playwright: <Image src="/tech/playwright.svg" alt="" width={16} height={16} unoptimized />,
   axe: mark(LuAccessibility, '#a5b4fc'),
@@ -258,7 +258,7 @@ export const hosts: { name: string; what: string }[] = [
   // Cloudflare, the Next.js ones through OpenNext): Vercel is the Quick stack's host only.
   { name: 'Cloudflare Workers', what: 'n8builds.dev (its data in D1), my portfolio, Portfolio Rank, OpenPing, PR Post and the upcoming projects’ landing pages' },
   { name: 'Firebase', what: 'Solara: its hosting, functions and Firestore' },
-  { name: 'Turso', what: 'SQLite databases, for Portfolio Rank, Net Trailers and a few upcoming apps' },
+  { name: 'Turso', what: 'SQLite databases, for Portfolio Rank, NetTrailers and a few upcoming apps' },
   { name: 'GitHub Pages', what: 'The Pull Request Post’s editions' },
 ]
 
@@ -272,7 +272,8 @@ export const layers: { name: string; tools: string[] }[] = [
   { name: 'Validation', tools: ['Zod'] },
   { name: 'Sign-in', tools: ['Auth.js', 'Better Auth', 'Firebase Auth'] },
   { name: 'Payments', tools: ['Stripe'] },
-  { name: 'Email', tools: ['Nodemailer', 'Brevo', 'Resend'] },
+  // Cloudflare's Email Service, through the shared mailroom Worker (lib/email/send.ts).
+  { name: 'Email', tools: ['Email Service', 'Resend'] },
   { name: 'Testing', tools: ['Playwright', 'axe', 'Vitest'] },
   { name: 'Monitoring', tools: ['Sentry'] },
   // The workflow guards are release-kit's CI lanes (and Solara's quality workflow).

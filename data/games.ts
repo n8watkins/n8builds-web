@@ -86,7 +86,7 @@ export const GAMES: Game[] = [
     note: 'More game modes coming.',
     kind: 'Face-off',
     tags: ['1 player', 'Browser', 'No account to start', 'Free'],
-    href: 'https://portfoliorank.n8builds.dev/play',
+    href: 'https://portfoliorank.dev/play',
     icon: '/builds/portfolio-rank/icon.png',
     shot: '/games/portfoliorank-play.webp',
     repo: 'n8watkins/portfolio-rank',

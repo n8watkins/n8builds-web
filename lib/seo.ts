@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { TECH_FOR_PROS } from '@/lib/techForPros'
 import { LINKEDIN_URL } from '@/lib/links'
+import { CHANNELS } from '@/lib/live-shared'
 
 /**
  * Per-page search and share metadata.
@@ -127,7 +128,7 @@ export const siteJsonLd = {
         'https://github.com/n8watkins',
         'https://x.com/n8watkins',
         LINKEDIN_URL,
-        'https://twitch.tv/n8watkins',
+        CHANNELS.twitch.url,
         'https://portfolio.n8builds.dev',
         TECH_FOR_PROS.url,
       ],
@@ -165,6 +166,33 @@ export function windowsAppJsonLd(app: {
     license: app.license,
     sameAs: app.source,
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+    author: { '@type': 'Person', '@id': PERSON_ID, name: 'Nathan Watkins', url: SITE_URL },
+  }
+}
+
+/** What a build is to a search engine, from its category (data/builds.tsx). */
+const BUILD_TYPES: Record<string, object> = {
+  'Desktop app': { '@type': 'SoftwareApplication', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows' },
+  'Chrome extension': { '@type': 'SoftwareApplication', applicationCategory: 'BrowserApplication', operatingSystem: 'Chrome' },
+  'Web app': { '@type': 'WebApplication' },
+  'Web tool': { '@type': 'WebApplication' },
+  Website: { '@type': 'WebSite' },
+}
+
+/** A build with a page here: what it is, and where it lives and its source is. */
+export function buildJsonLd(build: { slug: string; name: string; tagline: string; category: string; github?: string; liveSite?: string }) {
+  const url = absoluteUrl(`/builds/${build.slug}`)
+  const type = BUILD_TYPES[build.category] ?? { '@type': 'SoftwareSourceCode', codeRepository: build.github }
+  const sameAs = [build.liveSite, build.github].filter((href) => href?.startsWith('https://'))
+  return {
+    '@context': 'https://schema.org',
+    ...type,
+    '@id': `${url}#build`,
+    name: build.name,
+    description: build.tagline,
+    url,
+    image: absoluteUrl(`/builds/${build.slug}/og.png`),
+    ...(sameAs.length ? { sameAs } : {}),
     author: { '@type': 'Person', '@id': PERSON_ID, name: 'Nathan Watkins', url: SITE_URL },
   }
 }
