@@ -39,6 +39,7 @@ jobs:
   changes:
     name: What changed
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       code: ${{ steps.diff.outputs.code }}
       playwright: ${{ steps.playwright.outputs.version }}
@@ -55,13 +56,18 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
         run: |
           # Without a usable base (a new branch, a force push), run everything.
+          # --no-renames lists a moved file's old path too: the area it left
+          # runs, and code moved into docs/ is not taken for a docs-only change.
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null \
-            || ! files=$(git diff --name-only "$BASE...$HEAD_SHA"); then
+            || ! files=$(git diff --name-only --no-renames "$BASE...$HEAD_SHA"); then
             echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "$files"
           # The E2E step picks the affected areas from this list.
           echo "$files" > "$RUNNER_TEMP/changed-files.txt"
+          # And what the area map said before, so a change to it runs only the
+          # areas it changed (missing or unreadable: everything runs).
+          git show "$(git merge-base "$BASE" "$HEAD_SHA"):tests/e2e/areas.json" > "$RUNNER_TEMP/base-areas.json" || true
           code_files=$(echo "$files" | grep -vE '^(docs/.*|.*\.md|LICENSE)$' || true)
           if [ -n "$code_files" ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
@@ -81,11 +87,12 @@ jobs:
       # run, "Run workflow" (the `full` input) and a pull
       # request labelled full-e2e run everything.
       - id: e2e
+        shell: bash # with pipefail: a crash here fails the job instead of choosing no tests
         env:
           EVENT: ${{ github.event_name }}
           FULL: ${{ contains(github.event.pull_request.labels.*.name, 'full-e2e') && 'true' || inputs.full }}
         run: |
-          node scripts/e2e-matrix.mjs "$EVENT" "$FULL" "$RUNNER_TEMP/changed-files.txt" | tee -a "$GITHUB_OUTPUT"
+          node scripts/e2e-matrix.mjs "$EVENT" "$FULL" "$RUNNER_TEMP/changed-files.txt" "$RUNNER_TEMP/base-areas.json" | tee -a "$GITHUB_OUTPUT"
 
   checks:
     name: Lint, types, unit tests
@@ -112,7 +119,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # A Safari third of the full run takes 17 to 25 minutes (one worker, about 4s a test): at 25 two were
+    # cut off on 2026-12-22 while still going. More room costs nothing; a fourth shard costs a start-up.
+    timeout-minutes: 40
     # Playwright's image has every browser and the libraries they need, so no
     # job waits on Ubuntu's package mirrors (on 2026-10-25 they crawled at
     # about 100 KB/s and held installs for 10 to 20 minutes).
@@ -141,7 +150,9 @@ jobs:
           GREP: ${{ matrix.grep }}
           FILES: ${{ matrix.files }}
         run: |
-          args=(--project="$PROJECT")
+          # A job can run two projects, space-separated ("api chromium").
+          read -ra projects <<< "$PROJECT"
+          args=("${projects[@]/#/--project=}")
           [ -n "$SHARD" ] && args+=(--shard="$SHARD")
           [ -n "$WORKERS" ] && args+=(--workers="$WORKERS")
           [ -n "$GREP" ] && args+=(--grep="$GREP")
@@ -238,22 +249,43 @@ jobs:
           npx playwright test tests/e2e/api/media-cache.spec.ts --project=api --reporter=github,list
 
   # The one check branch protection requires. It passes when every job above
-  # passed or was skipped on purpose (a docs-only change), and fails if any
-  # failed or was cancelled. Requiring the matrix jobs by name instead would
+  # passed, or was skipped because "What changed" said so: the browser tests and
+  # the Cloudflare build on a docs-only change, Lighthouse there and when no
+  # audited page changed. Any other skip, a failure, a timeout or a
+  # cancellation fails it. Requiring the matrix jobs by name instead would
   # block docs-only PRs forever, because skipped matrix jobs never report.
   result:
     name: CI result
     if: always()
     needs: [changes, checks, e2e, lighthouse, worker]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          CODE: ${{ needs.changes.outputs.code }}
+          PAGES: ${{ needs.changes.outputs.lighthouse }}
+          CHANGES: ${{ needs.changes.result }}
+          CHECKS: ${{ needs.checks.result }}
+          E2E: ${{ needs.e2e.result }}
+          LIGHTHOUSE: ${{ needs.lighthouse.result }}
+          WORKER: ${{ needs.worker.result }}
         run: |
-          echo "Job results: $RESULTS"
-          for result in $RESULTS; do
-            case "$result" in
-              success|skipped) ;;
-              *) echo "::error::a CI job ended as $result"; exit 1 ;;
-            esac
-          done
+          docs_only=no
+          if [ "$CODE" = false ]; then docs_only=yes; fi
+          no_pages=$docs_only
+          if [ "$PAGES" = none ]; then no_pages=yes; fi
+          failed=0
+          # check <job> <its result> <whether it may be skipped>
+          check() {
+            echo "$1: $2"
+            if [ "$2" = success ]; then return; fi
+            if [ "$2" = skipped ] && [ "$3" = yes ]; then return; fi
+            echo "::error::$1 ended as ${2:-unknown}"
+            failed=1
+          }
+          check "What changed" "$CHANGES" no
+          check "Lint, types, unit tests" "$CHECKS" no
+          check "E2E" "$E2E" "$docs_only"
+          check "Lighthouse" "$LIGHTHOUSE" "$no_pages"
+          check "Cloudflare build" "$WORKER" "$docs_only"
+          exit "$failed"

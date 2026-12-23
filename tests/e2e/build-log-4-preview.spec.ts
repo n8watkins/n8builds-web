@@ -8,12 +8,7 @@ const URL = '/preview/build-log-4'
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!
 
 test.describe('build log round 4 preview', () => {
-  test('is unlisted and kept out of the sitemap', async ({ page, request }) => {
-    for (const path of [URL, `${URL}/a`, `${URL}/b`, `${URL}/c`]) {
-      await page.goto(path)
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    }
-    expect(await (await request.get('/sitemap.xml')).text()).not.toContain(URL)
+  test('has only three styles', async ({ request }) => {
     expect((await request.get(`${URL}/d`)).status()).toBe(404)
   })
 

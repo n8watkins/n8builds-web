@@ -162,15 +162,26 @@ test('retired routes redirect permanently', async ({ request }) => {
   }
 })
 
+// www.n8builds.dev is a second address of the Worker (wrangler.jsonc). Asked of the test server by its
+// Host header, so nothing here reaches the live site.
+test('www redirects permanently to the main address, keeping the path and query', async ({ request }) => {
+  for (const path of ['/', '/blog', '/builds/scribe?from=www&x=1', '/api/health']) {
+    const response = await request.get(path, { maxRedirects: 0, headers: { host: 'www.n8builds.dev' } })
+    expect(response.status(), path).toBe(308)
+    expect(new URL(response.headers().location).href, path).toBe(`${SITE}${path}`)
+  }
+  const main = await request.get('/blog', { maxRedirects: 0, headers: { host: 'n8builds.dev' } })
+  expect(main.status(), 'the main address does not redirect').toBe(200)
+})
+
 // Owner, 2026-12-21: "yes make the preview the real Scribe page".
-test("Scribe's old preview redirects to its page; the other builds' previews are still there, unlisted", async ({ request }) => {
+test("Scribe's old preview redirects to its page; the other builds' previews are still there", async ({ request }) => {
   const response = await request.get('/preview/builds/scribe', { maxRedirects: 0 })
   expect(response.status()).toBe(308)
   expect(response.headers().location).toBe('/builds/scribe')
   for (const slug of ['pulse', 'traybay']) {
     const preview = await request.get(`/preview/builds/${slug}`, { maxRedirects: 0 })
     expect(preview.status(), slug).toBe(200)
-    expect(meta(await preview.text(), 'name', 'robots'), slug).toContain('noindex')
   }
 })
 

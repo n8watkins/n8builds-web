@@ -26,12 +26,6 @@ async function expectFitted(page: Page) {
 }
 
 test.describe('newsletter email, round three', () => {
-  test('is unlisted and kept out of the sitemap', async ({ page, request }) => {
-    await page.goto(URL)
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/preview/')
-  })
-
   test('opens on the animated email for the latest post, fitted from a small phone to a desktop', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))

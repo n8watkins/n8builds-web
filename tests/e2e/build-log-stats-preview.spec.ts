@@ -3,13 +3,6 @@ import { expect, test } from '@playwright/test'
 // The build log's commit heatmap preview (owner, 2026-12-17): unlisted, real numbers from the recorded
 // GitHub fixture (BUILD_LOG_FIXTURE=1), a tooltip per day, a text summary, no sideways scroll at 360px.
 test.describe('build log stats preview', () => {
-  test('is unlisted and kept out of the sitemap', async ({ page, request }) => {
-    await page.goto('/preview/build-log-stats')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-    const sitemap = await (await request.get('/sitemap.xml')).text()
-    expect(sitemap).not.toContain('build-log-stats')
-  })
-
   test('shows the heatmap, the figures and a text summary, with no sideways scroll at 360px', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))

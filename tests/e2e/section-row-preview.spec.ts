@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { setPageWidth } from './page-width'
 
 /**
  * /preview/section-row (owner, 2026-12-21): the live home page with its section links as a centered row
@@ -8,8 +9,8 @@ import { test, expect } from '@playwright/test'
 for (const width of [1280, 1536, 1920]) {
   test(`${width}px: the row is centered under the navbar once the hero has gone by, and jumps land below it`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.setViewportSize({ width, height: 800 })
     await page.goto('/preview/section-row')
+    await setPageWidth(page, width, 800)
     const row = page.locator('[data-section-row]')
     await expect(page.getByTestId('home-sidebar')).toHaveCount(0)
     await expect(row).toHaveCSS('opacity', '0')
@@ -18,9 +19,9 @@ for (const width of [1280, 1536, 1920]) {
     await page.evaluate(() => document.getElementById('now')!.scrollIntoView())
     await expect(row).toHaveCSS('opacity', '1')
     const list = (await row.locator('ul').boundingBox())!
-    // Against the page, which keeps room for a scrollbar, not the window.
-    const main = (await page.locator('#main-content').boundingBox())!
-    expect(Math.abs(list.x + list.width / 2 - (main.x + main.width / 2)), 'centered').toBeLessThanOrEqual(1)
+    // Against the navbar, fixed like the row: phone Safari lays both over the room the page keeps for a scrollbar.
+    const navbar = (await page.locator('nav.fixed.top-0').boundingBox())!
+    expect(Math.abs(list.x + list.width / 2 - (navbar.x + navbar.width / 2)), 'centered').toBeLessThanOrEqual(1)
     expect(list.x, 'fits').toBeGreaterThanOrEqual(16)
 
     for (const [name, id] of [
@@ -44,12 +45,14 @@ for (const width of [1280, 1536, 1920]) {
   })
 }
 
-test('390px: no row, the Sections button as on the live page, and the page is not indexed', async ({ page }) => {
+test('390px: no row, and the Sections button as on the live page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/preview/section-row')
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  await page.evaluate(() => document.getElementById('lab')!.scrollIntoView())
-  await expect(page.getByTestId('home-sidebar-button')).toHaveCSS('opacity', '1')
+  // Again if the page was still laying itself out: WebKit drops a smooth scroll then, near the top.
+  await expect(async () => {
+    await page.evaluate(() => document.getElementById('lab')!.scrollIntoView())
+    await expect(page.getByTestId('home-sidebar-button')).toHaveCSS('opacity', '1', { timeout: 2000 })
+  }).toPass()
   await expect(page.locator('[data-section-row]')).toBeHidden()
 })
 

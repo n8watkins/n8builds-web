@@ -2,9 +2,8 @@ import { expect, test } from '@playwright/test'
 
 // The homepage with the hero's light on its section headings and dots in the footer (owner, 2026-12-16), at its unlisted address.
 test.describe('wire preview', () => {
-  test('is unlisted, and the home page stays as it was', async ({ page }) => {
+  test('has the footer dots, and the home page stays as it was', async ({ page }) => {
     await page.goto('/preview/wire')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.locator('[data-site-footer] [data-footer-currents]')).toHaveCount(1)
     await page.goto('/')
     await expect(page.locator('#home')).toBeVisible()

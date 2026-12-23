@@ -87,11 +87,11 @@
     "lint-staged": "^17.6.0",
     "postcss": "^8",
     "release-kit": "github:n8watkins/release-kit#v3.0.1",
-    "svgo": "^4.0.0",
     "tailwindcss": "^4.3.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0",
-    "wrangler": "4.172.1"
+    "wrangler": "4.172.1",
+    "yaml": "^2.9.1"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

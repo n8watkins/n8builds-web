@@ -159,7 +159,7 @@ That the live site gets the same refusal is our best guess.
 #### 6. Adding a preview or a test runs every browser test
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #431.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -313,7 +313,7 @@ See [marquee.tsx](https://github.com/n8watkins/n8builds-web/blob/d31652c/compone
 #### 13. The nightly test was red for weeks and nobody was told
 
 - Severity: high.
-- Status: open.
+- Status: fixed in #431.
 - Needs: a fix, no decision.
 - Checked: twice (a reviewer and the lead).
 
@@ -872,7 +872,7 @@ The risk: a slowdown caused by two merges together shows up the next night, not 
 #### 39. Small browser jobs spend much of their time starting up
 
 - Severity: medium.
-- Status: open.
+- Status: fixed in #431.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -1215,7 +1215,7 @@ Next.js 16.4.6 here, 16.5.3 available.
 #### 56. Three tests fail at random
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #431.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 
@@ -1236,7 +1236,7 @@ The odds come from 400,000 simulated signatures.
 #### 57. Two small gaps in the tests
 
 - Severity: low.
-- Status: open.
+- Status: fixed in #431.
 - Needs: a fix, no decision.
 - Checked: once (one reviewer, with evidence).
 

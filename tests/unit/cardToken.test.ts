@@ -46,7 +46,9 @@ describe('card tokens', () => {
   it('refuse a forged, altered, truncated or foreign-key token', async () => {
     const t = await token('business')
     const [payload, sig] = t.split('.')
-    expect(await readCardToken(`${payload}.${sig.slice(0, -2)}AA`, { env, now: NOW })).toBeNull()
+    // One character swapped for another, so it always differs ("AA" at the end was sometimes what the signature had).
+    const forged = `${sig[0] === 'A' ? 'B' : 'A'}${sig.slice(1)}`
+    expect(await readCardToken(`${payload}.${forged}`, { env, now: NOW })).toBeNull()
     // The same payload with the kind byte changed to personal ("p"), signature kept.
     const bytes = Buffer.from(payload, 'base64url')
     bytes[1] = 0x70

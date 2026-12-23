@@ -24,6 +24,9 @@ const common = [
   'after:bg-[color-mix(in_srgb,var(--accent,var(--color-wire))_20%,transparent)]',
   'after:shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent,var(--color-wire))_80%,transparent),0_12px_28px_-6px_var(--accent,var(--color-wire))]',
   'after:transition-opacity after:duration-200 motion-reduce:after:transition-none',
+  // An unseen strip over the 3px it leaves below (4px: it starts inside the border). Without it, a
+  // pointer resting on the lower edge lost the item as it rose, and it bobbed up and down.
+  'hover:before:absolute hover:before:inset-x-0 hover:before:top-full hover:before:h-1',
 ]
 
 export const hoverLift = [
