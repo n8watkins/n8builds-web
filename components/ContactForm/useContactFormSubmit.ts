@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import { useForm, type Resolver } from 'react-hook-form'
 import type { ContactFormData } from '@/lib/validations/contact'
 import { trackContactEvent } from '@/lib/analytics'
@@ -58,38 +59,22 @@ async function postMessage(data: ContactFormData): Promise<void> {
   throw new SubmissionError(serverMessage || (response.status === 429 ? RATE_LIMITED_MESSAGE : DEFAULT_ERROR_MESSAGE))
 }
 
-interface SubmitOptions {
-  /** How a message goes out. A preview plays the send instead, so trying it emails no one. */
-  send?: (data: ContactFormData) => Promise<void>
-  track?: typeof trackContactEvent
-}
-
 interface UseContactFormSubmitReturn {
   submissionState: SubmissionState
   setSubmissionState: (state: SubmissionState) => void
   errorMessage: string
   isVerifying: boolean
-  liveRegionMessage: string
-  setLiveRegionMessage: (message: string) => void
-  showConfetti: boolean
-  setShowConfetti: (show: boolean) => void
-  confettiKey: number
-  setConfettiKey: (key: number) => void
   form: ReturnType<typeof useForm<ContactFormData>>
   handleFormSubmit: () => Promise<void>
 }
 
 /** Submission, with Turnstile from `useTurnstileOnIntent` (run on the visitor's first focus or input). */
 export function useContactFormSubmit(
-  turnstile: Pick<TurnstileOnIntent, 'getToken' | 'hasToken' | 'spend' | 'prepare'>,
-  { send = postMessage, track = trackContactEvent }: SubmitOptions = {}
+  turnstile: Pick<TurnstileOnIntent, 'getToken' | 'hasToken' | 'spend' | 'prepare'>
 ): UseContactFormSubmitReturn {
   const [submissionState, setSubmissionState] = useState<SubmissionState>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [isVerifying, setIsVerifying] = useState(false)
-  const [liveRegionMessage, setLiveRegionMessage] = useState('')
-  const [showConfetti, setShowConfetti] = useState(false)
-  const [confettiKey, setConfettiKey] = useState(0)
   const isMountedRef = useRef(true)
 
   // Track component mount status to prevent setState on unmounted component
@@ -143,25 +128,18 @@ export function useContactFormSubmit(
       // send asks for a fresh one straight away (below), as the visitor will retry.
       turnstile.spend()
       setSubmissionState('submitting')
+      setIsVerifying(false)
       setErrorMessage('')
-      setLiveRegionMessage('Submitting your message...')
-      track('submit_attempt')
+      trackContactEvent('submit_attempt')
 
-      await send(data)
+      await postMessage(data)
 
       // Check mount status immediately after async operation
       if (!isMountedRef.current) return
 
       setSubmissionState('success')
-      setLiveRegionMessage('Message sent successfully! I will get back to you within 24 hours.')
-      track('submit_success')
-
-      // Trigger confetti animation
-      setShowConfetti(true)
-      setConfettiKey(prev => prev + 1)
-
+      trackContactEvent('submit_success')
       reset()
-
     } catch (error) {
       if (!isMountedRef.current) return
 
@@ -170,8 +148,7 @@ export function useContactFormSubmit(
       const message = error instanceof SubmissionError ? error.message : DEFAULT_ERROR_MESSAGE
       setSubmissionState('error')
       setErrorMessage(message)
-      setLiveRegionMessage(message)
-      track('submit_error', undefined, { error: String(error) })
+      trackContactEvent('submit_error', undefined, { error: String(error) })
       turnstile.prepare()
     }
   }
@@ -197,24 +174,28 @@ export function useContactFormSubmit(
       const fieldsValid = await trigger([...VISIBLE_FIELDS])
       if (!fieldsValid) return focusFirstError()
       setIsVerifying(true)
-      setLiveRegionMessage('Verifying...')
     }
     const token = await turnstile.getToken()
     if (!isMountedRef.current) return
-    setIsVerifying(false)
 
     if (!token) {
+      setIsVerifying(false)
       setSubmissionState('error')
       setErrorMessage(VERIFICATION_FAILED_MESSAGE)
-      setLiveRegionMessage(VERIFICATION_FAILED_MESSAGE)
-      track('submit_error', undefined, { error: 'turnstile_timeout' })
+      trackContactEvent('submit_error', undefined, { error: 'turnstile_timeout' })
       return
     }
     setValue('turnstile', token)
 
     // Validate before handleSubmit: it disables the inputs (isSubmitting) while
     // it runs, and a disabled field can't take focus.
-    if (!(await trigger())) return focusFirstError()
+    // Verifying lasts until the send starts (onSubmit), so the form never shows
+    // its fields for a moment in between; back to them only when one is wrong,
+    // and in view before the focus goes there.
+    if (!(await trigger())) {
+      flushSync(() => setIsVerifying(false))
+      return focusFirstError()
+    }
     handleSubmit(onSubmit)()
   }
 
@@ -223,12 +204,6 @@ export function useContactFormSubmit(
     setSubmissionState,
     errorMessage,
     isVerifying,
-    liveRegionMessage,
-    setLiveRegionMessage,
-    showConfetti,
-    setShowConfetti,
-    confettiKey,
-    setConfettiKey,
     form,
     handleFormSubmit,
   }

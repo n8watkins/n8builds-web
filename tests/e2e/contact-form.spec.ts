@@ -29,6 +29,10 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
+const SENT = 'Sent. I will reply by email.'
+/** The form's one button: Send message, then Sending, Sent or Try again. */
+const submit = (page: Page) => page.locator('#contact-panel button[type="submit"]')
+
 async function fillForm(page: Page) {
   const form = page.locator('#contact-panel form')
   await form.getByLabel('Name').fill('Test Visitor')
@@ -51,53 +55,112 @@ async function openContactForm(page: Page) {
   // The address opens the panel on arrival.
   await page.goto('/#contact', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible({ timeout: HYDRATED })
-  await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled()
 }
 
 test('a visitor can send a message', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
   await openContactForm(page)
   await fillForm(page)
   await waitForTurnstileToken(page)
-  await page.getByRole('button', { name: /Send Message/ }).click()
+  await page.getByRole('button', { name: 'Send message' }).click()
 
-  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
-  // The form that had focus is gone; focus lands on the result instead of <body>.
-  await expect(page.getByRole('heading', { name: 'Message sent successfully!' })).toBeFocused()
-  // This file runs with reduced motion: no confetti (lottie ignores the CSS rule).
-  await expect(page.locator('[data-confetti]')).toHaveCount(0)
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
+  await expect(submit(page)).toHaveAttribute('data-state', 'done')
 })
 
-test.describe('motion allowed', () => {
-  test.use({ contextOptions: { reducedMotion: 'no-preference' } })
-
-  test('a successful send celebrates with confetti', async ({ page }) => {
-    await openContactForm(page)
-    await fillForm(page)
-    await waitForTurnstileToken(page)
-    await page.getByRole('button', { name: /Send Message/ }).click()
-
-    await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
-    await expect(page.locator('[data-confetti] svg')).toBeVisible()
+/** Every change of words in a live region of the panel, in order. */
+async function listen(page: Page) {
+  await page.evaluate(() => {
+    const heard: string[] = []
+    Object.assign(window, { heard })
+    const said = new Map<Element, string>()
+    const read = () => {
+      for (const el of document.querySelectorAll('#contact-panel :is([role="status"], [role="alert"], [aria-live])')) {
+        const words = el.textContent ?? ''
+        if (words && words !== said.get(el)) heard.push(words)
+        said.set(el, words)
+      }
+    }
+    read()
+    new MutationObserver(read).observe(document.getElementById('contact-panel')!, { subtree: true, childList: true, characterData: true })
   })
+}
+const heard = (page: Page) => page.evaluate(() => (window as unknown as { heard: string[] }).heard)
 
-  // Needs motion allowed: with reduced motion the confetti is never loaded.
-  test('a sent message still shows success if the confetti chunk fails to load', async ({ page }) => {
-    await openContactForm(page)
-    await fillForm(page)
-    await waitForTurnstileToken(page)
-    // As after a deploy since the page was opened: chunks not loaded yet are gone.
-    await page.route('**/_next/static/chunks/**', (route) => route.fulfill({ status: 404, body: '' }))
-    const chunkFailed = page.waitForResponse((r) => r.url().includes('/_next/static/chunks/') && r.status() === 404)
-    await page.getByRole('button', { name: /Send Message/ }).click()
+test('one button sends, waits and says Sent; each event is read out once, and the focus is kept', async ({ page }) => {
+  await openContactForm(page)
+  await fillForm(page)
+  await waitForTurnstileToken(page)
+  await listen(page)
+  // Enter in a field: the field goes away while sending, so the focus moves to the button.
+  await page.locator('#contact-panel').getByLabel('Topic').press('Enter')
+  await expect(submit(page)).toHaveAttribute('data-state', 'done', { timeout: SEND_TIMEOUT })
+  await expect(submit(page)).toBeFocused()
+  expect(await heard(page)).toEqual(['Sending your message', SENT])
 
-    // The success screen renders before the confetti chunk fails, so check it
-    // again once the failure has had time to propagate.
-    await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
-    await chunkFailed
-    await page.waitForTimeout(1000)
-    await expect(page.getByText('Message sent successfully!')).toBeVisible()
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+  // Reopened while it says Sent: the fields are covered, so the heading takes the focus.
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#contact-panel')).toBeHidden()
+  await page.locator('[data-site-footer]').getByRole('link', { name: 'Send me a message' }).click()
+  await expect(page.locator('#contact-panel').getByRole('heading', { name: /Want to work together/ })).toBeFocused()
+
+  await page.getByRole('button', { name: 'Send another message' }).click()
+  await expect(page.locator('#contact-panel').getByLabel('Name')).toBeFocused()
+  await expect(page.locator('#contact-panel').getByLabel('Message')).toHaveValue('')
+  await expect(submit(page)).toHaveAttribute('data-state', 'ready')
+})
+
+test('after a failed send the message can be changed, and a mistake in it shows its field', async ({ page }) => {
+  let fail = true
+  await page.route('/api/contact', (route) => (fail ? route.fulfill({ status: 500, json: { error: 'The server did not answer.' } }) : route.fallback()))
+  await openContactForm(page)
+  await fillForm(page)
+  await waitForTurnstileToken(page)
+  const before = await submit(page).boundingBox()
+  await submit(page).click()
+  const panel = page.locator('#contact-panel')
+  await expect(panel.getByRole('alert').filter({ hasText: 'Not sent' })).toContainText('The server did not answer.')
+  await expect(submit(page)).toHaveAccessibleName('Try again')
+  expect(await submit(page).boundingBox(), 'the button never moves').toEqual(before)
+
+  await panel.getByRole('button', { name: 'Edit message' }).click()
+  const message = panel.getByLabel('Message')
+  await expect(message).toBeFocused()
+  await expect(message).toHaveValue('Hello! This is an end-to-end test message.')
+  // Emptied and sent again: the fields stay in view, with the error on the one to fix.
+  await message.fill('')
+  await submit(page).click()
+  await expect(message).toBeVisible()
+  await expect(message).toHaveAttribute('aria-invalid', 'true')
+  await expect(message).toBeFocused()
+
+  fail = false
+  await message.fill('A better message than the first one.')
+  await submit(page).click()
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
+})
+
+test('the fields never flash back between the browser check and the send', async ({ page }) => {
+  let release = () => {}
+  const released = new Promise<void>((resolve) => (release = resolve))
+  await page.route('https://challenges.cloudflare.com/turnstile/**', async (route) => {
+    await released
+    await route.continue()
   })
+  await openContactForm(page)
+  await fillForm(page)
+  await submit(page).click()
+  await expect(submit(page)).toHaveAttribute('data-state', 'busy')
+  await page.evaluate(() => {
+    const fields = document.querySelector('[data-contact-fields]')!
+    Object.assign(window, { flashed: 0 })
+    new MutationObserver(() => {
+      if (!fields.hasAttribute('inert')) (window as unknown as { flashed: number }).flashed++
+    }).observe(fields, { attributes: true })
+  })
+  release()
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
+  expect(await page.evaluate(() => (window as unknown as { flashed: number }).flashed)).toBe(0)
 })
 
 test('shows the server message on failure, and a retry succeeds with a fresh Turnstile token', async ({ page }) => {
@@ -134,17 +197,17 @@ test('shows the server message on failure, and a retry succeeds with a fresh Tur
   await openContactForm(page)
   await fillForm(page)
   await waitForTurnstileToken(page)
-  await page.getByRole('button', { name: /Send Message/ }).click()
+  await page.getByRole('button', { name: 'Send message' }).click()
   await expect(page.locator('#contact-panel form').getByText(limitMessage)).toBeVisible()
 
   // Retry straight away: the spent token was discarded, so the form waits for
   // the fresh one (asked for as the error showed) before sending.
-  await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.getByRole('button', { name: /Verifying/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(submit(page)).toHaveAttribute('data-state', 'busy')
   expect(calls).toBe(1)
 
   releaseTurnstile()
-  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
   expect(calls).toBe(2)
   expect(tokens.every(Boolean)).toBe(true)
 })
@@ -184,11 +247,11 @@ test('clicking Send before Turnstile is ready waits for the token, then sends', 
 
   await openContactForm(page)
   await fillForm(page)
-  await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.getByRole('button', { name: /Verifying/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(submit(page)).toHaveAttribute('data-state', 'busy')
 
   releaseTurnstile()
-  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
 })
 
 test('on a slow connection, a contact link clicked before the page can handle it still opens the form', async ({ page }) => {
@@ -210,7 +273,7 @@ test('on a slow connection, a contact link clicked before the page can handle it
 
   releaseJs()
   await expect(page.getByRole('dialog', { name: /Want to work together/ })).toBeVisible({ timeout: HYDRATED })
-  await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled()
 })
 
 test('if Turnstile never loads, the visitor gets an explanation instead of a dead button', async ({ page }) => {
@@ -219,8 +282,8 @@ test('if Turnstile never loads, the visitor gets an explanation instead of a dea
 
   await openContactForm(page)
   await fillForm(page)
-  await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.getByRole('button', { name: /Verifying/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(submit(page)).toHaveAttribute('data-state', 'busy')
 
   await expect(page.locator('#contact-panel form').getByText("We couldn't verify your browser")).toBeVisible({ timeout: 20_000 })
 })
@@ -231,24 +294,24 @@ test('network failures show the generic message', async ({ page }) => {
   await openContactForm(page)
   await fillForm(page)
   await waitForTurnstileToken(page)
-  await page.getByRole('button', { name: /Send Message/ }).click()
+  await page.getByRole('button', { name: 'Send message' }).click()
 
   await expect(page.locator('#contact-panel form').getByText('Oops! Something went wrong. Please try again or email me directly.')).toBeVisible()
 })
 
 test('Send shows a focus indicator when reached by keyboard', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
-  const send = page.getByRole('button', { name: /Send Message/ })
+  const send = page.getByRole('button', { name: 'Send message' })
   await expect(send).toBeEnabled() // hydrated, so focus won't be reset under us
   await page.locator('#contact-panel form').getByLabel('Message').focus()
   await page.keyboard.press('Tab')
   await expect(send).toBeFocused()
-  expect(await send.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none')
+  await expect(send).toHaveCSS('outline-style', 'solid')
 })
 
 test('the form is name, email, a typed required topic and message, with nothing to click (2026-12-12)', { tag: '@cross-browser' }, async ({ page }) => {
   await openContactForm(page)
-  await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled() // hydrated
   const form = page.locator('#contact-panel form')
   await expect(form.getByRole('group', { name: 'Topic' })).toHaveCount(0)
   await expect(form.getByRole('radio')).toHaveCount(0)
@@ -283,15 +346,15 @@ test('a message without a topic is blocked, with the error tied to the field', {
   const topic = form.getByLabel('Topic')
   await topic.fill('   ')
   await waitForTurnstileToken(page)
-  await page.getByRole('button', { name: /Send Message/ }).click()
+  await page.getByRole('button', { name: 'Send message' }).click()
   await expect(topic).toHaveAttribute('aria-invalid', 'true')
   await expect(topic).toHaveAccessibleDescription(/Please add a topic/)
   await expect(topic).toBeFocused()
   expect(calls).toBe(0)
   // Filling it in clears the error and the message goes.
   await topic.fill('A new website')
-  await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
 })
 
 test('a typed topic is sent with the message', async ({ page }) => {
@@ -304,8 +367,8 @@ test('a typed topic is sent with the message', async ({ page }) => {
     sent = route.request().postDataJSON()
     return route.fallback()
   })
-  await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
   expect(sent.topic).toBe('A new website')
 })
 
@@ -317,8 +380,8 @@ test('an older cached page that still sends a subject is not rejected', async ({
     const body = { ...route.request().postDataJSON(), subject: 'consulting' }
     return route.fallback({ postData: JSON.stringify(body) })
   })
-  await page.getByRole('button', { name: /Send Message/ }).click()
-  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
 })
 
 test('client-side validation blocks an empty submission', { tag: ['@cross-browser', '@smoke'] }, async ({ page }) => {
@@ -330,8 +393,8 @@ test('client-side validation blocks an empty submission', { tag: ['@cross-browse
 
   await openContactForm(page)
   // Clicking before hydration would hit a button with no handler yet (flaky under load).
-  await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled()
-  await page.getByRole('button', { name: /Send Message/ }).click()
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Send message' }).click()
   await expect(page.getByText('Name must be at least 2 characters')).toBeVisible()
   expect(calls).toBe(0)
 })
@@ -361,13 +424,13 @@ test('pressing Enter in a field submits the form, like Go on a phone keyboard', 
   await waitForTurnstileToken(page)
   await page.locator('#contact-panel form').getByLabel('Email').press('Enter')
 
-  await expect(page.getByText('Message sent successfully!')).toBeVisible({ timeout: SEND_TIMEOUT })
+  await expect(page.getByText(SENT)).toBeVisible({ timeout: SEND_TIMEOUT })
 })
 
 test('validation errors are tied to their fields for screen readers', async ({ page }) => {
   await openContactForm(page)
-  await expect(page.getByRole('button', { name: /Send Message/ })).toBeEnabled() // hydrated
-  await page.getByRole('button', { name: /Send Message/ }).click()
+  await expect(page.getByRole('button', { name: 'Send message' })).toBeEnabled() // hydrated
+  await page.getByRole('button', { name: 'Send message' }).click()
 
   const form = page.locator('#contact-panel form')
   const name = form.getByLabel('Name')
@@ -403,7 +466,7 @@ test("Vercel's firewall 429 gets a readable message, not the raw error object", 
   await openContactForm(page)
   await fillForm(page)
   await waitForTurnstileToken(page)
-  await page.getByRole('button', { name: /Send Message/ }).click()
+  await page.getByRole('button', { name: 'Send message' }).click()
 
   const form = page.locator('#contact-panel form')
   await expect(form.getByText(/too many messages/i)).toBeVisible()
@@ -424,7 +487,7 @@ test.describe('on a phone', () => {
     expect(box.y).toBeGreaterThan(0)
     // Nothing spills sideways, and Send scrolls into view inside the sheet.
     expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
-    const send = page.getByRole('button', { name: /Send Message/ })
+    const send = page.getByRole('button', { name: 'Send message' })
     await send.scrollIntoViewIfNeeded()
     await expect(send).toBeInViewport({ ratio: 1 })
     const sendBox = (await send.boundingBox())!

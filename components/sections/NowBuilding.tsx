@@ -106,12 +106,9 @@ const Card = ({ now, quoteForm, Tabs }: { now: NowState; quoteForm: ReactNode; T
 const NowBuilding = ({
   Tabs,
   unifiedHeading = false,
-  quoteForm,
 }: {
   Tabs?: typeof PlayTabs
   unifiedHeading?: boolean
-  /** A preview's own quote request (HomePage's `parts`). */
-  quoteForm?: ReactNode
 }) => {
   // As the contact form and the waitlist: no widget in development (the server lets it through there).
   const turnstileSiteKey =
@@ -138,7 +135,7 @@ const NowBuilding = ({
       <NowCarousel
         labels={nowItems.map((item) => item.project)}
         cards={nowItems.map((item) => (
-          <Card key={item.project} now={item} quoteForm={quoteForm ?? <QuoteForm turnstileSiteKey={turnstileSiteKey} />} Tabs={Tabs} />
+          <Card key={item.project} now={item} quoteForm={<QuoteForm turnstileSiteKey={turnstileSiteKey} />} Tabs={Tabs} />
         ))}
       />
     </section>

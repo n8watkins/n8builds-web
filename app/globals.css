@@ -399,7 +399,7 @@
     scroll-padding-top: 80px; /* Offset for fixed navigation */
   }
 
-  /* The section row under the navbar (/preview/section-row, components/sections/HomeSidebar.tsx) is 45px tall. */
+  /* The homepage's section row under the navbar (components/sections/HomeSectionRow.tsx) is 45px tall. */
   @media (min-width: 1280px) {
     html:has([data-section-row]) {
       scroll-padding-top: 125px;

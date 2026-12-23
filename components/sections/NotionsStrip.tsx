@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
-import Link from 'next/link'
-import { FiArrowUpRight } from 'react-icons/fi'
 import { LuNotebookPen } from 'react-icons/lu'
 import type { ButtonPart } from '@/components/ui/buttonPart'
+import SectionButton from '@/components/ui/SectionButton'
 import SectionMark from '@/components/ui/SectionMark'
 import PostCard, { FeaturedPostCard, PostRow } from '@/components/blog/PostCard'
 import type { Post } from '@/lib/sanity'
@@ -17,7 +16,7 @@ import type { Post } from '@/lib/sanity'
 // `cta` (a preview's notionsCta, owner 2026-12-13: "I'm not really seeing any
 // call to actions to join the newsletter") ends the band.
 // `Button` is a preview's own button (HomePage's `parts`).
-const NotionsStrip = ({ posts, cta, Button }: { posts: Post[]; cta?: ReactNode; Button?: ButtonPart }) => {
+const NotionsStrip = ({ posts, cta, Button = SectionButton }: { posts: Post[]; cta?: ReactNode; Button?: ButtonPart }) => {
   if (posts.length === 0) return null
   const [featured, ...rest] = posts
 
@@ -26,19 +25,7 @@ const NotionsStrip = ({ posts, cta, Button }: { posts: Post[]; cta?: ReactNode; 
       <SectionMark
         icon={<LuNotebookPen aria-hidden="true" />}
         title={<>N8&apos;s Notions</>}
-        action={
-          Button ? (
-            <Button href="/blog">Read all notes</Button>
-          ) : (
-          <Link
-            href="/blog"
-            className="group flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:scale-[1.02] hover:bg-white/8"
-          >
-            Read all notes
-            <FiArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
-          )
-        }
+        action={<Button href="/blog">Read all notes</Button>}
       >
         Notes, essays, and lessons from building in public.
       </SectionMark>

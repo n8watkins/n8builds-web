@@ -878,11 +878,14 @@ Where these conflict with an older entry above, these win; the older entries are
   The two cards (what each template is for, what you get) are gone with the part.
   Each Lab menu item, on desktop and in the phone menu, wears the icon its heading and the sidebar use, and the Lab link wears the flask.
 
-## The section links as a centered row, as a preview (owner, 2026-12-21)
+## The section links as a centered row (owner, 2026-12-21; on the home page 2026-12-22)
 
 - **Owner, on the desktop sidebar:** "I'm not really sure if I like the sidebar on desktop view as much. Maybe it should also be centered."
   Offered no sidebar or a centered row, the owner chose to see the row.
-- **A preview only:** `/preview/section-row` is the live home page with the section links as a slim centered row under the navbar, from 1280px; `/` keeps the sidebar until the owner has looked.
+- **On `/` (owner, 2026-12-22):** "i liked it better when it was more of a centered vs side bar".
+  From 1280px the section links are a slim centered row under the navbar (`components/sections/HomeSectionRow.tsx`) and the sidebar is gone.
+  Below 1280px nothing changes: the "Sections" button opens the same list as a sheet.
+  `/preview/section-row` is deleted, since the home page is that page now.
 - The row comes in once the hero has gone by, because the portrait and name sit right under the navbar.
   It lists the sections only, not the parts of The Lab and Loadout.
 
@@ -1546,16 +1549,16 @@ Where these conflict with an older entry above, these win; the older entries are
 - Hover lifts a control off its lit edge, for a mouse only; a press goes down and lights the rim, for a finger, a mouse and the keyboard alike.
 - A wait of unknown length (Sending) loops and never shows a percentage; a known amount (Block progress) shows one block per percent.
 
-#### On the real home page (owner, 2026-12-22; preview at /preview/new-buttons, pending his look)
+#### On the real site (owner, 2026-12-22)
 
-- **Owner, 2026-12-22:** "Can we get a preview coming from the modal for the contact and footer?" and "have we applied these buttons to our n8builds that we have?"
-- **`/preview/new-buttons`** (unlisted, `noindex`) is the live home page with the Main button for "Get my quote" and the closing "Send me a message", and its secondary kind for "See the full build log", "Read all notes" and "See the full loadout".
+- **Owner, 2026-12-22:** "have we applied these buttons to our n8builds", then "can i get a pr to update them".
+- **The Main button** is "Get my quote" and the closing "Send me a message"; its secondary kind is "See the full build log", "Read all notes" and "See the full loadout" (`components/ui/SectionButton.tsx`).
   The hero, the product-colored buttons and the cards' own small buttons keep theirs.
-- The closing band, the footer and the navbar's Contact open the site's own contact panel with a new form inside: one button that sends, waits, and says Sent or Try again, and the build loop's light in the fields' place meanwhile.
+- **The contact form, on every page:** one button that sends, waits, and says Sent or Try again, with the build loop's light in the fields' place meanwhile (`components/ContactForm/index.tsx`).
   What was typed stays, and Edit message goes back to it.
-- Both sends are played there and nothing reaches `/api/contact`; `?send=fail` makes the first try fail.
-- A preview page names its own contact panel with `useContactPanelPart` (`components/ContactForm/panelPart.ts`), since the panel's loader is in the root layout; the live site never downloads it.
-- `/` and the live panel are unchanged until the owner approves.
+  It replaces the bouncing dots, the rocket screen and the confetti, so `lottie-react` is gone too.
+- Sending itself is unchanged: the same `/api/contact`, Turnstile check, rate limits and analytics.
+- `/preview/new-buttons` is deleted, since the real site has its buttons now.
 
 ## A much tighter home page on phones (owner, 2026-12-16; preview at /preview/tight, pending his look)
 

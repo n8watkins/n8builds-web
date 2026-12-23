@@ -1,13 +1,15 @@
 import { useEffect, useState, type RefObject } from 'react'
-import type { ChipLook, WireLook } from '@/components/kit-parts/LightRun'
-import { advance, BACK, dwell, SHIP, STEPS, type Answer } from '@/components/kit-parts/lightSteps'
-import { LONG_WAIT_MS } from '@/components/kit-parts/Sending'
-import { useOnScreen } from '@/components/kit-parts/useOnScreen'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
+import type { ChipLook, WireLook } from './LightRun'
+import { advance, BACK, dwell, SHIP, STEPS, type Answer } from './lightSteps'
+import { useOnScreen } from './useOnScreen'
+
+/** A wait this long gets a second line, so it does not look stuck. */
+const LONG_WAIT_MS = 6000
 
 /**
- * The light of the kit's Sending piece (components/kit-parts/Sending.tsx) without its own Try again:
- * here the form's one button sends, waits and tries again, so it has to know when the light has settled.
+ * The build loop's light while something is sent, for the Sending piece (Sending.tsx) and the contact
+ * form (components/ContactForm): it goes round until the answer is in, then runs on to ship and settles.
  * `answer` is null until something is sent.
  */
 export function useSendLight(box: RefObject<Element | null>, answer: Answer | null) {

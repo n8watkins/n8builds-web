@@ -51,7 +51,7 @@ test('pointing at a card preloads its page, and so does tabbing to a link', asyn
   test.skip(!!isMobile, 'no pointer')
   const seen = preloads(page)
   await page.goto('/')
-  await expect(page.getByTestId('home-sidebar')).toHaveAttribute('data-ready', '', { timeout: 20_000 })
+  await expect(page.locator('[data-section-row]')).toHaveAttribute('data-ready', '', { timeout: 20_000 })
   const card = page.locator('#lab a[href^="/builds/"]:visible').first()
   await card.scrollIntoViewIfNeeded()
   await card.hover()

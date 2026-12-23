@@ -20,6 +20,8 @@ interface Props {
 }
 interface LinkProps extends Props {
   href: string
+  /** The link opens a dialog over the page (the contact panel), and says so to a screen reader. */
+  opensDialog?: boolean
 }
 interface ActionProps extends Props {
   href?: undefined
@@ -56,7 +58,7 @@ export default function MainButton(props: LinkProps | ActionProps) {
 
   if (props.href !== undefined)
     return (
-      <Link href={props.href} {...shared}>
+      <Link href={props.href} aria-haspopup={props.opensDialog ? 'dialog' : undefined} {...shared}>
         <span className={`${lit.face} ${press.face} ${styles.face}`}>
           <Label icon={icon}>{children}</Label>
         </span>
