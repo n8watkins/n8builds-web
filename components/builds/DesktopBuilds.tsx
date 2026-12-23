@@ -8,12 +8,12 @@ import { builds, isWindowsOnly, type Build, type OsSupport } from '@/data/builds
 import { BUILD_ICONS } from '@/lib/build-meta'
 
 /**
- * "Desktop apps I've built" on /builds (owner, 2026-11-29 as "Desktop builds";
- * renamed 2026-12-02): the desktop apps together, each with what runs on
- * Windows, macOS and Linux today, so a visitor sees at a glance which of them
- * is for their system. Driven by `availableOn` in data/builds.tsx, the same
- * data as the table on each app's page. The same card shows Pulse and Traybay
- * under Scribe's row in "Apps and tools I've built" (/loadout).
+ * The desktop apps as cards, each with what runs on Windows, macOS and Linux
+ * today, so a visitor sees at a glance which of them is for their system.
+ * Driven by `availableOn` in data/builds.tsx, the same data as the table on
+ * each app's page. Scribe's, Pulse's and Traybay's card in "Apps and tools
+ * I've built" (/loadout) and on the homepage. On /builds they lead the carousel
+ * of everything I've built (AppsBuilt.tsx).
  */
 const OSES: { key: 'windows' | 'mac' | 'linux'; name: string; icon: IconType }[] = [
   { key: 'windows', name: 'Windows', icon: FaWindows },
@@ -159,24 +159,5 @@ export function DesktopAppCard({
         <span className="sr-only"> of {app.name}</span>
       </span>
     </li>
-  )
-}
-
-export default function DesktopBuilds() {
-  return (
-    <section id="desktop-builds" className="mt-12 scroll-mt-24 md:mt-14" aria-labelledby="desktop-builds-heading" data-desktop-builds>
-      <h2 id="desktop-builds-heading" className="text-2xl font-bold tracking-tight">
-        Desktop apps{' '}
-        <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">I&apos;ve built</span>
-      </h2>
-      <p className="mt-2 max-w-[640px] text-sm text-muted-blue">
-        Apps that run on your computer. Each says which systems it runs on.
-      </p>
-      <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Desktop apps I've built">
-        {desktopApps().map((app) => (
-          <DesktopAppCard key={app.slug} app={app} />
-        ))}
-      </ul>
-    </section>
   )
 }
