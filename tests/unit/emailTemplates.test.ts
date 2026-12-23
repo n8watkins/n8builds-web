@@ -200,17 +200,19 @@ describe("the auto-reply's cards", () => {
   })
 })
 
-describe('the Tech for Pros quote email (round 5 of 2026-11-02)', async () => {
+describe('the free site claim email (owner, 2026-12-23)', async () => {
   const { createQuoteEmailHtml, createQuoteEmailText, quoteSubject } = await import('@/lib/email/quote')
-  it('is tagged as a quote and carries the visitor email, escaped, as the way to reply', () => {
-    expect(quoteSubject('a@b.co')).toBe('🔧 Tech for Pros quote: a@b.co')
+  it('is tagged as a free site claim, says nothing of a quote, and carries the visitor email, escaped, as the way to reply', () => {
+    expect(quoteSubject('a@b.co')).toBe('Free site claim: a@b.co')
     const html = createQuoteEmailHtml('a<script>@b.co', { country: 'US' })
-    expect(html).toContain('Tech for Pros quote')
+    expect(html).toContain('Free site claim')
+    expect(html).not.toMatch(/quote(?!d)\b/i)
     expect(html).not.toContain('<script>')
     expect(html).toContain('a&lt;script&gt;@b.co')
     expect(html).toContain('No auto-reply was sent.')
     const text = createQuoteEmailText('a@b.co')
     expect(text).toContain('Email:     a@b.co')
+    expect(text).not.toMatch(/quote(?!d)\b/i)
     expect(text).not.toContain('—')
   })
 })

@@ -223,13 +223,13 @@ test.describe('links from outside', () => {
   })
 
   test(
-    '/?inquiry=techforpros-quote#contact opens it with the quote message started',
+    '/?inquiry=techforpros-quote#contact opens it with the free site message started',
     { tag: ['@cross-browser', '@smoke'] },
     async ({ page }) => {
       await visit(page, '/?inquiry=techforpros-quote#contact')
       await expect(panel(page)).toBeVisible()
       await expect(panel(page).getByLabel('Message')).toHaveValue(
-        /I'd like a quote from Tech for Pros\./
+        /I'd like to claim my free website from Tech for Pros\./
       )
       // Read once: the address goes back to the plain page.
       await expect(page).toHaveURL(/\/#contact$/)

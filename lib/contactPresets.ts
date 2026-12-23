@@ -7,9 +7,9 @@
 export type ContactPreset = { message: string }
 
 export const CONTACT_PRESETS = {
-  // The Tech for Pros ad's old "Request a quote" (owner, 2026-11-02); its "Get a quote" goes to the quote field now (round 5), and this keeps old links working.
+  // The Tech for Pros ad's old request button (owner, 2026-11-02); the card has its own field now, and this keeps old links working.
   'techforpros-quote': {
-    message: "I'd like a quote from Tech for Pros.\n\nMy business and what we do: \nWhere we work: \nWhat I need (a website, the follow-up, or both): ",
+    message: "I'd like to claim my free website from Tech for Pros.\n\nMy business and what we do: \nWhere we work: \nAnything you want on the site: ",
   },
 } as const satisfies Record<string, ContactPreset>
 

@@ -53,10 +53,10 @@ export default function PrivacyPolicy() {
                     connection, but never your IP address.
                   </li>
                   <li id="quote" className="scroll-mt-24">
-                    <span className="text-slate-100">Tech for Pros quote.</span> If you ask for a quote
-                    on the homepage, only your email address is sent, to me, by email, with your
-                    approximate country as above, so I can reply with the quote. This site doesn&rsquo;t
-                    store it, and no automatic email goes back to you.
+                    <span className="text-slate-100">Free site claim.</span> If you claim a free website
+                    for your service business on the homepage, only your email address is sent, to me, by
+                    email, with your approximate country as above, so I can write to you about your site.
+                    This site doesn&rsquo;t store it, and no automatic email goes back to you.
                   </li>
                   <li id="card" className="scroll-mt-24">
                     <span className="text-slate-100">My digital card.</span> If you use &ldquo;Send me
@@ -130,7 +130,7 @@ export default function PrivacyPolicy() {
                   </li>
                   <li>
                     <span className="text-slate-100">Bot protection.</span> Every form on this site
-                    (contact, quote request, waitlist, newsletter and &ldquo;Send me yours&rdquo; on my card) is
+                    (contact, free site claim, waitlist, newsletter and &ldquo;Send me yours&rdquo; on my card) is
                     protected by Cloudflare Turnstile, which collects limited device and interaction
                     signals to confirm you are a human and to block automated abuse. It runs only once you start filling in one of
                     those forms, not when you just read a page.

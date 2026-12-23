@@ -227,11 +227,11 @@ describe('POST /api/contact', () => {
     expect(countContactSent).not.toHaveBeenCalled()
   })
 
-  describe('a Tech for Pros quote request (just an email)', () => {
+  describe('a free site claim (just an email, sent as techforpros-quote)', () => {
     const quote = { kind: 'techforpros-quote', email: 'owner@pools.example.com', turnstile: 'token', honeypot: '' }
 
     it('emails the owner only, after Turnstile and the per-IP and site-wide limits', async () => {
-      expect(await post(quote, 'application/json', { 'cf-ipcountry': 'US' })).toEqual({ status: 200, json: { message: 'Quote request sent!' } })
+      expect(await post(quote, 'application/json', { 'cf-ipcountry': 'US' })).toEqual({ status: 200, json: { message: 'Claim sent!' } })
       expect(verifyTurnstile).toHaveBeenCalledWith('token', '1.2.3.4')
       // No auto-reply, so no per-recipient limit.
       expect(checkRateLimit.mock.calls).toEqual([

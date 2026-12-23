@@ -39,12 +39,12 @@ export interface NowState {
   templates: TemplateSlide[]
   /** A full-length page on the phone in front of the browser window; it scrolls in its frame. */
   phone: NowShot
-  /** Whether the ad asks for a quote in place (QuoteForm: an email field and "Get my quote"). */
+  /** Whether the ad takes a free site claim in place (QuoteForm: an email field and "Claim my free site"). */
   quote?: boolean
   /**
-   * The ad's buttons, under the quote request; with no quote request the first
-   * is the primary one. A link into this site (the contact form's quote
-   * preset) stays in the tab; any other opens a new one.
+   * The ad's buttons, under the claim field; with no claim field the first
+   * is the primary one. A link into this site (a contact form preset) stays
+   * in the tab; any other opens a new one.
    */
   ctas: { label: string; href: string }[]
 }
@@ -75,8 +75,7 @@ export const nowItems: NowState[] = [
     // The full-length HVAC page (resized to 280px wide), scrolling in its
     // frame. A new filename, not the old crop's: image caches key on the URL.
     phone: { src: '/now/hvac-phone-full.webp', width: 280, height: 7685, frameHeight: 700, label: 'HVAC template' },
-    // The quote request right on the card (owner, 2026-11-08; it was a "Get a quote"
-    // button down to a quote field lower on the page), then a booking page once
+    // The free site claim right on the card (owner, 2026-12-23; a quote request before), then a booking page once
     // there is one. The site is linked from the heading (no "Visit" button since
     // round 4 of 2026-11-08).
     quote: true,
