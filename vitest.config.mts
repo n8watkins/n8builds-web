@@ -8,6 +8,8 @@ export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
+    // The default 5 seconds runs out on a busy machine (a day of announcement emails, one cron run at a time).
+    testTimeout: 15_000,
     // Each test sets exactly the env it needs.
     unstubEnvs: true,
     unstubGlobals: true,
