@@ -47,7 +47,7 @@ export default function PrivacyPolicy() {
                 <ul className="list-disc pl-5 space-y-2 marker:text-cyan-400/60">
                   <li>
                     <span className="text-slate-100">Contact form.</span> When you submit the
-                    contact form, I collect your name, email address, and message so I can reply.
+                    contact form, here or on my developer portfolio, I collect your name, email address, and message so I can reply.
                     The email I receive also shows your approximate country, worked out from your
                     connection, but never your IP address.
                   </li>

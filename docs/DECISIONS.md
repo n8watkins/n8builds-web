@@ -1115,6 +1115,8 @@ Where these conflict with an older entry above, these win; the older entries are
 
 ## Operations
 
+- **The portfolio's contact form uses this site's** (owner, 2026-12-23: every contact button on both sites "should open a modal where you have a contact form"): it posts to `/api/contact` here, with the same checks, limits and emails (`lib/security/contactSite.ts`).
+  Only `https://portfolio.n8builds.dev` is answered across sites, and its messages carry "[Portfolio]" in the subject.
 - **Ordinary visits are not recorded** (owner, 2026-12-23): Sentry's session replay was on for 1 in 10 visits; now only a visit that hits an error sends one.
   The privacy page says exactly that, so change both together.
 - **No repeated checks after a merge** (owner, 2026-12-23): a push to `main` skips Lighthouse and the Cloudflare build, because the pull request just ran them.

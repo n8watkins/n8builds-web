@@ -19,6 +19,7 @@ import { kitClient } from '../lib/newsletter/kit'
 import { readSwitch, setSwitch, switchLog } from '../lib/newsletter/switch'
 import { PostEmails, SITE, sanityPosts } from '../lib/newsletter/posts'
 import { rateLimitIpKey } from '../lib/security/ipKey'
+import { PORTFOLIO_ORIGIN, portfolioCorsHeaders } from '../lib/security/contactSite'
 import { Announcements as AnnouncementService } from '../lib/announce/service'
 import { EMAIL_CONFIG } from '../lib/email/config'
 
@@ -326,7 +327,11 @@ async function uncached(request, env, ctx) {
   if (request.method === 'POST' && pathname === '/api/contact') {
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
     const { success } = await env.CONTACT_RATE_LIMITER.limit({ key: ip })
-    if (!success) return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60' } })
+    if (!success) {
+      // The portfolio's form reads this answer across sites (lib/security/contactSite.ts).
+      const cors = request.headers.get('origin') === PORTFOLIO_ORIGIN ? portfolioCorsHeaders : {}
+      return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '60', ...cors } })
+    }
   }
   if (MEDIA.test(pathname)) {
     const response = await fetchWithRanges(request, env.ASSETS)
