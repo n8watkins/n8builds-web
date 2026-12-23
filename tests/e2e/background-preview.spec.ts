@@ -8,8 +8,8 @@ import { expect, test, type Page } from '@playwright/test'
  */
 
 const PREVIEWS = [
-  { path: '/preview/background', strength: 'calm', animations: 2 },
-  { path: '/preview/background-2', strength: 'strong', animations: 3 },
+  { path: '/preview/background', strength: 'calm', animations: 2, count: 5 },
+  { path: '/preview/background-2', strength: 'strong', animations: 3, count: 6 },
 ]
 
 /** Each glow's animations, its second color's included, top to bottom. */
@@ -26,7 +26,7 @@ const glows = (page: Page) =>
 
 test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false })
 
-for (const { path, strength, animations } of PREVIEWS) {
+for (const { path, strength, animations, count } of PREVIEWS) {
   test.describe(path, () => {
     test.describe('with motion', () => {
       test.use({ contextOptions: { reducedMotion: 'no-preference' } })
@@ -35,7 +35,7 @@ for (const { path, strength, animations } of PREVIEWS) {
         await page.goto(path)
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
         await expect(page.locator('#tools-i-built')).toBeAttached()
-        await expect(page.locator(`[data-ambient="${strength}"] > div`)).toHaveCount(5)
+        await expect(page.locator(`[data-ambient="${strength}"] > div`)).toHaveCount(count)
         const running = Array(animations).fill('running')
         const paused = Array(animations).fill('paused')
         await expect.poll(async () => (await glows(page))[0].states).toEqual(running)
@@ -52,7 +52,7 @@ for (const { path, strength, animations } of PREVIEWS) {
     test('holds still under reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(path)
-      await expect(page.locator('[data-ambient] > div')).toHaveCount(5)
+      await expect(page.locator('[data-ambient] > div')).toHaveCount(count)
       for (const glow of await glows(page)) expect(glow.states).toEqual([])
     })
   })
