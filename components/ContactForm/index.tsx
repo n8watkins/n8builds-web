@@ -1,14 +1,14 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import FadeIn from '@/components/ui/FadeIn'
 import { loadContactResolver, useContactFormSubmit } from './useContactFormSubmit'
 import { ContactFormFields } from './ContactFormFields'
+import { useContactPreset } from './useContactPreset'
 
 import { SendingFallback, SuccessFallback } from './ContactFormFallbacks'
 import { trackContactEvent } from '@/lib/analytics'
-import { CONTACT_PRESETS } from '@/lib/contactPresets'
 import { useTurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
 import type { ContactPreset } from './ContactPanel'
 
@@ -75,15 +75,7 @@ export default function ContactForm({ className, preset = null }: ContactFormPro
     preloadScreens()
   }, [])
 
-  // A preset link (lib/contactPresets.ts) starts the message, unless the
-  // visitor has already typed one. Each request applies once.
-  const applied = useRef(0)
-  const { getValues, setValue } = form
-  useEffect(() => {
-    if (!preset || preset.n === applied.current) return
-    applied.current = preset.n
-    if (!getValues('message')?.trim()) setValue('message', CONTACT_PRESETS[preset.id].message, { shouldDirty: true })
-  }, [preset, getValues, setValue])
+  useContactPreset(form, preset)
 
   // Auto-reset state after timeout (30 seconds)
   useEffect(() => {
