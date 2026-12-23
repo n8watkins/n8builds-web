@@ -21,7 +21,7 @@ export default function CoverField() {
   const box = useRef<HTMLDivElement>(null)
   const under = useRef<HTMLCanvasElement>(null)
   const over = useRef<HTMLCanvasElement>(null)
-  const field = useDotField(box, under, { form: 'currents', cell: CELL, speed: 0.35, look: LOOK })
+  const field = useDotField(box, under, { form: 'currents', cell: CELL, speed: 0.35, look: LOOK, needsCard: true })
 
   useEffect(() => {
     const host = box.current

@@ -12,6 +12,13 @@ const INKS = {
   accent: ['#67e8f9', '#67e8f9'],
 } satisfies Parameters<Field['setColors']>[0]
 
+/** Whether WebGL here is drawn by the processor, for want of a graphics card: too slow for a moving field the size of a screen. */
+function drawnInSoftware() {
+  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+  gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  return !gl
+}
+
 /**
  * Runs Manaburn's dot field on a canvas filling `box`. It loads when the box
  * comes near, rests while it is off screen, and stands still under reduced
@@ -21,7 +28,15 @@ const INKS = {
 export function useDotField(
   box: RefObject<HTMLElement | null>,
   canvas: RefObject<HTMLCanvasElement | null>,
-  { form, cell = 5, speed = 0.6, look }: { form: FieldForm; cell?: number; speed?: number; /** Any other dial of the field. Keep it a constant: a new object starts the field again. */ look?: FieldLook },
+  { form, cell = 5, speed = 0.6, look, needsCard = false }: {
+    form: FieldForm
+    cell?: number
+    speed?: number
+    /** Any other dial of the field. Keep it a constant: a new object starts the field again. */
+    look?: FieldLook
+    /** For a big field: without a graphics card it is one still picture. */
+    needsCard?: boolean
+  },
 ) {
   const field = useRef<Field | null>(null)
 
@@ -32,6 +47,7 @@ export function useDotField(
     let gone = false
     let loading = false
     let seen = false
+    let held = false
     const start = async () => {
       loading = true
       const { mountField } = await import('@/lib/manaburn/field.mjs')
@@ -40,14 +56,15 @@ export function useDotField(
       f.setForm(form)
       f.setColors(INKS)
       f.tune({ cell, dot: 0.72, speed, ...look })
-      f.pause(!seen)
+      held = needsCard && drawnInSoftware()
+      f.pause(held || !seen)
       field.current = f
     }
     const sight = new IntersectionObserver(
       (entries) => {
         seen = latestEntry(entries).isIntersecting
         if (seen && !loading) void start()
-        field.current?.pause(!seen)
+        field.current?.pause(held || !seen)
       },
       { rootMargin: '80px' },
     )
@@ -58,7 +75,7 @@ export function useDotField(
       field.current?.destroy()
       field.current = null
     }
-  }, [box, canvas, form, cell, speed, look])
+  }, [box, canvas, form, cell, speed, look, needsCard])
 
   return field
 }

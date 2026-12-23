@@ -37,7 +37,7 @@ export function placesAround(w: number, h: number, words: Box, links: Box): Plac
   const mark = Math.min(room * 0.6, (w * 0.5) / MARK_SHAPE, 62)
   const k = Math.max(1, Math.floor(Math.min((w * 0.45) / DINO_COLS, (room * 0.62) / DINO_ROWS, 4)))
   return {
-    mark: { x: w / 2, y: words.bottom + room * 0.54, h: mark },
+    mark: { x: w / 2, y: words.bottom + room * 0.56, h: mark },
     dino: { k, floor: links.top - 1, from: w * 0.06, to: w * 0.94 - k * DINO_COLS },
     apart: false,
   }

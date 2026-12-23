@@ -82,7 +82,7 @@ test.describe('kit cover', () => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height })
       await page.goto('/preview/kit')
-      const text = page.locator('[data-kit-cover] nav a, [data-kit-cover] main > p')
+      const text = page.locator('[data-kit-cover] nav a, [data-kit-cover] main > p, [data-kit-cover] main a:last-child')
       const looks = await text.evaluateAll((all) =>
         all.map((el) => {
           const c = document.createElement('canvas').getContext('2d')!
@@ -118,7 +118,7 @@ test.describe('kit cover', () => {
         },
         { shot, looks }
       )
-      expect(contrasts).toHaveLength(7)
+      expect(contrasts).toHaveLength(8)
       for (const { name, ratio } of contrasts) expect(ratio, `${name}`).toBeGreaterThanOrEqual(4.5)
     })
   }
