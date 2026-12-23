@@ -24,17 +24,27 @@
 .currents:global(.ready) {
   opacity: 0.6;
 }
-/* The navy that keeps the words calm: deep behind the title, back behind the links in their two corners, and a haze
-   over the upper half, so the lower one carries the show. Strong enough that the text passes 4.5:1 even where a dot of
-   the brightest cyan lies under it. */
+.field::before,
 .field::after {
   --navy: var(--color-darkBlue);
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
+}
+/* A haze over the currents' upper half, so the lower one carries the show. */
+.field::before {
+  background: linear-gradient(rgb(from var(--navy) r g b / 0.6) 20%, transparent 75%);
+}
+.field .show {
+  z-index: 2;
+}
+/* The navy that keeps the words calm: deep behind the title, and back behind the links in their two corners. Strong
+   enough that the text passes 4.5:1 even where the light, or a white dot of the mark, lies under it. */
+.field::after {
+  z-index: 3;
   background:
-    radial-gradient(clamp(16rem, 62vw, 40rem) 11.5rem at 50% 50%, rgb(from var(--navy) r g b / 0.92) 58%, transparent),
+    radial-gradient(clamp(16rem, 46vw, 27rem) 11.5rem at 50% 50%, rgb(from var(--navy) r g b / 0.92) 58%, transparent),
     radial-gradient(28rem 6rem at 0 0, rgb(from var(--navy) r g b / 0.8) 55%, transparent),
-    radial-gradient(28rem 6rem at 100% 100%, rgb(from var(--navy) r g b / 0.8) 55%, transparent),
-    linear-gradient(rgb(from var(--navy) r g b / 0.6) 20%, transparent 75%);
+    radial-gradient(28rem 6rem at 100% 100%, rgb(from var(--navy) r g b / 0.8) 55%, transparent);
 }

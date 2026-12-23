@@ -146,7 +146,7 @@ const wind = (x: number, y: number): Point => [Math.cos(y * 0.07 + x * 0.02) * 3
 
 /**
  * The cover's show: a loose light runs through the dots, and now and then it calls them together into the n8 mark
- * or the dino, which stays a while and then blows away. Standing still, both are there.
+ * or the dino, which stays a while and then blows away. Standing still, whatever there is room for is there.
  */
 export function gathering(world: World, places: Places, picture: HTMLImageElement | null): Creature {
   let called = false
@@ -183,13 +183,13 @@ export function gathering(world: World, places: Places, picture: HTMLImageElemen
       t += dt
       lamp.step(dt, pointer)
       if (act === 'away') {
-        if (t > 2.6 && !called) {
+        if (t > 1.2 && !called) {
           called = true
           const next = cast[turn % cast.length].at()
           lamp.press(...next)
         }
         // The light was led elsewhere on its way: they come all the same.
-        if (t > 9) gather()
+        if (t > 8) gather()
         return
       }
       if (act === 'coming' && t > 1.6) act = 'here'
@@ -233,7 +233,9 @@ export function gathering(world: World, places: Places, picture: HTMLImageElemen
     },
     draw(put) {
       if (world.still) {
-        for (const s of places.apart ? cast : cast.slice(0, 1)) s.draw(put)
+        // On a narrow screen there is room for one of them, and the light would only be a stub beside a button.
+        if (!places.apart) return cast[0].draw(put)
+        for (const s of cast) s.draw(put)
         lamp.draw(put)
         return
       }
