@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { stubDemoPack } from './demo-pack'
+import { homeSettled } from './home-settled'
 
 // Scribe, Pulse and Traybay on the homepage: a row for each, its video taking its turn, its words and its three
 // buttons (owner, 2026-12-22, over five rounds; live since 2026-12-23).
@@ -25,10 +26,8 @@ const playButton = (page: Page, app: App) => page.getByRole('button', { name: `P
 const tryIt = (page: Page, app: App) => card(page, app).getByRole('link', { name: `Try it in your browser: ${NAMES[app]}`, exact: true })
 const center = (page: Page, app: App) => video(page, app).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
 const toTop = (page: Page) => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-/** The newsletter strip above gives its room back once it hears the switch is off, which moves everything here. */
-const settled = (page: Page) => expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0, { timeout: 20_000 })
 const ready = async (page: Page) => {
-  await settled(page)
+  await homeSettled(page)
   await expect(playButton(page, 'scribe')).toBeAttached({ timeout: 20_000 })
 }
 
@@ -377,7 +376,7 @@ for (const width of [320, 390, 640, 768, 1024, 1440, 1920]) {
     test('room between the apps, windows at their own shape, and buttons that fit', async ({ page }) => {
       await page.goto(PATH)
       // No play button to wait for: nothing plays under reduced motion.
-      await settled(page)
+      await homeSettled(page)
       // The page's own breakpoints: WebKit leaves the scrollbar out of the width it matches them against.
       const from = (w: number) => page.evaluate((min) => window.matchMedia(`(min-width: ${min}px)`).matches, w)
       const [beside, wide] = [await from(640), await from(1024)]
