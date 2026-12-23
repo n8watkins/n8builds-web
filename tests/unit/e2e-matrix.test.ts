@@ -401,7 +401,7 @@ describe('Lighthouse on a pull request', () => {
     expect(planFor('push', '', null).lighthouse.pages).toBe('all')
     expect(planFor('pull_request', 'true', ['tests/unit/seo.test.ts']).lighthouse.pages).toBe('all')
     const ci = readFileSync('.github/workflows/ci.yml', 'utf8')
-    expect(ci).toContain("if: needs.changes.outputs.code == 'true' && needs.changes.outputs.lighthouse != 'none'")
+    expect(ci).toContain("if: github.event_name != 'push' && needs.changes.outputs.code == 'true' && needs.changes.outputs.lighthouse != 'none'")
     expect(ci).toContain("LIGHTHOUSE_PAGES: ${{ needs.changes.outputs.lighthouse != 'all' && needs.changes.outputs.lighthouse || '' }}")
     expect(ci).toContain('lighthouse: ${{ steps.e2e.outputs.lighthouse }}')
   })

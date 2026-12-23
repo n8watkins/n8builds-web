@@ -75,7 +75,8 @@ The Lighthouse job (`scripts/lighthouse.mjs`) follows the same map, through its 
 - An image or clip under `public/` audits the pages of the areas that own it, or every page when no area does.
 - Anything that reaches the layout (the consent banner, the site footer), a shared file, `scripts/lighthouse.mjs` itself, or a path the map doesn't know audits every page.
 - Tests, docs, `data/`, and code no audited page uses (an API route, `/upcoming`) skip it; a skipped Lighthouse passes "CI result" like a docs-only change.
-- A push to `main`, nightly and `full-e2e` audit every page.
+- Nightly, "Run workflow" and `full-e2e` audit every page.
+- A push to `main` runs no Lighthouse and no Cloudflare build: the pull request already ran them.
 
 `LIGHTHOUSE_PAGES=/,/builds npm run lighthouse` audits a subset locally.
 

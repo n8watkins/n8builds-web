@@ -1115,6 +1115,15 @@ Where these conflict with an older entry above, these win; the older entries are
 
 ## Operations
 
+- **Ordinary visits are not recorded** (owner, 2026-12-23): Sentry's session replay was on for 1 in 10 visits; now only a visit that hits an error sends one.
+  The privacy page says exactly that, so change both together.
+- **No repeated checks after a merge** (owner, 2026-12-23): a push to `main` skips Lighthouse and the Cloudflare build, because the pull request just ran them.
+  Pull requests and the nightly run keep both.
+- **The flood rule counts pages and forms, not pictures** (owner, 2026-12-23, "Ease the flood guard"; live in Cloudflare).
+  The zone's one rate limiting rule, "Slow down floods", still blocks an address for 10 seconds after 100 requests in 10 seconds.
+  It no longer counts paths ending in `.webp`, `.png`, `.jpg`, `.svg`, `.ico`, `.mp4`, `.webm` or `.woff2`, except under `/api/`; `/_next/` was already left out.
+  Cloudflare's Free plan counts cached files too, so caching alone did not help a first visit.
+  To undo it, remove the last `and (...)` group from the rule's expression.
 - **Data moves to Cloudflare D1** (owner, 2026-11-04; Upstash is dropped and its database deleted, nothing imported): three databases, one owner each.
   `n8builds-waitlist` (the waitlist's personal data) and `n8builds-analytics` (anonymous counts and the dino game) belong to this site; `n8builds-admin` (the daily snapshot) to the admin dashboard, which reads the other two only.
   The waitlist is apart from the counters for its own point-in-time restore, export, deletion and retention, and because it serves the products (Feelium, KeysReady and those after them), not just this site.

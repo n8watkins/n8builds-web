@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
   path: '/privacy',
 })
 
-const UPDATED = 'December 22, 2026'
+const UPDATED = 'December 23, 2026'
 
 export default function PrivacyPolicy() {
   return (
@@ -138,8 +138,10 @@ export default function PrivacyPolicy() {
                     <span className="text-slate-100">Error monitoring.</span> To catch and fix bugs,
                     the site uses Sentry. When an error occurs it may capture technical details
                     along with your IP address, browser and device information, and a recording
-                    (&ldquo;session replay&rdquo;) of that browsing session. Replays mask text and
-                    form inputs by default.
+                    (&ldquo;session replay&rdquo;) that starts up to about a minute before the error
+                    and can run for the rest of that visit, an hour at most. Without an error, no
+                    recording is sent: the last minute or so is only held in your browser. Replays
+                    mask text and form inputs by default.
                   </li>
                 </ul>
               </section>
