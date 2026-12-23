@@ -37,7 +37,32 @@ const VERIFICATION_FAILED_MESSAGE =
   "We couldn't verify your browser (an ad or privacy blocker can cause this). Please refresh and try again, or email me directly at contact@n8builds.dev."
 
 /** An error whose message came from the API and is safe to show the visitor. */
-class SubmissionError extends Error {}
+export class SubmissionError extends Error {}
+
+/** Sends the message; throws when it did not go out (a SubmissionError where the words are for the visitor). */
+async function postMessage(data: ContactFormData): Promise<void> {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  })
+  if (response.ok) return
+
+  const errorData = await response.json().catch(() => ({}))
+  logger.error('Form submission error:', errorData)
+  // Only our API's own messages are text; anything else (an edge error
+  // object, an empty body) gets a fixed message instead of being shown raw.
+  const serverMessage = typeof errorData.error === 'string' ? errorData.error : ''
+  throw new SubmissionError(serverMessage || (response.status === 429 ? RATE_LIMITED_MESSAGE : DEFAULT_ERROR_MESSAGE))
+}
+
+interface SubmitOptions {
+  /** How a message goes out. A preview plays the send instead, so trying it emails no one. */
+  send?: (data: ContactFormData) => Promise<void>
+  track?: typeof trackContactEvent
+}
 
 interface UseContactFormSubmitReturn {
   submissionState: SubmissionState
@@ -55,7 +80,10 @@ interface UseContactFormSubmitReturn {
 }
 
 /** Submission, with Turnstile from `useTurnstileOnIntent` (run on the visitor's first focus or input). */
-export function useContactFormSubmit(turnstile: Pick<TurnstileOnIntent, 'getToken' | 'hasToken' | 'spend' | 'prepare'>): UseContactFormSubmitReturn {
+export function useContactFormSubmit(
+  turnstile: Pick<TurnstileOnIntent, 'getToken' | 'hasToken' | 'spend' | 'prepare'>,
+  { send = postMessage, track = trackContactEvent }: SubmitOptions = {}
+): UseContactFormSubmitReturn {
   const [submissionState, setSubmissionState] = useState<SubmissionState>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [isVerifying, setIsVerifying] = useState(false)
@@ -117,40 +145,16 @@ export function useContactFormSubmit(turnstile: Pick<TurnstileOnIntent, 'getToke
       setSubmissionState('submitting')
       setErrorMessage('')
       setLiveRegionMessage('Submitting your message...')
-      trackContactEvent('submit_attempt')
+      track('submit_attempt')
 
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      })
+      await send(data)
 
       // Check mount status immediately after async operation
       if (!isMountedRef.current) return
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-
-        // Check mount status again after another async operation
-        if (!isMountedRef.current) return
-
-        logger.error('Form submission error:', errorData)
-        // Only our API's own messages are text; anything else (an edge error
-        // object, an empty body) gets a fixed message instead of being shown raw.
-        const serverMessage = typeof errorData.error === 'string' ? errorData.error : ''
-        throw new SubmissionError(
-          serverMessage || (response.status === 429 ? RATE_LIMITED_MESSAGE : DEFAULT_ERROR_MESSAGE)
-        )
-      }
-
-      // Check before success state updates
-      if (!isMountedRef.current) return
-
       setSubmissionState('success')
       setLiveRegionMessage('Message sent successfully! I will get back to you within 24 hours.')
-      trackContactEvent('submit_success')
+      track('submit_success')
 
       // Trigger confetti animation
       setShowConfetti(true)
@@ -167,7 +171,7 @@ export function useContactFormSubmit(turnstile: Pick<TurnstileOnIntent, 'getToke
       setSubmissionState('error')
       setErrorMessage(message)
       setLiveRegionMessage(message)
-      trackContactEvent('submit_error', undefined, { error: String(error) })
+      track('submit_error', undefined, { error: String(error) })
       turnstile.prepare()
     }
   }
@@ -203,7 +207,7 @@ export function useContactFormSubmit(turnstile: Pick<TurnstileOnIntent, 'getToke
       setSubmissionState('error')
       setErrorMessage(VERIFICATION_FAILED_MESSAGE)
       setLiveRegionMessage(VERIFICATION_FAILED_MESSAGE)
-      trackContactEvent('submit_error', undefined, { error: 'turnstile_timeout' })
+      track('submit_error', undefined, { error: 'turnstile_timeout' })
       return
     }
     setValue('turnstile', token)

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, type RefObject } from 'react'
+import React, { useEffect, useRef, type ComponentType, type RefObject } from 'react'
 import Image from 'next/image'
 import { FiX } from 'react-icons/fi'
 import ContactForm from '@/components/ContactForm'
@@ -22,6 +22,8 @@ export interface ContactPanelProps {
   preset: ContactPreset | null
   /** The link that opened it, where focus goes back on closing. */
   opener: RefObject<HTMLElement | null>
+  /** The form inside. A preview's panel brings its own (panelPart.ts). */
+  Form?: ComponentType<{ preset: ContactPreset | null }>
 }
 
 const LINK =
@@ -59,7 +61,7 @@ const SocialLinks = ({ links }: { links: Social[] }) => (
  * closing returns focus to the link that opened it. The form is the site's
  * one contact form (components/ContactForm), kept mounted while closed.
  */
-export default function ContactPanel({ open, onClose, preset, opener }: ContactPanelProps) {
+export default function ContactPanel({ open, onClose, preset, opener, Form = ContactForm }: ContactPanelProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const wasOpen = useRef(false)
@@ -197,7 +199,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
 
         <div className="@container mt-3 sm:mt-5">
           <ContactFormErrorBoundary>
-            <ContactForm preset={preset} />
+            <Form preset={preset} />
           </ContactFormErrorBoundary>
           <p className="mt-2 flex sm:mt-4 items-center justify-center gap-1 text-xs text-slate-450 select-none">
             <span aria-hidden="true">🛡️</span>

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { FiArrowRight, FiCheck } from 'react-icons/fi'
 import { useHydrated } from '@/hooks/useHydrated'
 import { useTurnstileOnIntent } from '@/hooks/useTurnstileOnIntent'
@@ -17,6 +17,16 @@ type State =
   | { kind: 'error'; message: string }
   | { kind: 'done'; email: string }
 
+/** A preview's own button (HomePage's `parts`), in place of "Get my quote". */
+export type QuoteButton = ComponentType<{ state: 'ready' | 'busy' | 'failed'; hydrated: boolean }>
+
+const postQuote = (body: object) =>
+  fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
 /**
  * The Tech for Pros ad's quote request (round 5 of 2026-11-02; in "What I'm
  * working on" since 2026-11-08, components/sections/NowBuilding.tsx): an email
@@ -26,7 +36,16 @@ type State =
  * is stored. Invisible Turnstile and a hidden honeypot, as the waitlist and the
  * contact form. Arriving at #quote focuses the field. A clear success state replaces the form.
  */
-export default function QuoteForm({ turnstileSiteKey }: { turnstileSiteKey: string }) {
+export default function QuoteForm({
+  turnstileSiteKey,
+  Button,
+  post = postQuote,
+}: {
+  turnstileSiteKey: string
+  Button?: QuoteButton
+  /** How the request goes out. A preview plays it instead, so trying it emails no one. */
+  post?: (body: object) => Promise<Response>
+}) {
   const hydrated = useHydrated()
   // Turnstile runs on the first focus or input in the form (useTurnstileOnIntent).
   const turnstile = useTurnstileOnIntent(turnstileSiteKey)
@@ -63,11 +82,7 @@ export default function QuoteForm({ turnstileSiteKey }: { turnstileSiteKey: stri
     // Tokens are single-use: this one is spent once sent.
     turnstile.spend()
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: 'techforpros-quote', email: address, turnstile: token, honeypot }),
-      })
+      const response = await post({ kind: 'techforpros-quote', email: address, turnstile: token, honeypot })
       const data = await response.json().catch(() => ({}))
       if (response.ok) return setState({ kind: 'done', email: address })
       setState({ kind: 'error', message: typeof data.error === 'string' ? data.error : FALLBACK_ERROR })
@@ -160,6 +175,9 @@ export default function QuoteForm({ turnstileSiteKey }: { turnstileSiteKey: stri
               : 'border-white/12 hover:border-white/20 focus:border-sky-400/60'
           }`}
         />
+        {Button ? (
+          <Button state={busy ? 'busy' : state.kind === 'error' ? 'failed' : 'ready'} hydrated={hydrated} />
+        ) : (
         <button
           type="submit"
           disabled={!hydrated || busy}
@@ -168,6 +186,7 @@ export default function QuoteForm({ turnstileSiteKey }: { turnstileSiteKey: stri
           {busy ? 'Sending...' : 'Get my quote'}
           {!busy && <FiArrowRight aria-hidden="true" className="h-4 w-4" />}
         </button>
+        )}
       </div>
       {invalid && (
         <p id={errorId} role="alert" className="mt-2 text-sm text-rose-300">

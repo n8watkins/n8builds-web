@@ -1534,6 +1534,17 @@ Where these conflict with an older entry above, these win; the older entries are
 - Hover lifts a control off its lit edge, for a mouse only; a press goes down and lights the rim, for a finger, a mouse and the keyboard alike.
 - A wait of unknown length (Sending) loops and never shows a percentage; a known amount (Block progress) shows one block per percent.
 
+#### On the real home page (owner, 2026-12-22; preview at /preview/new-buttons, pending his look)
+
+- **Owner, 2026-12-22:** "Can we get a preview coming from the modal for the contact and footer?" and "have we applied these buttons to our n8builds that we have?"
+- **`/preview/new-buttons`** (unlisted, `noindex`) is the live home page with the Main button for "Get my quote" and the closing "Send me a message", and its secondary kind for "See the full build log", "Read all notes" and "See the full loadout".
+  The hero, the product-colored buttons and the cards' own small buttons keep theirs.
+- The closing band, the footer and the navbar's Contact open the site's own contact panel with a new form inside: one button that sends, waits, and says Sent or Try again, and the build loop's light in the fields' place meanwhile.
+  What was typed stays, and Edit message goes back to it.
+- Both sends are played there and nothing reaches `/api/contact`; `?send=fail` makes the first try fail.
+- A preview page names its own contact panel with `useContactPanelPart` (`components/ContactForm/panelPart.ts`), since the panel's loader is in the root layout; the live site never downloads it.
+- `/` and the live panel are unchanged until the owner approves.
+
 ## A much tighter home page on phones (owner, 2026-12-16; preview at /preview/tight, pending his look)
 
 - **Owner, 2026-12-16**, after johnrush.me: "I like a little bit of a tighter experience for mobile", the home page "dramatically tighter" on phones.
