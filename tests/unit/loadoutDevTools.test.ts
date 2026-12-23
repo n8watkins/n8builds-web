@@ -29,9 +29,9 @@ describe('the loadout dev-tool lists', () => {
     // The dev tools I rely on daily (2026-12-02: after the desktop apps), then the other things I built.
     // pass-env and dotfiles lead (2026-12-13): the two cards with an extra part share the first row.
     expect(toolsIBuilt.filter((t) => t.group === 'dev').map((t) => t.id)).toEqual(['pass-env', 'dotfiles', 'release-kit', 'devguard', 'demo-kit'])
-    // My dotfiles hold three smaller tools, each linked into the public repo.
+    // My dotfiles hold two smaller tools, each linked into the public repo.
     const dotfiles = toolsIBuilt.find((t) => t.id === 'dotfiles')!
-    expect(dotfiles.parts?.map((p) => p.name)).toEqual(['Command guard', 'agent-lock', 'trash'])
+    expect(dotfiles.parts?.map((p) => p.name)).toEqual(['Command guard', 'trash'])
     for (const part of dotfiles.parts!) expect(part.href).toMatch(/^https:\/\/github\.com\/n8watkins\/dotfiles[#/]/)
     // PR Post has its own card (The Pull Request Post's, on the homepage), so no group (round 5 of 2026-11-02).
     expect(toolsIBuilt.filter((t) => t.group === 'other').map((t) => t.id)).toEqual([])
