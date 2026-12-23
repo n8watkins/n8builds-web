@@ -11,24 +11,27 @@ const WHY_SKIPPED = {
 }
 
 /**
- * The per-post newsletter email (lib/newsletter/posts.ts).
+ * The per-post newsletter draft (lib/newsletter/posts.ts).
  * @param {import('../lib/newsletter/posts').PostRunReport} report
  * @returns {string[]}
  */
 export function postEmailAlerts(report) {
   if (report.state === 'off') {
     // Off because the owner turned it off is not a problem; the other two are.
-    if (report.reason === 'no_key') return ['Newsletter is on, but its Kit key is missing: new posts are not emailed']
+    if (report.reason === 'no_key') return ['Newsletter is on, but its Kit key is missing: new posts get no draft']
     if (report.reason === 'switch_unreadable') return ["Newsletter post run failed: its on/off switch can't be read"]
     return []
   }
   const alerts = report.stuck.map(
-    (slug) => `Newsletter email for post ${slug} is stuck halfway: check in Kit whether it is scheduled, it is not tried again`
+    (slug) => `Newsletter draft for post ${slug} is stuck halfway: check in Kit whether it is there, it is not tried again`
   )
   for (const { slug, reason } of report.skipped) {
-    alerts.push(`Newsletter email skipped for post ${slug}: ${WHY_SKIPPED[reason]}. To send it anyway, make a broadcast in Kit`)
+    alerts.push(`Newsletter draft skipped for post ${slug}: ${WHY_SKIPPED[reason]}. To send it anyway, make a broadcast in Kit`)
   }
-  if (report.state === 'failed') alerts.push(`Newsletter post ${report.slug} not scheduled: ${report.error}`)
+  if (report.state === 'failed') alerts.push(`Newsletter post ${report.slug} not drafted: ${report.error}`)
+  if (report.state === 'drafted' && report.noticeError) {
+    alerts.push(`Newsletter draft for post ${report.slug} is ready in Kit, but the email telling you failed: ${report.noticeError}`)
+  }
   if (report.state === 'error') alerts.push(`Newsletter post run failed: ${report.error}`)
   return alerts
 }

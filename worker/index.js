@@ -18,13 +18,14 @@ import { WaitlistStore } from '../lib/waitlist/store'
 import { kitClient } from '../lib/newsletter/kit'
 import { readSwitch, setSwitch, switchLog } from '../lib/newsletter/switch'
 import { PostEmails, SITE, sanityPosts } from '../lib/newsletter/posts'
+import { sendDraftNotice } from '../lib/newsletter/draftNotice'
 import { rateLimitIpKey } from '../lib/security/ipKey'
 import { Announcements as AnnouncementService } from '../lib/announce/service'
 import { EMAIL_CONFIG } from '../lib/email/config'
 
 /**
  * wrangler.jsonc triggers: every 15 minutes, the next batch of an announcement
- * (lib/announce/service.ts) and the newsletter email of a new blog post
+ * (lib/announce/service.ts) and the newsletter draft of a new blog post
  * (lib/newsletter/posts.ts), and a refresh of the pages for a scheduled post
  * whose date has come (lib/blog-release.ts).
  */
@@ -259,7 +260,14 @@ async function runAnnouncements(env) {
 }
 
 /** @param {Env} env */
-const postEmails = (env) => new PostEmails({ db: env.WAITLIST_DB, kit: kitClient({ apiKey: env.KIT_API_KEY }), posts: sanityPosts() })
+const postEmails = (env) =>
+  new PostEmails({
+    db: env.WAITLIST_DB,
+    kit: kitClient({ apiKey: env.KIT_API_KEY }),
+    posts: sanityPosts(),
+    // The cron has no Cloudflare context, so the binding is handed over.
+    notify: (draft) => sendDraftNotice(draft, /** @type {{ MAILROOM?: import('../lib/email/send').MailroomBinding }} */ (env).MAILROOM),
+  })
 
 /**
  * Schedules the newsletter email of a new blog post, if there is one

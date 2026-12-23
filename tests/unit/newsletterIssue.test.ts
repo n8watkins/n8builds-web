@@ -75,9 +75,9 @@ describe('the live email', () => {
         return Response.json({ broadcast: { id: 1 } })
       },
     })!
-    const input = { subject: 's', content: 'c', description: 'd', previewText: 'p', public: false, publishedAt: '2026-12-01T00:00:00Z', sendAt: '2026-12-01T15:00:00Z', tagIds: ['1'] }
-    await kit.createBroadcast(input)
-    await kit.createBroadcast({ ...input, templateId: 42 })
+    const input = { subject: 's', content: 'c', description: 'd', previewText: 'p', tagIds: ['1'] }
+    await kit.createDraft(input)
+    await kit.createDraft({ ...input, templateId: 42 })
     expect(bodies[0]).not.toHaveProperty('email_template_id')
     expect(bodies[1].email_template_id).toBe(42)
   })
