@@ -33,6 +33,8 @@ interface LinkProps extends Props {
    * would count as a download; `site` opens another site in a new tab.
    */
   to?: 'page' | 'intent' | 'file' | 'site'
+  /** The light that says busy runs round it all the time, for the one action a section is about. */
+  light?: boolean
 }
 interface ActionProps extends Props {
   href?: undefined
@@ -68,13 +70,14 @@ export default function MainButton(props: LinkProps | ActionProps) {
   }
 
   if (props.href !== undefined) {
-    const { href, opensDialog, name, describedBy, to = 'page' } = props
+    const { href, opensDialog, name, describedBy, to = 'page', light } = props
     const As = to === 'page' ? Link : to === 'intent' ? IntentLink : 'a'
     const newTab = to === 'site' ? { target: '_blank', rel: 'noopener noreferrer' } : {}
     return (
       <As href={href} aria-haspopup={opensDialog ? 'dialog' : undefined} aria-label={name} aria-describedby={describedBy} {...newTab} {...shared}>
         <span className={`${lit.face} ${press.face} ${styles.face}`}>
           <Label icon={icon}>{children}</Label>
+          {light && <Light steady />}
         </span>
       </As>
     )
@@ -104,11 +107,7 @@ export default function MainButton(props: LinkProps | ActionProps) {
               {words[s]}
             </Label>
           ))}
-          {state === 'busy' && (
-            <span aria-hidden="true" className={styles.ring}>
-              <span className={styles.comet} />
-            </span>
-          )}
+          {state === 'busy' && <Light />}
         </span>
       </button>
       {!silent && (
@@ -117,6 +116,15 @@ export default function MainButton(props: LinkProps | ActionProps) {
         </span>
       )}
     </>
+  )
+}
+
+/** The build loop's light, going round the rim: `steady` where it is always there, quicker while busy. */
+function Light({ steady = false }: { steady?: boolean }) {
+  return (
+    <span aria-hidden="true" data-light={steady ? 'steady' : 'busy'} className={styles.ring}>
+      <span className={styles.comet} />
+    </span>
   )
 }
 

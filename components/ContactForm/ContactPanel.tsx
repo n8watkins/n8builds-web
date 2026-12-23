@@ -169,15 +169,18 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
 
       {/* A phone's sheet has to fit without scrolling (owner, 2026-12-17): the heading is smaller and the intro is left out there. */}
       <div className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-7 sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <h2
-          ref={heading}
-          id="contact-panel-title"
-          tabIndex={-1}
-          className="text-xl leading-tight font-extrabold tracking-tight text-slate-50 focus:outline-none sm:text-[1.75rem]"
-        >
-          Want to work together or{' '}
-          <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
-        </h2>
+        <div className="@container">
+          {/* One line at every width (owner, 2026-12-22): 20px, or as much as the panel has room for. */}
+          <h2
+            ref={heading}
+            id="contact-panel-title"
+            tabIndex={-1}
+            className="text-[min(1.25rem,4.95cqi)] leading-tight font-extrabold tracking-tight whitespace-nowrap text-slate-50 focus:outline-none"
+          >
+            Want to work together or{' '}
+            <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
+          </h2>
+        </div>
         <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-muted-blue sm:flex">
           {/* The form's foot carries the email address ("Or email me at"). */}
           <p>This goes straight to my inbox.</p>

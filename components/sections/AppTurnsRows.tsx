@@ -80,7 +80,7 @@ async function Actions({ app, download, factsId }: { app: Build; download: Platf
   return (
     <div className="@container mt-6">
       <div data-app-actions className="grid max-w-105 grid-cols-2 gap-3 @lg:flex @lg:max-w-none">
-        <MainButton kind="white" href={`/builds/${app.slug}#live-demo`} to="intent" name={`Try it in your browser: ${app.name}`} icon={<FiMousePointer aria-hidden="true" />} className="col-span-2">
+        <MainButton light href={`/builds/${app.slug}#live-demo`} to="intent" name={`Try it in your browser: ${app.name}`} icon={<FiMousePointer aria-hidden="true" />} className="col-span-2">
           Try it in your browser
         </MainButton>
         {download && (

@@ -40,6 +40,31 @@ test(
   }
 )
 
+// Owner, 2026-12-22: the sentence on one line, and a white Send.
+for (const width of [320, 390, 768, 1440]) {
+  test.describe(`the heading at ${width}px`, () => {
+    test.use({ viewport: { width, height: 900 } })
+    test('is one line in the panel, inside its room, over a white Send', { tag: '@cross-browser' }, async ({ page }) => {
+      await visit(page, '/')
+      await endButton(page).click()
+      const heading = panel(page).getByRole('heading', { name: 'Want to work together or follow the build?' })
+      await expect(heading).toBeVisible()
+      const fit = () =>
+        heading.evaluate(async (el) => {
+          await document.fonts.ready
+          const text = document.createRange()
+          text.selectNodeContents(el)
+          return { lines: Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)), spare: el.clientWidth - text.getBoundingClientRect().width }
+        })
+      await expect.poll(async () => (await fit()).lines).toBe(1)
+      await expect.poll(async () => (await fit()).spare).toBeGreaterThanOrEqual(0)
+      await expect(panel(page).getByRole('button', { name: 'Send message' })).toHaveAttribute('data-kind', 'white')
+      const band = page.locator('#get-in-touch h2')
+      if (width >= 1024) expect(await band.evaluate((el) => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)))).toBe(1)
+    })
+  })
+}
+
 test(
   'a button opens it from the right, focused on Name, and it closes back to the button',
   { tag: ['@cross-browser', '@smoke'] },

@@ -39,7 +39,7 @@
 .button[data-kind='primary'] {
   --edge: linear-gradient(90deg, var(--color-cyan-300), var(--color-cyan-400));
 }
-/* The primary's place in white (owner, 2026-12-22), beside pictures with colors of their own. */
+/* The primary's place in white, for Send in the contact panel (owner, 2026-12-22). */
 .button[data-kind='white'] .face.face {
   border-color: transparent;
   background: var(--color-slate-100);
@@ -117,16 +117,25 @@
   width: 150%;
   aspect-ratio: 1;
   margin: -75% 0 0 -75%;
-  background: conic-gradient(transparent 62%, var(--color-cyan-400) 88%, var(--color-cyan-200) 98%, transparent);
+  background: conic-gradient(transparent 62%, var(--light-tail, var(--color-cyan-400)) 88%, var(--light-head, var(--color-cyan-200)) 98%, transparent);
+}
+/* Cyan would vanish against white. */
+.button[data-kind='white'] {
+  --light-tail: var(--color-blue-500);
+  --light-head: var(--color-blue-600);
 }
 @media (prefers-reduced-motion: no-preference) {
   .comet {
     animation: round 1.8s linear infinite;
   }
+  /* A light that is always there goes slower than one that says busy. */
+  .ring[data-light='steady'] .comet {
+    animation-duration: 4s;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .comet {
-    background: var(--color-cyan-300);
+    background: var(--light-tail, var(--color-cyan-300));
   }
 }
 @keyframes round {

@@ -25,7 +25,10 @@ test('each app has short words, then the demo, the download and a star on GitHub
     await expect(links).toHaveCount(3)
     await expect(links.nth(0)).toHaveAccessibleName(`Try it in your browser: ${name}`)
     await expect(links.nth(0)).toHaveAttribute('href', `/builds/${slug}#live-demo`)
-    await expect(links.nth(0)).toHaveAttribute('data-kind', 'white')
+    await expect(links.nth(0)).toHaveAttribute('data-kind', 'primary')
+    // The light goes round the demo's button alone.
+    await expect(links.nth(0).locator('[data-light]')).toBeAttached()
+    await expect(app.locator('[data-light]')).toHaveCount(1)
     await expect(links.nth(1)).toHaveAccessibleName(`Download ${name} for Windows`)
     await expect(links.nth(1)).toHaveAccessibleDescription(/Windows/)
     await expect(links.nth(1)).toHaveAttribute('href', `/download/${slug}`)
