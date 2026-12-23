@@ -1,13 +1,11 @@
-import type { CSSProperties } from 'react'
+import type { ReactNode } from 'react'
 import Image from 'next/image'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi'
 import { N8GAMES_AD, N8GAMES_PAGE } from '@/data/n8games'
 import { N8GAMES_GAMES } from '@/data/n8games/games'
 import { HERO } from '@/data/n8games/page'
 import { media, mediaClip } from '@/lib/media'
-import decorStyles from './GamesBandDecor.module.css'
-import GamesBandDecorMotion from './GamesBandDecorMotion'
 import GamesBandRoomClip from './GamesBandRoomClip'
 
 /**
@@ -28,60 +26,25 @@ import GamesBandRoomClip from './GamesBandRoomClip'
 
 const PLAYABLE = N8GAMES_GAMES.filter((g) => g.play.live)
 
-/**
- * Each game's own little character, the one that perches on its card on the games
- * site (data-perch in n8-games site/index.html), for the preview's decoration
- * (`decor`). The two drawings are copies of n8-games site/art/*.svg in
- * public/games/n8games/props/; the pictures are the n8games page's own (media/).
- */
+/** The n8games page's own pictures (media/). */
 const PROPS = '/games/n8games/page'
-/** Where a character sits on its tile: over the top right corner. */
-const ON_CORNER = '-top-2.5 -right-1.5 sm:-top-3 sm:-right-2'
-const CHARACTER: Record<string, { src: string; at: string }> = {
-  // Cork & Bell's tile has its name painted across the top, and the buttons sit just above the tile:
-  // the cork leans on the tile's right edge, below the name.
-  'cork-and-bell': { src: '/games/n8games/props/fl-cork.svg', at: 'top-4 -right-2 sm:top-[18px] sm:-right-2.5' },
-  'tin-derby': { src: media(`${PROPS}/fl-key.webp`), at: ON_CORNER },
-  'hot-potato': { src: '/games/n8games/props/fl-potato.svg', at: ON_CORNER },
-  'who-am-i': { src: media(`${PROPS}/fl-card.webp`), at: ON_CORNER },
-  'paper-masks': { src: media(`${PROPS}/fl-mask-fox.webp`), at: ON_CORNER },
+
+/** The preview's decoration (GamesBandDecor.tsx), handed in so `/` never loads it. */
+export interface GamesDecor {
+  /** A game's character, on its chip. */
+  chip: (slug: string, index: number) => ReactNode
+  /** In the top corner of the words. */
+  corner: ReactNode
+  /** At the end of the buttons' row. */
+  buttons: ReactNode
+  /** What keeps it moving only while the band (by its id) is on screen. */
+  motion: (bandId: string) => ReactNode
 }
 
-/** One prop of the decoration: a picture that bobs a little while the band is in view (GamesBandDecor.module.css). */
-function Prop({
-  src,
-  className,
-  r = 0,
-  delay = 0,
-  bob = 4.4,
-  inFlow = false,
-  byHeight = false,
-}: {
-  src: string
-  className: string
-  r?: number
-  delay?: number
-  bob?: number
-  inFlow?: boolean
-  byHeight?: boolean
-}) {
-  const kind = `${inFlow ? decorStyles.inFlow : ''} ${byHeight ? decorStyles.byHeight : ''}`
-  return (
-    <span aria-hidden="true" data-band-decor className={`${decorStyles.prop} ${kind} ${className}`}>
-      <span className={decorStyles.bob} style={{ '--r': `${r}deg`, '--delay': `${delay}s`, '--bob': `${bob}s` } as CSSProperties}>
-        {/* Plain <img>: tiny, decorative, and the SVGs need no optimizer. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" loading="lazy" decoding="async" />
-      </span>
-    </span>
-  )
-}
-
-function GameChip({ game, decor, index }: { game: (typeof PLAYABLE)[number]; decor: boolean; index: number }) {
-  const character = decor ? CHARACTER[game.slug] : undefined
+function GameChip({ game, character }: { game: (typeof PLAYABLE)[number]; character?: ReactNode }) {
   return (
     <li className="relative min-w-0">
-      {character && <Prop src={character.src} byHeight className={`${character.at} h-6 sm:h-7`} r={index % 2 ? 8 : -8} delay={-index * 1.3} />}
+      {character}
       <a
         href={game.play.href}
         target="_blank"
@@ -144,14 +107,10 @@ function TightBadge() {
 
 export default function GamesBandV2({
   id = 'n8games-band',
-  decor = false,
+  decor,
 }: {
   id?: string
-  /**
-   * The preview's decoration (owner, 2026-12-13, /preview/sidebar only): each game's little
-   * character on its chip, and the room's robot and checkered flag around the words.
-   */
-  decor?: boolean
+  decor?: GamesDecor
 }) {
   if (!N8GAMES_AD.show) return null
   const headingId = `${id}-heading`
@@ -188,7 +147,7 @@ export default function GamesBandV2({
       </div>
 
       <div className="relative flex flex-col justify-center px-5 pt-5 pb-6 sm:px-8 sm:pt-6 sm:pb-8 lg:py-6 lg:pr-7 lg:pl-8 xl:py-7 xl:pr-8 xl:pl-9 tight:px-4 tight:pt-2 tight:pb-4">
-        {decor && <Prop src={media(`${PROPS}/fl-robot.webp`)} className="top-3 right-3 w-10 sm:top-4 sm:right-5 sm:w-12" r={6} delay={-0.6} bob={4.8} />}
+        {decor?.corner}
         <h2 id={headingId} className="text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-balance text-slate-50 sm:text-[2.1rem] lg:text-[1.85rem] xl:text-[2.3rem] tight:text-xl">
           Come play what I&apos;ve been building.
         </h2>
@@ -214,7 +173,7 @@ export default function GamesBandV2({
             How it&apos;s made<span className="sr-only"> (n8games)</span>
             <FiArrowRight aria-hidden className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover/more:translate-x-0.5 motion-reduce:group-hover/more:translate-x-0" />
           </Link>
-          {decor && <Prop inFlow src={media(`${PROPS}/fl-flag.webp`)} className="ml-auto hidden w-10 sm:block lg:hidden xl:block xl:w-11" r={-6} delay={-2.1} />}
+          {decor?.buttons}
         </div>
         {/* One row, however many are playable. */}
         <ul
@@ -223,11 +182,11 @@ export default function GamesBandV2({
           style={{ gridTemplateColumns: `repeat(${PLAYABLE.length}, minmax(0, 1fr))` }}
         >
           {PLAYABLE.map((game, i) => (
-            <GameChip key={game.slug} game={game} decor={decor} index={i} />
+            <GameChip key={game.slug} game={game} character={decor?.chip(game.slug, i)} />
           ))}
         </ul>
       </div>
-      {decor && <GamesBandDecorMotion bandId={id} />}
+      {decor?.motion(id)}
     </section>
   )
 }

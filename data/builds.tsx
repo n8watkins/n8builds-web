@@ -540,8 +540,10 @@ export const builds: Build[] = [
         ],
       },
       still: {
-        src: '/builds/pulse/panel-expanded-light.webp',
-        alt: "Pulse's expanded panel, light: processor and memory tiles with sparklines, the top apps with their icons, and graphics, drive and network tiles (sample data)",
+        // The release's own poster (0.10.0, dark), so the picture is in the page's first HTML and
+        // nothing changes when the demo's poster replaces it.
+        src: '/builds/pulse/demo-poster-dark.webp',
+        alt: "Pulse's expanded panel, dark: processor and memory tiles with sparklines, the top apps with their icons, and graphics, drive and network tiles (sample data)",
       },
     },
     tryIt: { label: 'Download for Windows', href: '/download/pulse', download: 'pulse' },

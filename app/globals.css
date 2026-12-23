@@ -558,10 +558,10 @@
 /* fade in (dim -> lit), hold while the comet traces, fade out, then a
    gap before the next chip so the hand-off reads as a clear flow. */
 @keyframes n8chipGlow {
-  0%        { border-color: rgba(34,211,238,0.12); background-color: rgba(34,211,238,0); color: rgb(100,116,139); text-shadow: none; }
+  0%        { border-color: rgba(34,211,238,0.12); background-color: rgba(34,211,238,0); color: var(--color-slate-475); text-shadow: none; }
   3.6%      { border-color: rgba(34,211,238,0.55); background-color: rgba(34,211,238,0.06); color: rgb(165,243,252); text-shadow: 0 0 8px rgba(34,211,238,0.6); }
   13.15%    { border-color: rgba(34,211,238,0.55); background-color: rgba(34,211,238,0.06); color: rgb(165,243,252); text-shadow: 0 0 8px rgba(34,211,238,0.6); }
-  16.75%, 100% { border-color: rgba(34,211,238,0.12); background-color: rgba(34,211,238,0); color: rgb(100,116,139); text-shadow: none; }
+  16.75%, 100% { border-color: rgba(34,211,238,0.12); background-color: rgba(34,211,238,0); color: var(--color-slate-475); text-shadow: none; }
 }
 @keyframes n8arrowGlow {
   0%        { color: rgb(100,116,139); text-shadow: none; }
@@ -586,7 +586,7 @@
   position: relative;
   isolation: isolate;
   border-color: rgba(34,211,238,0.12);
-  color: rgb(100,116,139);
+  color: var(--color-slate-475);
   animation: n8chipGlow 9.2s linear infinite;
   animation-delay: var(--n8delay, 0s);
 }

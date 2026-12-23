@@ -6,6 +6,7 @@ import TemplateCarousel from '@/components/sections/TemplateCarousel'
 import ContactPresetLink from '@/components/ui/ContactPresetLink'
 import QuoteForm from '@/components/sections/QuoteForm'
 import { isOutbound } from '@/lib/referrals'
+import type PlayTabs from '@/components/wire/PlayTabs'
 
 /**
  * One now-item as an ad (round 3 of 2026-11-02, the original layout): brand,
@@ -14,7 +15,7 @@ import { isOutbound } from '@/lib/referrals'
  * any other buttons on the left; its templates in a browser window, one after
  * another, with a phone in front, on the right.
  */
-const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteKey: string; lively: boolean }) => (
+const Card = ({ now, turnstileSiteKey, Tabs }: { now: NowState; turnstileSiteKey: string; Tabs?: typeof PlayTabs }) => (
   // One grid: from lg up the copy sits in the left column from the top (so the
   // first screen's sneak peek shows the title row) and the quote form at its
   // foot, level with the foot of the picture beside it (its chips and "Don't
@@ -61,7 +62,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
     </div>
 
     <div className="my-2 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:my-0 lg:self-end">
-      <TemplateCarousel slides={now.templates} phone={now.phone} lively={lively} />
+      <TemplateCarousel slides={now.templates} phone={now.phone} Tabs={Tabs} />
     </div>
 
     {/* The quote request and any buttons: under the copy from lg up, under the picture below that. */}
@@ -101,7 +102,7 @@ const Card = ({ now, turnstileSiteKey, lively }: { now: NowState; turnstileSiteK
  * "What I'm working on", rendered on the server; the cards rotate in a small
  * client carousel (NowCarousel), which gets them already rendered.
  */
-const NowBuilding = ({ lively = false, unifiedHeading = false }: { lively?: boolean; unifiedHeading?: boolean }) => {
+const NowBuilding = ({ Tabs, unifiedHeading = false }: { Tabs?: typeof PlayTabs; unifiedHeading?: boolean }) => {
   // As the contact form and the waitlist: no widget in development (the server lets it through there).
   const turnstileSiteKey =
     process.env.NODE_ENV === 'development' ? '' : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
@@ -127,7 +128,7 @@ const NowBuilding = ({ lively = false, unifiedHeading = false }: { lively?: bool
       <NowCarousel
         labels={nowItems.map((item) => item.project)}
         cards={nowItems.map((item) => (
-          <Card key={item.project} now={item} turnstileSiteKey={turnstileSiteKey} lively={lively} />
+          <Card key={item.project} now={item} turnstileSiteKey={turnstileSiteKey} Tabs={Tabs} />
         ))}
       />
     </section>

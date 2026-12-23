@@ -5,14 +5,12 @@ import { LuBackpack, LuServer, LuSparkles, LuSquareTerminal } from 'react-icons/
 import SectionMark from '@/components/ui/SectionMark'
 import AITechStack from '@/components/features/AITechStack'
 import { buildStacks, stackRoles, stackToolIcons, type BuildStack } from '@/data/buildStacks'
-import { ai_agents, ai_tools } from '@/data/stack'
-import { devSetup, devSetupVideo, harnesses, loadout, toolsIUse } from '@/data/loadout'
+import { devSetup, devSetupVideo } from '@/data/loadout'
 import { SiYoutube } from 'react-icons/si'
 import HomeToolsIBuilt from '@/components/sections/HomeToolsIBuilt'
 import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/LoadoutPartHeading'
 import DevSetupShare from '@/components/sections/DevSetupShare'
 import { hoverLift, hoverLiftName, hoverLiftTile } from '@/components/ui/hoverLift'
-import DevSetupPicker, { type SetupPick } from '@/components/sections/DevSetupPicker'
 import { TIGHT_BLEED, TIGHT_RAIL } from '@/components/sections/tight'
 
 
@@ -47,94 +45,6 @@ const atAGlance = SETUP_AT_A_GLANCE.map(({ name, label }) => {
   if (!item) throw new Error(`${name} is not in My dev setup (data/loadout.tsx)`)
   return { name: label ?? name, icon: item.icon }
 })
-
-/**
- * The preview's dev setup picker (DevSetupPicker.tsx): the same pieces, with
- * the PC and the desk from The gear, each with what the data says about it
- * and nothing more (what I use it for, or what it sits with in My dev setup).
- */
-const setupGroups = devSetup.flatMap((tile) => tile.groups)
-const groupOf = (name: string) => {
-  const group = setupGroups.find((g) => g.items.some((i) => i.name === name))
-  if (!group) throw new Error(`${name} is not in My dev setup (data/loadout.tsx)`)
-  return group
-}
-const named = (i: { name: string; note?: string }) => (i.note ? `${i.name} (${i.note})` : i.name)
-const gearItem = (group: string, name: string) => {
-  const item = loadout.find((g) => g.id === group)?.items.find((i) => i.name.startsWith(name))
-  if (!item) throw new Error(`${name} is not in The gear (data/loadout.tsx)`)
-  return item
-}
-const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.')
-
-const SEE_SETUP = { href: '/loadout#dev-setup', label: 'See my dev setup' }
-const SEE_GEAR = { href: '/loadout#gear', label: 'See the gear' }
-
-/** A piece of My dev setup: its group, its note, and the rest of its group (or `what`, where the data has a line on it). */
-function setupPick(
-  id: string,
-  name: string,
-  label: string,
-  { what, link = SEE_SETUP, withLabel = 'Alongside' }: { what?: string; link?: SetupPick['link']; withLabel?: string } = {},
-): SetupPick {
-  const group = groupOf(name)
-  const item = group.items.find((i) => i.name === name)!
-  const others = group.items.filter((i) => i !== item).map(named)
-  return {
-    id,
-    label,
-    icon: item.icon,
-    kind: group.title,
-    name: item.name,
-    note: item.note,
-    what,
-    with: what || !others.length ? undefined : { label: withLabel, items: others },
-    link,
-  }
-}
-
-/** A piece of The gear: what I use it for. */
-function gearPick(id: string, group: 'rig' | 'desk', name: string, label: string, icon?: ReactNode): SetupPick {
-  const item = gearItem(group, name)
-  return { id, label, icon: icon ?? item.icon, kind: group === 'rig' ? 'The rig' : 'The desk', name: item.name, what: item.whatFor, link: SEE_GEAR }
-}
-
-const harness = (name: string) => sentence(harnesses.find((h) => h.name === name)!.whatFor)
-
-/** Every piece of hardware in the setup: The rig and The desk (data/loadout.tsx). */
-const allHardware = loadout.map((g) => ({
-  label: g.title,
-  items: g.items.map((i) => ({ name: i.name })),
-}))
-
-/** Every agent and AI tool: the AI kit's agents, models and tools (data/stack.tsx), and the agent tooling in My dev setup. */
-const allAgents = [
-  { label: 'Agents and models', items: ai_agents.map((a) => ({ name: a.name })) },
-  { label: 'AI tools', items: ai_tools.map((a) => ({ name: a.name })) },
-  { label: 'Agent tooling', items: groupOf('no-mistakes').items.map((i) => ({ name: i.name, note: i.note })) },
-]
-
-const SETUP_PICKS: SetupPick[] = [
-  // The PC's chip wears My dev setup's AMD mark, drawn for these chips.
-  gearPick('pc', 'rig', 'AMD Ryzen 7 9700X', 'Ryzen 7 9700X', setupItems.find((i) => i.name === 'AMD Ryzen 7 9700X')?.icon),
-  setupPick('windows', 'Windows 11 Pro', 'Windows 11', { withLabel: 'Runs on' }),
-  setupPick('wsl', 'Ubuntu 24.04', 'WSL2 Ubuntu', { withLabel: 'Set up with' }),
-  setupPick('terminal', 'Windows Terminal', 'Windows Terminal'),
-  setupPick('zsh', 'zsh + oh-my-zsh', 'zsh'),
-  setupPick('tmux', 'tmux', 'tmux'),
-  setupPick('herdr', 'herdr', 'herdr', {
-    what: toolsIUse.find((t) => t.id === 'herdr')!.whatFor,
-    link: { href: '/loadout#herdr', label: 'More on herdr' },
-  }),
-  setupPick('neovim', 'Neovim', 'Neovim'),
-  setupPick('vscode', 'VS Code', 'VS Code'),
-  { ...setupPick('claude-code', 'Claude Code', 'Claude Code', { what: harness('Claude Code'), link: { href: '/loadout#workflow', label: 'How I work with AI' } }), lists: allAgents },
-  setupPick('codex', 'Codex', 'Codex', { what: harness('Codex'), link: { href: '/loadout#workflow', label: 'How I work with AI' } }),
-  { ...gearPick('monitor', 'desk', 'Acer XV272U', 'Monitor'), lists: allHardware },
-  gearPick('keyboard', 'desk', 'Leopold', 'Keyboard'),
-  gearPick('mouse', 'desk', 'Razer Cobra', 'Mouse'),
-  gearPick('mic', 'desk', 'Fifine', 'Mic'),
-]
 
 /** The Quick stack and the Cloudflare stack (data/buildStacks.tsx). */
 const defaults = buildStacks.filter((s) => s.id === 'quick' || s.id === 'production')
@@ -203,20 +113,19 @@ function TechStack({ stack }: { stack: BuildStack }) {
 }
 
 export default function HomeStack({
-  setupPicker = false,
-  appsEven = false,
+  setupPicker,
+  apps,
   tight = false,
   appTours = false,
-  appClips = false,
 }: {
-  setupPicker?: boolean
-  appsEven?: boolean
+  /** A preview's dev setup in place of the chips (HomePage's `parts`). */
+  setupPicker?: ReactNode
+  /** A preview's desktop apps (HomePage's `parts`). */
+  apps?: ReactNode
   /** The tight phone page (HomePage's `tight`): the AI kit's two rows and the desktop apps' clips under 640px. */
   tight?: boolean
   /** Pulse's and Traybay's clips at every width (HomePage's `appTours`). */
   appTours?: boolean
-  /** The three desktop apps as clips of their own windows (HomePage's `appClips`). */
-  appClips?: boolean
 }) {
   return (
     <section id="loadout" aria-label="My stack" className="py-16 tight:py-3">
@@ -268,7 +177,7 @@ export default function HomeStack({
           ))}
         </div>
       </div>
-      <HomeToolsIBuilt appsEven={appsEven} tight={tight} appTours={appTours} appClips={appClips} />
+      <HomeToolsIBuilt apps={apps} tight={tight} appTours={appTours} />
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}
@@ -291,7 +200,7 @@ export default function HomeStack({
         />
         <div className="mt-6 rounded-2xl border border-white/8 bg-white/[0.02] p-4 sm:p-5 tight:mt-3 tight:p-3">
         {/* The preview's picker (owner, 2026-12-13: "a little more interactive"); / keeps the chips. */}
-        {setupPicker ? <DevSetupPicker picks={SETUP_PICKS} /> : (
+        {setupPicker ?? (
         <ul className="flex flex-wrap gap-2 tight:gap-1.5" aria-label="My dev setup at a glance">
           {atAGlance.map((item) => (
             <li

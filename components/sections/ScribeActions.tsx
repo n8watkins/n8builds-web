@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/ui/IntentLink'
 import { FaWindows } from 'react-icons/fa6'
 import { FiDownload, FiFileText } from 'react-icons/fi'
 import { usePlatform } from '@/hooks/usePlatform'

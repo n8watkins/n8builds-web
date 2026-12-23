@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { signupPage } from '@/lib/actionCounts'
+import { countSignup } from '@/lib/analyticsStore'
+import { countAfter } from '@/lib/countAction'
 import { logger } from '@/lib/logger'
 import { checkRateLimit, getClientIp, rateLimitIpKey, recipientKey } from '@/lib/security/rateLimiter'
 import { signupTry } from '@/lib/security/signupTries'
@@ -23,6 +26,7 @@ import { alertCause, alertOwner } from '@/lib/sentry/alert'
  * 5. Per-address daily limits (lib/security/signupTries.ts): past the accepted
  *    sign-ups, the same answer and no call to Kit; past the failed ones, an honest "it isn't working"
  * 6. Kit: the address, tagged with its topics, on the double opt-in form (Kit sends the confirm email)
+ * 7. After the answer: one more on the day's count for the page it came from (nothing about the person)
  * The answer is the same for a new, pending or subscribed address.
  */
 export async function POST(request: NextRequest) {
@@ -63,6 +67,7 @@ export async function POST(request: NextRequest) {
       return unavailable()
     }
     await attempt.accepted()
+    countAfter((db) => countSignup(db, signupPage(input.page)))
 
     return NextResponse.json({ message: SUBSCRIBED_MESSAGE }, { status: 200 })
   } catch (error) {

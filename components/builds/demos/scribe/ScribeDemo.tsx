@@ -443,7 +443,8 @@ export default function ScribeDemo({ active, onReady, scene }: DemoProps) {
         {/* the page */}
         <div ref={mainRef} className="main scroll">
           <div className="topbar">
-            <h1 ref={headingRef} tabIndex={-1}>
+            {/* The app's own top heading; on this page, one level under the page's. */}
+            <h1 ref={headingRef} tabIndex={-1} aria-level={2}>
               {info.label}
             </h1>
             <div className="topbar-actions">

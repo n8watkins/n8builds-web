@@ -142,6 +142,28 @@ describe('pauseOffscreenAnimations', () => {
     stop()
   })
 
+  it('holds a marquee track with its own animation-play-state, so the row can still be paused by hand after', () => {
+    class FakeHTMLElement extends FakeElement {
+      dataset = { hold: 'css' }
+      style = { animationPlayState: '' }
+    }
+    vi.stubGlobal('HTMLElement', FakeHTMLElement)
+    const row = new FakeElement()
+    const track = Object.assign(new FakeHTMLElement(), { parentElement: row })
+    const loop = new FakeCSSAnimation(track, 'marquee')
+    const pause = vi.spyOn(loop, 'pause')
+    const play = vi.spyOn(loop, 'play')
+    const { root } = page([loop])
+    pauseOffscreenAnimations(root)
+    observerCallback([{ target: row, isIntersecting: false }])
+    expect(track.style.animationPlayState).toBe('paused')
+    observerCallback([{ target: row, isIntersecting: true }])
+    expect(track.style.animationPlayState).toBe('')
+    // Either call would make the browser ignore animation-play-state from then on.
+    expect(pause).not.toHaveBeenCalled()
+    expect(play).not.toHaveBeenCalled()
+  })
+
   it('acts on the latest entry when one delivery holds several for a target', () => {
     const el = new FakeElement()
     const loop = new FakeCSSAnimation(el, 'marquee')

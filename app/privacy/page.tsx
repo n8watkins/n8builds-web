@@ -296,6 +296,11 @@ export default function PrivacyPolicy() {
                     Analytics also counts page views and measures page speed, without cookies and
                     without any identifier that follows you from visit to visit.
                   </li>
+                  <li>
+                    <span className="text-slate-100">Daily counts.</span> The site keeps anonymous
+                    daily counts of newsletter sign-ups by page, downloads by app, and clicks out to
+                    GitHub and LinkedIn. They set no cookie and hold nothing about you.
+                  </li>
                 </ul>
               </section>
             </FadeIn>

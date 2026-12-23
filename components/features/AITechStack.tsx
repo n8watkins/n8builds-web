@@ -58,7 +58,8 @@ export function AITechStack({ dino = false, tight = false }: { dino?: boolean; t
       // reduced motion (no dino, but the music still plays) the grid starts
       // below it. The top padding is the dino's room over the top row: the
       // scoreboards' band, the dino's height and its hop (physics.ts).
-      className={`@container/kit relative flex w-full flex-col items-center justify-center overflow-hidden select-none [-webkit-tap-highlight-color:transparent] motion-safe:gap-6 rounded-3xl border border-white/6 bg-linear-to-br from-[#081427] via-[#0a1a33] to-[#081427] py-8 motion-safe:pt-24 motion-safe:pb-12 tight:rounded-2xl tight:motion-safe:gap-4 tight:motion-safe:pt-[5.75rem] tight:motion-safe:pb-4 ${dino ? 'motion-reduce:pt-12' : ''}`}
+      // Clipped, not `overflow-hidden`: the browser would scroll that sideways to a focused tile and leave it there.
+      className={`@container/kit relative flex w-full flex-col items-center justify-center overflow-clip select-none [-webkit-tap-highlight-color:transparent] motion-safe:gap-6 rounded-3xl border border-white/6 bg-linear-to-br from-[#081427] via-[#0a1a33] to-[#081427] py-8 motion-safe:pt-24 motion-safe:pb-12 tight:rounded-2xl tight:motion-safe:gap-4 tight:motion-safe:pt-[5.75rem] tight:motion-safe:pb-4 ${dino ? 'motion-reduce:pt-12' : ''}`}
     >
       <Marquee
         label="AI agents"

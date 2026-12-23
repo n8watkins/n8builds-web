@@ -1,7 +1,6 @@
+import type { ReactNode } from 'react'
 import { BuiltToolsGrid, TOOLS_I_BUILT_BLURB, TOOLS_I_BUILT_TITLE } from '@/components/sections/LoadoutDevTools'
 import ScribeToolRow from '@/components/sections/ScribeToolRow'
-import DesktopAppsEven from '@/components/sections/DesktopAppsEven'
-import DesktopAppsClips from '@/components/sections/DesktopAppsClips'
 import { HammerIcon } from '@/components/ui/PartIcons'
 import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/LoadoutPartHeading'
 
@@ -16,17 +15,15 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
  * in the heading every Loadout part shares (LoadoutPartHeading, round 9).
  */
 export default function HomeToolsIBuilt({
-  appsEven = false,
+  apps,
   tight = false,
   appTours = false,
-  appClips = false,
 }: {
-  appsEven?: boolean
+  /** A preview's own desktop apps in place of Scribe's row over Pulse and Traybay (HomePage's `parts`). */
+  apps?: ReactNode
   tight?: boolean
   /** Pulse's and Traybay's clips of themselves at work at every width, as Scribe's row has (DesktopAppCard's `tours`). */
   appTours?: boolean
-  /** The three desktop apps as clips of their own windows and nothing else (DesktopAppsClips). */
-  appClips?: boolean
 }) {
   return (
     <section id="tools-i-built" aria-labelledby="tools-i-built-title" className="mt-14 tight:mt-7">
@@ -39,11 +36,8 @@ export default function HomeToolsIBuilt({
         accent={HOME_PART_ACCENTS.tools}
       />
       <div className="mt-6 tight:mt-3">
-        {/* A preview's three app videos (owner, 2026-12-21) or three equal cards (2026-12-13), else Scribe's row over Pulse and Traybay. */}
-        {appClips ? (
-          <BuiltToolsGrid heading="h4" apps={<DesktopAppsClips />} />
-        ) : appsEven ? (
-          <BuiltToolsGrid heading="h4" apps={<DesktopAppsEven heading="h5" />} />
+        {apps ? (
+          <BuiltToolsGrid heading="h4" apps={apps} />
         ) : (
           <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} tight={tight} appTours={appTours} />
         )}

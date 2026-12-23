@@ -2,7 +2,7 @@
    2026-12-13: "some general, more ambient movement in the page"). Each glow
    wanders slowly on its own loop and breathes a little: translate and
    opacity only, so the compositor moves them without layout or repaint. A
-   glow off screen holds still (HomeEffects marks it), and under reduced
+   glow off screen holds still (DriftingGlows marks it), and under reduced
    motion none move. */
 .drift {
   animation:
