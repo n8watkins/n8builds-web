@@ -42,9 +42,20 @@
 /* The navy that keeps the words calm: deep behind the title, and back behind the links in their two corners. Strong
    enough that the text passes 4.5:1 even where the light, or a white dot of the mark, lies under it. */
 .field::after {
+  --middle: clamp(17rem, 46vw, 27rem) 11.5rem;
+  --corner: min(42rem, 130vw) 8.5rem;
+  --foot: min(42rem, max(92vw, 23rem)) 8rem;
   z-index: 3;
   background:
-    radial-gradient(clamp(17rem, 46vw, 27rem) 11.5rem at 50% 50%, rgb(from var(--navy) r g b / 0.92) 72%, transparent),
-    radial-gradient(min(42rem, 130vw) 8.5rem at 0 0, rgb(from var(--navy) r g b / 0.8) 70%, transparent),
-    radial-gradient(min(42rem, 130vw) 8.5rem at 100% 100%, rgb(from var(--navy) r g b / 0.8) 70%, transparent);
+    radial-gradient(var(--middle) at 50% 50%, rgb(from var(--navy) r g b / 0.92) 72%, transparent),
+    radial-gradient(var(--corner) at 0 0, rgb(from var(--navy) r g b / 0.8) 70%, transparent),
+    radial-gradient(var(--foot) at 100% 100%, rgb(from var(--navy) r g b / 0.8) 70%, transparent);
+}
+/* A phone on its side: the mark stands close beside the words. */
+@media (max-height: 30rem) {
+  .field::after {
+    --middle: 15.5rem 8.5rem;
+    --corner: 36rem 8.5rem;
+    --foot: 27rem 7.5rem;
+  }
 }

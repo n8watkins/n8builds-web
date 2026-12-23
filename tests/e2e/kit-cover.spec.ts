@@ -73,8 +73,10 @@ test.describe('kit cover', () => {
   }
 
   for (const [width, height] of [
+    [320, 640],
     [390, 844],
     [667, 375],
+    [844, 390],
     [1366, 800],
   ]) {
     test(`the text reads over whatever lies behind it at ${width}x${height}, white included`, async ({ page }) => {
