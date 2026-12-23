@@ -1093,7 +1093,12 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The layout:** one screen with no navbar, footer or floating buttons.
   Page links at the top left, the name with one line and two buttons (Components, Motion) in the upper half, Privacy, Terms and "By n8builds" at the bottom right, over one picture that fades into the navy.
   Only the form is Manaburn's: no art, mark, type, color or wording of theirs.
-- **No picture for now:** the drawn stand-in (dark water with a cyan line) is gone, in the owner's words "a terrible image"; the cover is plain navy, centered, until the owner's own art comes; `components/kit-cover/cover.ts` holds the two files (wide and tall), the part to keep when the sides are cropped, and the kit's working name, "n8builds kit".
+- **No picture for now:** the drawn stand-in (dark water with a cyan line) is gone, in the owner's words "a terrible image"; the words are centered over living dots (next point) until the owner's own art comes; `components/kit-cover/cover.ts` holds the two files (wide and tall), the part to keep when the sides are cropped, and the kit's working name, "n8builds kit".
+- **Living dots behind it** (owner, 2026-12-22: "I kind of wish there was something going on in the background"; pending his look).
+  The footer's dots fill the screen, nearly all in dim blue: the loose light runs through them, and by turns they gather into the n8 mark and the dino, stay a while and blow away.
+  They answer the pointer, a finger and a tap, but never take a link or a scroll; the middle stays calm behind the words.
+  Reduced motion gets one still picture, and a hidden tab stops it.
+  When `COVER_ART` is set, the owner's picture replaces them.
 - **The terms** at `/preview/kit/terms` only restate the repo's MIT license and name the Manaburn dot field's own.
 - Unlisted and `noindex`; no other page links to it or changed for it.
 
@@ -1510,14 +1515,26 @@ Where these conflict with an older entry above, these win; the older entries are
   Earlier feedback still holds: "you've been way too opinionated" and "you went too far".
 - So the library copies how Manaburn delivers a library, not how it looks.
   It keeps the site's navy, its cyan-to-blue accent, its fonts and its own components; nothing of Misty Step's paper, serif, colors or wording is used.
-- One stage stays in view, with the examples listed beside it in two groups, Components and Motion.
-  On a phone the stage comes first and "Browse library" opens the list.
+- One stage stays in view, with the examples listed beside it (since 2026-12-22 one side at a time, see "Its own full screen" below).
 - Each example has labeled variations (segmented choices, or a slider where a number matters) that change the real component at once, plus Replay and Reset.
 - The address holds what is on screen (`#tabs?tab=Roofing&spring=Loose`), so Copy link shares exactly that view; Back and Forward step through it, a bad value falls back to its default, and an unknown example falls back to the first.
 - Keep, Refine or Drop and a note per example are kept in this browser only; the Notes view copies them all as text that says what each vote means and lists each example's settings and link.
 - Add to mix pins examples, with their settings, onto one board with its own link.
 - Every stage imports the component the site itself uses; prop additions for the variations keep their defaults, so `/`, the hero and `/preview/wire` look the same.
 - The page is unlisted (`noindex`, linked from nowhere) and carries no preview notes.
+
+### Its own full screen (owner, 2026-12-22)
+
+- **Owner, 2026-12-22:** "give the library its own full screen next".
+- The library is a tool that fills the screen: no site navbar, footer or corner live player (`app/preview/components/layout.tsx`), and the page itself never scrolls, only its panels do.
+- Its header has the kit's name (back to the cover), a Components / Motion switch, Previous and Next, and Mix and Notes with their counts.
+  The list shows one side at a time; switching sides opens the example last looked at there, else its first.
+- From 1024px: the list at the left, the stage in all the room between, the settings and "Your take" at the right.
+  On a stage wider than 70rem the example is magnified, as browser zoom would, so a button is not a speck on a very wide screen; a pixel setting is then bigger on screen than its number.
+- An upright phone has the stage at the top, the settings scrolling under it, and Browse, Previous, Next, Mix and Notes in a bar at the bottom.
+  A sideways phone has the stage at the left and the settings at the right.
+- An example taller than its stage (a flow diagram on a phone) scrolls inside the stage, so the stage always stays in view.
+- Addresses, notes and the mix keep their format and storage keys, so old links and saved votes still work.
 
 ### Buttons, waits and errors (owner, 2026-12-21; in the library, pending his picks)
 
@@ -1528,6 +1545,17 @@ Where these conflict with an older entry above, these win; the older entries are
 - Each uses one thing only this site has: the lit edge, the build loop's light, the dino, or the build log's blocks.
 - Hover lifts a control off its lit edge, for a mouse only; a press goes down and lights the rim, for a finger, a mouse and the keyboard alike.
 - A wait of unknown length (Sending) loops and never shows a percentage; a known amount (Block progress) shows one block per percent.
+
+#### On the real home page (owner, 2026-12-22; preview at /preview/new-buttons, pending his look)
+
+- **Owner, 2026-12-22:** "Can we get a preview coming from the modal for the contact and footer?" and "have we applied these buttons to our n8builds that we have?"
+- **`/preview/new-buttons`** (unlisted, `noindex`) is the live home page with the Main button for "Get my quote" and the closing "Send me a message", and its secondary kind for "See the full build log", "Read all notes" and "See the full loadout".
+  The hero, the product-colored buttons and the cards' own small buttons keep theirs.
+- The closing band, the footer and the navbar's Contact open the site's own contact panel with a new form inside: one button that sends, waits, and says Sent or Try again, and the build loop's light in the fields' place meanwhile.
+  What was typed stays, and Edit message goes back to it.
+- Both sends are played there and nothing reaches `/api/contact`; `?send=fail` makes the first try fail.
+- A preview page names its own contact panel with `useContactPanelPart` (`components/ContactForm/panelPart.ts`), since the panel's loader is in the root layout; the live site never downloads it.
+- `/` and the live panel are unchanged until the owner approves.
 
 ## A much tighter home page on phones (owner, 2026-12-16; preview at /preview/tight, pending his look)
 

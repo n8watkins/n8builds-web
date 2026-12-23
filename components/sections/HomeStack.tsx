@@ -113,11 +113,14 @@ function TechStack({ stack }: { stack: BuildStack }) {
 }
 
 export default function HomeStack({
+  action,
   setupPicker,
   apps,
   tight = false,
   appTours = false,
 }: {
+  /** A preview's own button to /loadout (HomePage's `parts`). */
+  action?: ReactNode
   /** A preview's dev setup in place of the chips (HomePage's `parts`). */
   setupPicker?: ReactNode
   /** A preview's desktop apps (HomePage's `parts`). */
@@ -132,7 +135,7 @@ export default function HomeStack({
       <SectionMark
         icon={<LuBackpack aria-hidden="true" />}
         title="My Loadout"
-        action={
+        action={action ?? (
           <Link
             href="/loadout"
             className="group flex items-center gap-2 rounded-xl border border-white/12 bg-white/4 px-4 py-2 text-sm font-semibold text-slate-300 transition-all duration-200 hover:scale-[1.02] hover:bg-white/8"
@@ -140,7 +143,7 @@ export default function HomeStack({
             See the full loadout
             <FiArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
-        }
+        )}
       >
         The AI kit and stack I build with, the tools I built for myself, and the setup it all runs on.
       </SectionMark>

@@ -7,6 +7,7 @@ import ContactPresetLink from '@/components/ui/ContactPresetLink'
 import QuoteForm from '@/components/sections/QuoteForm'
 import { isOutbound } from '@/lib/referrals'
 import type PlayTabs from '@/components/wire/PlayTabs'
+import type { ReactNode } from 'react'
 
 /**
  * One now-item as an ad (round 3 of 2026-11-02, the original layout): brand,
@@ -15,7 +16,7 @@ import type PlayTabs from '@/components/wire/PlayTabs'
  * any other buttons on the left; its templates in a browser window, one after
  * another, with a phone in front, on the right.
  */
-const Card = ({ now, turnstileSiteKey, Tabs }: { now: NowState; turnstileSiteKey: string; Tabs?: typeof PlayTabs }) => (
+const Card = ({ now, quoteForm, Tabs }: { now: NowState; quoteForm: ReactNode; Tabs?: typeof PlayTabs }) => (
   // One grid: from lg up the copy sits in the left column from the top (so the
   // first screen's sneak peek shows the title row) and the quote form at its
   // foot, level with the foot of the picture beside it (its chips and "Don't
@@ -67,7 +68,7 @@ const Card = ({ now, turnstileSiteKey, Tabs }: { now: NowState; turnstileSiteKey
 
     {/* The quote request and any buttons: under the copy from lg up, under the picture below that. */}
     <div className="lg:col-start-1 lg:row-start-3 lg:mt-2 lg:self-end">
-      {now.quote && <QuoteForm turnstileSiteKey={turnstileSiteKey} />}
+      {now.quote && quoteForm}
       {now.ctas.length > 0 && (
         <div className={`grid gap-3 sm:flex sm:flex-wrap sm:items-center ${now.quote ? 'mt-4' : ''}`}>
           {now.ctas.map((cta, i) => {
@@ -102,7 +103,16 @@ const Card = ({ now, turnstileSiteKey, Tabs }: { now: NowState; turnstileSiteKey
  * "What I'm working on", rendered on the server; the cards rotate in a small
  * client carousel (NowCarousel), which gets them already rendered.
  */
-const NowBuilding = ({ Tabs, unifiedHeading = false }: { Tabs?: typeof PlayTabs; unifiedHeading?: boolean }) => {
+const NowBuilding = ({
+  Tabs,
+  unifiedHeading = false,
+  quoteForm,
+}: {
+  Tabs?: typeof PlayTabs
+  unifiedHeading?: boolean
+  /** A preview's own quote request (HomePage's `parts`). */
+  quoteForm?: ReactNode
+}) => {
   // As the contact form and the waitlist: no widget in development (the server lets it through there).
   const turnstileSiteKey =
     process.env.NODE_ENV === 'development' ? '' : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
@@ -128,7 +138,7 @@ const NowBuilding = ({ Tabs, unifiedHeading = false }: { Tabs?: typeof PlayTabs;
       <NowCarousel
         labels={nowItems.map((item) => item.project)}
         cards={nowItems.map((item) => (
-          <Card key={item.project} now={item} turnstileSiteKey={turnstileSiteKey} Tabs={Tabs} />
+          <Card key={item.project} now={item} quoteForm={quoteForm ?? <QuoteForm turnstileSiteKey={turnstileSiteKey} />} Tabs={Tabs} />
         ))}
       />
     </section>
