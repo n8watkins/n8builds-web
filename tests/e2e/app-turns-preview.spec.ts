@@ -329,6 +329,8 @@ for (const viewport of [
 
     test('each window fills its frame at its own shape, and both sides end level', async ({ page }) => {
       await page.goto(PATH)
+      // The newsletter strip above gives its room back once it hears the switch is off (it is, in tests): measure after that.
+      await expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0)
       const box = async (selector: string) => (await page.locator(`#tools-i-built ${selector}`).boundingBox())!
       const [scribe, pulse, traybay] = await Promise.all(APPS.map((app) => box(`[data-app-clip="${app}"] video`)))
       for (const [app, v] of [['scribe', scribe], ['pulse', pulse], ['traybay', traybay]] as const) {

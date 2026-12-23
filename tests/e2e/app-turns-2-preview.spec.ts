@@ -220,6 +220,8 @@ for (const viewport of [
 
     test('room between the apps, windows at their own shape, and Pulse no larger than Scribe', async ({ page }) => {
       await page.goto(PATH)
+      // The newsletter strip above gives its room back once it hears the switch is off: measure after that.
+      await expect(page.locator('[data-newsletter="strip"]')).toHaveCount(0)
       // The page's own breakpoints: WebKit leaves the scrollbar out of the width it matches them against.
       const from = (width: number) => page.evaluate((w) => window.matchMedia(`(min-width: ${w}px)`).matches, width)
       const [beside, wide] = [await from(640), await from(1024)]
