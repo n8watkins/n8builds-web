@@ -57,7 +57,7 @@ export default function MixBoard({
           const hash = exampleHash(example, pin.values)
           return (
             <li key={pin.id} className={styles.card} data-kit-stage={pin.id}>
-              <div className={`${styles.stage} ${example.flush ? styles.flush : ''}`}>
+              <div className={`${styles.stage} ${example.flush ? styles.flush : ''} ${example.wide ? styles.wide : ''}`}>
                 <example.Stage
                   values={pin.values}
                   run={run}

@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 // The component library at /preview/components (owner, 2026-12-20: delivered the way Manaburn's library is):
 // one stage, the examples beside it, variations held in the address, Replay and Reset, notes kept in this
-// browser, and a mix. Every stage runs the component the site itself uses.
+// browser, and a mix. Every stage runs the component the site itself uses. Since 2026-12-22 it is a full-screen
+// tool of its own, with Components and Motion as its two sides: the page never scrolls, only its panels do.
 
 const stage = (page: Page) => page.locator('[data-kit-stage]').first()
 const control = (page: Page, key: string) => page.locator(`[data-control="${key}"]`)
@@ -12,12 +13,21 @@ const hash = (page: Page) => page.evaluate(() => location.hash)
 async function visit(page: Page, url: string) {
   await page.goto(url)
   await expect(page.locator('[data-kit-ready]')).toHaveCount(1)
+  // Only a dev server has it: its own corner button, over the phone's bar.
+  await page.addStyleTag({ content: 'nextjs-portal { display: none }' })
 }
-/** The list of examples: beside the stage on a wide screen, behind "Browse library" below that. */
+const COMPONENTS = ['Lit button', 'Tabs that play', 'Tool card', 'Section heading', 'Flow diagram', 'Main button', 'Empty result', 'Not found']
+const MOTION = ['Build loop', 'Live dots', 'Working icons', 'Fade up', 'Press', 'Sending', 'Wait and recovery', 'Block progress']
+const title = (page: Page) => page.getByRole('heading', { level: 1 })
+const side = (page: Page, name: 'Components' | 'Motion') => page.getByRole('navigation', { name: 'Library' }).getByRole('link', { name, exact: true })
+const list = (page: Page) => page.getByRole('navigation', { name: 'Examples' })
+/** A side's list of examples: beside the stage on a wide screen, behind "Browse" below that. */
 async function openFromList(page: Page, name: string) {
-  const browse = page.getByRole('button', { name: 'Browse library' })
+  const at = side(page, MOTION.includes(name) ? 'Motion' : 'Components')
+  if (!(await at.getAttribute('aria-current'))) await at.click()
+  const browse = page.getByRole('button', { name: 'Browse' })
   if (await browse.isVisible()) await browse.click()
-  await page.getByRole('navigation', { name: 'Examples' }).filter({ visible: true }).getByRole('link', { name, exact: true }).click()
+  await list(page).getByRole('link', { name, exact: true }).click()
 }
 
 /** The buttons, waits and errors (owner, 2026-12-21). */
@@ -213,8 +223,9 @@ test.describe('buttons, waits and errors', () => {
     const run = stage(page).locator('[data-light-run]')
     await expect(run).not.toHaveAttribute('data-still')
     await stage(page).evaluate((el) => {
+      // The stage stays in view by itself, so it is let go first.
       el.style.position = 'static'
-      scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+      document.querySelector('main')!.scrollTo({ top: 9999, behavior: 'instant' })
     })
     await expect(run).toHaveAttribute('data-still', 'true')
     // Polled: a busy browser pauses the animations a moment after the attribute that asks for it.
@@ -223,7 +234,7 @@ test.describe('buttons, waits and errors', () => {
 })
 
 test.describe('component library', () => {
-  test('is unlisted, lists every example, and runs the first one', async ({ page }) => {
+  test('is unlisted, lists every example under its side, and runs the first one', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await visit(page, '/preview/components')
@@ -231,10 +242,86 @@ test.describe('component library', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lit button')
     await expect(stage(page).locator('[data-lit-button]')).toHaveCount(1)
-    const names = ['Lit button', 'Tabs that play', 'Tool card', 'Section heading', 'Flow diagram', 'Main button', 'Empty result', 'Not found']
-    names.push('Build loop', 'Live dots', 'Working icons', 'Fade up', 'Press', 'Sending', 'Wait and recovery', 'Block progress')
-    await expect(page.getByRole('navigation', { name: 'Examples' }).first().getByRole('link')).toHaveText(names)
+    await expect(list(page).getByRole('link')).toHaveText(COMPONENTS)
+    await side(page, 'Motion').click()
+    await expect(title(page)).toHaveText('Build loop')
+    await expect(list(page).getByRole('link')).toHaveText(MOTION)
     expect(errors).toEqual([])
+  })
+
+  test('each side opens where it was left, and the address says so', async ({ page }) => {
+    await visit(page, '/preview/components')
+    await expect(side(page, 'Components')).toHaveAttribute('aria-current', 'true')
+    await openFromList(page, 'Tabs that play')
+    await pick(page, 'spring', 'Loose')
+    await side(page, 'Motion').click()
+    await expect(side(page, 'Motion')).toHaveAttribute('aria-current', 'true')
+    await expect(side(page, 'Components')).not.toHaveAttribute('aria-current')
+    await expect.poll(() => hash(page)).toBe('#build-loop')
+    await page.getByRole('button', { name: 'Next example' }).click()
+    await expect.poll(() => hash(page)).toBe('#live-dots')
+    await side(page, 'Components').click()
+    await expect.poll(() => hash(page)).toBe('#tabs?spring=Loose')
+    await side(page, 'Motion').click()
+    await expect(title(page)).toHaveText('Live dots')
+    await page.goBack()
+    await expect(title(page)).toHaveText('Tabs that play')
+    await expect(side(page, 'Components')).toHaveAttribute('aria-current', 'true')
+    // Previous and Next go round within the side.
+    await visit(page, '/preview/components#build-loop')
+    await page.getByRole('button', { name: 'Previous example' }).click()
+    await expect(title(page)).toHaveText('Block progress')
+  })
+
+  test('has its own header and none of the site around it, and the cover opens the right side', async ({ page }) => {
+    await page.goto('/preview/kit')
+    await page.getByRole('main').getByRole('link', { name: 'Motion' }).click()
+    await expect(title(page)).toHaveText('Build loop')
+    await expect(side(page, 'Motion')).toHaveAttribute('aria-current', 'true')
+    await expect(page.locator('[data-site-footer]')).toBeHidden()
+    await expect(page.getByRole('banner')).toHaveCount(1)
+    await expect(page.locator('h1')).toHaveCount(1)
+    await page.getByRole('banner').getByRole('link', { name: 'n8builds kit' }).click()
+    await expect(page).toHaveURL(/\/preview\/kit$/)
+    await page.getByRole('main').getByRole('link', { name: 'Components' }).click()
+    await expect(title(page)).toHaveText('Lit button')
+    await expect(side(page, 'Components')).toHaveAttribute('aria-current', 'true')
+  })
+
+  test('the skip link goes past the list to the example', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'keyboard')
+    await visit(page, '/preview/components#tabs')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('main')).toBeFocused()
+    // It is not an example's address, so the one on stage stays.
+    await expect(title(page)).toHaveText('Tabs that play')
+  })
+
+  test('on a phone, Browse opens the list over the example, and Escape or a pick closes it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await visit(page, '/preview/components#tabs')
+    const browse = page.getByRole('button', { name: 'Browse' })
+    await expect(list(page)).toHaveCount(0)
+    await browse.click()
+    await expect(list(page).getByRole('link', { name: 'Tabs that play' })).toBeFocused()
+    await expect(page.locator('main')).toHaveAttribute('inert')
+    // Its side can be switched while it is open.
+    await side(page, 'Motion').click()
+    await expect(list(page).getByRole('link')).toHaveText(MOTION)
+    await page.keyboard.press('Escape')
+    await expect(list(page)).toHaveCount(0)
+    await expect(browse).toBeFocused()
+    await browse.click()
+    await list(page).getByRole('link', { name: 'Press' }).click()
+    await expect(list(page)).toHaveCount(0)
+    await expect(title(page)).toHaveText('Press')
+    await expect(title(page)).toBeFocused()
+    // A press beside it closes it too.
+    await browse.click()
+    await page.mouse.click(200, 120)
+    await expect(list(page)).toHaveCount(0)
   })
 
   test('a variation changes the real component at once and is written into the address', async ({ page }) => {
@@ -367,6 +454,19 @@ test.describe('component library', () => {
     await expect.poll(() => hash(page)).toBe('#tabs?spring=Loose')
   })
 
+  test('votes and notes saved before the library had its own screen are still there', async ({ page }) => {
+    const saved = { tabs: { vote: 'Keep', body: 'love the spring', values: { tab: 'Roofing', spring: 'Loose' } }, press: { vote: 'Drop', body: '', values: { control: 'Icon', strength: 'Standard' } } }
+    await page.addInitScript((notes) => localStorage.setItem('n8builds.kit.notes.1', notes), JSON.stringify(saved))
+    await visit(page, '/preview/components#tabs?tab=Roofing&spring=Loose')
+    const take = page.locator('[data-kit-take]')
+    await expect(take.getByRole('button', { name: 'Keep' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(take.getByRole('textbox')).toHaveValue('love the spring')
+    await expect(page.getByRole('button', { name: /^Notes/ })).toHaveText('Notes 2')
+    await side(page, 'Motion').click()
+    await expect(list(page).getByRole('link', { name: 'Press' })).toContainText('Drop')
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('n8builds.kit.notes.1')!))).toEqual(saved)
+  })
+
   test('with storage blocked, notes still work for the tab and say they will not last', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
@@ -453,17 +553,30 @@ test.describe('component library', () => {
   for (const [width, height] of [
     [390, 844],
     [320, 568],
+    [844, 390],
     [667, 375],
     [820, 1180],
-    [1366, 800],
+    [1024, 768],
+    [1366, 768],
+    [2490, 1250],
   ]) {
-    test(`nothing runs off the side, and taps are big enough, at ${width}x${height}`, async ({ page }) => {
+    test(`one screen: nothing runs off it, the stage stays, and taps are big enough, at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       for (const id of ['tabs', 'tool-card', 'live-dots', 'flow-diagram', 'section-heading?section=People', ...WAITS]) {
         await visit(page, `/preview/components#${id}`)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), id).toBeLessThanOrEqual(0)
-        const small = await page.locator('main [data-kit-stage] ~ div button, main fieldset[data-control] label, [data-kit-take] button, [data-kit-stage] > div:last-child > *').evaluateAll((all) =>
+        // The page fills the screen exactly, and nothing in it is wider than its place.
+        expect(await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]), id).toEqual([0, 0])
+        const wider = await page.locator('main, [data-kit-stage] > div:first-child').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).length)
+        expect(wider, id).toBe(0)
+        const run = await page.locator('header, [data-kit-bar]').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).length)
+        expect(run, id).toBe(0)
+        // At the end of its settings, the whole stage is still on the screen.
+        await page.locator('main').evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }))
+        const box = (await stage(page).boundingBox())!
+        expect(box.y, id).toBeGreaterThanOrEqual(44)
+        expect(box.y + box.height, id).toBeLessThanOrEqual(height)
+        const small = await page.locator('[data-kit-header] :is(a, button), [data-kit-bar] :is(a, button), main [data-kit-stage] ~ div button, main fieldset[data-control] label, [data-kit-take] button, [data-kit-stage] > div:last-child > *').evaluateAll((all) =>
           all
             .filter((el) => (el as HTMLElement).offsetParent)
             .filter((el) => {
@@ -478,15 +591,16 @@ test.describe('component library', () => {
   }
 })
 
-test('on a small phone the bar and the stage\'s buttons each stay on one line, and sideways the stage is on the first screen', async ({ page }) => {
-  const tops = (selector: string) => page.locator(selector).evaluateAll((all) => [...new Set(all.map((el) => Math.round(el.getBoundingClientRect().top)))])
+test("on a phone the bar and the stage's buttons each stay on one line, and sideways the settings sit beside the stage", async ({ page }) => {
+  const tops = (selector: string) =>
+    page.locator(selector).evaluateAll((all) => [...new Set(all.filter((el) => (el as HTMLElement).offsetParent).map((el) => Math.round(el.getBoundingClientRect().top)))])
   for (const [width, height] of [
     [320, 568],
     [667, 375],
   ]) {
     await page.setViewportSize({ width, height })
     await visit(page, '/preview/components#tabs')
-    expect(await tops('[data-kit-bar] button, [data-kit-bar] a'), `bar at ${width}`).toHaveLength(1)
+    expect(await tops('[data-kit-bar] :is(a, button), [data-kit-header] div :is(a, button)'), `bar at ${width}`).toHaveLength(1)
     const foot = '[data-kit-stage] > div:last-child > *'
     expect(await tops(foot), `foot at ${width}`).toHaveLength(1)
     await page.getByRole('button', { name: 'Add to mix' }).click()
@@ -498,6 +612,7 @@ test('on a small phone the bar and the stage\'s buttons each stay on one line, a
   }
   const box = (await stage(page).boundingBox())!
   expect(box.y + box.height).toBeLessThanOrEqual(375)
+  expect((await title(page).boundingBox())!.x).toBeGreaterThanOrEqual(box.x + box.width)
 })
 
 test('the homepage preview has the picked effects, and the home page has none of them', async ({ page }) => {

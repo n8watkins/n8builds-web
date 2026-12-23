@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { LuChevronLeft, LuChevronRight, LuList } from 'react-icons/lu'
 import { exampleHash, mixHash, parseHash, readValues, SIDES, type Side, type Values } from '@/lib/kit/address'
 import { loadNotes, saveNotes, withNote, type Note } from '@/lib/kit/notes'
+import ExampleList from './ExampleList'
 import MixBoard, { type Pin } from './MixBoard'
 import NotesDialog from './NotesDialog'
 import type { KitExample } from './types'
@@ -197,29 +198,7 @@ export default function Library({
   }
   const mixLink = mixHash(pins, examples)
 
-  const list = (
-    <nav aria-label="Examples">
-      <ul className={styles.entries}>
-        {shelf.map((e) => (
-          <li key={e.id}>
-            <a
-              href={hashOf(e)}
-              aria-current={current?.id === e.id ? 'page' : undefined}
-              onClick={inPage(() => openFromList(e))}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-[0.95rem] text-slate-300 transition-colors hover:bg-white/4 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 aria-[current=page]:bg-cyan-400/10 aria-[current=page]:font-semibold aria-[current=page]:text-cyan-100"
-            >
-              <span className="min-w-0 truncate">{e.name}</span>
-              {notes.has(e.id) && (
-                <span className="ml-auto shrink-0 text-xs font-semibold text-cyan-300/80" title="You have a note on this">
-                  {notes.get(e.id)!.vote || 'Note'}
-                </span>
-              )}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
+  const list = <ExampleList examples={shelf} current={current} notes={notes} hashOf={hashOf} onOpen={openFromList} />
 
   // Moving about: in the header, or in the bar under the thumb on an upright phone. Only one of the two shows.
   const tools = (
@@ -281,7 +260,14 @@ export default function Library({
           {SIDES.map((s) => {
             const example = door(s)
             return (
-              <a key={s} href={hashOf(example)} aria-current={current?.group === s ? 'true' : undefined} onClick={inPage(() => go(hashOf(example)))} className={styles.sideLink}>
+              <a
+                key={s}
+                href={hashOf(example)}
+                aria-current={current?.group === s ? 'true' : undefined}
+                data-listed={mixing && side === s ? '' : undefined}
+                onClick={inPage(() => go(hashOf(example)))}
+                className={styles.sideLink}
+              >
                 <span>{s}</span>
               </a>
             )

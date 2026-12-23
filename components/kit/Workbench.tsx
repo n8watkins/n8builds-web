@@ -54,7 +54,7 @@ export default function Workbench({
       </h1>
 
       <section className={styles.mount} aria-label={`${example.name}, running`} data-kit-stage={example.id}>
-        <div key={example.id} className={`${styles.stage} ${example.flush ? styles.flush : ''}`}>
+        <div key={example.id} className={`${styles.stage} ${example.flush ? styles.flush : ''} ${example.wide ? styles.wide : ''}`}>
           <example.Stage values={values} run={run} set={onSet} slots={slots} />
         </div>
         <div className={styles.foot}>

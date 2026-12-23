@@ -227,12 +227,12 @@ function FadeStage({ values, run }: StageProps) {
   )
 }
 
-const STAGES: Record<string, Pick<KitExample, 'Stage' | 'flush'>> = {
+const STAGES: Record<string, Pick<KitExample, 'Stage' | 'flush' | 'wide'>> = {
   'lit-button': { Stage: LitStage },
   tabs: { Stage: TabsStage },
   'tool-card': { Stage: ToolStage },
   'section-heading': { Stage: HeadingStage },
-  'flow-diagram': { Stage: FlowStage },
+  'flow-diagram': { Stage: FlowStage, wide: true },
   'build-loop': { Stage: BuildLoopStage },
   'live-dots': { Stage: DotsStage, flush: true },
   'working-icons': { Stage: IconsStage },
