@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Navbar from '@/components/layout/Navbar'
 import FlowDiagram from '@/components/case-study/FlowDiagram'
 import { BuiltToolCard } from '@/components/sections/LoadoutDevTools'
 import { scribe } from '@/data/caseStudies/scribe'
@@ -11,7 +10,7 @@ import ComponentsLibrary from './examples'
 // The site's own components as a library, delivered the way Manaburn's is (owner, 2026-12-20: "the
 // /preview components has decent components but i think we need to have it delivered in a similar
 // way"; "my own kit in Manaburn's shape"). Every stage imports the component the site uses, never a copy.
-// Unlisted: no link leads here and search engines are told to skip it.
+// Unlisted: only the kit's own preview pages link here, and search engines are told to skip it.
 export const metadata: Metadata = {
   title: 'Components | n8builds',
   robots: { index: false, follow: false },
@@ -37,16 +36,7 @@ function slots() {
 export default function ComponentsPreview() {
   return (
     <div data-wires="">
-      <Navbar />
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="relative min-h-screen w-full bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue text-slate-300 focus:outline-none"
-      >
-        <div className="relative z-10 mx-auto max-w-site px-5 pt-22 pb-24 sm:px-8 lg:pt-28">
-          <ComponentsLibrary slots={slots()} codeBase={CODE} />
-        </div>
-      </main>
+      <ComponentsLibrary slots={slots()} codeBase={CODE} />
     </div>
   )
 }

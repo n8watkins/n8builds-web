@@ -4,10 +4,26 @@ import { useCallback, useSyncExternalStore } from 'react'
 /** Told when this page moves its own address: replaceState and pushState fire no event of their own. */
 const MOVED = 'kit:hash'
 
+/** The site's skip link moves the address too, to a place on the page and not to an example. */
+const SKIP = '#main-content'
+/** The hash before the skip link was used. */
+let before = ''
+const read = () => (window.location.hash === SKIP ? before : window.location.hash)
+const urlOf = (hash: string) => `${window.location.pathname}${window.location.search}${hash}`
+
 const subscribe = (change: () => void) => {
   const stop = new AbortController()
-  for (const name of ['hashchange', 'popstate', MOVED]) window.addEventListener(name, change, { signal: stop.signal })
-  return () => stop.abort()
+  const moved = () => {
+    if (window.location.hash === SKIP) window.history.replaceState(null, '', urlOf(before))
+    before = window.location.hash
+    change()
+  }
+  before = read()
+  for (const name of ['hashchange', 'popstate', MOVED]) window.addEventListener(name, moved, { signal: stop.signal })
+  return () => {
+    stop.abort()
+    before = ''
+  }
 }
 
 /**
@@ -19,12 +35,12 @@ const subscribe = (change: () => void) => {
 export function useHash() {
   const hash = useSyncExternalStore(
     subscribe,
-    () => window.location.hash,
+    read,
     () => '',
   )
   const go = useCallback((next: string, { replace = false }: { replace?: boolean } = {}) => {
     if (next === window.location.hash) return
-    const url = `${window.location.pathname}${window.location.search}${next}`
+    const url = urlOf(next)
     // Next.js wraps these two and keeps its router in step with the address (its "native History API" support).
     if (replace) window.history.replaceState(null, '', url)
     else window.history.pushState(null, '', url)

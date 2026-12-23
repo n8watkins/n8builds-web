@@ -20,6 +20,6 @@ export interface KitExample extends ExampleMeta {
   Stage: ComponentType<StageProps>
   /** Fills the stage edge to edge, sitting on its floor (a strip of dots). */
   flush?: boolean
-  /** Needs the full width: its variations go under the stage, not beside it. */
+  /** Drawn for a full column's width: a narrow stage on a wide screen shows it smaller. */
   wide?: boolean
 }

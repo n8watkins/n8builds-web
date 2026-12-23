@@ -1510,14 +1510,26 @@ Where these conflict with an older entry above, these win; the older entries are
   Earlier feedback still holds: "you've been way too opinionated" and "you went too far".
 - So the library copies how Manaburn delivers a library, not how it looks.
   It keeps the site's navy, its cyan-to-blue accent, its fonts and its own components; nothing of Misty Step's paper, serif, colors or wording is used.
-- One stage stays in view, with the examples listed beside it in two groups, Components and Motion.
-  On a phone the stage comes first and "Browse library" opens the list.
+- One stage stays in view, with the examples listed beside it (since 2026-12-22 one side at a time, see "Its own full screen" below).
 - Each example has labeled variations (segmented choices, or a slider where a number matters) that change the real component at once, plus Replay and Reset.
 - The address holds what is on screen (`#tabs?tab=Roofing&spring=Loose`), so Copy link shares exactly that view; Back and Forward step through it, a bad value falls back to its default, and an unknown example falls back to the first.
 - Keep, Refine or Drop and a note per example are kept in this browser only; the Notes view copies them all as text that says what each vote means and lists each example's settings and link.
 - Add to mix pins examples, with their settings, onto one board with its own link.
 - Every stage imports the component the site itself uses; prop additions for the variations keep their defaults, so `/`, the hero and `/preview/wire` look the same.
 - The page is unlisted (`noindex`, linked from nowhere) and carries no preview notes.
+
+### Its own full screen (owner, 2026-12-22)
+
+- **Owner, 2026-12-22:** "give the library its own full screen next".
+- The library is a tool that fills the screen: no site navbar, footer or corner live player (`app/preview/components/layout.tsx`), and the page itself never scrolls, only its panels do.
+- Its header has the kit's name (back to the cover), a Components / Motion switch, Previous and Next, and Mix and Notes with their counts.
+  The list shows one side at a time; switching sides opens the example last looked at there, else its first.
+- From 1024px: the list at the left, the stage in all the room between, the settings and "Your take" at the right.
+  On a stage wider than 70rem the example is magnified, as browser zoom would, so a button is not a speck on a very wide screen; a pixel setting is then bigger on screen than its number.
+- An upright phone has the stage at the top, the settings scrolling under it, and Browse, Previous, Next, Mix and Notes in a bar at the bottom.
+  A sideways phone has the stage at the left and the settings at the right.
+- An example taller than its stage (a flow diagram on a phone) scrolls inside the stage, so the stage always stays in view.
+- Addresses, notes and the mix keep their format and storage keys, so old links and saved votes still work.
 
 ### Buttons, waits and errors (owner, 2026-12-21; in the library, pending his picks)
 
