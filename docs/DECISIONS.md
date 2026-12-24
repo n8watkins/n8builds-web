@@ -1816,3 +1816,13 @@ _The three round-two email designs stay in `lib/newsletter/issue.ts`, since `POS
 - Order: Scribe, Pulse, Traybay, OpenPing, Solara, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Portfolio Rank.
   The hidden builds (Chrome Extension Launch Kit) have no page, so they are not in it.
 
+
+## Four small phone changes, waiting for the owner's pick (2026-12-23)
+
+Built on `feat/small-phone-changes`, one commit each, with before and after pictures; nothing is live or decided yet.
+
+- **How it's built fits its tab on a phone:** under 640px the hidden tabs take no height, so the box is as tall as the tab shown; from 640px it keeps the height of its fullest tab.
+- **Pause on the n8games page's moving clip:** the real room clip at the top gets the game pages' Pause, at every width, and under reduced motion its still gets a Play.
+  Picking it replaces the 2026-11-30 call that this clip has no Play or Pause; the homepage's room clip is unchanged.
+- **Smaller homepage app clips on phones:** under 640px Pulse and Traybay play an 874px wide MP4 (`scripts/product-clips/phone-clips.sh`), and Scribe its existing MP4 in place of the bigger WebM.
+- **No star number under 10:** the Star button stays and shows the count from 10 stars up (`MIN_SHOWN_STARS` in `lib/github-stars.ts`).
