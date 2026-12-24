@@ -355,6 +355,15 @@
   animation-delay: -1.2s;
 }
 
+/* The mask and key sit on the clip's corners, so they come up past the Pause under it (18px above a 44px button). */
+.heroStage:has(.clipBar) .propMask {
+  bottom: calc(62px - 22px);
+}
+
+.heroStage:has(.clipBar) .propKey {
+  bottom: calc(62px - 18px);
+}
+
 .lineup {
   position: relative;
   display: flex;

@@ -11,7 +11,7 @@ type App = (typeof APPS)[number]
 const NAMES = { scribe: 'Scribe', pulse: 'Pulse', traybay: 'Traybay' } as const
 /** Each clip's own shape, width over height. */
 const SHAPE = { scribe: 1280 / 800, pulse: 1140 / 1860, traybay: 1140 / 1200 } as const
-const CLIP_FILE = /\/builds\/(scribe\/tour|(pulse|traybay)\/clip-app)\.(webm|mp4)/
+const CLIP_FILE = /\/builds\/(scribe\/tour|(pulse|traybay)\/clip-app(-phone)?)\.(webm|mp4)/
 /**
  * How far under the bars a demo may start: Scribe's "Try it" line sits over its demo, and its page's headline can lose a
  * line above it (52px) when its own font arrives after the landing.
@@ -134,12 +134,13 @@ test.describe('app rows on a desktop', () => {
     for (const app of APPS) {
       const before = (await video(page, app).boundingBox())!
       await center(page, app)
-      // Both formats, WebM first: the browser takes the first it can play.
-      await expect(video(page, app).locator('source')).toHaveCount(2)
-      await expect(video(page, app).locator('source').first()).toHaveAttribute('type', 'video/webm')
+      // Both formats, WebM first: the browser takes the first it can play. The phone's file is offered only to one.
+      await expect(video(page, app).locator('source:not([media])')).toHaveCount(2)
+      await expect(video(page, app).locator('source:not([media])').first()).toHaveAttribute('type', 'video/webm')
       await expectPlaying(page, app)
       expect(await video(page, app).evaluate((v: HTMLVideoElement) => v.muted)).toBe(true)
       // The file is the frame's shape, so starting it neither crops nor moves anything.
+      expect(await video(page, app).evaluate((v: HTMLVideoElement) => v.currentSrc), app).not.toContain('-phone')
       const file = await video(page, app).evaluate((v: HTMLVideoElement) => v.videoWidth / v.videoHeight)
       expect(Math.abs(file / SHAPE[app] - 1), app).toBeLessThan(0.01)
       const after = (await video(page, app).boundingBox())!
@@ -254,7 +255,7 @@ test.describe('app rows on a desktop', () => {
 
   test('a clip that will not load is passed by', async ({ page }) => {
     test.setTimeout(90_000)
-    await page.route(/\/builds\/pulse\/clip-app\.(webm|mp4)/, (route) => route.abort())
+    await page.route(/\/builds\/pulse\/clip-app(-phone)?\.(webm|mp4)/, (route) => route.abort())
     await page.goto(PATH)
     await ready(page)
     // The end of Pulse's window and all of Traybay's: Pulse is next, but cannot play.
@@ -293,6 +294,22 @@ test.describe('app rows on a desktop', () => {
 
 test.describe('app rows on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, contextOptions: { reducedMotion: 'no-preference' } })
+
+  test("each app plays its phone file, never the bigger WebM", { tag: '@cross-browser' }, async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.goto(PATH)
+    await ready(page)
+    for (const [app, file, width] of [
+      ['scribe', '/builds/scribe/tour.mp4', 1280],
+      ['pulse', '/builds/pulse/clip-app-phone.mp4', 874],
+      ['traybay', '/builds/traybay/clip-app-phone.mp4', 874],
+    ] as const) {
+      await center(page, app)
+      await expectPlaying(page, app)
+      // By its path: a browser with no H.264 falls back to the WebM, and every browser the suite runs has it.
+      expect(await video(page, app).evaluate((v: HTMLVideoElement) => [new URL(v.currentSrc).pathname, v.videoWidth]), app).toEqual([file, width])
+    }
+  })
 
   test('the app in the middle of the screen has the turn, loops while it stays, and a tap takes it', { tag: '@cross-browser' }, async ({ page }) => {
     test.setTimeout(120_000)
@@ -362,9 +379,10 @@ test('each app has short words, then the demo, the download and a star on GitHub
     await expect(links.nth(2)).toHaveAttribute('href', `https://github.com/n8watkins/${app}`)
     await expect(links.nth(2)).toHaveAttribute('target', '_blank')
   }
-  // The tests' star counts: Scribe has one, the other two have none to show.
+  // The tests' star counts: Scribe has one to show, Pulse none, and Traybay's 3 are too few to show.
   await expect(group.getByRole('link', { name: /^Star 1\.2k Scribe/ })).toHaveText('Star 1.2k')
   await expect(group.getByRole('link', { name: /^Star Pulse/ })).toHaveText('Star')
+  await expect(group.getByRole('link', { name: /^Star Traybay/ })).toHaveText('Star')
   // A preload of a download would count as one.
   expect(early).toEqual([])
 })

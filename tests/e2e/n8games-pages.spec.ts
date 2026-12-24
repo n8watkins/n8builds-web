@@ -75,9 +75,9 @@ test.describe('the n8games page', () => {
     await expect(hero.locator('source[type="video/webm"]')).toHaveAttribute('src', hashedMedia(HERO.clip.wide.webm))
     await expect(hero.locator('source[type="video/mp4"]')).toHaveAttribute('src', hashedMedia(HERO.clip.wide.mp4))
     await expect.poll(() => hero.evaluate((v: HTMLVideoElement) => !v.paused && v.muted && v.loop && v.hasAttribute('playsinline'))).toBe(true)
-    // It just plays on a loop: no Play or Pause anywhere on it (owner, 2026-11-30).
-    await expect(main.locator('section').first().getByRole('button')).toHaveCount(0)
-    await expect(main.getByRole('button', { name: /the clip of the party room/ })).toHaveCount(0)
+    // One Pause, under the clip that shows.
+    await expect(main.locator('section').first().getByRole('button')).toHaveCount(1)
+    await expect(main.getByRole('button', { name: 'Pause the clip of the party room' })).toBeVisible()
 
     // The shelf: five games, each card to its own page and its code, "Playable" only on a game that is live.
     const shelf = page.locator('#games')
@@ -394,21 +394,45 @@ test('on a phone a game clip\'s Pause sits under the clip, not over it', async (
   expect(b!.y).toBeGreaterThanOrEqual(v!.y + v!.height)
 })
 
-test('on a phone the real room just loops with no button, and with reduced motion it is its still', async ({ page }) => {
+test('on a phone the real room loops with a Pause under it that the keyboard can press', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(N8GAMES_PAGE)
   const hero = page.getByRole('main').locator('section').first()
   const clip = hero.locator('video:visible')
   await expectPlaying(page, heroCrop(HERO.clip.tall.poster))
   expect(await clip.evaluate((v: HTMLVideoElement) => v.muted && v.loop && v.hasAttribute('playsinline'))).toBe(true)
-  await expect(hero.getByRole('button')).toHaveCount(0)
 
+  const pause = hero.getByRole('button', { name: 'Pause the clip of the party room' })
+  await expect(hero.getByRole('button')).toHaveCount(1)
+  await settled(page)
+  const [v, b] = [(await clip.boundingBox())!, (await pause.boundingBox())!]
+  expect(b.height).toBeGreaterThanOrEqual(44)
+  expect(b.width).toBeGreaterThanOrEqual(44)
+  expect(b.y).toBeGreaterThanOrEqual(v.y + v.height)
+  // The mask and the key stay on the clip's lower corners, not down beside the button.
+  const props = hero.locator('img[src*="fl-mask-jester"], img[src*="fl-key"]')
+  await expect(props).toHaveCount(2)
+  for (const prop of await props.all()) expect((await prop.boundingBox())!.y).toBeLessThan(v.y + v.height)
+  await pause.focus()
+  await page.keyboard.press('Enter')
+  const play = hero.getByRole('button', { name: 'Play the clip of the party room' })
+  await expect(play).toBeFocused()
+  await expect.poll(() => clip.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true)
+  await page.keyboard.press('Enter')
+  await expectPlaying(page, heroCrop(HERO.clip.tall.poster))
+})
+
+test('on a phone with reduced motion the real room is its still until Play is pressed', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.reload()
+  await page.goto(N8GAMES_PAGE)
+  const hero = page.getByRole('main').locator('section').first()
+  const clip = hero.locator('video:visible')
   await page.waitForTimeout(1_500)
   await expectHeroStill(clip, HERO.clip.tall.poster)
   expect(await clip.evaluate((v: HTMLVideoElement) => v.paused && v.currentTime === 0)).toBe(true)
-  await expect(hero.getByRole('button')).toHaveCount(0)
+  await hero.getByRole('button', { name: 'Play the clip of the party room' }).click()
+  await expectPlaying(page, heroCrop(HERO.clip.tall.poster))
 })
 
 for (const width of [390, 1280]) {

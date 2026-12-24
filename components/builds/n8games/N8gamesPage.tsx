@@ -161,9 +161,9 @@ export default function N8gamesPage() {
           </div>
           <div className={`${styles.heroStage} ${styles.enter}`} style={vars({ '--i': 3 })}>
             {/*
-              The wide strip of floor from 760px; on a phone a taller crop, closer on the pieces. It just
-              plays on a loop, with no Play or Pause (owner, 2026-11-30); under reduced motion it is its still.
-              Each preloads its poster only at its own widths, and the hidden one loads nothing.
+              The wide strip of floor from 760px; on a phone a taller crop, closer on the pieces. It plays
+              on a loop, with Pause under it as on the game pages; under reduced motion it is its still until
+              Play is pressed. Each preloads its poster only at its own widths, and the hidden one loads nothing.
             */}
             {[
               { clip: HERO.clip.wide, className: styles.wideOnly, media: HERO_WIDE },
@@ -177,7 +177,6 @@ export default function N8gamesPage() {
                 className={className}
                 priority
                 media={media}
-                controls={false}
                 frameClassName={styles.heroView}
                 badge={<span className={`${styles.chip} ${styles.chipLive} ${styles.heroTag}`}>The real room</span>}
               />

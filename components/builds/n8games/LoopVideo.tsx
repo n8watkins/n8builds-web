@@ -26,7 +26,7 @@ const PHONE = '(max-width: 619px)'
  * with a Play button, and plays only when asked.
  *
  * `controls={false}` is a clip that just plays on a loop, with no button at
- * all (the n8games page's "The real room", owner 2026-11-30). Under reduced
+ * all (the homepage games band's room, GamesBandRoomClip). Under reduced
  * motion it shows its still and never plays.
  *
  * `priority` (above the fold) preloads the poster from the page's <head> at high

@@ -9,7 +9,7 @@ import { SCRIBE_TOUR } from '@/components/sections/ScribeToolRow'
 import type { Build } from '@/data/builds'
 import { BUILD_ICONS } from '@/lib/build-meta'
 import { desktopDownloads, type PlatformDownload } from '@/lib/downloads'
-import { formatStars, repoFromUrl, repoStars } from '@/lib/github-stars'
+import { repoFromUrl, repoStars, shownStars } from '@/lib/github-stars'
 
 /**
  * Each app's clip is its own window and nothing else, in a frame of the clip's
@@ -27,6 +27,7 @@ const CLIPS: Record<string, { tour: ProjectTourVideo; aspect: string; frame: str
     tour: {
       webm: '/builds/pulse/clip-app.webm',
       mp4: '/builds/pulse/clip-app.mp4',
+      phoneMp4: '/builds/pulse/clip-app-phone.mp4',
       poster: '/builds/pulse/clip-app-poster.webp',
       alt: "Pulse's tray panel in use, on sample data: memory over an hour and a day, the top apps by memory and by processor, what WSL is running, an almost full drive's warning, and the drives",
     },
@@ -38,6 +39,7 @@ const CLIPS: Record<string, { tour: ProjectTourVideo; aspect: string; frame: str
     tour: {
       webm: '/builds/traybay/clip-app.webm',
       mp4: '/builds/traybay/clip-app.mp4',
+      phoneMp4: '/builds/traybay/clip-app-phone.mp4',
       poster: '/builds/traybay/clip-app-poster.webp',
       alt: "Traybay's hub in use, on sample data: a local app over its memory warning is opened, stopped and started again, then every app's memory and CPU over a day and a week",
     },
@@ -92,8 +94,8 @@ type Row = (typeof ROWS)[number]
  */
 async function Actions({ app, download, factsId }: { app: Build; download: PlatformDownload | null; factsId: string }) {
   const repo = app.github ? repoFromUrl(app.github) : null
-  const stars = repo ? await repoStars(repo) : null
-  const count = stars ? ` ${formatStars(stars)}` : ''
+  const stars = shownStars(repo ? await repoStars(repo) : null)
+  const count = stars ? ` ${stars}` : ''
   return (
     <div className="@container mt-6">
       {/* In a narrow column the two half-width buttons give up side padding, so "Download" stays centered. */}

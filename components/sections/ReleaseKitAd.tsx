@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiArrowRight, FiGithub, FiStar } from 'react-icons/fi'
-import { formatStars, repoStars } from '@/lib/github-stars'
+import { repoStars, shownStars } from '@/lib/github-stars'
 
 // The release-kit ad. It sat beside the homepage's build log until 2026-12-12
 // (owner: "it just doesn't fit"); it now leads the /builds build log, right
@@ -30,6 +30,7 @@ const RELEASE_KIT_INSTALL = 'npx --allow-git=root github:n8watkins/release-kit .
  */
 export default async function ReleaseKitAd() {
   const stars = await repoStars('n8watkins/release-kit')
+  const count = shownStars(stars)
   return (
     <aside
       aria-labelledby="release-kit-name release-kit-ad"
@@ -103,13 +104,13 @@ export default async function ReleaseKitAd() {
             className="group/star -ml-px flex items-center gap-1.5 rounded-r-xl border border-amber-300/35 bg-amber-300/[0.08] px-2.5 text-sm font-semibold text-amber-200 transition-colors hover:border-amber-300/55 hover:bg-amber-300/[0.15] focus-visible:relative focus-visible:z-10 focus-visible:focus-ring"
           >
             <FiStar className="h-3.5 w-3.5 shrink-0 transition-[fill] group-hover/star:fill-current" aria-hidden="true" />
-            {stars !== null && stars > 0 ? (
+            {count ? (
               <span aria-hidden="true" className="tabular-nums" data-stars>
-                {formatStars(stars)}
+                {count}
               </span>
             ) : null}
             <span className="sr-only">
-              Star release-kit on GitHub{stars ? `, ${stars} ${stars === 1 ? 'star' : 'stars'}` : ''} (opens in a new tab)
+              Star release-kit on GitHub{count ? `, ${stars} stars` : ''} (opens in a new tab)
             </span>
           </a>
         </div>

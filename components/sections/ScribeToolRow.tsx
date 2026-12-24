@@ -9,6 +9,7 @@ import { scribeDownload } from '@/lib/downloads'
 export const SCRIBE_TOUR: ProjectTourVideo = {
   webm: '/builds/scribe/tour.webm',
   mp4: '/builds/scribe/tour.mp4',
+  phoneMp4: '/builds/scribe/tour.mp4',
   poster: '/builds/scribe/tour-poster.webp',
   alt: 'A tour of the Scribe app, recorded as someone uses it: starting a dictation and watching the words appear live, then History, the Dictation, Words, Models and Hotkeys settings, and switching to the Emerald theme',
 }
