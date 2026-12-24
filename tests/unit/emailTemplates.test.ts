@@ -156,6 +156,34 @@ describe('email subjects and plain text', () => {
   })
 })
 
+describe('the form each email names', () => {
+  const data: ContactFormData = { ...hostile, name: 'Maya Lin', email: 'maya@example.com', message: 'Hi', topic: '[Portfolio] A site' }
+
+  it('names and links n8builds.dev for its own form, whatever the topic says', () => {
+    for (const source of ['site', undefined] as const) {
+      expect(createAutoReplyHtml(data, source)).toMatch(
+        /you used the contact form on <a href="https:\/\/n8builds\.dev" [^>]+>n8builds\.dev<\/a>/
+      )
+      expect(createAutoReplyText(data, source)).toContain('you used the contact form on n8builds.dev. Not a subscription.')
+      expect(createContactEmailHtml(data, { source })).toMatch(
+        /Sent from the contact form on <a href="https:\/\/n8builds\.dev\/#contact" [^>]+>n8builds\.dev<\/a>/
+      )
+      expect(createContactEmailText(data, { source })).toContain('Sent from the contact form on n8builds.dev.')
+    }
+  })
+
+  it('names and links the developer portfolio for a message from its form', () => {
+    expect(createAutoReplyHtml(data, 'portfolio')).toMatch(
+      /you used the contact form on <a href="https:\/\/portfolio\.n8builds\.dev" [^>]+>portfolio\.n8builds\.dev<\/a>/
+    )
+    expect(createAutoReplyText(data, 'portfolio')).toContain('you used the contact form on portfolio.n8builds.dev. Not a subscription.')
+    expect(createContactEmailHtml(data, { source: 'portfolio' })).toMatch(
+      /Sent from the contact form on <a href="https:\/\/portfolio\.n8builds\.dev\/#contact" [^>]+>portfolio\.n8builds\.dev<\/a>/
+    )
+    expect(createContactEmailText(data, { source: 'portfolio' })).toContain('Sent from the contact form on portfolio.n8builds.dev.')
+  })
+})
+
 describe("the sender's country, in the owner notification only", () => {
   const data: ContactFormData = { ...hostile, name: 'Maya Lin', email: 'maya@example.com', message: 'Hi' }
 

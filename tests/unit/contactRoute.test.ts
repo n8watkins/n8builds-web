@@ -82,6 +82,7 @@ describe('POST /api/contact', () => {
     expect(sendContactEmails).toHaveBeenCalledWith(expect.objectContaining({ email: 'john.doe@example.com' }), {
       autoReply: true,
       country: 'XX',
+      source: 'site',
     })
   })
 
@@ -115,7 +116,7 @@ describe('POST /api/contact', () => {
 
   it("passes the sender's country from Cloudflare's geolocation, never the IP", async () => {
     await post(validForm, 'application/json', { 'cf-ipcountry': 'gb' })
-    expect(sendContactEmails).toHaveBeenCalledWith(expect.anything(), { autoReply: true, country: 'GB' })
+    expect(sendContactEmails).toHaveBeenCalledWith(expect.anything(), { autoReply: true, country: 'GB', source: 'site' })
   })
 
   it('checks Turnstile before any rate limiter, so junk never reaches the counters', async () => {
@@ -202,7 +203,7 @@ describe('POST /api/contact', () => {
 
     const { status } = await post(validForm)
     expect(status).toBe(200)
-    expect(sendContactEmails).toHaveBeenCalledWith(expect.anything(), { autoReply: false, country: 'XX' })
+    expect(sendContactEmails).toHaveBeenCalledWith(expect.anything(), { autoReply: false, country: 'XX', source: 'site' })
   })
 
   it('returns 500 with the sender error when email delivery fails', async () => {
@@ -246,6 +247,7 @@ describe('POST /api/contact', () => {
       expect(verifyTurnstile).toHaveBeenCalledWith('token', '1.2.3.4', 'portfolio.n8builds.dev')
       expect(checkRateLimit.mock.calls[0]).toEqual(['ip', 'key:1.2.3.4'])
       expect(sendContactEmails.mock.calls[0][0]).toMatchObject({ topic: '[Portfolio] A new website' })
+      expect(sendContactEmails.mock.calls[0][1]).toMatchObject({ source: 'portfolio' })
     })
 
     it('lets it read a refusal too', async () => {
@@ -261,6 +263,7 @@ describe('POST /api/contact', () => {
         const response = await send(other)
         expect(response.headers.get('access-control-allow-origin')).toBeNull()
         expect(sendContactEmails.mock.calls[0][0]).toMatchObject({ topic: 'A new website' })
+        expect(sendContactEmails.mock.calls[0][1]).toMatchObject({ source: 'site' })
       }
     })
 

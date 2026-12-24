@@ -180,7 +180,8 @@ async function handle(request: NextRequest, fromPortfolio: boolean) {
     const message = fromPortfolio
       ? { ...validatedData, topic: PORTFOLIO_TOPIC_PREFIX + validatedData.topic }
       : validatedData
-    const emailResult = await sendContactEmails(message, { autoReply, country })
+    const source = fromPortfolio ? 'portfolio' : 'site'
+    const emailResult = await sendContactEmails(message, { autoReply, country, source })
 
     if (!emailResult.success) {
       return NextResponse.json(

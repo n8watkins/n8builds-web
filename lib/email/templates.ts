@@ -1,5 +1,16 @@
 import { ContactFormData } from '@/lib/validations/contact'
 import { EMAIL_CONFIG } from '@/lib/email/config'
+import { PORTFOLIO_HOSTNAME, PORTFOLIO_ORIGIN } from '@/lib/security/contactSite'
+
+/** Which site's contact form a message came from. */
+export type ContactSource = 'site' | 'portfolio'
+
+/** The domain to name, and the address to link, for the form a message came from. */
+function formSite(source: ContactSource): { domain: string; url: string } {
+  return source === 'portfolio'
+    ? { domain: PORTFOLIO_HOSTNAME, url: PORTFOLIO_ORIGIN }
+    : { domain: EMAIL_CONFIG.siteDomain, url: EMAIL_CONFIG.siteUrl }
+}
 
 // Security: escape ALL markup in user input. Stricter than the previous
 // DOMPurify allowlist (which permitted bare <br>), and avoids jsdom -
@@ -222,12 +233,13 @@ export function contactEmailSubject(data: ContactFormData): string {
   return topic ? `New message from ${data.name}: ${topic}` : `New message from ${data.name}`
 }
 
-type NotificationOptions = { autoReply?: boolean; receivedAt?: Date; country?: string }
+type NotificationOptions = { autoReply?: boolean; receivedAt?: Date; country?: string; source?: ContactSource }
 
 export function createContactEmailHtml(
   data: ContactFormData,
-  { autoReply = true, receivedAt = new Date(), country }: NotificationOptions = {}
+  { autoReply = true, receivedAt = new Date(), country, source = 'site' }: NotificationOptions = {}
 ): string {
+  const site = formSite(source)
   const place = countryFor(country)
   const name = sanitizeHtml(data.name)
   const email = sanitizeHtml(data.email)
@@ -283,7 +295,7 @@ export function createContactEmailHtml(
           <tr>
             <td align="center" style="padding:18px 8px 0;font-family:${FONT};font-size:12px;line-height:19px;color:${C.faint};">
               ${autoReply ? `An auto-reply went to ${email}.` : `No auto-reply this time: ${email} already got one today.`}<br>
-              Sent from the contact form on <a href="${EMAIL_CONFIG.siteUrl}/#contact" style="color:${C.muted};text-decoration:underline;">${EMAIL_CONFIG.siteDomain}</a>
+              Sent from the contact form on <a href="${site.url}/#contact" style="color:${C.muted};text-decoration:underline;">${site.domain}</a>
             </td>
           </tr>`
 
@@ -296,7 +308,7 @@ export function createContactEmailHtml(
 
 export function createContactEmailText(
   data: ContactFormData,
-  { autoReply = true, receivedAt = new Date(), country }: NotificationOptions = {}
+  { autoReply = true, receivedAt = new Date(), country, source = 'site' }: NotificationOptions = {}
 ): string {
   const place = countryFor(country)
   return [
@@ -312,7 +324,7 @@ export function createContactEmailText(
     '',
     '---',
     autoReply ? `An auto-reply went to ${data.email}.` : `No auto-reply this time: ${data.email} already got one today.`,
-    `Reply to this email to answer ${data.name}. Sent from the contact form on ${EMAIL_CONFIG.siteDomain}.`,
+    `Reply to this email to answer ${data.name}. Sent from the contact form on ${formSite(source).domain}.`,
   ].join('\n')
 }
 
@@ -373,7 +385,8 @@ const PLACES = [
  * words from contact@n8builds.dev. Only the first name (greetingName) and the
  * name appears.
  */
-export function createAutoReplyHtml(data: ContactFormData): string {
+export function createAutoReplyHtml(data: ContactFormData, source: ContactSource = 'site'): string {
+  const site = formSite(source)
   const firstName = greetingName(data.name)
   const greeting = firstName === 'there' ? 'Got your message' : `Got your message, ${sanitizeHtml(firstName)}`
   const step = (n: number, title: string, text: string) => `
@@ -454,7 +467,7 @@ export function createAutoReplyHtml(data: ContactFormData): string {
           </tr>
           <tr>
             <td align="center" style="padding:16px 8px 0;font-family:${FONT};font-size:12px;line-height:19px;color:${C.faint};">
-              A one-time email: you used the contact form on <a href="${EMAIL_CONFIG.siteUrl}" style="color:${C.muted};text-decoration:underline;">${EMAIL_CONFIG.siteDomain}</a>. Not a subscription.
+              A one-time email: you used the contact form on <a href="${site.url}" style="color:${C.muted};text-decoration:underline;">${site.domain}</a>. Not a subscription.
             </td>
           </tr>`
 
@@ -465,7 +478,7 @@ export function createAutoReplyHtml(data: ContactFormData): string {
   })
 }
 
-export function createAutoReplyText(data: ContactFormData): string {
+export function createAutoReplyText(data: ContactFormData, source: ContactSource = 'site'): string {
   const firstName = greetingName(data.name)
   return [
     `Hey ${firstName},`,
@@ -484,6 +497,6 @@ export function createAutoReplyText(data: ContactFormData): string {
     `LinkedIn: ${EMAIL_CONFIG.linkedinUrl}`,
     `X: ${EMAIL_CONFIG.xUrl}`,
     '',
-    `A one-time email: you used the contact form on ${EMAIL_CONFIG.siteDomain}. Not a subscription.`,
+    `A one-time email: you used the contact form on ${formSite(source).domain}. Not a subscription.`,
   ].join('\n')
 }
