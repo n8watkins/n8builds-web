@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef } from 'react'
+import { keepsUp } from '@/lib/keepsUp'
 import styles from './DriftingGlows.module.css'
 
 /**
@@ -18,11 +19,16 @@ const GLOWS = [
   { at: 'right-[-20%] top-[-3%] h-136 w-136', color: 'from-blue-500/22', tint: 'from-teal-400/22', time: '26s', delay: '-12s', x: 'max(-22rem, -35vw)', y: '8rem' },
 ]
 
+/** How often the page is checked before the glows stay still for good, and the wait in between. */
+const LOOKS = 5
+const LOOK_AGAIN_MS = 3000
+
 /**
  * The homepage's moving background (owner, 2026-12-23: "some movement in the
  * background in general"; docs/DECISIONS.md "A moving background"): soft glows
- * that drift and shift color behind the page. components/HomeEffects.tsx
- * mounts it.
+ * that drift and shift color behind the page. They move only while the page
+ * keeps up: checked before they start, and once more with them moving. On a
+ * slow computer they stay where they are. components/HomeEffects.tsx mounts it.
  */
 export default function DriftingGlows() {
   const layer = useRef<HTMLDivElement>(null)
@@ -40,17 +46,36 @@ export default function DriftingGlows() {
     return () => sight.disconnect()
   }, [])
 
+  useEffect(() => {
+    const el = layer.current
+    if (!el) return
+    const stop = new AbortController()
+    void (async () => {
+      // The page is busiest as it loads, so a slow start gets a few more looks.
+      for (let look = 1; !(await keepsUp(stop.signal)); look++) {
+        if (look === LOOKS || stop.signal.aborted) return
+        await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS))
+      }
+      if (stop.signal.aborted) return
+      el.toggleAttribute('data-moving', true)
+      if (!(await keepsUp(stop.signal))) el.removeAttribute('data-moving')
+    })()
+    return () => stop.abort()
+  }, [])
+
   return (
     <div
       ref={layer}
       aria-hidden
       data-ambient=""
-      className="fade-in pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className={`${styles.layer} fade-in pointer-events-none absolute inset-0 z-0 overflow-hidden`}
       style={{ animationDuration: '0.8s' }}
     >
+      {/* data-hold: play-state in the stylesheet decides, which a play() from lib/offscreenAnimations.ts would override for good. */}
       {GLOWS.map((glow) => (
         <div
           key={glow.at}
+          data-hold="css"
           className={`absolute ${glow.at} scale-[1.6] bg-radial ${glow.color} ${styles.drift} to-transparent to-70%`}
           style={{
             ['--drift-time' as string]: glow.time,
@@ -59,7 +84,7 @@ export default function DriftingGlows() {
             ['--drift-y' as string]: glow.y,
           }}
         >
-          <span className={`absolute inset-0 bg-radial ${glow.tint} ${styles.tint} to-transparent to-70%`} />
+          <span data-hold="css" className={`absolute inset-0 bg-radial ${glow.tint} ${styles.tint} to-transparent to-70%`} />
         </div>
       ))}
     </div>

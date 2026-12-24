@@ -1801,6 +1801,7 @@ _The three round-two email designs stay in `lib/newsletter/issue.ts`, since `POS
 - The preview had a little violet in it; live it is indigo, for the "no purple" rule above.
 - No particles, dots or patterns: an earlier dots background "went too far".
 - They move by transform and opacity alone, hold still off screen, and never move under reduced motion.
+- They move only on a computer that keeps up (`lib/keepsUp.ts`); a slow one, or a phone saving its battery, gets the same glows standing still.
 
 ## The trade picker's icons play on the home page (owner, 2026-12-22)
 

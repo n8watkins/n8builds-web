@@ -1,20 +1,35 @@
 /* The home page's moving background (components/DriftingGlows.tsx). Each glow
-   wanders slowly on its own loop and breathes a little: translate and
-   opacity only, so the compositor moves them without layout or repaint. A
-   glow off screen holds still (DriftingGlows marks it), and under reduced
-   motion none move. */
+   wanders slowly on its own loop while a second color fades in and out over
+   it: translate and opacity only, so the compositor moves them without layout
+   or repaint. They hold still until DriftingGlows finds the page keeps up
+   (data-moving), a glow off screen always does, and under reduced motion none
+   move.
+
+   They move in small steps, about ten a second, not on every frame: a step is
+   7px at most, which can't be seen on glows this soft. Moving on every frame
+   (with a third animation, on brightness) cost a computer without a graphics
+   card a quarter of its frames in Chromium and about half in Firefox
+   (measured 2026-12-24). */
 .drift {
-  animation:
-    drift var(--drift-time, 48s) ease-in-out var(--drift-delay, 0s) infinite alternate,
-    breathe calc(var(--drift-time, 48s) * 0.55) ease-in-out var(--drift-delay, 0s) infinite alternate;
+  /* The steps are per keyframe, and there are three. */
+  animation: drift var(--drift-time, 48s) steps(100) var(--drift-delay, 0s) infinite alternate;
 }
 
 /* A glow's second color, fading over the first. */
 .tint {
   opacity: 0;
-  animation: tint calc(var(--drift-time, 48s) * 0.4) ease-in-out var(--drift-delay, 0s) infinite alternate;
+  animation: tint calc(var(--drift-time, 48s) * 0.4) steps(60) var(--drift-delay, 0s) infinite alternate;
 }
 
+.layer[data-moving] .drift {
+  will-change: translate;
+}
+
+.layer[data-moving] .tint {
+  will-change: opacity;
+}
+
+.layer:not([data-moving]) :is(.drift, .tint),
 .drift[data-offscreen],
 .drift[data-offscreen] .tint {
   animation-play-state: paused;
@@ -41,15 +56,6 @@
   }
   100% {
     translate: var(--drift-x, 6rem) calc(var(--drift-y, 4rem) * 0.3);
-  }
-}
-
-@keyframes breathe {
-  from {
-    opacity: 0.7;
-  }
-  to {
-    opacity: 1;
   }
 }
 
