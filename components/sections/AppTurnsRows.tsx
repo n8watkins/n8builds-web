@@ -27,6 +27,7 @@ const CLIPS: Record<string, { tour: ProjectTourVideo; aspect: string; frame: str
     tour: {
       webm: '/builds/pulse/clip-app.webm',
       mp4: '/builds/pulse/clip-app.mp4',
+      phoneMp4: '/builds/pulse/clip-app-phone.mp4',
       poster: '/builds/pulse/clip-app-poster.webp',
       alt: "Pulse's tray panel in use, on sample data: memory over an hour and a day, the top apps by memory and by processor, what WSL is running, an almost full drive's warning, and the drives",
     },
@@ -38,6 +39,7 @@ const CLIPS: Record<string, { tour: ProjectTourVideo; aspect: string; frame: str
     tour: {
       webm: '/builds/traybay/clip-app.webm',
       mp4: '/builds/traybay/clip-app.mp4',
+      phoneMp4: '/builds/traybay/clip-app-phone.mp4',
       poster: '/builds/traybay/clip-app-poster.webp',
       alt: "Traybay's hub in use, on sample data: a local app over its memory warning is opened, stopped and started again, then every app's memory and CPU over a day and a week",
     },

@@ -232,12 +232,21 @@ export function ClipSlot({ slot, className, children }: { slot: number; classNam
   )
 }
 
+/** Where a clip's phone file is offered: under Tailwind's `sm`. */
+const PHONE = '(max-width: 639px)'
+
 /** A silent, looping tour of an app's own screens (Scribe's), in place of screenshots. */
 export interface ProjectTourVideo {
   /** VP9 WebM, first choice. */
   webm: string
   /** H.264 MP4, for browsers without WebM. */
   mp4: string
+  /**
+   * The H.264 MP4 a phone gets instead, offered first: smaller than the WebM
+   * for these clips. A smaller encode where the full one is well past a
+   * phone's pixels, else `mp4` itself.
+   */
+  phoneMp4?: string
   /** The first frame, shown until the video plays, and as the only frame under reduced motion. */
   poster: string
   /** What the tour shows, for screen readers. */
@@ -432,6 +441,7 @@ export function ProjectTour({
         >
           {started && (
             <>
+              {tour.phoneMp4 && <source src={tour.phoneMp4} type="video/mp4" media={PHONE} />}
               <source src={tour.webm} type="video/webm" />
               <source src={tour.mp4} type="video/mp4" />
             </>
