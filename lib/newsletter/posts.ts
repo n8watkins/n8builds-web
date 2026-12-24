@@ -76,15 +76,18 @@ export const STUCK_AFTER_MS = 30 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /**
- * Which email a new post gets: 'plain' is renderPostEmail below, what
- * subscribers get today. The redesigned ones ('issue', 'letter', 'digest':
- * lib/newsletter/issue.ts) wait for the owner's pick; each also needs the id
- * of its template in Kit, so turning one on reads
- * `{ design: 'issue', templateId: 123 }` (docs/DECISIONS.md "The per-post
- * email, redesigned").
+ * Which email a new post gets: 'wire' is the owner's pick (2026-12-23), the
+ * digest with the moving header (lib/newsletter/digestEmail.ts). It needs its
+ * template in Kit, which only a person can add there, so the cron looks for
+ * one called KIT_TEMPLATE_NAME each time. Until it exists a post is drafted as
+ * 'plain', renderPostEmail below. The round-two designs ('issue', 'letter',
+ * 'digest': lib/newsletter/issue.ts) take their template's id instead.
  */
-export const POST_EMAIL = { design: 'plain' } as PostEmailChoice
-export type PostEmailChoice = { design: 'plain' } | { design: IssueDesign; templateId: number }
+export const POST_EMAIL = { design: 'wire' } as PostEmailChoice
+export type PostEmailChoice = { design: 'plain' } | { design: 'wire' } | { design: IssueDesign; templateId: number }
+
+/** The name to give the template in Kit (Send > Email Templates). No apostrophe: a phone would curl it. */
+export const KIT_TEMPLATE_NAME = 'n8 Notions'
 
 /** What the email needs from a post (the same fields as POST_CARD in lib/sanity.ts). */
 export type NewsletterPost = {
@@ -190,12 +193,23 @@ export function renderPostEmail(post: NewsletterPost) {
 /**
  * The email the cron hands Kit. A redesigned one reads more of the post from
  * Sanity; the post is already claimed by then, so if that read fails it is
- * still drafted, as the plain one in Kit's default template.
+ * still drafted, as the plain one in Kit's default template. So is a post
+ * whose template isn't in Kit: the design is dark, and would sit on the
+ * default template's white page.
  */
-export async function postEmail(post: NewsletterPost, choice = POST_EMAIL): Promise<PostEmail & { templateId?: number }> {
+export async function postEmail(post: NewsletterPost, kit: Pick<KitClient, 'templateId'>, choice = POST_EMAIL): Promise<PostEmail & { templateId?: number }> {
   if (choice.design === 'plain') return renderPostEmail(post)
   try {
     const { renderIssueEmail, sanityIssueContent } = await import('@/lib/newsletter/issue')
+    if (choice.design === 'wire') {
+      const templateId = await kit.templateId(KIT_TEMPLATE_NAME)
+      if (templateId === null) {
+        logger.warn(`Newsletter posts: no template called "${KIT_TEMPLATE_NAME}" in Kit, drafting the plain email`)
+        return renderPostEmail(post)
+      }
+      const { renderDigestEmail } = await import('@/lib/newsletter/digestEmail')
+      return { ...renderDigestEmail(await sanityIssueContent(post)), templateId }
+    }
     return { ...renderIssueEmail(await sanityIssueContent(post), choice.design), templateId: choice.templateId }
   } catch (error) {
     logger.error('Newsletter posts: the designed email failed, drafting the plain one:', error instanceof Error ? error.message : 'error')
@@ -413,7 +427,7 @@ export class PostEmails {
 
   /** Makes the claimed post's draft in Kit, stores it, then tells the owner. */
   private async draft(kit: KitClient, post: NewsletterPost, tagIds: string[]): Promise<PostRunOutcome> {
-    const email = await postEmail(post)
+    const email = await postEmail(post, kit)
     let broadcastId: string
     try {
       const broadcast = await kit.createDraft({

@@ -56,6 +56,23 @@ test.describe('newsletter email, round three', () => {
     expect(errors).toEqual([])
   })
 
+  test('the Kit template copies with one tap', async ({ page }) => {
+    // Clipboard permissions differ per browser, so the write is caught on its way.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text: string) => void ((window as unknown as { copied: string }).copied = text) } })
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(URL)
+    await page.getByText('The Kit template for this design').click()
+    await expect(page.getByText('n8 Notions', { exact: true })).toBeVisible()
+    const button = page.locator('[data-copy-template]')
+    await button.click()
+    await expect(button).toHaveText('Copied')
+    const copied = await page.evaluate(() => (window as unknown as { copied: string }).copied)
+    expect(copied).toBe(await page.locator('[data-email-template]').textContent())
+    for (const needed of ['{{ message_content }}', '{{ unsubscribe_url }}', '{{ address }}']) expect(copied).toContain(needed)
+  })
+
   test('the header can be still, and is still for those who ask for less motion', async ({ page }) => {
     await page.goto(URL)
     await page.getByRole('button', { name: 'Still' }).click()
