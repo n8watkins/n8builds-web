@@ -193,7 +193,8 @@ While Nathan is live, every page shows a floating corner player, the navbar's Tw
 This repo is on the light level of the n8 release standard (the kit is public at https://github.com/n8watkins/release-kit, adopted 2026-10-25; installed as a dev dependency pinned to a release tag, see `release-kit` in `package.json` for the current tag; Dependabot opens the update PR when the kit releases, and `npm run release:check` warns if it falls behind).
 - Commit messages are Conventional Commits, checked by `.husky/commit-msg` and the "Commit messages" workflow on every push and PR.
 - Every merge to `main` deploys, and the site cuts no versioned releases since 2026-12-22 (owner; `docs/DECISIONS.md`).
-  v1.3.0 is the last version; its tag, GitHub Release and `CHANGELOG.md` stay as they are.
+  v1.4.0 is the last version, a one-off the owner asked for on 2026-12-24; its tag, GitHub Release and `CHANGELOG.md` stay as they are.
+  At this level release-kit refuses to cut a release, so v1.4.0 was cut in a throwaway clone set to the release level, and its commit landed through a pull request.
 - There is no weekly OSV scan at this level; Dependabot alerts report known vulnerabilities.
 - `release:check` is lint, types and unit tests; the browser suite already gates every PR.
 - Don't bump the version, edit `CHANGELOG.md` or create `v*` tags.

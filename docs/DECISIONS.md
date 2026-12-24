@@ -561,7 +561,8 @@ Where these conflict with an older entry above, these win; the older entries are
 
 - **Articles are always site first.** Every article is written and published on n8builds.dev (N8's Notions, in Sanity); posting or reposting it on X is a separate, later step, never the primary copy.
 - **This site cuts no versioned releases** (owner, 2026-12-22): it is on release-kit's light level, which keeps the commit checks, the pre-push guard and dependency updates.
-  v1.3.0 is its last version; past tags, GitHub Releases and `CHANGELOG.md` stay.
+  The one exception is v1.4.0 (owner, 2026-12-24), a one-off that names everything since v1.3.0 of November 2.
+  It is the last version until the owner asks for another; past tags, GitHub Releases and `CHANGELOG.md` stay.
   This replaces releases cut by hand (2026-12-21), which replaced the Monday release train (2026-10-25).
 - **release-kit is a dev dependency in every project** (2026-10-27, the owner's call, replacing "the owner applies it later"): each repo pins `github:n8watkins/release-kit` at a tag, Dependabot opens an update PR on every kit release, and notes default to the plain style (New, Fixed, Faster, Safer).
 - **portfolio.n8builds.dev stays a separate site and a separate repo:** it is the developer-portfolio (hire-me) segment, a repo the owner can share on its own (renamed from Portfolio2.0 to `dev-portfolio` on 2026-10-25); n8builds.dev is the build-in-public workshop. Not a page of n8builds.dev.
