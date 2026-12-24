@@ -1,12 +1,13 @@
 import { FiGithub, FiStar } from 'react-icons/fi'
-import { formatStars, repoFromUrl, repoStars } from '@/lib/github-stars'
+import { repoFromUrl, repoStars, shownStars } from '@/lib/github-stars'
 
 /**
  * A repo's two links as one split control: "Star" (amber) and
  * "GitHub", joined. Both open the repo; starring happens there. Each half has
  * its own accessible name ("Star <name> on GitHub", "<name> on GitHub"). The
  * Star half shows only the star and the repo's live star count (cached hourly
- * on the server, lib/github-stars.ts); just the star while there is none.
+ * on the server, lib/github-stars.ts); just the star while there is none, or
+ * fewer than MIN_SHOWN_STARS.
  * `className` sizes the whole control: give it `w-full` and the GitHub half
  * takes the room the star doesn't need. `halfClassName` adds to both halves
  * (the Lab rows tighten them where their columns are narrow).
@@ -35,7 +36,7 @@ export default async function RepoButtons({
   emptyStarLabel?: string
 }) {
   const repo = repoFromUrl(href)
-  const stars = repo ? await repoStars(repo) : null
+  const count = shownStars(repo ? await repoStars(repo) : null)
   const half =
     'inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:relative focus-visible:z-10 focus-visible:focus-ring ' + halfClassName
   return (
@@ -48,9 +49,9 @@ export default async function RepoButtons({
       >
         <FiStar className="h-3.5 w-3.5 shrink-0 transition-[fill] group-hover/star:fill-current" />
         <span className="sr-only">Star {name} on GitHub (opens in a new tab)</span>
-        {stars !== null && stars > 0 ? (
+        {count ? (
           <span aria-hidden="true" className="tabular-nums">
-            {formatStars(stars)}
+            {count}
           </span>
         ) : emptyStarLabel ? (
           <span aria-hidden="true">{emptyStarLabel}</span>

@@ -110,6 +110,28 @@ test.describe('a build page', () => {
     await expect(page.getByRole('region', { name: "How it's built" }).getByRole('tab')).toHaveText(['Frontend', 'Backend'])
   })
 
+  test("on a phone, how it's built is only as tall as the tab shown, with nothing cut off", { tag: '@cross-browser' }, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    // Traybay's Backend tab is its fullest; the other two have one card each.
+    await page.goto('/builds/traybay')
+    const how = page.getByRole('region', { name: "How it's built" })
+    await how.scrollIntoViewIfNeeded()
+    const heights: number[] = []
+    for (const tab of await how.getByRole('tab').all()) {
+      await tab.click()
+      await expect(tab).toHaveAttribute('aria-selected', 'true')
+      const panel = how.getByRole('tabpanel')
+      // The section ends where the shown cards end: no room held for a longer tab.
+      await expect.poll(async () => {
+        const [section, list] = await Promise.all([how.boundingBox(), panel.getByRole('list').boundingBox()])
+        return Math.abs(section!.y + section!.height - (list!.y + list!.height))
+      }).toBeLessThan(1)
+      expect(await panel.evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true)
+      heights.push((await how.boundingBox())!.height)
+    }
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(50)
+  })
+
   test('OpenPing and Solara show a short clip of the product in use, loaded lazily, with a phone take', async ({ page }) => {
     for (const slug of ['openping', 'solara']) {
       await page.goto(`/builds/${slug}`)

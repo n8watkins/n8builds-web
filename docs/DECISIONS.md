@@ -1188,7 +1188,7 @@ Where these conflict with an older entry above, these win; the older entries are
   Every text pair on these pages is at least 4.5:1 (`data/n8games/themes.ts`, checked by `tests/unit/n8games.test.ts`).
   **Each data file's `live` flag decides what its card and page say**: "Playable" and Go play to the game while it is live; "Coming soon" and "See the games site" while it is not, so no page sends anyone to a game that is not there (review of #204).
   Tin Derby is the one not live yet (its room version is in review); flipping it is one edit in its own data file.
-  **Review of 2026-11-30** (owner): "The real room" clip has no Play or Pause ("it should just be automatically just playing on a loop"); under reduced motion it shows its still.
+  **Review of 2026-11-30** (owner): "The real room" clip has no Play or Pause ("it should just be automatically just playing on a loop"); under reduced motion it shows its still. _It has Pause since 2026-12-23: see "Four small phone changes"._
   The robot's and the slime's own moves are live, so they are shown as live ("New in the room", with the seven live rooms, each named with a picture), and "Where this is going" keeps only what is planned.
   Nick's credit is one card everywhere ("Inspired by Nick Saraev", his picture, his channel, both videos by title, and "His prompt packs are free in Maker Zero, his community on Skool"; `data/n8games/nick.ts`).
   Every game links both its code (its folder in the party games repo; Cork & Bell its own repo until it moves) and its own page.
@@ -1822,3 +1822,13 @@ _The three round-two email designs stay in `lib/newsletter/issue.ts`, since `POS
 - Order: Scribe, Pulse, Traybay, OpenPing, Solara, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Portfolio Rank.
   The hidden builds (Chrome Extension Launch Kit) have no page, so they are not in it.
 
+
+## Four small phone changes (owner, 2026-12-23, live)
+
+**Owner, 2026-12-23**, on before and after pictures: "yes to all four".
+
+- **How it's built fits its tab on a phone:** under 640px the hidden tabs take no height, so the box is as tall as the tab shown; from 640px it keeps the height of its fullest tab.
+- **Pause on the n8games page's moving clip:** the real room clip at the top gets the game pages' Pause, at every width, and under reduced motion its still gets a Play.
+  This replaces the 2026-11-30 call that this clip has no Play or Pause; the homepage's room clip is unchanged.
+- **Smaller homepage app clips on phones:** under 640px Pulse and Traybay play an 874px wide MP4 (`scripts/product-clips/phone-clips.sh`), and Scribe its existing MP4 in place of the bigger WebM.
+- **No star number under 10:** the Star button stays and shows the count from 10 stars up (`MIN_SHOWN_STARS` in `lib/github-stars.ts`).

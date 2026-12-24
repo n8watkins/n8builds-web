@@ -5,7 +5,7 @@ import { FiArrowUpRight } from 'react-icons/fi'
 import RepoButtons from '@/components/ui/RepoButtons'
 import TagPill from '@/components/ui/TagPill'
 import { getBuild } from '@/data/builds'
-import { formatStars, repoFromUrl, repoStars } from '@/lib/github-stars'
+import { repoFromUrl, repoStars, shownStars } from '@/lib/github-stars'
 import LabSubheader from '@/components/sections/LabSubheader'
 import { PuzzleIcon } from '@/components/ui/PartIcons'
 import ExtensionsCarousel from '@/components/sections/ExtensionsCarousel'
@@ -281,14 +281,14 @@ const ExtensionsShowcase = async ({ slimPhone = false, tightPhone = false }: { s
           // extensions tab view"): the same cached read as the detail's RepoButtons, formatted here
           // so the client island gets a string and no GitHub code.
           const repo = build?.github ? repoFromUrl(build.github) : null
-          const stars = repo ? await repoStars(repo) : null
+          const stars = shownStars(repo ? await repoStars(repo) : null)
           return {
             slug: ext.slug,
             icon: ext.icon,
             name: build?.name,
             tagline: build?.tagline,
             github: build?.github,
-            stars: stars !== null && stars > 0 ? formatStars(stars) : null,
+            stars,
           }
         }),
       )}

@@ -34,6 +34,19 @@ describe.each(CLIPS)("$app's clip", ({ app, width, height }) => {
     expect(webm).not.toMatch(/A_(OPUS|VORBIS|AAC|MPEG|PCM)/)
   })
 
+  it('has a silent phone file, smaller than both, sharp on a phone and the same shape', () => {
+    const phone = statSync(file('clip-app-phone.mp4')).size
+    for (const name of ['clip-app.webm', 'clip-app.mp4']) expect(phone, name).toBeLessThan(statSync(file(name)).size)
+    const mp4 = readFileSync(file('clip-app-phone.mp4'))
+    expect(mp4.includes('soun')).toBe(false)
+    const avc1 = mp4.indexOf('avc1', mp4.indexOf('stsd'))
+    const [w, h] = [mp4.readUInt16BE(avc1 + 28), mp4.readUInt16BE(avc1 + 30)]
+    // A window shows 280px wide on a phone: 840 pixels at 3x.
+    expect(w).toBeGreaterThanOrEqual(840)
+    expect(w / h).toBeCloseTo(width / height, 3)
+    expect(component).toContain(`phoneMp4: '/builds/${app}/clip-app-phone.mp4'`)
+  })
+
   it('is the shape of its frame', () => {
     const mp4 = readFileSync(file('clip-app.mp4'))
     // The 'avc1' sample entry: width and height are 16-bit, 28 bytes after its name.

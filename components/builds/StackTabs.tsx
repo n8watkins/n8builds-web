@@ -6,8 +6,10 @@ import { useId, useRef, useState, type ReactNode } from 'react'
  * Backend and Cloud (only the layers the build has), each showing its stack
  * cards. A proper tablist: the arrow keys, Home and End move between tabs.
  * Every panel is laid out in the same grid cell, the others invisible and
- * inert, so the section is as tall as its fullest tab and never jumps as you
- * switch. Rendered on the server with the first tab shown.
+ * inert, so from 640px the section is as tall as its fullest tab and never
+ * jumps as you switch. On a phone, where the cards stack and the difference is
+ * a screenful of empty space, the hidden panels take no height, so the section
+ * fits the tab shown. Rendered on the server with the first tab shown.
  */
 export default function StackTabs({ tabs }: { tabs: { label: string; panel: ReactNode }[] }) {
   const [active, setActive] = useState(0)
@@ -58,7 +60,7 @@ export default function StackTabs({ tabs }: { tabs: { label: string; panel: Reac
             id={`${id}-panel-${i}`}
             aria-labelledby={`${id}-tab-${i}`}
             inert={i !== active}
-            className={`transition-opacity duration-300 motion-reduce:transition-none ${i === active ? 'opacity-100' : 'invisible opacity-0'}`}
+            className={`transition-opacity duration-300 motion-reduce:transition-none ${i === active ? 'opacity-100' : 'invisible opacity-0 max-sm:h-0 max-sm:overflow-hidden'}`}
           >
             {tab.panel}
           </div>
