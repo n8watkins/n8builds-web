@@ -1770,6 +1770,10 @@ Where these conflict with an older entry above, these win; the older entries are
 - `/preview/app-turns`, `/preview/app-turns-2` and `/preview/app-turns-3`, the code only they used and the one-block layout (`DesktopAppsClips`) are removed.
 - `/preview/app-tours-2` still answers and shows the live page.
 
+_Note (2026-12-23, owner approved "remove replaced previews"): the previews whose design is live or was replaced by a later round are removed: `/preview/build-log`, `/preview/build-log-4`, `/preview/build-log-5`, `/preview/build-log-stats`, `/preview/app-tours`, `/preview/app-tours-2`, `/preview/newsletter-email` and `/preview/newsletter-email-2`, so none of those addresses named in this file answers any more._
+_`/preview/sidebar` stays, because the slim Lab, the slim extension cards, the dev setup picker and the games' characters are not live; its three equal desktop apps, replaced by the live rows, are gone._
+_The three round-two email designs stay in `lib/newsletter/issue.ts`, since `POST_EMAIL` can still name them, but no page shows their Kit templates now._
+
 ## Streaming is hidden for now (owner, 2026-12-23)
 
 - **Owner, 2026-12-23:** "let's just remove the twitch and youtube streaming displayed for now... just disable it from being displayed, I have both those channels though so don't delete that".

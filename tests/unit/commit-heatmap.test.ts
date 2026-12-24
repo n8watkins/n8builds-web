@@ -1,17 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import fixture from '@/tests/fixtures/build-log-github.json'
-import { dayKey, getBuildLogSample, type RepoSnapshot, type SnapshotCommit } from '@/lib/build-log'
+import { dayKey, getBuildLog, type RepoSnapshot, type SnapshotCommit } from '@/lib/build-log'
 import {
-  boardViews,
   commitActivity,
   commitStats,
-  heatGrid,
-  levelOf,
   monthTotals,
   shiftDay,
-  summarize,
-  thresholdsFor,
-  weekdayOf,
 } from '@/lib/commit-heatmap'
 
 const commit = (date: string, parents = 1): SnapshotCommit => ({ sha: `${date}-${parents}-${Math.random()}`, message: 'x', date, author: 'n8watkins', parents, url: '' })
@@ -40,28 +34,6 @@ describe('commitActivity', () => {
   }
 })
 
-describe('levels and grid', () => {
-  it('cuts levels from the busy days quarters', () => {
-    const t = thresholdsFor([0, 0, 1, 1, 2, 3, 5, 8, 13])
-    expect(t[0]).toBeLessThanOrEqual(t[1])
-    expect(t[1]).toBeLessThanOrEqual(t[2])
-    expect(levelOf(0, t)).toBe(0)
-    expect(levelOf(1, t)).toBe(1)
-    expect(levelOf(99, t)).toBe(4)
-  })
-
-  it('lays weeks out Sunday first, padded before the start and after the end', () => {
-    // 2026-12-02 is a Wednesday.
-    const grid = heatGrid({ perDay: { '2026-12-02': 3 }, from: '2026-12-02', to: '2026-12-09' })
-    expect(weekdayOf('2026-12-02')).toBe(3)
-    expect(grid.weeks[0].slice(0, 3)).toEqual([null, null, null])
-    expect(grid.weeks[0][3]?.day).toBe('2026-12-02')
-    expect(grid.weeks[0][3]?.count).toBe(3)
-    expect(grid.weeks.every((w) => w.length === 7)).toBe(true)
-    expect(grid.weeks.flat().filter(Boolean)).toHaveLength(8)
-  })
-})
-
 describe('commitStats', () => {
   const base = { from: '2026-12-01', to: '2026-12-10', repos: 2 }
   it('totals, streaks and the busiest day', () => {
@@ -83,7 +55,6 @@ describe('commitStats', () => {
   it('handles no commits', () => {
     const s = commitStats({ ...base, perDay: {} })
     expect(s).toMatchObject({ total: 0, activeDays: 0, currentStreak: 0, longestStreak: 0, busiest: null })
-    expect(summarize(s, base)).toContain('0 commits on 0 days')
   })
 
   it('sums months', () => {
@@ -101,55 +72,14 @@ describe('commitStats', () => {
 
 describe('the recorded log', () => {
   it('carries commit activity inside the log window, from the same snapshots', async () => {
-    const log = await getBuildLogSample()
+    vi.stubEnv('BUILD_LOG_FIXTURE', '1')
+    const log = await getBuildLog()
+    vi.unstubAllEnvs()
     const commits = log.commits!
     expect(commits.to).toBe(dayKey(fixture.capturedAt))
     expect(Object.keys(commits.perDay).every((d) => d >= commits.from && d <= commits.to)).toBe(true)
     expect(Object.values(commits.perDay).reduce((a, b) => a + b, 0)).toBeGreaterThan(100)
     // Followed repos the fixture has no snapshot for are counted as unread, not silently dropped.
     expect(commits.unread).toBeGreaterThanOrEqual(0)
-  })
-})
-
-describe('boardViews', () => {
-  const stats = {
-    total: 1284,
-    activeDays: 213,
-    span: 365,
-    currentStreak: 1,
-    longestStreak: 19,
-    longestStreakFrom: '2026-03-02',
-    busiest: { day: '2026-12-03', count: 42 },
-    repos: 14,
-  }
-
-  it('gives two short upper-case phrases per view, in the owner order', () => {
-    const { views } = boardViews(stats, { builds: 12, changes: 340, releases: 1 })
-    expect(views).toEqual([
-      ['1,284 COMMITS', 'ON 213 DAYS'],
-      ['1-DAY STREAK', 'BEST 19 DAYS'],
-      ['PEAK DEC 3', '42 COMMITS'],
-      ['14 REPOS', '12 BUILDS'],
-      ['340 CHANGES', '1 RELEASE'],
-    ])
-    // Short enough for a 360px phone: the board pads every phrase to the longest.
-    expect(Math.max(...views.flat().map((s) => s.length))).toBeLessThanOrEqual(13)
-  })
-
-  it('says every figure in full for screen readers', () => {
-    const { spoken } = boardViews(stats)
-    expect(spoken).toEqual([
-      '1,284 commits in the last 365 days',
-      '213 days with a commit, of 365',
-      'Current streak: 1 day',
-      'Longest streak: 19 days, from Mar 2',
-      'Busiest day: 42 commits on Dec 3',
-      '14 public repos active',
-    ])
-  })
-
-  it('leaves the peak day out of the board before the first commit', () => {
-    const { views } = boardViews({ ...stats, total: 0, activeDays: 0, busiest: null })
-    expect(views.some(([a]) => a.startsWith('PEAK'))).toBe(false)
   })
 })

@@ -5,8 +5,8 @@ import { postReadingMinutes } from '@/lib/readingTime'
 
 /**
  * The redesigned per-post email (docs/DECISIONS.md "The per-post email,
- * redesigned"): three designs of the same post, previewed at
- * /preview/newsletter-email-2. None is sent while POST_EMAIL in
+ * redesigned"): three designs of the same post. Their preview gave way to
+ * round three's (digestEmail.ts). None is sent while POST_EMAIL in
  * lib/newsletter/posts.ts is 'plain'.
  *
  *   issue   a designed issue in the site's navy: masthead, cover, the post's

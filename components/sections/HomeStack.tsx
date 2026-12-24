@@ -115,18 +115,12 @@ function TechStack({ stack }: { stack: BuildStack }) {
 
 export default function HomeStack({
   setupPicker,
-  apps,
   tight = false,
-  appTours = false,
 }: {
   /** A preview's dev setup in place of the chips (HomePage's `parts`). */
   setupPicker?: ReactNode
-  /** A preview's desktop apps (HomePage's `parts`). */
-  apps?: ReactNode
   /** The tight phone page (HomePage's `tight`): the AI kit's two rows and the desktop apps' clips under 640px. */
   tight?: boolean
-  /** Pulse's and Traybay's clips at every width (HomePage's `appTours`). */
-  appTours?: boolean
 }) {
   return (
     <section id="loadout" aria-label="My stack" className="py-16 tight:py-3">
@@ -170,7 +164,7 @@ export default function HomeStack({
           ))}
         </div>
       </div>
-      <HomeToolsIBuilt apps={apps} tight={tight} appTours={appTours} />
+      <HomeToolsIBuilt tight={tight} />
 
       {/* My dev setup last, as the round-off (owner, 2026-12-13; first from round 3 of 2026-11-02),
            condensed with its marks (round 8 of 2026-11-09). */}

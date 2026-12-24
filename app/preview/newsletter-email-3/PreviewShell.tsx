@@ -1,26 +1,14 @@
-import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Navbar from '@/components/layout/Navbar'
 import { formatPostDate } from '@/lib/blog-utils'
-import { renderIssueEmail, sanityIssueContent } from '@/lib/newsletter/issue'
-import { kitTemplate } from '@/lib/newsletter/issueTemplate'
+import { sanityIssueContent } from '@/lib/newsletter/issue'
 import { SITE, sanityRecentPosts, type NewsletterPost } from '@/lib/newsletter/posts'
-import { DESIGNS, type Letter } from './designs'
-import EmailPreview from './EmailPreview'
 import type { ReaderProps } from './EmailReader'
 
-// The per-post newsletter email, redesigned (owner, 2026-12-21: "These emails and the newsletters
-// suck. Make them better."): three designs of the same real post, each shown the way a reader would
-// see it, inside the Kit template that goes with it (lib/newsletter/issue.ts, issueTemplate.ts).
-// Nothing is sent, Kit is never called, and the cron still sends the plain email
-// (POST_EMAIL in lib/newsletter/posts.ts). Unlisted: no link leads here and search engines skip it.
-export const metadata: Metadata = {
-  title: 'Newsletter email designs | n8builds',
-  robots: { index: false, follow: false },
-}
+// What the email preview needs round its reader: the post to show, the Kit template filled in, and the
+// page itself.
 
 export type PreviewQuery = Record<string, string | string[] | undefined>
-type PreviewSearch = Promise<PreviewQuery>
 
 /** The email as Kit would send it: the template, with its variables filled in. */
 export function inTemplate(template: string, content: string): string {
@@ -37,7 +25,7 @@ export function inTemplate(template: string, content: string): string {
 }
 
 /** The posts to pick from, and the asked one (or the newest) with its body. */
-export async function loadPost(query: Awaited<PreviewSearch>) {
+export async function loadPost(query: PreviewQuery) {
   const asked = query.post
   try {
     const posts = await sanityRecentPosts()
@@ -73,30 +61,5 @@ export function PreviewShell({ failed, children }: { failed: boolean; children: 
         </div>
       </main>
     </>
-  )
-}
-
-export default async function EmailPreviewPage({ letter, searchParams }: { letter: Letter; searchParams: PreviewSearch }) {
-  const query = await searchParams
-  const { posts, content, failed } = await loadPost(query)
-  const { design } = DESIGNS[letter]
-  const template = kitTemplate(design)
-  const email = content && renderIssueEmail(content, design)
-
-  return (
-    <PreviewShell failed={failed}>
-      {email && content ? (
-        <EmailPreview
-          letter={letter}
-          post={content.post.slug}
-          posts={pickerPosts(posts)}
-          subject={email.subject}
-          previewText={email.previewText}
-          doc={inTemplate(template, email.content)}
-          template={template}
-          initial={viewFrom(query)}
-        />
-      ) : null}
-    </PreviewShell>
   )
 }

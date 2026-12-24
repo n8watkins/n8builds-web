@@ -12,7 +12,7 @@ import Reveal from '@/components/ui/Reveal'
 import { builds } from '@/data/builds'
 import { getActivity, monthLabel, type BuildLog } from '@/lib/build-log'
 import { BUILD_ICONS, logKind } from '@/lib/build-meta'
-import { activityFigures, followedCommits } from '@/lib/contributions'
+import { activityFigures } from '@/lib/contributions'
 import { toCardMonths } from '@/lib/log-card-months'
 import { getLogMonths } from '@/lib/log-months'
 import { releasesIn, weight } from '@/lib/log-stats'
@@ -20,26 +20,17 @@ import { releasesIn, weight } from '@/lib/log-stats'
 /**
  * The build log page (owner, 2026-12-22: "yes, put the homepage videos and new build log live"): the
  * figures in one pill, the changes per day beside six months of public and private activity, the latest
- * activity as one searchable list, then the carousel of apps and the release-kit card. /builds, and
- * /preview/build-log-5, where he approved it.
+ * activity as one searchable list, then the carousel of apps and the release-kit card.
  *
  * It fades in on load, a step at a time (owner, round 3 of 2026-11-08: "the build log should have
  * animations on load"): CSS only, so nothing waits on JavaScript, and reduced motion shows it all at
  * once. Below the fold the sections fade up as they scroll in.
  */
-export default async function BuildLogView({
-  log,
-  sample = false,
-}: {
-  log: BuildLog
-  /** The preview's recorded copy, labeled, when GitHub can't be read. Never on /builds. */
-  sample?: boolean
-}) {
+export default async function BuildLogView({ log }: { log: BuildLog }) {
   const [months, activity] = await Promise.all([
     // This month (or a quiet month's last 30 days), then back through the year. Null (no card) if it can't load.
-    sample ? null : getLogMonths(),
-    // The recorded copy's made-up private counts are never shown.
-    log.commits ? (sample ? followedCommits(log.commits) : getActivity(log.commits)) : null,
+    getLogMonths(),
+    log.commits ? getActivity(log.commits) : null,
   ])
   // How many of the list's entries fall on each day, so the card offers a day only when it has some.
   const entriesOn: Record<string, number> = {}
@@ -94,13 +85,8 @@ export default async function BuildLogView({
               </FadeIn>
               {pill && (
                 <FadeIn delay={0.22}>
-                  <StatPill figures={pill.figures} spoken={pill.spoken} look="ring" />
+                  <StatPill figures={pill.figures} spoken={pill.spoken} />
                 </FadeIn>
-              )}
-              {sample && (
-                <p className="mt-3 text-sm text-amber-100" data-heatmap-sample>
-                  Sample data: GitHub could not be read just now, so this is the recorded copy.
-                </p>
               )}
             </header>
 
@@ -113,7 +99,7 @@ export default async function BuildLogView({
                   className="log-chart-short flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/8 bg-[#0a1526]/70 [-webkit-tap-highlight-color:transparent]"
                   data-log-overview
                 >
-                  <BuildLogOverview months={toCardMonths(months)} size="compact" />
+                  <BuildLogOverview months={toCardMonths(months)} />
                 </section>
               )}
               {activity && <ActivityCard activity={activity} />}
@@ -142,7 +128,6 @@ export default async function BuildLogView({
                     icon: BUILD_ICONS[b.slug],
                   }))}
                   months={log.months}
-                  wide
                 />
               </Reveal>
             </section>

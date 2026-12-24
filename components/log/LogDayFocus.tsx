@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState } fro
  * Links the build log card at the top of /builds to the activity feed under
  * it (owner, 2026-11-25): a day picked on the card (clicked, Enter, or its
  * "See" link after a tap) is shown in the feed: LogList filters to that day
- * (LogFeed, on an earlier preview, lights its entries) and brings the first into view. A day the
+ * and brings the first into view. A day the
  * pointer rests on is previewed: its entries in the feed light softly where
  * they already are, and nothing scrolls.
  */

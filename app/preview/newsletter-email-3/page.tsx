@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { digestText, renderDigestEmail } from '@/lib/newsletter/digestEmail'
 import { digestTemplate } from '@/lib/newsletter/issueTemplate'
-import { PreviewShell, inTemplate, loadPost, pickerPosts, viewFrom, type PreviewQuery } from '../newsletter-email-2/EmailPreviewPage'
+import { PreviewShell, inTemplate, loadPost, pickerPosts, viewFrom, type PreviewQuery } from './PreviewShell'
 import DigestPreview from './DigestPreview'
 import { PREVIEW_LESSONS } from './previewLessons'
 

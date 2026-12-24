@@ -1,18 +1,16 @@
 import type { Metadata } from 'next'
-import NewsletterSignup from '@/components/blog/NewsletterSignup'
 import DriftingGlows from '@/components/DriftingGlows'
 import HomePage from '@/components/HomePage'
-import DesktopAppsEven from '@/components/sections/DesktopAppsEven'
 import DevSetupPicker from '@/components/sections/DevSetupPicker'
 import FeaturedSlim from '@/components/sections/FeaturedSlim'
 import { gamesDecor } from '@/components/sections/GamesBandDecor'
 import { SETUP_PICKS } from '@/components/sections/setupPicks'
 import UpcomingSlim from '@/components/sections/UpcomingSlim'
-import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import { getRecentPosts, type Post } from '@/lib/sanity'
 
-// The homepage for the owner to try new bands on before they replace the live ones: the games band
-// and the slimmer Lab, with its slim Chrome extensions on a phone, and the Loadout's dev setup as a picker (2026-12-13). The redesigned hero and the sidebar are already the default on / (2026-12-13).
+// The homepage with the designs of 2026-12-13 that are not live: the slimmer Lab with its slim Chrome
+// extensions on a phone, the Loadout's dev setup as a picker, the games' characters on the games band,
+// and the drifting glows. The hero, the sidebar and the party room ad it first showed are on / now.
 // Unlisted: no link leads here and search engines are told to skip it.
 export const metadata: Metadata = {
   title: 'Sidebar preview | n8builds',
@@ -38,9 +36,7 @@ export default async function SidebarPreview() {
         featured: <FeaturedSlim />,
         upcoming: <UpcomingSlim />,
         setupPicker: <DevSetupPicker picks={SETUP_PICKS} />,
-        apps: <DesktopAppsEven heading="h5" />,
         gamesDecor,
-        notionsCta: <NewsletterSignup variant="strip" turnstileSiteKey={turnstileSiteKey()} />,
         glows: <DriftingGlows />,
       }}
     />

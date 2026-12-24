@@ -1,7 +1,6 @@
 'use client'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
-import Link from '@/components/ui/IntentLink'
 import { FiSearch, FiX } from 'react-icons/fi'
 import { HIDDEN_UNTIL_FILTERED, setFilter, UrlFilter, useFilterListener, useShowFiltered } from '@/components/log/logFilter'
 import { useLogDayFocus } from '@/components/log/LogDayFocus'
@@ -16,8 +15,9 @@ import { searchEntries } from '@/lib/log-search'
 // what changed in up to two lines, and a line more of what happened (owner, 2026-12-20: the one-line
 // entries were "truncated"; "maybe giving you a little more information"). The search matches every word anywhere in an entry
 // (lib/log-search.ts). The chips filter by kind and by build, in the URL (`?kind=`, `?build=`,
-// logFilter.tsx), and a day picked on the build log card above shows that day's entries.
-// /builds has it at its `wide` size (2026-12-22).
+// logFilter.tsx), and a day picked on the build log card above shows that day's entries. It takes the
+// whole page's width (round 4, owner, 2026-12-21: "not taking up the full width that I want"): the search
+// and the kinds share a row, the builds are one row with the rest behind a button (LogListRow).
 
 /** Entries shown at first. */
 export const FIRST = 6
@@ -32,15 +32,9 @@ type Props = {
   builds: Build[]
   /** `YYYY-MM` to "December 2026", so a month's name finds its entries. */
   months: Record<string, string>
-  /**
-   * The whole page's width (round 4, owner, 2026-12-21: "not taking up the full width that I want"): the
-   * search and the kinds share a row, the builds are one row with the rest behind a button, and an entry
-   * sets its build, what changed (the rest of that day under it) and its date side by side (LogListRow).
-   */
-  wide?: boolean
 }
 
-/** Build chips shown in the wide list before "All builds": one row of them from 1280px, and below it. */
+/** Build chips shown before "All builds": one row of them from 1280px, and below it. */
 const CHIPS = 7
 const CHIPS_NARROW = 5
 
@@ -48,18 +42,7 @@ const longDay = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 const count = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'entry' : 'entries'}`
 
-/**
- * The lines under an entry's title: its own note, else a release's first patch note, else the site's
- * aside; else the day's next strongest changes ("Also: ..."). And how many changes are left unnamed.
- */
-const summaryOf = (entry: LogEntry): { text?: string; left: number } => {
-  const note = entry.detail ?? entry.notes?.[0]?.text ?? entry.aside
-  if (note && note.trim() !== entry.title.trim()) return { text: note, left: entry.more }
-  const also = entry.also ?? []
-  return also.length ? { text: `Also: ${also.join('; ')}`, left: Math.max(entry.more - also.length, 0) } : { left: entry.more }
-}
-
-export default function LogList({ entries, builds, months, wide = false }: Props) {
+export default function LogList({ entries, builds, months }: Props) {
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<LogKind | null>(null)
   const [build, setBuild] = useState<string | null>(null)
@@ -136,9 +119,9 @@ export default function LogList({ entries, builds, months, wide = false }: Props
 
   const buildChips = kind ? withEntries.filter((b) => b.kind === kind) : withEntries
   const kindCount = (k: LogKind) => entries.filter((e) => bySlug[e.build]?.kind === k).length
-  /** Past the wide list's one row: out of sight from 640px until asked for (a phone's row scrolls sideways). */
+  /** Past the list's one row: out of sight from 640px until asked for (a phone's row scrolls sideways). */
   const tucked = (slug: string, i: number) =>
-    !wide || allChips || build === slug || i < CHIPS_NARROW ? '' : i < CHIPS ? 'sm:max-xl:hidden' : 'sm:hidden'
+    allChips || build === slug || i < CHIPS_NARROW ? '' : i < CHIPS ? 'sm:max-xl:hidden' : 'sm:hidden'
   const buildCount = (slug: string) => entries.filter((e) => e.build === slug).length
   const pickKind = (k: LogKind | null) => {
     setDay(null)
@@ -152,8 +135,8 @@ export default function LogList({ entries, builds, months, wide = false }: Props
   return (
     <div ref={top} className={`scroll-mt-24 ${HIDDEN_UNTIL_FILTERED}`} data-log-list>
       <UrlFilter onChange={fromUrl} />
-      <div className={wide ? 'mt-5 flex flex-col gap-2.5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-x-4 xl:gap-y-3' : undefined}>
-        <div className={wide ? 'relative' : 'relative mt-5'}>
+      <div className="mt-5 flex flex-col gap-2.5 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-x-4 xl:gap-y-3">
+        <div className="relative">
           <label htmlFor={searchId} className="sr-only">
             Search the build log
           </label>
@@ -187,20 +170,20 @@ export default function LogList({ entries, builds, months, wide = false }: Props
 
         {/* The shortcuts: one row each, sideways on a phone. */}
         {withEntries.length > 1 && (
-          <div className={wide ? 'contents' : 'mt-3 flex flex-col gap-2'}>
+          <div className="contents">
             <div className={ROW} role="group" aria-label="Filter by kind">
               <button type="button" aria-pressed={!kind && !build && !day} onClick={() => pickKind(null)} className={chip(!kind && !build && !day)}>
-                All<Count n={entries.length} plain={wide} />
+                All<Count n={entries.length} />
               </button>
               {kinds.length > 1 &&
                 kinds.map((k) => (
                   <button key={k.id} type="button" aria-pressed={!build && !day && kind === k.id} onClick={() => pickKind(k.id)} className={chip(!build && !day && kind === k.id)}>
                     {k.label}
-                    <Count n={kindCount(k.id)} plain={wide} />
+                    <Count n={kindCount(k.id)} />
                   </button>
                 ))}
             </div>
-            <div className={wide ? `${ROW} xl:col-span-2` : ROW} role="group" aria-label="Filter by build, most recently active first">
+            <div className={`${ROW} xl:col-span-2`} role="group" aria-label="Filter by build, most recently active first">
               {buildChips.map((b, i) => (
                 <button
                   key={b.slug}
@@ -214,10 +197,10 @@ export default function LogList({ entries, builds, months, wide = false }: Props
                     <Image src={b.icon} alt="" width={16} height={16} unoptimized={b.icon.endsWith('.svg')} className="h-4 w-4 rounded-[4px]" />
                   )}
                   {b.name}
-                  <Count n={buildCount(b.slug)} plain={wide} />
+                  <Count n={buildCount(b.slug)} />
                 </button>
               ))}
-              {wide && buildChips.length > CHIPS && (
+              {buildChips.length > CHIPS && (
                 <button
                   type="button"
                   aria-expanded={allChips}
@@ -246,14 +229,9 @@ export default function LogList({ entries, builds, months, wide = false }: Props
       </div>
 
       {shown.length > 0 ? (
-        // One column at a comfortable reading width, centered by the page (owner, 2026-12-20: "wider or
-        // centered"; two columns left ragged gaps beside short entries).
-        // (owner, 2026-12-20: "it could be wider ... giving you a little more information").
         <ul ref={list} className="mt-2 border-b border-white/6" aria-label="Build log entries">
           {shown.map((entry) => {
             const b = bySlug[entry.build]
-            const version = entry.kind === 'release' ? /^Shipped (v\S+)$/.exec(entry.title)?.[1] : undefined
-            const more = summaryOf(entry)
             return (
               <li
                 key={entry.id}
@@ -263,56 +241,7 @@ export default function LogList({ entries, builds, months, wide = false }: Props
                 data-previewed={preview === entry.day ? '' : undefined}
                 className="border-t border-white/6 transition-colors data-previewed:bg-cyan-400/6"
               >
-                {wide ? (
-                  <LogListRow entry={entry} build={b} fullDate={longDay(entry.day)} />
-                ) : (
-                  <Link
-                    href={b?.href ?? '/builds'}
-                    className="group flex gap-3 rounded-lg px-1 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-cyan-300 sm:px-2"
-                  >
-                    {b?.icon ? (
-                      <Image src={b.icon} alt="" width={24} height={24} unoptimized={b.icon.endsWith('.svg')} className="mt-px h-6 w-6 shrink-0 rounded-[6px]" />
-                    ) : (
-                      <span aria-hidden="true" className="mt-px h-6 w-6 shrink-0 rounded-[6px] bg-white/8" />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      {/* The build and the day on one line, the day at its end. */}
-                      <span className="flex items-baseline gap-2 leading-6">
-                        <span className="truncate text-[0.85rem] font-semibold text-slate-300">{b?.name ?? entry.build}</span>
-                        {entry.kind === 'release' && (
-                          <span className="shrink-0 rounded-full border border-cyan-400/30 bg-cyan-400/8 px-1.5 font-mono text-[0.6rem] font-bold uppercase leading-4 tracking-wider text-cyan-300">
-                            Release
-                          </span>
-                        )}
-                        <span className="sr-only">: </span>
-                        <time dateTime={entry.day} className="ml-auto shrink-0 font-mono text-xs text-slate-400" title={longDay(entry.day)}>
-                          {entry.dayLabel}
-                        </time>
-                      </span>
-                      {/* What changed: two lines at most. */}
-                      <span className="mt-0.5 line-clamp-2 text-[0.95rem] font-medium leading-snug text-slate-100 group-hover:text-cyan-50" data-entry-title>
-                        {version ? (
-                          <>
-                            Shipped <span className="font-mono text-[0.9em] text-cyan-300">{version}</span>
-                          </>
-                        ) : (
-                          entry.title
-                        )}
-                      </span>
-                      {/* More of what happened: a release's lead note or a day's strongest change, and how many more. */}
-                      {more.text && (
-                        <span className="mt-1 line-clamp-2 text-sm leading-snug text-muted-blue" data-entry-more>
-                          {more.text}
-                        </span>
-                      )}
-                      {more.left > 0 && (
-                        <span className="mt-1 block font-mono text-[0.7rem] text-slate-450">
-                          and {more.left} more {more.left === 1 ? 'change' : 'changes'}
-                        </span>
-                      )}
-                    </span>
-                  </Link>
-                )}
+                <LogListRow entry={entry} build={b} fullDate={longDay(entry.day)} />
               </li>
             )
           })}
@@ -353,16 +282,10 @@ export default function LogList({ entries, builds, months, wide = false }: Props
 
 const ROW ='flex items-center gap-1.5 max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-0.5 max-sm:[scrollbar-width:none] sm:flex-wrap'
 
-/** `plain`: a quiet number with no pill round it, so a chip takes less room (the wide list). */
-function Count({ n, plain = false }: { n: number; plain?: boolean }) {
+/** A quiet number with no pill round it, so a chip takes little room. */
+function Count({ n }: { n: number }) {
   return (
-    <span
-      className={
-        plain
-          ? 'ml-1.5 text-[0.72rem] font-medium tabular-nums opacity-75'
-          : 'ml-1.5 rounded-full bg-white/10 px-1.5 py-px font-mono text-[0.66rem] font-semibold tabular-nums'
-      }
-    >
+    <span className="ml-1.5 text-[0.72rem] font-medium tabular-nums opacity-75">
       {n}
       <span className="sr-only"> {n === 1 ? 'entry' : 'entries'}</span>
     </span>

@@ -197,7 +197,7 @@ export function followedCommits(a: CommitActivity): DailyActivity {
   }
 }
 
-export const activityStats = (a: DailyActivity): SplitStats => splitStats({ ...a, scope: 'all' })
+export const activityStats = (a: DailyActivity): SplitStats => splitStats(a)
 
 export type ActivityCell = {
   day: string

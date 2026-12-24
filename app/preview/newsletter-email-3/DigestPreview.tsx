@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import EmailReader, { Choice, type ReaderProps } from '../newsletter-email-2/EmailReader'
+import EmailReader, { Choice, type ReaderProps } from './EmailReader'
 
 type Motion = 'animated' | 'still'
 
@@ -21,7 +21,7 @@ export default function DigestPreview({ docs, initialMotion, ...reader }: { docs
       {...reader}
       doc={docs[motion]}
       extra={extraFor(motion)}
-      top={() => <Choice name="Header" value={motion} options={[['animated', 'Animated'], ['still', 'Still']]} onPick={pick} />}
+      top={<Choice name="Header" value={motion} options={[['animated', 'Animated'], ['still', 'Still']]} onPick={pick} />}
     />
   )
 }

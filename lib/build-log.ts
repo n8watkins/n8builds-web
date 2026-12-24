@@ -5,14 +5,9 @@ import { logOnlyBuilds, type LogBuild } from '@/data/logBuilds'
 import { logger } from '@/lib/logger'
 import {
   commitActivity,
-  contributionsQuery,
-  followedActivity,
   monthsFrom,
   shiftDay,
-  splitActivity,
   type CommitActivity,
-  type ContributionWindow,
-  type MonthWindow,
   type SplitActivity,
 } from '@/lib/commit-heatmap'
 import {
@@ -74,8 +69,6 @@ export type SnapshotRelease = {
 /** One line of a release's patch notes, under its section (release-kit's headings). */
 export type ReleaseNote = { section: ReleaseSection; text: string }
 export type ReleaseSection = 'breaking' | 'new' | 'fixed' | 'faster' | 'safer'
-
-export { RELEASE_NOTES_SHOWN } from '@/lib/build-log-display'
 
 // release-kit's headings, plain ("New") and classic ("Features") alike.
 const NOTE_SECTIONS: [RegExp, ReleaseSection][] = [
@@ -169,8 +162,8 @@ export type LogEntry = {
   /** Changes from the same day folded into this entry ("and N more changes"). */
   more: number
   /**
-   * The titles of the strongest of those folded changes, up to ALSO_SHOWN (the short build log at
-   * /preview/build-log shows them under the entry: owner, 2026-12-20, "a little more information").
+   * The titles of the strongest of those folded changes, up to ALSO_SHOWN (/builds shows them under
+   * the entry: owner, 2026-12-20, "a little more information").
    */
   also?: string[]
   /**
@@ -797,30 +790,9 @@ async function fetchRepoSnapshot(repo: string): Promise<RepoSnapshot> {
 const OWNER = 'n8watkins'
 
 /**
- * Every commit GitHub credits to the owner in the 12 months from `first` (`YYYY-MM`), public and private:
- * one request per refresh, in the log's cache. The query asks nothing about a repo but `isPrivate`, and a
- * failure says only its status: GitHub's error text can name a private repo or organization.
- */
-async function fetchContributions(first: string): Promise<MonthWindow[]> {
-  const token = process.env.GITHUB_TOKEN
-  if (!token) throw new Error('GitHub counts commits only for a token')
-  const months = monthsFrom(first)
-  const res = await fetch(`${GITHUB_API}/graphql`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'User-Agent': 'n8builds-web', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ query: contributionsQuery(OWNER, months) }),
-    next: { revalidate: REVALIDATE, tags: ['build-log'] },
-    signal: AbortSignal.timeout(20_000),
-  })
-  if (!res.ok) throw new Error(`GitHub ${res.status} for the commit counts`)
-  const { data } = (await res.json()) as { data?: { user?: Record<string, ContributionWindow | null> | null } | null }
-  if (!data?.user) throw new Error('GitHub sent no commit counts')
-  return months.map((month, i) => ({ month, window: data.user?.[`m${i}`] ?? null }))
-}
-
-/**
- * The owner's contributions, a request per month (lib/contributions.ts), in the log's cache. As above, the
- * query asks nothing about a repo but `isPrivate`, and a failure says only its status.
+ * The owner's contributions, a request per month (lib/contributions.ts), in the log's cache. The query asks
+ * nothing about a repo but `isPrivate`, and a failure says only its status: GitHub's error text can name a
+ * private repo or organization.
  */
 async function fetchActivity(months: string[]): Promise<ActivityMonth[]> {
   const token = process.env.GITHUB_TOKEN
@@ -891,8 +863,6 @@ type Source = {
   snapshot: (repo: string) => Promise<RepoSnapshot>
   highlights: () => Promise<Highlight[]>
   now: () => Promise<Date>
-  /** Commit counts per day for the 12 months from a `YYYY-MM` month (`getAllCommits`). */
-  contributions: (first: string) => Promise<MonthWindow[]>
   /** Contributions for each `YYYY-MM` month (`getActivity`). */
   activity: (months: string[]) => Promise<ActivityMonth[]>
   /** Daily totals from GitHub's public page for each year, to check the API's against. */
@@ -908,27 +878,8 @@ const fixtureSource: Source = {
   },
   highlights: async () => (await loadFixture()).highlights,
   now: async () => new Date((await loadFixture()).capturedAt),
-  // Made-up counts (tests/fixtures/commit-counts.json), in the shape GitHub answers with.
-  contributions: async (first) => {
-    const { default: counts } = await import('@/tests/fixtures/commit-counts.json')
-    const row = (perDay: Record<string, number>, month: string, isPrivate: boolean) => ({
-      repository: { isPrivate },
-      contributions: {
-        nodes: Object.entries(perDay)
-          .filter(([day]) => day.startsWith(month))
-          .map(([day, commitCount]) => ({ occurredAt: `${day}T08:00:00Z`, commitCount })),
-      },
-    })
-    return monthsFrom(first).map((month) => ({
-      month,
-      window: {
-        totalCommitContributions: 0,
-        restrictedContributionsCount: 0,
-        commitContributionsByRepository: [row(counts.public, month, false), row(counts.private, month, true)],
-      },
-    }))
-  },
-  // The same made-up counts as contributions: the private ones only in the daily totals, as a limited token sees them.
+  // Made-up counts (tests/fixtures/commit-counts.json): the private ones only in the daily totals, as a limited
+  // token sees them.
   activity: async (months) => {
     const { default: counts } = await import('@/tests/fixtures/commit-counts.json')
     const open: Record<string, number> = counts.public
@@ -964,7 +915,7 @@ const fixtureSource: Source = {
 const fetchers = (): Source =>
   usesFixtures()
     ? fixtureSource
-    : { snapshot: fetchRepoSnapshot, highlights: fetchHighlights, now: async () => new Date(), contributions: fetchContributions, activity: fetchActivity, pageTotals: fetchPageTotals }
+    : { snapshot: fetchRepoSnapshot, highlights: fetchHighlights, now: async () => new Date(), activity: fetchActivity, pageTotals: fetchPageTotals }
 
 /**
  * The whole log. Never fails a build: a repo GitHub can't serve is left out
@@ -973,9 +924,6 @@ const fetchers = (): Source =>
  * revoked), it throws, so ISR keeps serving the last good page.
  */
 export const getBuildLog = cache(() => composeLog(fetchers()))
-
-/** The log from the recorded fixture, whatever the environment: a labeled stand-in when GitHub can't be read. */
-export const getBuildLogSample = cache(() => composeLog(fixtureSource))
 
 async function composeLog(source: Source): Promise<BuildLog & { asOf: string }> {
   const tracked = allBuilds.filter(isTracked)
@@ -1006,25 +954,6 @@ async function composeLog(source: Source): Promise<BuildLog & { asOf: string }> 
     unread: tracked.length - snapshots.length,
   }
   return { ...log, commits, asOf: now.toISOString() }
-}
-
-/**
- * Every commit of the last 12 months per day, public and private apart (lib/commit-heatmap.ts): numbers only.
- * `scope` says what the token could see. When GitHub's figures can't be read it is the log's own count of
- * the followed public repos (`fallback`), never the made-up fixture.
- */
-export async function getAllCommits(fallback: CommitActivity): Promise<SplitActivity> {
-  const source = fetchers()
-  try {
-    const now = await source.now()
-    // The window's months, whole: from the 1st, in the owner's days.
-    const first = historyCutoff(now).slice(0, 7)
-    const all = splitActivity(await source.contributions(first), { from: `${first}-01`, to: dayKey(now.toISOString()), dayOf: dayKey })
-    if (Object.keys(all.public).length || Object.keys(all.private).length) return all
-  } catch (error) {
-    logger.warn('[build-log] commit counts unavailable, showing the followed repos only:', error)
-  }
-  return followedActivity(fallback)
 }
 
 /**

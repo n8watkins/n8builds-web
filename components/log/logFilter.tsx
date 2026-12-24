@@ -4,8 +4,8 @@ import { useSearchParams } from 'next/navigation'
 import type { LogKind } from '@/lib/build-meta'
 
 // The build log's filter, in the URL (`/builds?kind=extensions`, `/builds?build=scribe`), so build pages
-// can link to their part of the log and a filtered view can be shared. Read and set here for whatever
-// lists the entries (LogList; LogFeed and BuildIndex on the earlier previews).
+// can link to their part of the log and a filtered view can be shared. Read and set here for the list
+// of entries (LogList).
 
 type OnFilter = (build: string | null, kind: string | null) => void
 

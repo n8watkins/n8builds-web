@@ -431,14 +431,11 @@ for (const width of [320, 390, 640, 768, 1024, 1440, 1920]) {
   })
 }
 
-test('the round he approved still answers, unlisted; the earlier looks are gone', async ({ page }) => {
-  await page.goto('/preview/app-tours-2')
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  await expect(page.locator('#tools-i-built [data-app-clip]')).toHaveCount(3)
+test('the earlier looks are gone', async ({ page }) => {
   await page.goto(PATH)
   await expect(page.locator('#tools-i-built [data-app-clip]')).toHaveCount(3)
   await expect(page.locator('#tools-i-built :is([data-desktop-build], [data-app-tour])')).toHaveCount(0)
-  for (const gone of ['app-turns', 'app-turns-2', 'app-turns-3']) {
+  for (const gone of ['app-tours', 'app-tours-2', 'app-turns', 'app-turns-2', 'app-turns-3']) {
     expect((await page.request.get(`/preview/${gone}`)).status(), gone).toBe(404)
   }
 })
