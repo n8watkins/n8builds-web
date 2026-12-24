@@ -1,11 +1,11 @@
 import HomePage from '@/components/HomePage'
 import JsonLd from '@/components/JsonLd'
-import { pageMetadata, siteJsonLd } from '@/lib/seo'
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata, siteJsonLd } from '@/lib/seo'
 import { getRecentPosts, type Post } from '@/lib/sanity'
 
 export const metadata = pageMetadata({
-  title: 'n8builds | Public Builder Lab',
-  description: 'Think big. Ship fast. Apps, AI tools, Chrome extensions, local utilities, and the build logs behind them.',
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   shareDescription: 'Think big. Ship fast. Apps, tools, experiments, and build logs.',
   path: '/',
 })

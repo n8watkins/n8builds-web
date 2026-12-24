@@ -71,6 +71,17 @@ test('every sitemap page has a canonical URL and a working preview image', async
   }
 })
 
+test("the homepage's title, share title and description name Nathan Watkins", async ({ request }) => {
+  const html = await (await request.get('/')).text()
+  const title = 'Nathan Watkins builds in public | n8builds'
+  expect(html).toContain(`<title>${title}</title>`)
+  expect(meta(html, 'property', 'og:title')).toBe(title)
+  expect(meta(html, 'name', 'twitter:title')).toBe(title)
+  expect(meta(html, 'name', 'description')).toBe(
+    'Think big. Ship fast. Apps, AI tools, Chrome extensions and local utilities by Nathan Watkins, and the build logs behind them.'
+  )
+})
+
 test("a post's share card is its titled og.png card, with a short description", async ({ request }) => {
   const post = (await sitemapUrls(request)).find((url) => url.includes('/blog/'))
   expect(post, 'sitemap lists at least one post').toBeTruthy()

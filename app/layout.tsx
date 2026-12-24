@@ -9,7 +9,7 @@ import LiveLoader from '@/components/live/LiveLoader'
 import { STREAMING_SHOWN } from '@/lib/streaming'
 import ContactPanelLoader from '@/components/ContactForm/ContactPanelLoader'
 import SiteFooter from '@/components/layout/SiteFooter'
-import { DEFAULT_PREVIEW, SITE_NAME, SITE_URL } from '@/lib/seo'
+import { DEFAULT_PREVIEW, HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from '@/lib/seo'
 import { consentBootstrapScript } from '@/lib/consent'
 import { MY_TOOLS_MOVED } from '@/lib/movedAnchors'
 import { EARLY_TAP_SCRIPT } from '@/lib/contactPanel'
@@ -35,15 +35,13 @@ const inter = localFont({
   fallback: ['system-ui', 'arial'],
 })
 
-const description = 'Think big. Ship fast. Apps, AI tools, Chrome extensions, local utilities, and the build logs behind them.'
-
 // Site-wide defaults. Each page replaces title, description, canonical, and the
 // share cards through pageMetadata() (lib/seo.ts); these cover anything else,
 // such as the 404 page, without claiming the homepage's URL.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${SITE_NAME} | Public Builder Lab`,
-  description,
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   keywords: ['Nathan Watkins', 'n8builds', 'Public Builder', 'Next.js', 'AI Tools', 'Chrome Extensions'],
   openGraph: {
     siteName: SITE_NAME,
