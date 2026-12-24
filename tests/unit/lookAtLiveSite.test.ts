@@ -4,17 +4,21 @@
 import { EventEmitter } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
+import { TUNNEL_PATH } from '@/lib/sentry/tunnel'
 import { CRASHED, PAGES, ROUND_GAP_MS, isOurs, lookAtPage, lookTwice } from '@/scripts/look-at-live-site.mjs'
 
 const BASE = 'https://n8builds.dev'
 
 type Reply = { url: string; status?: number; type?: string; headers?: Record<string, string>; failed?: string }
+type Heading = { text: string; hidden?: boolean }
 type Site = {
   /** What the page itself answers; `open` is the error Chromium gives instead of opening it. */
   status?: number
   headers?: Record<string, string>
   open?: string
-  heading?: boolean
+  /** The page's h1s, and what they turn into once it has loaded. */
+  headings?: Heading[]
+  later?: Heading[]
   replies?: Reply[]
   /** Uncaught errors: the file each was thrown in. */
   thrown?: { text: string; url?: string; frames?: string[] }[]
@@ -38,12 +42,19 @@ function browserFor(site: Site) {
         frame: () => frame,
         request: () => ({ isNavigationRequest: () => type === 'document', resourceType: () => type }),
       })
-    const heading = {
-      waitFor: async () => {
-        if (site.crash) throw new Error('Target crashed')
-        if (site.heading === false) throw timeout()
-      },
-      isVisible: async () => site.heading !== false,
+    const headings = site.headings ?? [{ text: 'Builds' }]
+    // Playwright's own filters: a text the h1 must not have, and whether it must be visible.
+    const filter = ({ hasNotText, visible }: { hasNotText?: RegExp; visible?: boolean }) => {
+      const matches = (all: Heading[]) => all.filter((h) => !(hasNotText?.test(h.text) || (visible && h.hidden)))
+      return {
+        first: () => ({
+          waitFor: async () => {
+            if (site.crash) throw new Error('Target crashed')
+            if (matches(headings).length === 0) throw timeout()
+          },
+          isVisible: async () => matches(site.later ?? headings).length > 0,
+        }),
+      }
     }
     return Object.assign(page, {
       mainFrame: () => frame,
@@ -65,7 +76,10 @@ function browserFor(site: Site) {
             exceptionDetails: { text: 'Uncaught', url: t.url, exception: { description: `${t.text}\n    at x` }, stackTrace: t.frames && { callFrames: t.frames.map((url) => ({ url })) } },
           })
       },
-      locator: () => ({ filter: () => ({ first: () => heading }) }),
+      locator: (selector: string) => {
+        expect(selector).toBe('h1')
+        return { filter }
+      },
       waitForLoadState: async () => {},
       waitForTimeout: async () => {},
       close: async () => {},
@@ -79,10 +93,17 @@ describe('a page is broken when the site itself', () => {
   it.each<[string, Site, RegExp]>([
     ['answers with an error', { status: 500 }, /answered with error 500/],
     ['answers 404', { status: 404 }, /answered with error 404/],
-    ['refuses with its own 403', { status: 403 }, /answered with error 403/],
     ['never answers', { open: 'timeout' }, /no answer in 30 seconds/],
     ['sends visitors round in circles', { open: 'net::ERR_TOO_MANY_REDIRECTS' }, /ERR_TOO_MANY_REDIRECTS/],
-    ['never shows its main heading', { heading: false }, /main heading never showed/],
+    ['never shows its main heading', { headings: [] }, /main heading never showed/],
+    ['keeps its main heading hidden', { headings: [{ text: 'Builds', hidden: true }] }, /main heading never showed/],
+    ['shows the error boundary instead', { headings: [{ text: 'Oops! Something went wrong' }] }, /main heading never showed/],
+    ['crashes after showing its heading', { later: [{ text: 'Oops! Something went wrong' }] }, /main heading never showed/],
+    [
+      'crashes, and Sentry turns away the report of it',
+      { headings: [], replies: [{ url: BASE + TUNNEL_PATH, status: 429, type: 'fetch' }] },
+      /main heading never showed/,
+    ],
     [
       'throws in one of its files',
       { thrown: [{ text: 'TypeError: x is not a function', frames: [`${BASE}/_next/static/chunks/a.js`, 'https://www.googletagmanager.com/gtag.js'] }] },
@@ -130,9 +151,19 @@ describe('a page is fine', () => {
 
 describe('a page is unclear, never broken', () => {
   it.each<[string, Site, RegExp]>([
-    ['when the flood guard stopped us', { status: 429 }, /flood guard/],
-    ['when a bot check stopped us', { status: 403, headers: { 'cf-mitigated': 'challenge' } }, /bot check/],
-    ['when the flood guard stopped one of its scripts', { heading: false, replies: [{ url: `${BASE}/_next/static/chunks/a.js`, status: 429 }] }, /flood guard/],
+    ['when the flood guard stopped us', { status: 429 }, /turned our check away/],
+    ['when a firewall rule blocked us, which comes without a header', { status: 403 }, /turned our check away/],
+    ['when a bot check stopped us', { status: 503, headers: { 'cf-mitigated': 'challenge' } }, /turned our check away/],
+    ['when one of its scripts was turned away', { headings: [], replies: [{ url: `${BASE}/_next/static/chunks/a.js`, status: 429 }] }, /turned our check away/],
+    ['when its stylesheet was turned away', { replies: [{ url: `${BASE}/_next/static/chunks/a.css`, status: 403, type: 'stylesheet' }] }, /turned our check away/],
+    [
+      'when our own code throws because its request was turned away',
+      {
+        replies: [{ url: `${BASE}/api/views`, status: 429, type: 'fetch' }],
+        thrown: [{ text: 'Error: 429', frames: [`${BASE}/_next/static/chunks/a.js`] }],
+      },
+      /turned our check away/,
+    ],
     ["when Cloudflare's own address does not answer either", { open: 'timeout', trace: 0 }, /could not reach Cloudflare/],
     ["when Cloudflare's own address answers with an error", { status: 500, trace: 503 }, /could not reach Cloudflare/],
     ['when the browser crashed', { crash: true }, /our check itself failed: Target crashed/],
@@ -158,9 +189,9 @@ describe('lookTwice', () => {
     expect(sleep).not.toHaveBeenCalled()
   })
 
-  it('looks again at least a minute later, only at the pages that failed', async () => {
+  it('looks again two minutes later, only at the pages that failed', async () => {
     const { rounds, sleep } = await twice({ '/blog': 'broken' }, { '/blog': 'broken' })
-    expect(ROUND_GAP_MS).toBeGreaterThanOrEqual(60_000)
+    expect(ROUND_GAP_MS).toBe(120_000)
     expect(sleep.mock.calls).toEqual([[ROUND_GAP_MS]])
     expect(rounds.mock.calls[1]).toEqual([['/blog']])
   })

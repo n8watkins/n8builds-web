@@ -106,16 +106,19 @@ The deployed site is in production mode, so the specs that need the test modes (
 
 The owner approved this on 2026-12-24.
 After every deploy the workflow opens `/`, `/builds`, `/builds/solara` and `/blog` in a real browser (`scripts/look-at-live-site.mjs`).
-When a page is broken, it looks at that page again a minute later.
+When a page is broken, it looks at that page again two minutes later, because an update can take up to a minute to reach all of Cloudflare.
 If it is broken both times, the workflow puts the previous version back (`scripts/undo-bad-deploy.mjs`), waits until the site serves it, and checks its pages the same way.
 
 - **Broken** means the site itself is at fault: the page answers with an error or never answers, its main heading never shows, our own code throws an error nothing catches, or one of our own scripts or stylesheets fails to load.
-- **Never a reason to undo**: another site's failure, a missing share picture, Cloudflare's flood guard or bot check stopping the check, no way through to Cloudflare, or a failed setup step.
-- **It also leaves the site alone** when it isn't certain what is live: the site still serves the old build, someone deployed or changed a secret in the meantime, visitors are split between two versions, or the previous version isn't known.
+- **Never a reason to undo**: another site's failure, a missing share picture, Cloudflare turning the check away (flood guard, bot check or a block), no way through to Cloudflare, or a failed setup step.
+- **It also leaves the site alone** when it isn't certain what is live: the site still serves the old build, someone deployed or changed a secret in the meantime, visitors are split between two versions, the previous version isn't known, or the deploy step failed before it named its version.
 
-The run is red whenever a page failed, undone or not, and its summary says what failed, which version is live and what to do next.
+A page that failed once and was fine two minutes later only leaves a warning on the run.
+In every other case the run is red, undone or not, and its summary says what failed, which version is live and what to do next.
 After an undo, fix or revert the update on `main`: until then every later deploy brings the same fault back.
+Don't change secrets until `main` is fixed: after an undo the newest version isn't the live one, so `wrangler secret put` refuses, and one of its suggestions is to deploy the newest version first, which is the broken one.
 Database changes and cron schedules are not part of a version, so they are not undone.
+If the previous version turns out to be broken too, the update is probably not the cause: look at what both versions share, such as content, a secret, the database or Cloudflare itself.
 Cloudflare refuses an undo when a Durable Object class changed between the two versions; the summary then says that the broken update is still live, and the way out is to fix `main`.
 
 To rehearse it, run the Deploy workflow from the Actions tab on `main` with "Rehearse the automatic undo" ticked.

@@ -6,8 +6,8 @@
 //   - our own code throws an error nothing catches;
 //   - one of our own scripts or stylesheets fails to load.
 // Everything it can't pin on the site is "unclear", never "broken": Cloudflare's
-// flood guard or bot check stopping the runner, no way through to Cloudflare, a
-// browser that crashes. Other sites' scripts and errors are not looked at.
+// flood guard, bot check or a block stopping the runner, no way through to
+// Cloudflare, a browser that crashes. Other sites' scripts and errors are not looked at.
 
 /**
  * The pages looked at. Every one is also in STATIC_PAGES (tests/e2e/pages.spec.ts),
@@ -22,8 +22,12 @@ const HEADING_MS = 20_000
 const LOAD_MS = 10_000
 /** How long to keep listening for errors once the page has loaded. */
 const SETTLE_MS = 2_000
-/** Between the two rounds: an update still spreading, or one slow answer, is over by then. */
-export const ROUND_GAP_MS = 60_000
+/**
+ * Between the two rounds, so that an update still spreading is not undone. Don't
+ * shorten it: in 141 deploys the last missing file came 57 seconds after the
+ * deploy step ended (run 50128567041), and the first round starts soon after that step.
+ */
+export const ROUND_GAP_MS = 120_000
 
 /** components/ErrorBoundary.tsx puts its own h1 in place of a page that crashed. */
 export const CRASHED = /something went wrong/i
@@ -35,8 +39,17 @@ export function isOurs(url, base) {
   return origin === new URL(base).origin && !pathname.startsWith('/cdn-cgi/')
 }
 
-/** Cloudflare turned the runner away: the flood guard (429) or a bot check. */
-export const isTurnedAway = (status, headers) => status === 429 || Boolean(headers['cf-mitigated'])
+/**
+ * Cloudflare turned the runner away: the flood guard (429), a bot check, or a
+ * block (403, which our own code never answers on these pages).
+ */
+const isTurnedAway = (status, headers) => status === 429 || status === 403 || Boolean(headers['cf-mitigated'])
+
+/**
+ * Where a crashed page reports to (lib/sentry/tunnel.ts). It passes on Sentry's own
+ * 429, which says nothing about Cloudflare and must not hide the crash.
+ */
+const ERROR_REPORTS = '/monitoring'
 
 /** What is wrong with a page, from what the browser saw. Empty when nothing is. */
 export function faults({ status, openError, heading, errors, files }, base) {
@@ -51,6 +64,7 @@ export function faults({ status, openError, heading, errors, files }, base) {
 
 const firstLine = (error) => String(error?.message ?? error).split('\n')[0]
 const isTimeout = (error) => error?.name === 'TimeoutError'
+const isFile = (request) => ['script', 'stylesheet'].includes(request.resourceType())
 
 /** Opens one page and writes down what the browser saw. Throws when the browser itself fails. */
 export async function visit(page, url, base) {
@@ -58,14 +72,16 @@ export async function visit(page, url, base) {
   page.on('response', (response) => {
     const request = response.request()
     const status = response.status()
+    const url = response.url()
     if (request.isNavigationRequest() && response.frame() === page.mainFrame()) saw.status = status
-    if (isOurs(response.url(), base) && isTurnedAway(status, response.headers())) saw.turnedAway = true
-    if (status >= 400 && ['script', 'stylesheet'].includes(request.resourceType())) saw.files.push({ url: response.url(), problem: String(status) })
+    if (isFile(request) && status >= 400) saw.files.push({ url, problem: String(status) })
+    // Any request of ours: a background one turned away can make our own code throw.
+    if (isOurs(url, base) && new URL(url).pathname !== ERROR_REPORTS && isTurnedAway(status, response.headers())) saw.turnedAway = true
   })
   page.on('requestfailed', (request) => {
     const problem = request.failure()?.errorText ?? 'failed'
     // Aborted means the page itself called it off, as it does with a prefetch.
-    if (problem !== 'net::ERR_ABORTED' && ['script', 'stylesheet'].includes(request.resourceType())) saw.files.push({ url: request.url(), problem })
+    if (isFile(request) && problem !== 'net::ERR_ABORTED') saw.files.push({ url: request.url(), problem })
   })
   // Chrome's own event rather than Playwright's "pageerror", which doesn't say
   // which file a syntax error is in.
@@ -118,7 +134,7 @@ export async function lookAtPage(browser, base, path) {
     const saw = await visit(await context.newPage(), base + path, base)
     const why = faults(saw, base).join('; ')
     if (!why) return { path, state: 'fine', why }
-    if (saw.turnedAway) return { path, state: 'unclear', why: `Cloudflare's flood guard or bot check stopped our check (${why})` }
+    if (saw.turnedAway) return { path, state: 'unclear', why: `Cloudflare turned our check away (${why})` }
     if (!(await reachesCloudflare(browser, base))) return { path, state: 'unclear', why: `our check could not reach Cloudflare at all (${why})` }
     return { path, state: 'broken', why }
   } catch (error) {
@@ -147,13 +163,14 @@ export async function lookAtLiveSite(base, paths) {
 
 /**
  * Two rounds, the second only for the pages the first was not happy with.
- * A page counts as broken when it is broken in both.
+ * Returns those pages: "broken" when broken in both rounds, "recovered" when
+ * fine in the second, otherwise "unclear". Empty when all were fine at once.
  */
 export async function lookTwice(look, sleep) {
   const first = await look(PAGES)
   const failed = first.filter((page) => page.state !== 'fine')
   if (failed.length === 0) return []
-  console.log('Looking again in a minute.')
+  console.log(`Looking again in ${ROUND_GAP_MS / 1000} seconds.`)
   await sleep(ROUND_GAP_MS)
   const second = await look(failed.map((page) => page.path))
   return failed.map((before, i) => {

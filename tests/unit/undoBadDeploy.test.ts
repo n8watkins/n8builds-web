@@ -79,8 +79,11 @@ describe('checkAndUndo', () => {
     /** What the site says instead of serving the previous build. */
     notServed?: string | null
     noBrowserAfter?: boolean
+    /** How many times Cloudflare's API fails first, for the list and for the undo. */
+    listFails?: number
+    undoFails?: number
   }
-  function world({ broken = {}, undo = 'ok', notServed = null, noBrowserAfter = false }: World = {}) {
+  function world({ broken = {}, undo = 'ok', notServed = null, noBrowserAfter = false, listFails = 0, undoFails = 0 }: World = {}) {
     const deployments = [deployment(['before', 100]), deployment(['ours', 100])]
     const live = () => deployments.at(-1)!.versions[0].version_id
     const calls: string[][] = []
@@ -92,6 +95,7 @@ describe('checkAndUndo', () => {
       }),
       wrangler: vi.fn(async (args: string[]) => {
         calls.push(args)
+        if (args[0] === 'deployments' ? listFails-- > 0 : undoFails-- > 0) return { ok: false, out: '', err: 'An unknown error has occurred. [code: 10013]' }
         if (args[0] === 'deployments') return { ok: true, out: JSON.stringify(deployments), err: '' }
         if (undo === 'ok') deployments.push(deployment([args[1], 100]))
         if (undo === 'someone else') deployments.push(deployment(['theirs', 100]))
@@ -105,7 +109,7 @@ describe('checkAndUndo', () => {
   }
   const run = async (w: ReturnType<typeof world>, rehearsal = false) => {
     const result = await checkAndUndo(w.site, { deployed: 'ours', newBuildId: 'new-build', previousBuildId: 'old-build', rehearsal, reason: 'Automatic undo by run 1' })
-    return result && { headline: result.headline, text: result.lines.join('\n') }
+    return result && { headline: result.headline, text: result.lines.join('\n'), passed: result.passed }
   }
 
   it('says nothing and touches nothing when every page is fine', async () => {
@@ -120,15 +124,29 @@ describe('checkAndUndo', () => {
     expect(w.undos()).toEqual([['rollback', 'before', '--message', 'Automatic undo by run 1', '--yes']])
     expect(w.site.waitForBuild.mock.calls).toEqual([['old-build']])
     expect(result!.headline).toBe('The update was undone. The previous version is live and works.')
+    expect(result!.passed).toBe(false)
     expect(result!.text).toContain('/blog: broken, twice. it answered with error 500')
     expect(result!.text).toContain('Live now: before (build old-build)')
     expect(result!.text).toMatch(/Not undone: database changes and cron schedules/)
     expect(result!.text).toMatch(/fix or revert the update on main\. Until then every later deploy brings the same fault back/)
   })
 
-  it('says so when the previous version is broken too', async () => {
-    const result = await run(world({ broken: { ours: ['/'], before: ['/'] } }))
+  it.each([false, true])('does not blame the update when the previous version is broken too (rehearsal: %s)', async (rehearsal) => {
+    const result = await run(world({ broken: { ours: ['/'], before: ['/'] } }), rehearsal)
     expect(result!.headline).toMatch(/previous version is broken too, so the cause is probably not this update/)
+    expect(result!.text).toMatch(/still broken, now on the previous version\. Look for what both versions share/)
+    expect(result!.text).not.toMatch(/fix or revert/)
+  })
+
+  it('calls the previous version fine when a page of it failed only once', async () => {
+    const w = world({ broken: { ours: ['/'], before: ['/blog'] } })
+    const look = w.site.look.getMockImplementation()!
+    let looks = 0
+    w.site.look.mockImplementation(async (paths) => (++looks < 4 ? look(paths) : paths.map((path) => ({ path, state: 'fine', why: '' }))))
+    const result = await run(w)
+    expect(looks, 'two rounds before the undo, two after').toBe(4)
+    expect(result!.headline).toBe('The update was undone. The previous version is live and works.')
+    expect(result!.text).toContain('/blog: failed the first time, fine two minutes later')
   })
 
   it('does not call the previous version fine when it could not tell', async () => {
@@ -137,11 +155,21 @@ describe('checkAndUndo', () => {
     expect((await run(world({ broken: { ours: ['/'] }, noBrowserAfter: true })))!.headline).toMatch(/was not clear/)
   })
 
-  it('is loud when Cloudflare refuses the undo, and passes on why', async () => {
-    const result = await run(world({ broken: { ours: ['/'] }, undo: 'refused' }))
-    expect(result!.headline).toMatch(/^THE BROKEN UPDATE IS STILL LIVE/)
+  it('is loud when Cloudflare refuses the undo, passes on why, and says to fix main first', async () => {
+    const w = world({ broken: { ours: ['/'] }, undo: 'refused' })
+    const result = await run(w)
+    expect(w.undos(), 'sent once more, no further').toHaveLength(2)
+    expect(result!.headline).toBe('THE BROKEN UPDATE IS STILL LIVE. Cloudflare did not undo it.')
     expect(result!.text).toContain('The class DOQueueHandler changed')
-    expect(result!.text).toMatch(/by hand now/)
+    expect(result!.text).toMatch(/Fix main now.* by hand .*refuses that too when a Durable Object class changed/)
+  })
+
+  it('gets past a passing failure of the Cloudflare API', async () => {
+    const list = world({ broken: { ours: ['/'] }, listFails: 2 })
+    expect((await run(list))!.headline).toMatch(/^The update was undone\./)
+    const undo = world({ broken: { ours: ['/'] }, undoFails: 1 })
+    expect((await run(undo))!.headline).toMatch(/^The update was undone\./)
+    expect(undo.undos()).toHaveLength(2)
   })
 
   it('believes what is live, not what wrangler says', async () => {
@@ -149,20 +177,31 @@ describe('checkAndUndo', () => {
     expect((await run(world({ broken: { ours: ['/'] }, undo: 'someone else' })))!.text).toMatch(/theirs, which is neither/)
   })
 
-  it('stays red but undoes nothing for a page that failed once', async () => {
+  it.each(['broken', 'unclear'])('passes, and only warns, when a page was %s once and then fine', async (state) => {
     const w = world()
-    w.site.look.mockResolvedValueOnce([{ path: '/', state: 'broken', why: 'it answered with error 500' }])
+    w.site.look.mockResolvedValueOnce([{ path: '/', state, why: 'it answered with error 500' }])
     const result = await run(w)
-    expect(result!.headline).toMatch(/nothing was undone/)
-    expect(result!.text).toContain('failed the first time, fine a minute later')
+    expect(result!.passed).toBe(true)
+    expect(result!.text).toContain('- /: failed the first time, fine two minutes later. it answered with error 500')
+    expect(w.site.wrangler).not.toHaveBeenCalled()
+  })
+
+  it('stays red but undoes nothing when nobody has seen one of the pages', async () => {
+    const w = world()
+    const round = (blog: string) => [
+      { path: '/', state: 'unclear', why: 'Cloudflare turned our check away' },
+      { path: '/blog', state: blog, why: '' },
+    ]
+    w.site.look.mockResolvedValueOnce(round('broken')).mockResolvedValueOnce(round('fine'))
+    const result = await run(w)
+    expect(result).toMatchObject({ passed: false, headline: 'The check of the live site did not pass, and nothing was undone.' })
     expect(w.undos()).toEqual([])
   })
 
-  it('undoes nothing when wrangler cannot say what is live', async () => {
-    const w = world({ broken: { ours: ['/'] } })
-    w.site.wrangler.mockResolvedValue({ ok: false, out: '', err: 'Cloudflare is down' })
+  it('undoes nothing when Cloudflare does not say what is live, asked three times', async () => {
+    const w = world({ broken: { ours: ['/'] }, listFails: 3 })
     expect((await run(w))!.headline).toBe('The live site looks broken, and nothing was undone.')
-    expect(w.site.wrangler).toHaveBeenCalledTimes(1)
+    expect(w.site.wrangler).toHaveBeenCalledTimes(3)
   })
 
   it('rehearses on a site that works: undoes, checks the previous version, and calls it a rehearsal', async () => {
@@ -173,6 +212,14 @@ describe('checkAndUndo', () => {
     expect(result!.headline).toMatch(/^REHEARSAL \(the site was not really broken\): The update was undone\./)
     expect(result!.text).toContain('pretended, for the rehearsal')
     expect(result!.text).not.toMatch(/fix or revert/)
+  })
+
+  it('raises no alarm about the site when a rehearsal is refused', async () => {
+    const result = await run(world({ undo: 'refused' }), true)
+    expect(result).toMatchObject({ passed: false, headline: 'REHEARSAL (the site was not really broken): the undo did not work.' })
+    expect(result!.text).toContain('The class DOQueueHandler changed')
+    expect(result!.text).toMatch(/nothing to do on the site[^]*before rehearsing again/)
+    expect(result!.text).not.toMatch(/Fix main|by hand|STILL LIVE/)
   })
 })
 
@@ -209,8 +256,8 @@ describe('the deploy workflow', () => {
     expect(order.at(-1)).toBe(steps.length - 1)
   })
 
-  it('checks after every deploy that went out, also when the wait failed, and never otherwise', () => {
-    expect(undo.if).toBe("${{ !cancelled() && steps.deploy.outcome == 'success' }}")
+  it('checks whenever the deploy step ran, also when it or the wait failed: the update can be live either way', () => {
+    expect(undo.if).toBe("${{ !cancelled() && steps.deploy.outcome != 'skipped' }}")
     expect(steps[at('opennextjs-cloudflare deploy')].id).toBe('deploy')
     // No status function: these do not run once a check has failed, so an undone site keeps its page cache.
     for (const run of ['check-live-share-images.mjs', 'prune-build-cache.mjs']) expect(steps[at(run)].if).not.toMatch(/always|cancelled|failure/)
