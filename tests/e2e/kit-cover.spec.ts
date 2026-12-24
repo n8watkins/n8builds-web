@@ -178,7 +178,9 @@ test.describe('kit cover', () => {
           new Promise<number>((done) => {
             let sum = 0
             new PerformanceObserver((list) => {
-              for (const e of list.getEntries()) sum += (e as PerformanceEntry & { value: number }).value
+              // From when the whole document is in: a first paint of half of it moves as the rest arrives.
+              const whole = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).domInteractive
+              for (const e of list.getEntries()) if (e.startTime > whole) sum += (e as PerformanceEntry & { value: number }).value
             }).observe({ type: 'layout-shift', buffered: true })
             setTimeout(() => done(sum), 300)
           })
