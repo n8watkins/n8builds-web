@@ -9,6 +9,11 @@ on:
     # Docs-only changes can't change the site (the same rule as CI's).
     paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
   workflow_dispatch:
+    inputs:
+      rehearse_undo:
+        description: 'Rehearse the automatic undo: deploy main, pretend its pages are broken, and put the previous version back'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +28,10 @@ jobs:
     # Only the upstream repo deploys; a fork has no Worker to deploy to.
     if: github.repository == 'n8watkins/n8builds-web'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A normal run takes 3 to 4. The slowest case (both looks before and after an
+    # undo, every page and every call to Cloudflare using all its time) takes
+    # about 57, and a run must not end halfway an undo.
+    timeout-minutes: 60
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       # Inlined into the pages at build time. All public (they ship in every
@@ -56,6 +64,12 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::notice::Built, but skipping the deploy until the CLOUDFLARE_API_TOKEN secret is added (DEPLOY.md)."
 
+      # For the checks of the live site below. Before the deploy, so a failed
+      # download can't leave an update live that nothing has looked at.
+      - name: Install Chromium
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx playwright install --with-deps chromium
+
       # New D1 migrations land before the Worker that needs them
       # (docs/DATABASE.md). Needs the token's "D1: Edit" permission, so it runs
       # once the repository variable D1_MIGRATE is 1; until then they are
@@ -72,17 +86,20 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: node scripts/carry-static-assets.mjs
 
-      - name: Deploy
+      # So an undo can tell when the site is back on it.
+      - name: Note which build is live now
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx opennextjs-cloudflare deploy
+        run: |
+          curl -fsS --retry 3 --max-time 15 -o "$RUNNER_TEMP/previous-build-id" "https://n8builds.dev/BUILD_ID?before=$GITHUB_RUN_ID" ||
+            echo "::warning::Could not read which build is live, so this update can't be undone by itself if it is broken."
 
-      # The live home page loads with no console errors or uncaught exceptions
-      # (tests/e2e/pages.spec.ts against n8builds.dev). CI's own runs use
-      # `next start`, which never sees the Worker bundle; this sees what
-      # visitors get.
-      - name: Install Chromium
+      - name: Deploy
+        id: deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx playwright install --with-deps chromium
+        env:
+          # wrangler writes the version it deployed here.
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+        run: npx opennextjs-cloudflare deploy
 
       # A deploy reaches Cloudflare's locations over a few seconds, and each
       # Worker version has its own static asset list, so a check that starts at
@@ -96,6 +113,22 @@ jobs:
           E2E_REMOTE_URL: https://n8builds.dev
         run: node scripts/wait-for-deploy.mjs .open-next/assets/BUILD_ID
 
+      # Opens the main pages in a real browser. When the update broke one, seen
+      # twice two minutes apart, it puts the previous version back; the run is red
+      # either way, and its summary says what is live (DEPLOY.md, "Roll back").
+      # Runs after a failed wait too: a site that is down never gets past it.
+      # And after a failed deploy: wrangler makes the version live before it sets
+      # the domains and cron schedules, so it can fail with the update live. It
+      # then names no version, so nothing is undone, but a broken site is reported.
+      - name: Check the live pages, and undo the update if it broke them
+        if: ${{ !cancelled() && steps.deploy.outcome != 'skipped' }}
+        env:
+          E2E_REMOTE_URL: https://n8builds.dev
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+          PREVIOUS_BUILD_ID_FILE: ${{ runner.temp }}/previous-build-id
+          REHEARSE_UNDO: ${{ inputs.rehearse_undo }}
+        run: node scripts/undo-bad-deploy.mjs
+
       # The Worker answers a plain 404 for a dotted path it does not know
       # (worker/missing-file.js), and only the deployed Worker runs that filter.
       - name: Live share images load
@@ -104,6 +137,9 @@ jobs:
           E2E_REMOTE_URL: https://n8builds.dev
         run: node scripts/check-live-share-images.mjs
 
+      # Stricter than the check above (console errors and other sites' failures
+      # count too), so it only turns the run red. CI's own runs use `next start`,
+      # which never sees the Worker bundle; this sees what visitors get.
       - name: Live home page has no console errors
         if: env.CLOUDFLARE_API_TOKEN != ''
         env:
@@ -113,6 +149,8 @@ jobs:
       # Each build keeps its page cache in its own folder of the R2 cache bucket,
       # and only the live build's is read; this removes all but the newest two
       # (scripts/prune-build-cache.mjs). A failure here never fails the deploy.
+      # Last, and only when every check passed: after an undo the live site is
+      # the previous build, and it needs its pages.
       - name: Remove old builds' page caches
         if: env.CLOUDFLARE_API_TOKEN != ''
         continue-on-error: true
