@@ -82,6 +82,7 @@ When the owner decides something new, add it here (with the date) in the same ch
   The terminal's third line, "Shipping with Claude Opus 5.5." (added in round 13), was removed on 2026-11-01: the body is those two lines again, here and on /loadout. No pill above the heading.
   The body has no "$ whoami" line (the title bar says it); its two lines type out on load, terminal-style, then the prompt returns with a blinking cursor (2026-10-26). The typing is CSS only, the text is in the server HTML, and reduced motion shows it at once.
   Say "in public" sparingly; the owner felt the old hero overused it.
+  The homepage's title is the one place that gets it, and the hero has a second button, "See what I'm building" (both 2026-12-24, see the last section).
 - **/upcoming: projects I'm outlining, with a real waitlist** (owner, 2026-11-01).
   `n8builds.dev/upcoming` lists Relink (working name; fallbacks Rewire and deadlink; renamed from Rewire on 2026-11-01), Strollz and VibeLog, each with status "Outlining", and since 2026-11-01 (owner's request) KeysReady, status "Concept" (a working single-shop prototype), and since 2026-11-02 Asset Arsenal (page skins, status "Outlining", #125), from `data/upcoming.ts`.
   The cards are two by two from 960px up and one column below; the homepage items are two by two from 768px up (beside the waitlist from 1024px since 2026-11-02, see below).
@@ -577,7 +578,7 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Visitor-facing email is contact@n8builds.dev** everywhere (footer, form errors, privacy page); the Gmail address only appears as the SMTP delivery fallback.
 - **Contact form fields:** short labels (Name, Email, Topic, Message) with example placeholders, never repeating each other.
 - **Speed first** (2026-10-25): the browser Sentry SDK (and Session Replay, a further chunk) loads once the page is idle (`lib/sentry/lazy.ts`); client code reports errors with `captureError()`, never by importing `@sentry/nextjs`, and errors before the SDK loads are queued and sent. Animations are CSS (2026-10-26): the scroll reveal (`components/ui/Reveal.tsx`), the hero, the navbar menus, the carousels and the contact form's fields; motion (`motion/react`) loads only inside lazily loaded parts (the form's sending and success screens, the live player), each wrapped in `components/MotionProvider.tsx`, so no page ships it up front. The homepage is server-rendered, with client islands only for its interactive parts. Big ambient glows are radial gradients, not blur filters. CI's Lighthouse budgets include a mobile pass on `/`, `/blog` and `/builds`.
-- **A direct route to the portfolio:** "Hiring? Check out my dev portfolio" (was "See my developer portfolio" until 2026-11-01) in the hero, above the social icons (moved there 2026-10-26, when the "See what I'm building" button was removed), and `n8builds.dev/portfolio` redirects to portfolio.n8builds.dev (2026-10-25).
+- **A direct route to the portfolio:** "Hiring? Check out my dev portfolio" (was "See my developer portfolio" until 2026-11-01) in the hero, above the social icons (moved there 2026-10-26, when the "See what I'm building" button was removed; that button is back beside it since 2026-12-24, as the quieter of the two), and `n8builds.dev/portfolio` redirects to portfolio.n8builds.dev (2026-10-25).
 - **The hero portrait fades in with the rest of the hero** (2026-10-25), not "just there" at the start. It is the page's LCP element, so the fade is CSS from first paint (not after hydration), starts at 1% opacity so LCP timing is unchanged, and is skipped under reduced motion. It settles down from a touch larger (scale 1.03), never up from smaller: from smaller, the full-size watercolor swap became a late LCP entry.
 - **On phones the portrait sits above the "n8builds" heading** (2026-10-26), smaller (10-11rem), so the face is on the first screen; from tablet width up it stays to the right of the text. The "What I'm working on" peek applies to laptops and tablets only.
 - **The first screen on laptops and tablets** (2026-10-26): the hero content sits a little low in its space (60% of the spare height above it, 2026-10-26, so the gap down to the next section stays small on big screens), and "What I'm working on" sits close enough under it that its heading and the top of its card (gradient edge, and the logo row from 800px tall) show as a sneak peek.
@@ -1838,3 +1839,19 @@ _The three round-two email designs stay in `lib/newsletter/issue.ts`, since `POS
   This replaces the 2026-11-30 call that this clip has no Play or Pause; the homepage's room clip is unchanged.
 - **Smaller homepage app clips on phones:** under 640px Pulse and Traybay play an 874px wide MP4 (`scripts/product-clips/phone-clips.sh`), and Scribe its existing MP4 in place of the bigger WebM.
 - **No star number under 10:** the Star button stays and shows the count from 10 stars up (`MIN_SHOWN_STARS` in `lib/github-stars.ts`).
+
+## His name in the homepage title, and a second button in the hero (owner, 2026-12-24)
+
+He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analysis.md`, and said yes to both.
+
+- **"Put your full name in the homepage title":** it is "Nathan Watkins builds in public | n8builds" (was "n8builds | Public Builder Lab"), in the browser tab and the share cards, so people searching for him find the site.
+  The portfolio's is "Nathan Watkins | Full-Stack Developer", so the two stay easy to tell apart.
+  The description names him too.
+  The homepage and the site-wide fallback read the same two constants (`HOME_TITLE` and `HOME_DESCRIPTION` in `lib/seo.ts`).
+- **"Add a second homepage button, like 'See what I'm building'":** it is for visitors who aren't hiring, and goes down to The Lab on the same page.
+  A button with those words was removed on 2026-10-26; it is back because Nathan asked for a second button.
+- "Check out my portfolio" stays the main button, first in the row and the only one with the running light.
+  The new one is the site's outline button as a pill, with the Lab's flask.
+- "Hiring?" belongs to the portfolio button only, so it sits closer to it than the two buttons sit to each other.
+- One row with the profiles from 1024px; from 640px the profiles go under the two buttons; on a phone the buttons stack at one width.
+  The gaps between the hero's parts are a little smaller on phones, so all of it still fits a 360x740 first screen.

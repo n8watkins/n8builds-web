@@ -16,6 +16,14 @@ import { STREAMING_SHOWN } from '@/lib/streaming'
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://n8builds.dev'
 export const SITE_NAME = 'n8builds'
 
+/**
+ * The homepage's title and description, and the site-wide fallback (app/layout.tsx), in one place so
+ * the two can't drift. They name Nathan so that a search for him finds the site (owner, 2026-12-24).
+ */
+export const HOME_TITLE = `Nathan Watkins builds in public | ${SITE_NAME}`
+export const HOME_DESCRIPTION =
+  'Think big. Ship fast. Apps, AI tools, Chrome extensions and local utilities by Nathan Watkins, and the build logs behind them.'
+
 export type PreviewImage = { url: string; width?: number; height?: number; alt?: string }
 
 // The site-wide share card, generated at build time by app/og.png/route.tsx.

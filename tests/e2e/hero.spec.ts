@@ -4,7 +4,8 @@ import { test, expect, type Page } from '@playwright/test'
  * The home page hero (components/sections/HeroV2.tsx, the home page's own since
  * 2026-12-13): the networking card's grid and running lights behind one centered
  * nameplate - the portrait in its turning ring beside the name, the whoami lines,
- * the prompt -> build -> ship -> repeat chain, the portfolio link and the profiles.
+ * the prompt -> build -> ship -> repeat chain, the portfolio link, the way down to
+ * the Lab and the profiles.
  */
 
 /**
@@ -166,7 +167,7 @@ test.describe('the hero portrait', () => {
 test.describe('the hero content', () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false })
 
-  test('has the heading, the tagline, the whoami lines and no "See what I\'m building" button', { tag: '@smoke' }, async ({ page }) => {
+  test('has the heading, the tagline and the whoami lines', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/')
     const hero = page.locator('#home')
     await expect(hero.getByRole('heading', { level: 1, name: 'n8builds.dev' })).toBeVisible()
@@ -174,7 +175,6 @@ test.describe('the hero content', () => {
     await expect(hero.locator('[data-terminal-title]')).toHaveText("~/whoami :: Nathan 'N8' Watkins")
     await expect(hero.getByText('AI-first software developer.', { exact: true })).toBeVisible()
     await expect(hero.getByText('I build apps and tools I wish existed.', { exact: true })).toBeVisible()
-    await expect(hero.getByText(/See what I.m building/)).toHaveCount(0)
     // Two lines, and no terminal window around them (the portfolio's hero has that).
     await expect(hero.locator('.whoami-type')).toHaveCount(2)
     await expect(hero).not.toContainText('Shipping with')
@@ -217,9 +217,18 @@ test.describe('the hero content', () => {
       await expect(social).toHaveAttribute('href', href)
       await expect(social).toHaveAttribute('target', '_blank')
     }
-    // From sm up the pill and the profiles share a row; the pill comes first.
+    // From lg up they share one row: "Hiring?" and its button, the way to the Lab, the profiles.
+    const lab = (await hero.getByRole('link', { name: "See what I'm building", exact: true }).boundingBox())!
+    const question = (await hero.getByText('Hiring?', { exact: true }).boundingBox())!
     const box = (await socials.boundingBox())!
-    expect(hiring.x + hiring.width).toBeLessThanOrEqual(box.x)
+    expect(question.x + question.width).toBeLessThanOrEqual(hiring.x)
+    expect(hiring.x + hiring.width).toBeLessThanOrEqual(lab.x)
+    expect(lab.x + lab.width).toBeLessThanOrEqual(box.x)
+    const middle = (b: { y: number; height: number }) => b.y + b.height / 2
+    expect(Math.abs(middle(lab) - middle(hiring)), 'level with the portfolio button').toBeLessThanOrEqual(1)
+    expect(Math.abs(middle(lab) - middle(box)), 'level with the profiles').toBeLessThanOrEqual(1)
+    // "Hiring?" sits closer to its own button than that button does to the next one.
+    expect(hiring.x - (question.x + question.width)).toBeLessThan(lab.x - (hiring.x + hiring.width))
   })
 
   test('shows the portrait in its ring, beside the name from md up and above it on a phone', async ({ page }) => {
@@ -247,6 +256,79 @@ test.describe('the hero content', () => {
     const box = (await frame.boundingBox())!
     expect(box.width, 'the photo, inside the 196px ring box and its 3px border').toBeCloseTo(190, 0)
     expect(box.height).toBeCloseTo(190, 0)
+  })
+})
+
+/** "See what I'm building" (owner, 2026-12-24): the second, quieter button, for visitors who aren't hiring. */
+test.describe('the button down to the Lab', () => {
+  const labButton = (page: Page) => page.locator('#home').getByRole('link', { name: "See what I'm building", exact: true })
+  const portfolio = (page: Page) => page.locator('#home').getByRole('link', { name: /^Check out my portfolio/ })
+
+  for (const [width, height] of [
+    [1280, 720],
+    [390, 844],
+  ]) {
+    test.describe(`at ${width}x${height}`, () => {
+      test.use({ viewport: { width, height }, hasTouch: width < 768 })
+
+      test('goes down to the Lab in the same tab, its heading in view under the navbar', { tag: width === 390 ? ['@cross-browser', '@smoke'] : [] }, async ({ page }) => {
+        await page.goto('/')
+        await expect(labButton(page)).toHaveAttribute('href', '#lab')
+        await expect(labButton(page)).not.toHaveAttribute('target')
+        await labButton(page).click()
+        await expect(page).toHaveURL(/\/#lab$/)
+        const heading = page.locator('#lab').getByRole('heading', { level: 2, name: 'The Lab' })
+        const navbar = page.getByRole('navigation', { name: 'Primary' })
+        await expect
+          .poll(
+            async () => {
+              const box = (await heading.boundingBox())!
+              const bar = (await navbar.boundingBox())!
+              return box.y >= bar.y + bar.height && box.y + box.height <= height / 2
+            },
+            { message: 'the heading is in the upper half, clear of the navbar', timeout: 10_000 }
+          )
+          .toBe(true)
+      })
+    })
+  }
+
+  for (const [width, height] of [
+    [390, 844],
+    [360, 740],
+    [320, 568],
+  ]) {
+    test.describe(`on a ${width}x${height} phone`, () => {
+      test.use({ viewport: { width, height } })
+
+      test('stacks under the portfolio button, both 44px tall and inside the screen', { tag: width === 320 ? ['@cross-browser'] : [] }, async ({ page }) => {
+        await page.goto('/')
+        const main = (await portfolio(page).boundingBox())!
+        const lab = (await labButton(page).boundingBox())!
+        const question = (await page.locator('#home').getByText('Hiring?', { exact: true }).boundingBox())!
+        const socials = (await page.locator('#home').getByRole('navigation', { name: 'Social links' }).boundingBox())!
+        for (const box of [main, lab]) {
+          expect(box.height).toBeGreaterThanOrEqual(43.9)
+          expect(box.x).toBeGreaterThanOrEqual(0)
+          expect(box.x + box.width).toBeLessThanOrEqual(width)
+        }
+        expect(lab.y).toBeGreaterThanOrEqual(main.y + main.height)
+        expect(socials.y).toBeGreaterThanOrEqual(lab.y + lab.height)
+        // One block: the new button is as wide as "Hiring?" and its button together.
+        expect(Math.abs(lab.x - question.x)).toBeLessThanOrEqual(1)
+        expect(Math.abs(lab.x + lab.width - (main.x + main.width))).toBeLessThanOrEqual(1)
+        if (width >= 360) expect(socials.y + socials.height, 'all of it on the first screen').toBeLessThanOrEqual(height)
+        expect(await sidewaysCulprits(page)).toEqual({ over: 0, culprits: '' })
+      })
+    })
+  }
+
+  test('shows a focus ring for the keyboard', async ({ page }) => {
+    await page.goto('/')
+    // A key press first, so the browser treats the focus as the keyboard's.
+    await page.keyboard.press('Tab')
+    await labButton(page).focus()
+    expect(await labButton(page).evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineWidth])).toEqual(['solid', '2px'])
   })
 })
 
