@@ -99,6 +99,28 @@
     #0a1730;
 }
 
+/* The way down to the Lab: the same pill, quieter. The site's outline button, with no light or glow. */
+.lab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--color-slate-300);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
+}
+
+.lab:hover {
+  border-color: rgb(103 232 249 / 0.5);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-slate-50);
+}
+
 @keyframes turn {
   to {
     rotate: 360deg;

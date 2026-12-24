@@ -2,6 +2,7 @@ import React from 'react'
 import { FiBriefcase, FiGithub } from 'react-icons/fi'
 import { CiLinkedin } from 'react-icons/ci'
 import { FaXTwitter } from 'react-icons/fa6'
+import { LuFlaskConical } from 'react-icons/lu'
 import FadeIn from '@/components/ui/FadeIn'
 import CardLights from '@/components/card/CardLights'
 import { PortraitRing } from '@/components/card/CardBackdrop'
@@ -62,7 +63,7 @@ export default function HeroV2() {
         </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-site flex-col items-center px-5 pt-24 pb-16 text-center sm:px-8 md:pt-[5.5rem] md:pb-10 tight:pt-[5.25rem] tight:pb-5">
+      <div className="relative mx-auto flex w-full max-w-site flex-col items-center px-5 pt-[5.5rem] pb-16 text-center sm:px-8 md:pt-[5.5rem] md:pb-10 tight:pt-[5.25rem] tight:pb-5">
         {/* The nameplate: the portrait in its turning ring, beside the name from md up, above it on phones. */}
         <div data-card-block="" className="flex flex-col items-center gap-5 md:flex-row md:gap-9 tight:gap-3">
           <div className="hero-portrait-in relative size-44 shrink-0 xs:size-[196px] md:size-36 lg:size-40 tight:size-32">
@@ -92,7 +93,7 @@ export default function HeroV2() {
 
         {/* whoami, without the terminal window (the portfolio's hero has that window):
             its title, then its two lines typing themselves out (whoami-type, app/globals.css). */}
-        <div data-card-block="" className="mt-9 md:mt-11 tight:mt-5">
+        <div data-card-block="" className="mt-7 md:mt-11 tight:mt-5">
           <FadeIn delay={0.1} data-terminal="" className="font-mono">
             <p data-terminal-title="" className="text-[0.7rem] tracking-wide text-slate-400 xs:text-[0.75rem] sm:text-[0.8rem]">
               <span className="text-cyan-400/80">{whoamiTitle.path}</span>
@@ -126,7 +127,7 @@ export default function HeroV2() {
         {/* The build loop: a comet traces each chip, then
             runs the loop-back wire from repeat back into prompt. Its styles are
             .n8-cnode and friends in app/globals.css. */}
-        <div data-card-block="" className="mt-8 md:mt-9 tight:mt-4">
+        <div data-card-block="" className="mt-7 md:mt-9 tight:mt-4">
           <FadeIn
             effect="in"
             delay={0.45}
@@ -136,25 +137,37 @@ export default function HeroV2() {
           </FadeIn>
         </div>
 
-        {/* For someone hiring, the portfolio, in the card's running light; then the profiles. */}
-        <div data-card-block="" className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:gap-5 md:mt-10 tight:mt-5 tight:gap-1">
-          <FadeIn as="p" effect="in" delay={0.55} className="flex items-center gap-3 text-sm text-slate-400">
-            <span>Hiring?</span>
-            {/* Counted and in a new tab, like every Portfolio link (2026-11-08). */}
-            <a
-              href={refHref('portfolio', 'hero')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${styles.hire} focus-visible:focus-ring`}
-            >
-              <span className={`${styles.hireFace} min-h-10 px-4 text-sm font-semibold text-cyan-100`}>
-                <FiBriefcase className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
-                Check out my portfolio
-                <span className="sr-only"> (opens in a new tab)</span>
-              </span>
-            </a>
-          </FadeIn>
-          <span aria-hidden="true" className="hidden h-6 w-px bg-white/10 sm:block" />
+        {/* For someone hiring, the portfolio, in the card's running light; for everyone else, the Lab
+            further down this page (owner, 2026-12-24); then the profiles. One row from lg up, the
+            profiles on a row of their own below that, and on phones the buttons stack at one width. */}
+        <div data-card-block="" className="mt-7 flex flex-col items-center gap-1 sm:gap-3 md:mt-10 lg:flex-row lg:gap-5 tight:mt-5 tight:gap-1">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-6">
+            <FadeIn as="p" effect="in" delay={0.55} className="flex items-center gap-3 text-sm text-slate-400">
+              <span>Hiring?</span>
+              {/* Counted and in a new tab, like every Portfolio link (2026-11-08). */}
+              <a
+                href={refHref('portfolio', 'hero')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.hire} focus-visible:focus-ring`}
+              >
+                {/* 41px, and the light's 1.5px edge on each side: 44px to the finger. */}
+                <span className={`${styles.hireFace} min-h-[41px] px-4 text-sm font-semibold text-cyan-100`}>
+                  <FiBriefcase className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
+                  Check out my portfolio
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </span>
+              </a>
+            </FadeIn>
+            <FadeIn effect="in" delay={0.6} className="flex">
+              {/* A plain jump: html's scroll-padding and smooth scrolling (app/globals.css) land it under the navbar. */}
+              <a href="#lab" className={`${styles.lab} min-h-11 w-full px-4 text-sm font-semibold focus-visible:focus-ring`}>
+                <LuFlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />
+                See what I&apos;m building
+              </a>
+            </FadeIn>
+          </div>
+          <span aria-hidden="true" className="hidden h-6 w-px bg-white/10 lg:block" />
           <FadeIn effect="in" delay={0.65} as="nav" aria-label="Social links" className="flex items-center gap-0.5">
             {SOCIALS.map((s) => (
               <a
