@@ -362,9 +362,10 @@ test('each app has short words, then the demo, the download and a star on GitHub
     await expect(links.nth(2)).toHaveAttribute('href', `https://github.com/n8watkins/${app}`)
     await expect(links.nth(2)).toHaveAttribute('target', '_blank')
   }
-  // The tests' star counts: Scribe has one, the other two have none to show.
+  // The tests' star counts: Scribe has one to show, Pulse none, and Traybay's 3 are too few to show.
   await expect(group.getByRole('link', { name: /^Star 1\.2k Scribe/ })).toHaveText('Star 1.2k')
   await expect(group.getByRole('link', { name: /^Star Pulse/ })).toHaveText('Star')
+  await expect(group.getByRole('link', { name: /^Star Traybay/ })).toHaveText('Star')
   // A preload of a download would count as one.
   expect(early).toEqual([])
 })

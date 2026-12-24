@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { formatStars, repoFacts, repoFromUrl, repoStars } from '@/lib/github-stars'
+import { formatStars, MIN_SHOWN_STARS, repoFacts, repoFromUrl, repoStars, shownStars } from '@/lib/github-stars'
 
 describe('repoFromUrl', () => {
   it('reads owner/name from a GitHub repo URL', () => {
@@ -20,6 +20,15 @@ describe('formatStars', () => {
     expect(formatStars(999)).toBe('999')
     expect(formatStars(1234)).toBe('1.2k')
     expect(formatStars(12_345)).toBe('12k')
+  })
+})
+
+describe('shownStars', () => {
+  it('shows no count under the threshold', () => {
+    expect(MIN_SHOWN_STARS).toBe(10)
+    for (const stars of [null, 0, 1, 9]) expect(shownStars(stars)).toBeNull()
+    expect(shownStars(10)).toBe('10')
+    expect(shownStars(1234)).toBe('1.2k')
   })
 })
 

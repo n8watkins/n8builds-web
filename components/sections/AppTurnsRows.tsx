@@ -9,7 +9,7 @@ import { SCRIBE_TOUR } from '@/components/sections/ScribeToolRow'
 import type { Build } from '@/data/builds'
 import { BUILD_ICONS } from '@/lib/build-meta'
 import { desktopDownloads, type PlatformDownload } from '@/lib/downloads'
-import { formatStars, repoFromUrl, repoStars } from '@/lib/github-stars'
+import { repoFromUrl, repoStars, shownStars } from '@/lib/github-stars'
 
 /**
  * Each app's clip is its own window and nothing else, in a frame of the clip's
@@ -92,8 +92,8 @@ type Row = (typeof ROWS)[number]
  */
 async function Actions({ app, download, factsId }: { app: Build; download: PlatformDownload | null; factsId: string }) {
   const repo = app.github ? repoFromUrl(app.github) : null
-  const stars = repo ? await repoStars(repo) : null
-  const count = stars ? ` ${formatStars(stars)}` : ''
+  const stars = shownStars(repo ? await repoStars(repo) : null)
+  const count = stars ? ` ${stars}` : ''
   return (
     <div className="@container mt-6">
       {/* In a narrow column the two half-width buttons give up side padding, so "Download" stays centered. */}

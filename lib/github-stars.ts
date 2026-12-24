@@ -10,7 +10,7 @@ import { usesFixtures } from '@/lib/fixtures'
  * calls GitHub; it reads the fixtures below, where some repos have a value and
  * the rest have none, so both looks are covered.
  */
-export const FIXTURE_STARS: Record<string, number> = { 'n8watkins/scribe': 1234, 'n8watkins/voicedock': 48 }
+export const FIXTURE_STARS: Record<string, number> = { 'n8watkins/scribe': 1234, 'n8watkins/voicedock': 48, 'n8watkins/traybay': 3 }
 export const FIXTURE_LICENSES: Record<string, string> = { 'n8watkins/open-ping': 'MIT', 'n8watkins/solara': 'MIT' }
 
 export type RepoFacts = { stars: number | null; license: string | null }
@@ -50,6 +50,14 @@ export async function repoStars(repo: string): Promise<number | null> {
 export function repoFromUrl(url: string): string | null {
   const m = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/.exec(url)
   return m ? `${m[1]}/${m[2]}` : null
+}
+
+/** Under this many stars a Star button shows no number: a count of one or two reads worse than none. */
+export const MIN_SHOWN_STARS = 10
+
+/** The count a Star button shows, formatted, or null when there is none worth showing. */
+export function shownStars(stars: number | null): string | null {
+  return stars !== null && stars >= MIN_SHOWN_STARS ? formatStars(stars) : null
 }
 
 /** 1234 -> "1.2k"; small counts as they are. */
