@@ -39,8 +39,6 @@ export interface HomeParts {
   setupPicker?: React.ReactNode
   /** The games band's decoration (owner, 2026-12-13): each game's little character on its chip, and the robot and checkered flag around the words. */
   gamesDecor?: GamesDecor
-  /** The page's glows, drifting slowly (owner, 2026-12-13). */
-  glows?: React.ReactNode
   /** The build log's and notes' buttons (owner, 2026-12-16): they lift off a lit edge. */
   Button?: ButtonPart
 }
@@ -128,7 +126,7 @@ export default async function HomePage({
         data-tight={tight || undefined}
         className="relative w-full min-h-screen bg-linear-to-b from-darkBlue via-[#06101f] to-darkBlue focus:outline-none"
       >
-        <HomeEffects glows={parts.glows} />
+        <HomeEffects />
         {/* The section links: a sidebar from 1280px, from the first paint, and a "Sections" button below that. */}
         <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
 
