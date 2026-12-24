@@ -36,17 +36,28 @@ async function get(path) {
   })
 }
 
-/** One check of the live site. Returns null when it is ready, else why not. */
-export async function checkOnce(expectedBuildId) {
-  let liveId
+/** The build the live site serves: { id }, or { problem } when it doesn't say. */
+export async function liveBuild() {
   try {
     const res = await get('/BUILD_ID')
-    if (res.status !== 200) return `/BUILD_ID answered ${res.status}`
-    liveId = (await res.text()).trim()
+    if (res.status !== 200) return { problem: `/BUILD_ID answered ${res.status}` }
+    return { id: (await res.text()).trim() }
   } catch (error) {
-    return `/BUILD_ID failed: ${error}`
+    return { problem: `/BUILD_ID failed: ${error}` }
   }
-  if (liveId !== expectedBuildId) return `/BUILD_ID is ${liveId}, waiting for ${expectedBuildId}`
+}
+
+/** Whether the live site serves this build. Returns null when it does, else what it said. */
+export async function checkBuild(expectedBuildId) {
+  const { id, problem } = await liveBuild()
+  if (problem) return problem
+  return id === expectedBuildId ? null : `/BUILD_ID is ${id}, waiting for ${expectedBuildId}`
+}
+
+/** One check of the live site. Returns null when it is ready, else why not. */
+export async function checkOnce(expectedBuildId) {
+  const otherBuild = await checkBuild(expectedBuildId)
+  if (otherBuild) return otherBuild
 
   let html
   try {
@@ -76,22 +87,19 @@ export async function checkOnce(expectedBuildId) {
   return null
 }
 
-async function main() {
-  const expected = (await readFile(BUILD_ID_FILE, 'utf8')).trim()
-  if (!expected) throw new Error(`${BUILD_ID_FILE} is empty`)
-  console.log(`Waiting for ${BASE} to serve build ${expected} (up to ${TIMEOUT_MS / 1000}s)`)
-
+/** Asks until `check` has passed three times in a row. Returns null then, or what it last said when time is up. */
+export async function waitUntil(check) {
   const started = Date.now()
   let passes = 0
   let last = 'no check finished'
   while (Date.now() - started < TIMEOUT_MS) {
-    const problem = await checkOnce(expected)
+    const problem = await check()
     if (problem === null) {
       passes += 1
       console.log(
         `Ready check ${passes}/${REQUIRED_PASSES} passed after ${Math.round((Date.now() - started) / 1000)}s`
       )
-      if (passes >= REQUIRED_PASSES) return
+      if (passes >= REQUIRED_PASSES) return null
     } else {
       passes = 0
       last = problem
@@ -99,6 +107,15 @@ async function main() {
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_MS))
   }
+  return last
+}
+
+async function main() {
+  const expected = (await readFile(BUILD_ID_FILE, 'utf8')).trim()
+  if (!expected) throw new Error(`${BUILD_ID_FILE} is empty`)
+  console.log(`Waiting for ${BASE} to serve build ${expected} (up to ${TIMEOUT_MS / 1000}s)`)
+  const last = await waitUntil(() => checkOnce(expected))
+  if (last === null) return
   console.error(
     `::error::${BASE} did not serve build ${expected} within ${TIMEOUT_MS / 1000}s. Last result: ${last}`
   )
