@@ -1115,6 +1115,11 @@ Where these conflict with an older entry above, these win; the older entries are
 
 ## Operations
 
+- **A site update that breaks the live site is undone by itself** (owner, 2026-12-24: yes to "Automatically undo a site update if it breaks the live site").
+  The owner was told that it checks twice before undoing, that it goes back to the previous version by itself, and that it can't undo database changes.
+  It undoes only for a page that a real browser can't open properly, twice, a minute apart, because of something the site itself served; anything else turns the run red and changes nothing.
+  The rule is that narrow because none of the ten failed deploys before it needed an undo, and three of them were our own check being wrong.
+  How it works and how to rehearse it: `DEPLOY.md`, "Roll back".
 - **The portfolio's contact form uses this site's** (owner, 2026-12-23: every contact button on both sites "should open a modal where you have a contact form"): it posts to `/api/contact` here, with the same checks, limits and emails (`lib/security/contactSite.ts`).
   Only `https://portfolio.n8builds.dev` is answered across sites, and its messages carry "[Portfolio]" in the subject.
 - **Ordinary visits are not recorded** (owner, 2026-12-23): Sentry's session replay was on for 1 in 10 visits; now only a visit that hits an error sends one.
