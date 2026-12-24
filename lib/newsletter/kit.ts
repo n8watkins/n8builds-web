@@ -15,6 +15,8 @@
  *   diagnostics     read-only setup check for the admin: account, forms, tags.
  *   existingTagIds  the ids of tags that already exist, by name, read-only
  *                   (never creates one, unlike a sign-up).
+ *   templateId      the id of an email template, by name, read-only (Kit has no
+ *                   call that makes one).
  *   createDraft     makes one broadcast as a draft, never scheduled or sent:
  *                   the owner sends or deletes it in Kit. Only the per-post
  *                   email (lib/newsletter/posts.ts) calls it, once per new
@@ -77,6 +79,7 @@ export type KitClient = {
   confirmedCount(): Promise<number>
   diagnostics(): Promise<KitDiagnostics>
   existingTagIds(names: string[]): Promise<Map<string, string>>
+  templateId(name: string): Promise<number | null>
   createDraft(input: DraftInput): Promise<{ id: string; status: string | null }>
 }
 
@@ -208,6 +211,14 @@ export function kitClient({
       const wanted = new Set(names)
       // Always read fresh: this runs at most once per cron run.
       return new Map((await allTags()).filter((t) => wanted.has(t.name)).map((t) => [t.name, String(t.id)]))
+    },
+
+    async templateId(name) {
+      // Typed by hand in Kit, so case and stray spaces don't count. Up to 1000, far past what an account has.
+      const plain = (text: unknown) => String(text ?? '').trim().toLowerCase()
+      const data: { email_templates?: { id?: number | string; name?: string }[] } = await call('GET', '/email_templates?per_page=1000')
+      const id = Number((data?.email_templates ?? []).find((t) => plain(t.name) === plain(name))?.id)
+      return Number.isSafeInteger(id) && id > 0 ? id : null
     },
 
     async createDraft(input) {

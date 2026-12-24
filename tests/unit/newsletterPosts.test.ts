@@ -3,6 +3,7 @@ import { kitClient } from '@/lib/newsletter/kit'
 import { fakeKit, type FakeKit } from '@/lib/newsletter/kitFake'
 import {
   DAILY_CAP,
+  KIT_TEMPLATE_NAME,
   MAX_POST_AGE_MS,
   POST_TAGS,
   PostEmails,
@@ -238,6 +239,24 @@ describe('PostEmails.run', () => {
     expect(lines).toContain('claimed')
     expect(lines).toContain('drafted')
     expect(lines).not.toContain('@')
+  })
+
+  it('drafts the owner\'s design in its Kit template once that is there, still with no send time', async () => {
+    vi.stubGlobal('fetch', async () => json(200, { result: [{ body: [], earlier: null, tldr: 'In short.' }] }))
+    try {
+      const w = setup()
+      const template = w.kit.addTemplate(KIT_TEMPLATE_NAME)
+      await w.on()
+      await w.run()
+      w.later(20 * MIN)
+      w.posts.push(post('p1', w.at()))
+      expect(await w.run()).toMatchObject({ state: 'drafted' })
+      const [broadcast] = w.kit.broadcasts()
+      expect(broadcast).toMatchObject({ email_template_id: template, send_at: null, public: false })
+      expect(broadcast.content).toContain('notions-wire.gif')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('keeps the draft when the notice to the owner fails, reports it, and never makes another', async () => {
@@ -689,6 +708,16 @@ describe('PostEmails.run on a site that already has posts', { timeout: 30_000 },
     edit(w, 'while-off', { publishedAt: w.at().toISOString() })
     await runFor(w, HOUR)
     expect(w.kit.calls).toEqual([])
+  })
+})
+
+describe('kitClient.templateId', () => {
+  it('finds a template by the name typed in Kit, whatever its case or spaces, else null', async () => {
+    const kit = fakeKit()
+    const id = kit.addTemplate(' N8 notions ')
+    const client = kitClient({ apiKey: 'k', base: 'https://kit.test/v4', fetch: kit.fetch })!
+    expect(await client.templateId(KIT_TEMPLATE_NAME)).toBe(id)
+    expect(await client.templateId('Another')).toBeNull()
   })
 })
 

@@ -28,8 +28,8 @@ import { splitSentences } from '@/lib/newsletter/sentences'
  * The third round of the per-post email (docs/DECISIONS.md "The per-post
  * email, third round"): the digest, clearer, in the blog's own navy and cyan,
  * with a light that runs along the wire under the newsletter's name.
- * Previewed at /preview/newsletter-email-3 and sent to no one: POST_EMAIL in
- * lib/newsletter/posts.ts cannot name it yet.
+ * Every new post is drafted with it (POST_EMAIL in lib/newsletter/posts.ts)
+ * once its template is in Kit; previewed at /preview/newsletter-email-3.
  *
  * It keeps the rules at the top of lib/newsletter/issue.ts, and one more:
  * every background behind text is a plain color. A gradient there would stay

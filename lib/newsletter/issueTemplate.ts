@@ -5,8 +5,8 @@ import { FONT, NAVY, THEMES, type IssueDesign, type Theme } from '@/lib/newslett
  * > HTML). Kit has no API to make one, so the owner pastes it in: the preview
  * page shows it ready to copy. It paints the page, adds the footer Kit's
  * rules ask for (unsubscribe link and postal address, as Kit's variables),
- * and carries the dark colors. It is used only for these emails (POST_EMAIL's
- * templateId), so Kit's default stays as it is for anything written in Kit.
+ * and carries the dark colors. It is used only for these emails (found by its
+ * name, KIT_TEMPLATE_NAME in posts.ts), so Kit's default stays as it is for anything written in Kit.
  * The emails still read right without it.
  *
  * Kit's variables: help.kit.com/en/articles/2810363.

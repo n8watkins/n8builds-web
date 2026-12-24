@@ -46,8 +46,8 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-it('changes nothing for subscribers: they still get the plain email', () => {
-  expect(POST_EMAIL).toEqual({ design: 'plain' })
+it('is the design new posts get', () => {
+  expect(POST_EMAIL).toEqual({ design: 'wire' })
 })
 
 describe('splitSentences', () => {

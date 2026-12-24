@@ -1231,6 +1231,11 @@ Where these conflict with an older entry above, these win; the older entries are
   It is addressed only to subscribers tagged "Everything" or "n8 Notions posts"; while neither tag exists in Kit, a post is skipped for good rather than drafted to the whole list.
   At most one draft per cron run and two claimed in any 24 hours; a post that went live more than three days before its turn is skipped, and a skipped post raises an alert.
   A notice that can't be sent never loses the draft or makes a second one, and raises a Sentry warning.
+- **New posts use the digest with the moving header** (owner, 2026-12-23, on the test email: "i thought it was dope").
+  It is the design at `/preview/newsletter-email-3` (`lib/newsletter/digestEmail.ts`; `POST_EMAIL` in `lib/newsletter/posts.ts`).
+  Kit has no API to add an email template, so the owner pastes it in once, from that page, and names it "n8 Notions"; the cron finds it by that name.
+  Until it is there, or when Kit or Sanity can't be read, a post is drafted as the plain email.
+  A post lists its sections under "In this post"; "What you'll learn" stays for lines written and approved for one post.
 - **The homepage's N8's Notions band ends with the sign-up** (2026-12-23, approved design): the one-line form, hidden while the newsletter switch is off.
 - _Superseded 2026-12-23 by "A new post is drafted, the owner sends it" above; kept for the record._
   **Every new post is emailed** (owner, 2026-12-01: "im thinking per post"; send time set by the owner the same day: weekdays at 7 AM Pacific, from his Kit default sending time).
@@ -1260,7 +1265,7 @@ Where these conflict with an older entry above, these win; the older entries are
   It is at the unlisted `/preview/newsletter-email-3` (`lib/newsletter/digestEmail.ts`): the blog's navy and cyan, the whole cover from edge to edge, the TL;DR in the blog's box, then a cyan "Read the full post".
   The only thing that moves by itself is a light along the wire under "N8's Notions", a GIF drawn by `scripts/gen-email-wire.mjs`; the cover and the text never do.
   "What you'll learn" is for lines written for that post, three at most; the drafts for "Beyond Prompting" are preview data until he approves them, and other posts list their sections under "In this post".
-  `POST_EMAIL` cannot name this design yet, so choosing it means adding it there as well as the two steps above.
+  _Picked on 2026-12-23: see "New posts use the digest with the moving header"._
 - **The portfolio's build log card comes to n8builds.dev** (owner, 2026-11-25: "the updated build log component we have in portfolio should also be available to n8builds, both on the main page on n8builds and also on the build logs page").
   The card is one file shared byte for byte with the portfolio: `components/build-log/BuildLogCard.tsx`, its styles `components/build-log/build-log-card.css` (imported by `app/globals.css`, every class `logcard-`) and its maths `lib/monthFacts.ts`; the portfolio's `npm run check:sync` fails when the copies differ, so change them in both repos together.
   What differs per site is passed in: where the months come from (here the same months `/builds/months.json` is built from, `getLogMonths` and `lib/log-card-months.ts`, never a fetch of the site's own feed), the links along its foot, its size, and what a picked day does.
