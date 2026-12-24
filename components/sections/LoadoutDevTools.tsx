@@ -257,17 +257,14 @@ export const BuiltToolsGrid = ({
   apps: appsOverride,
   column = '',
   tight = false,
-  appTours = false,
 }: {
   heading?: 'h3' | 'h4'
   lead?: ReactNode
-  /** The desktop apps in place of `lead` and the cards under it (the preview's three equal cards, DesktopAppsEven). */
+  /** The desktop apps in place of `lead` and the cards under it (the home page's rows, AppTurnsRows). */
   apps?: ReactNode
   column?: string
   /** The tight phone page: Pulse's and Traybay's cards show the app at work and "Try it out" (DesktopAppCard). */
   tight?: boolean
-  /** Pulse's and Traybay's cards show the app at work at every width, as Scribe's row does (DesktopAppCard's `tours`). */
-  appTours?: boolean
 }) => {
   const Sub = heading
   const card = heading === 'h3' ? 'h4' : 'h5'
@@ -304,7 +301,7 @@ export const BuiltToolsGrid = ({
                   {/* One sideways rail on the tight phone page (TIGHT_RAIL). */}
                   <ul className={`grid gap-4 sm:grid-cols-2 ${TIGHT_RAIL} ${TIGHT_BLEED}`} aria-label="More desktop apps">
                     {apps.map((app) => (
-                      <DesktopAppCard key={app.slug} app={app} heading={card} tight={tight} tours={appTours} />
+                      <DesktopAppCard key={app.slug} app={app} heading={card} tight={tight} />
                     ))}
                   </ul>
                 </div>

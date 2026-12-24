@@ -3,8 +3,8 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * Pulse's and Traybay's clips of their own windows (owner, 2026-12-21,
- * /preview/app-tours-2): small enough for the homepage, silent by construction,
+ * Pulse's and Traybay's clips of their own windows (owner, 2026-12-21):
+ * small enough for the homepage, silent by construction,
  * and exactly the shape their frames are drawn at (AppTurnsRows), so
  * nothing is cropped.
  */

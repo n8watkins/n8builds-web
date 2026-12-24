@@ -189,7 +189,7 @@ describe('a change to the area map itself', () => {
   it('runs only the areas whose entries changed, and what the other changed files select', () => {
     const oldHero = before((m) => m.groups.hero.sources.pop())
     expect(select(oldHero)).toMatchObject({ full: false, specs: specsOf('hero', ...areas.always) })
-    expect(select(oldHero, 'components/log/LogFeed.tsx').specs).toEqual(specsOf('hero', 'build-log', ...areas.always))
+    expect(select(oldHero, 'components/log/LogList.tsx').specs).toEqual(specsOf('hero', 'build-log', ...areas.always))
     // A new spec in an area, and a whole new area.
     expect(select(before((m) => m.groups.hero.specs.pop())).specs).toEqual(specsOf('hero', ...areas.always))
     expect(select(before((m) => delete m.groups.hero)).specs).toEqual(specsOf('hero', ...areas.always))

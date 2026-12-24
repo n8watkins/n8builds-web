@@ -6,8 +6,8 @@ type Mode = 'light' | 'dark' | 'inverted'
 type View = { width: 'desktop' | 'phone'; mode: Mode; images: boolean }
 
 export type ReaderProps = {
-  /** The preview's own controls, above the shared ones. Given the address's query, so a link keeps the view. */
-  top: (query: string) => ReactNode
+  /** The preview's own controls, above the shared ones. */
+  top: ReactNode
   /** What those controls add to the address. */
   extra?: Record<string, string>
   post: string
@@ -55,12 +55,12 @@ export function Choice<T extends string>({ name, value, options, onPick, classNa
   )
 }
 
-export const segment = (on: boolean) =>
+const segment = (on: boolean) =>
   `flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold transition-colors ${on ? 'bg-cyan-400/15 text-cyan-200' : 'text-slate-400 hover:text-slate-100'}`
 
 const NONE: Record<string, string> = {}
 
-/** A post's email in a mail app's reading pane, with the controls that change how it is seen. Shared by rounds two and three. */
+/** A post's email in a mail app's reading pane, with the controls that change how it is seen. */
 export default function EmailReader({ top, extra = NONE, post, posts, subject, previewText, doc, template, text, initial }: ReaderProps) {
   const router = useRouter()
   const [view, setView] = useState(initial)
@@ -73,7 +73,7 @@ export default function EmailReader({ top, extra = NONE, post, posts, subject, p
 
   return (
     <div className="mt-5">
-      {top(query(post, view, extra))}
+      {top}
       <div className="mt-2.5 flex flex-wrap gap-2 sm:gap-2.5">
         <select
           aria-label="Post"

@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from '@/components/ui/IntentLink'
 import type { LogEntry } from '@/lib/build-log'
 
-// One entry of the wide build log list (round 4, owner, 2026-12-21). From 640px: the build's icon, its
+// One entry of the build log list (round 4, owner, 2026-12-21). From 640px: the build's icon, its
 // name, one column of what changed (the title, then its lines under it) and the date, the whole row
 // indented a little from the list's edge (owner, 2026-12-23). A phone stacks all of it.
 

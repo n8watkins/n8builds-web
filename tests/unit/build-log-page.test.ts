@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BuildLogPage from '@/app/builds/page'
 import BuildLogView from '@/components/log/BuildLogView'
-import { getBuildLog, getBuildLogSample } from '@/lib/build-log'
+import { getBuildLog } from '@/lib/build-log'
 import { monthWindows } from '@/lib/contributions'
 
 // What /builds hands to the browser, with GitHub answered here: private work reaches it as counts per day
-// and nothing else, and it never falls back to the recorded copy the preview has.
+// and nothing else, and it never falls back to the recorded copy.
 
 const SECRET = {
   isPrivate: true,
@@ -78,13 +78,6 @@ describe('/builds', () => {
   it('throws when GitHub can not be read, so the last good page stays, and never shows the recorded copy', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('rate limited', { status: 403 })))
     await expect(BuildLogPage()).rejects.toThrow(/GitHub returned nothing/)
-  })
-
-  it('labels the recorded copy where the preview shows it, and leaves its made-up private counts out', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('rate limited', { status: 403 })))
-    const preview = props(await BuildLogView({ log: await getBuildLogSample(), sample: true }))
-    expect(preview).toContain('Sample data')
-    expect(preview).toContain('"private":{}')
   })
 
   it('says once, plainly, where the history is incomplete', async () => {

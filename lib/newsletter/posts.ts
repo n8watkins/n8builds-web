@@ -207,7 +207,7 @@ const SANITY_PROJECT = 'abgyc32w'
 const SANITY_DATASET = 'production'
 const SANITY_API = `https://${SANITY_PROJECT}.api.sanity.io/v2024-07-01/data/query/${SANITY_DATASET}`
 
-/** A post's fields as the email reads them: the cron and the email preview (/preview/newsletter-email) share them. */
+/** A post's fields as the email reads them: the cron and the email preview (/preview/newsletter-email-3) share them. */
 export const POST_FIELDS = `{
     _id, title, "slug": slug.current, publishedAt,
     "excerpt": coalesce(excerpt, seo.metaDescription),

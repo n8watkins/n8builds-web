@@ -37,12 +37,8 @@ export interface HomeParts {
   upcoming?: React.ReactNode
   /** The interactive dev setup in the Loadout (owner, 2026-12-13): pick a piece to see what it is for. */
   setupPicker?: React.ReactNode
-  /** The desktop apps: three equal cards (owner, 2026-12-13), or videos of their own windows (2026-12-21, /preview/app-tours-2). */
-  apps?: React.ReactNode
   /** The games band's decoration (owner, 2026-12-13): each game's little character on its chip, and the robot and checkered flag around the words. */
   gamesDecor?: GamesDecor
-  /** In place of the one-line newsletter sign-up that ends the N8's Notions band. */
-  notionsCta?: React.ReactNode
   /** The page's glows, drifting slowly (owner, 2026-12-13). */
   glows?: React.ReactNode
   /** The build log's and notes' buttons (owner, 2026-12-16): they lift off a lit edge. */
@@ -107,18 +103,12 @@ export default async function HomePage({
   parts = {},
   extensionsSlim = false,
   tight = false,
-  appTours = false,
   headings = false,
 }: {
   /** A preview's own parts (HomeParts). */
   parts?: HomeParts
   /** The preview's section headings (/preview/headings): the four odd ones take the shared size and weight (SectionMark). */
   headings?: boolean
-  /**
-   * The earlier round of the desktop apps' videos (owner, 2026-12-20, /preview/app-tours): Scribe's row over
-   * Pulse and Traybay, each showing its tour. The live page gives each app a row of its own (AppTurnsRows).
-   */
-  appTours?: boolean
   /**
    * The preview's tighter phone page (owner, 2026-12-16: "dramatically tighter" on phones, /preview/tight):
    * marks <main> with data-tight, which turns on every `tight:` class (app/globals.css) under 640px,
@@ -242,7 +232,7 @@ export default async function HomePage({
         <Band tone="raised">
           <SectionErrorBoundary sectionName="N8's Notions">
             {/* The band ends with the one-line newsletter sign-up (owner, 2026-12-23); nothing while the switch is off. */}
-            <NotionsStrip posts={posts} cta={parts.notionsCta ?? <NewsletterSignup variant="strip" turnstileSiteKey={turnstileSiteKey()} />} Button={parts.Button} />
+            <NotionsStrip posts={posts} cta={<NewsletterSignup variant="strip" turnstileSiteKey={turnstileSiteKey()} />} Button={parts.Button} />
           </SectionErrorBoundary>
         </Band>
 
@@ -257,7 +247,7 @@ export default async function HomePage({
              the tech stacks, the tools I built and use, and the dev setup teaser -> /loadout. */}
         <Band id="loadout-band" tone="raised">
           <SectionErrorBoundary sectionName="My Stack">
-            <HomeStack setupPicker={parts.setupPicker} apps={parts.apps} tight={tight} appTours={appTours} />
+            <HomeStack setupPicker={parts.setupPicker} tight={tight} />
           </SectionErrorBoundary>
         </Band>
 

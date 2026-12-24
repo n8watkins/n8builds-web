@@ -1,4 +1,4 @@
-/* The build log's stat pill (components/log/StatPill.tsx): three looks, one behavior. */
+/* The build log's stat pill (components/log/StatPill.tsx). */
 
 .statpill {
   position: relative;
@@ -50,8 +50,7 @@
     transform 0.42s cubic-bezier(0.22, 0.8, 0.3, 1) 0.14s;
 }
 
-.statpill-dial,
-.statpill-tile {
+.statpill-dial {
   position: relative;
   display: grid;
   flex-shrink: 0;
@@ -104,24 +103,12 @@
   background: rgb(255 255 255 / 0.08);
   color: var(--color-slate-100);
 }
-.statpill-pause:focus-visible,
-.statpill-stop:focus-visible {
+.statpill-pause:focus-visible {
   outline: 2px solid var(--color-cyan-300);
   outline-offset: 2px;
 }
 
 /* The fill, and the clock: its end brings the next figure. */
-.statpill-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(to right, var(--color-cyan-400), var(--color-blue-500));
-  transform-origin: left;
-}
-.statpill-fill[data-at='now'] {
-  animation: statpill-fill var(--statpill-hold) linear both;
-}
 .statpill-arc,
 .statpill-arc-fill {
   fill: none;
@@ -138,16 +125,11 @@
 .statpill-arc-fill[data-at='now'] {
   animation: statpill-arc var(--statpill-hold) linear both;
 }
-.statpill[data-holding] :is(.statpill-fill, .statpill-arc-fill) {
+.statpill[data-holding] .statpill-arc-fill {
   animation-play-state: paused;
 }
-.statpill[data-still] :is(.statpill-fill, .statpill-arc-fill) {
+.statpill[data-still] .statpill-arc-fill {
   animation: none;
-}
-@keyframes statpill-fill {
-  from {
-    transform: scaleX(0);
-  }
 }
 @keyframes statpill-arc {
   from {
@@ -155,7 +137,7 @@
   }
 }
 
-/* a. The ring: one line from 640px, two on a phone. */
+/* The ring: one line from 640px, two on a phone. */
 .statpill--ring {
   display: inline-flex;
   align-items: center;
@@ -195,136 +177,6 @@
   }
 }
 
-/* b. The story: bars along the top, the number large. */
-.statpill--story {
-  display: grid;
-  width: 100%;
-  max-width: 21.5rem;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.9rem;
-  border-radius: 1rem;
-  padding: 0.85rem 0.85rem 0.9rem 1rem;
-}
-.statpill-bars {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 4px;
-  margin-bottom: 0.85rem;
-}
-.statpill-bar {
-  height: 3px;
-  flex: 1;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.12);
-}
-.statpill-tile {
-  width: 44px;
-  height: 44px;
-  border-radius: 0.75rem;
-  background: rgb(34 211 238 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(103 232 249 / 0.22);
-}
-.statpill-tile .statpill-icon {
-  width: 20px;
-  height: 20px;
-}
-.statpill--story .statpill-figure {
-  flex-direction: column;
-  font-size: 0.9375rem;
-  line-height: 1.3;
-}
-.statpill--story .statpill-figure b {
-  margin-right: 0.15rem;
-  font-size: 1.75rem;
-  line-height: 1.1;
-}
-.statpill--story .statpill-aside {
-  font-size: 0.8125rem;
-}
-
-/* c. The rail: the figure, then every figure's icon. */
-.statpill--rail {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 1.1rem;
-  row-gap: 0.5rem;
-  border-radius: 1.25rem;
-  padding: 0.7rem 0.6rem 0.6rem 1rem;
-}
-.statpill--rail .statpill-figures {
-  flex-basis: 100%;
-}
-.statpill--rail .statpill-figure {
-  align-items: baseline;
-  gap: 0.65rem;
-  font-size: 1.0625rem;
-}
-.statpill--rail .statpill-aside {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.statpill-rail {
-  display: flex;
-  gap: 2px;
-  margin-left: -0.5rem;
-}
-.statpill-stop {
-  position: relative;
-  display: flex;
-  width: 44px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.75rem;
-  color: var(--color-slate-475);
-  transition:
-    color 0.2s ease-out,
-    background-color 0.2s ease-out;
-}
-.statpill-stop:hover {
-  color: var(--color-slate-200);
-}
-.statpill-stop[data-at='now'] {
-  background: rgb(255 255 255 / 0.07);
-  color: var(--color-cyan-300);
-}
-.statpill-stop[data-at='now'][data-figure='streak'] {
-  color: var(--color-amber-300);
-}
-.statpill-track {
-  position: absolute;
-  inset: auto 9px 5px;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.14);
-}
-.statpill--rail .statpill-pause {
-  margin-left: auto;
-}
-@media (width >= 40rem) {
-  .statpill--rail {
-    flex-wrap: nowrap;
-    border-radius: 9999px;
-    padding: 0.35rem 0.5rem 0.35rem 1.35rem;
-  }
-  .statpill--rail .statpill-figures {
-    flex-basis: auto;
-  }
-  .statpill-rail {
-    margin-left: 0;
-    padding-left: 0.9rem;
-    border-left: 1px solid rgb(255 255 255 / 0.1);
-  }
-  .statpill--rail .statpill-pause {
-    margin-left: -0.6rem;
-  }
-}
 /* Solid, not outlined: at this size two outlined bars read as four lines. */
 .statpill-pause svg {
   fill: currentColor;

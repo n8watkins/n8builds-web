@@ -16,16 +16,10 @@ import LoadoutPartHeading, { HOME_PART_ACCENTS } from '@/components/sections/Loa
  * in the heading every Loadout part shares (LoadoutPartHeading, round 9).
  */
 export default function HomeToolsIBuilt({
-  apps,
   tight = false,
-  appTours = false,
 }: {
-  /** A preview's own desktop apps in place of the live page's rows (HomePage's `parts`). */
-  apps?: ReactNode
   /** The tight phone page keeps the desktop apps the owner had shaped for it (2026-12-17): Scribe's row and "Try it out". */
   tight?: boolean
-  /** /preview/app-tours: Scribe's row over Pulse's and Traybay's cards with their tours (DesktopAppCard's `tours`). */
-  appTours?: boolean
 }) {
   return (
     <section id="tools-i-built" aria-labelledby="tools-i-built-title" className="mt-14 tight:mt-7">
@@ -38,10 +32,8 @@ export default function HomeToolsIBuilt({
         accent={HOME_PART_ACCENTS.tools}
       />
       <div className="mt-6 tight:mt-3">
-        {apps ? (
-          <BuiltToolsGrid heading="h4" apps={apps} />
-        ) : tight || appTours ? (
-          <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} tight={tight} appTours={appTours} />
+        {tight ? (
+          <BuiltToolsGrid heading="h4" lead={<ScribeToolRow />} tight={tight} />
         ) : (
           <BuiltToolsGrid heading="h4" apps={<AppTurnsRows />} />
         )}

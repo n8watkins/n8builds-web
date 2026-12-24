@@ -8,10 +8,8 @@ import { caseStudies } from '../../../data/caseStudies'
  * address has a [parameter] needs its values below, or this fails.
  */
 const VALUES: Record<string, string[]> = {
-  '/preview/build-log-4/[style]': ['a', 'b', 'c'],
   '/preview/builds/[slug]': ['pulse', 'traybay'],
   '/preview/case-study/[slug]': caseStudies.map((study) => study.slug),
-  '/preview/newsletter-email-2/[design]': ['a', 'b', 'c'],
 }
 
 const routes = readdirSync('app/preview', { recursive: true, encoding: 'utf8' })

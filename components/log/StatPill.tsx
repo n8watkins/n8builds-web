@@ -10,10 +10,7 @@ import './statpill.css'
 
 // The build log's figures in one pill that moves through them (round 4, owner, 2026-12-21: he likes the
 // rotating pill, not the gray flap tiles, and wants "some visual indicator for it going to be moving to
-// the next thing"). Three looks of one thing, picked with `look`:
-//   ring   a pill whose icon sits in a ring, one arc a figure; the current arc fills
-//   story  a small panel with a bar a figure along its top and the number large
-//   rail   the figure beside a rail of every figure's icon; the lit icon fills, and any can be picked
+// the next thing"): its icon sits in a ring, one arc a figure, and the current arc fills.
 //
 // The indicator is the clock: the fill is one CSS animation, and its end brings the next figure, so what
 // it shows is always true. It holds with the pill: on hover, on keyboard focus, in a background tab, off
@@ -34,10 +31,9 @@ const ICONS: Record<StatFigure['id'], IconType> = {
   changes: LuRocket,
 }
 
-export type StatPillLook = 'ring' | 'story' | 'rail'
-type Props = { figures: StatFigure[]; /** Every figure in words, for screen readers. */ spoken: string[]; look?: StatPillLook }
+type Props = { figures: StatFigure[]; /** Every figure in words, for screen readers. */ spoken: string[] }
 
-export default function StatPill({ figures, spoken, look = 'ring' }: Props) {
+export default function StatPill({ figures, spoken }: Props) {
   const count = figures.length
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -91,14 +87,14 @@ export default function StatPill({ figures, spoken, look = 'ring' }: Props) {
   return (
     <div
       ref={root}
-      className={`statpill statpill--${look}`}
+      className="statpill statpill--ring"
       style={{ '--statpill-hold': `${HOLD_MS}ms`, '--statpill-count': count } as CSSProperties}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHovered(false)}
       // Keyboard focus only: a tap leaves focus on a button, and would hold the pill for good.
       onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
-      data-statpill={look}
+      data-statpill="ring"
       data-figure={figures[index].id}
       data-view={index}
       data-holding={holding ? '' : undefined}
@@ -111,60 +107,25 @@ export default function StatPill({ figures, spoken, look = 'ring' }: Props) {
         ))}
       </ul>
 
-      {look === 'ring' && (
-        <span aria-hidden="true" className="statpill-dial">
-          <svg viewBox="0 0 44 44" className="statpill-arcs">
-            {figures.map((f, i) => (
-              // Each arc is a fifth of the ring, less the gap between two.
-              <g key={f.id} transform={`rotate(${(360 / count) * i - 90 + 180 / count / 6} 22 22)`}>
-                <circle cx="22" cy="22" r="20" pathLength={count * 100} className="statpill-arc" />
-                {at(i) !== 'next' && (
-                  <circle cx="22" cy="22" r="20" pathLength={count * 100} className="statpill-arc-fill" data-at={at(i)} {...(i === index ? fillEnd : {})} />
-                )}
-              </g>
-            ))}
-          </svg>
-          {figures.map(icon)}
-        </span>
-      )}
-
-      {look === 'story' && (
-        <span aria-hidden="true" className="statpill-bars">
+      <span aria-hidden="true" className="statpill-dial">
+        <svg viewBox="0 0 44 44" className="statpill-arcs">
           {figures.map((f, i) => (
-            <span key={f.id} className="statpill-bar">
-              {at(i) !== 'next' && <span className="statpill-fill" data-at={at(i)} {...(i === index ? fillEnd : {})} />}
-            </span>
+            // Each arc is a fifth of the ring, less the gap between two.
+            <g key={f.id} transform={`rotate(${(360 / count) * i - 90 + 180 / count / 6} 22 22)`}>
+              <circle cx="22" cy="22" r="20" pathLength={count * 100} className="statpill-arc" />
+              {at(i) !== 'next' && (
+                <circle cx="22" cy="22" r="20" pathLength={count * 100} className="statpill-arc-fill" data-at={at(i)} {...(i === index ? fillEnd : {})} />
+              )}
+            </g>
           ))}
-        </span>
-      )}
-      {look === 'story' && (
-        <span aria-hidden="true" className="statpill-tile">
-          {figures.map(icon)}
-        </span>
-      )}
+        </svg>
+        {figures.map(icon)}
+      </span>
 
       <span aria-hidden="true" className="statpill-figures" data-statpill-figures>
         {figures.map(figure)}
       </span>
 
-      {look === 'rail' && (
-        <span role="group" aria-label="Pick a figure" className="statpill-rail">
-          {figures.map((f, i) => {
-            const Icon = ICONS[f.id]
-            return (
-              <button key={f.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)} className="statpill-stop" data-at={at(i)} data-figure={f.id}>
-                <Icon aria-hidden="true" className="h-4 w-4" />
-                <span className="sr-only">{f.name}</span>
-                {i === index && (
-                  <span aria-hidden="true" className="statpill-track">
-                    <span className="statpill-fill" data-at="now" {...fillEnd} />
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </span>
-      )}
       {pause}
     </div>
   )

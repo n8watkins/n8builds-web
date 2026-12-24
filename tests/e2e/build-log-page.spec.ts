@@ -2,11 +2,10 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { setPageWidth } from './page-width'
 
-// The build log page, live since 2026-12-22 (owner: "yes, put the homepage videos and new build log live") after
-// /preview/build-log-5, which shows the same page. The recorded GitHub log and made-up counts
+// The build log page, live since 2026-12-22 (owner: "yes, put the homepage videos and new build log live").
+// The recorded GitHub log and made-up counts
 // (BUILD_LOG_FIXTURE=1). The list itself is in build-log.spec.ts, the card in build-log-card.spec.ts.
 const URL = '/builds'
-const PREVIEW = '/preview/build-log-5'
 
 const box = async (page: Page, selector: string) => (await page.locator(selector).first().boundingBox())!
 const number = async (page: Page, selector: string) => Number((await page.locator(selector).innerText()).replace(/\D/g, ''))
@@ -14,17 +13,9 @@ const number = async (page: Page, selector: string) => Number((await page.locato
 // Its parts, top to bottom.
 const PARTS = ['h1', '[data-statpill="ring"]', '[data-log-overview]', '[data-activity-card]', '#activity', '[data-log-list]', '#desktop-builds', '#release-kit-ad']
 
-test('the round he approved still answers, unlisted, with the same parts as the live page', async ({ page, request }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(PREVIEW)
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  expect(await (await request.get('/sitemap.xml')).text()).not.toContain(PREVIEW)
-  const tops = () => Promise.all(PARTS.map(async (part) => Math.round((await box(page, part)).y)))
-  const preview = await tops()
-  await page.goto(URL)
-  expect(await tops()).toEqual(preview)
-  // The recorded copy is the preview's own fallback: nothing on the live page says "sample".
-  await expect(page.locator('[data-heatmap-sample]')).toHaveCount(0)
+test('the earlier rounds of it are gone', async ({ request }) => {
+  for (const gone of ['build-log', 'build-log-4', 'build-log-4/a', 'build-log-5', 'build-log-stats'])
+    expect((await request.get(`/preview/${gone}`)).status(), gone).toBe(404)
 })
 
 test.describe('the build log page', () => {

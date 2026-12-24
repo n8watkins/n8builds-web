@@ -29,14 +29,7 @@ const PREVIEW_MS = 160
  * below (only quiet days, or an unlisted project's work, which counts but is
  * never named), the foot links to the feed.
  */
-export default function BuildLogOverview({
-  months,
-  size = 'wide',
-}: {
-  months: LogMonth[]
-  /** `compact` where it shares a row, as on /builds (2026-12-22). */
-  size?: 'compact' | 'wide'
-}) {
+export default function BuildLogOverview({ months }: { months: LogMonth[] }) {
   const { show, setPreview, entriesOn } = useLogDayFocus()
   const [day, setDay] = useState<string | null>(null)
   const listed = (d: string | null): d is string => !!d && (entriesOn[d] ?? 0) > 0
@@ -55,7 +48,8 @@ export default function BuildLogOverview({
   return (
     <BuildLogCard
       months={months}
-      size={size}
+      // It shares its row with the activity card (2026-12-22).
+      size="compact"
       heading="h2"
       links={{ right }}
       onDayChange={(d) => {
