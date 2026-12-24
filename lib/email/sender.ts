@@ -7,6 +7,7 @@ import {
   createAutoReplyText,
   createContactEmailHtml,
   createContactEmailText,
+  type ContactSource,
 } from '@/lib/email/templates'
 import type { ContactFormData } from '@/lib/validations/contact'
 import { logger } from '@/lib/logger'
@@ -36,6 +37,7 @@ export interface EmailResult {
  *   recipient has already had an auto-reply today)
  * @param options.country - the sender's ISO country code from Cloudflare's
  *   request geolocation, shown in the owner notification only (never the IP)
+ * @param options.source - which site's form sent it, named in both emails
  * @returns EmailResult with success status and email IDs or error message
  *
  * @example
@@ -48,7 +50,7 @@ export interface EmailResult {
  */
 export async function sendContactEmails(
   data: ContactFormData,
-  { autoReply = true, country }: { autoReply?: boolean; country?: string } = {}
+  { autoReply = true, country, source = 'site' }: { autoReply?: boolean; country?: string; source?: ContactSource } = {}
 ): Promise<EmailResult> {
   let notificationId: string
   try {
@@ -68,8 +70,8 @@ export async function sendContactEmails(
       to: EMAIL_CONFIG.to,
       replyTo: data.email,
       subject: contactEmailSubject(data),
-      html: createContactEmailHtml(data, { autoReply, receivedAt, country }),
-      text: createContactEmailText(data, { autoReply, receivedAt, country }),
+      html: createContactEmailHtml(data, { autoReply, receivedAt, country, source }),
+      text: createContactEmailText(data, { autoReply, receivedAt, country, source }),
       images: ['logo'],
     })
 
@@ -98,8 +100,8 @@ export async function sendContactEmails(
       to: data.email,
       replyTo: EMAIL_CONFIG.contactEmail,
       subject: autoReplySubject(data),
-      html: createAutoReplyHtml(data),
-      text: createAutoReplyText(data),
+      html: createAutoReplyHtml(data, source),
+      text: createAutoReplyText(data, source),
       images: ['logo', 'lab', 'portfolio', 'techforpros', 'github', 'linkedin', 'x'],
     })
 

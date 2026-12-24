@@ -51,6 +51,15 @@ describe('sendContactEmails', () => {
     expect(alertOwner.mock.calls).toEqual([[expect.stringMatching(/did not reach you/), { cause: 'suppressed' }]])
   })
 
+  it.each([
+    ['site', 'n8builds.dev'],
+    ['portfolio', 'portfolio.n8builds.dev'],
+  ] as const)('names the %s form in both emails', async (source, domain) => {
+    await sendContactEmails(message, { autoReply: true, source })
+    expect(sendEmail).toHaveBeenCalledTimes(2)
+    for (const [email] of sendEmail.mock.calls) expect(email.text).toContain(`contact form on ${domain}.`)
+  })
+
   it('raises no alert when both go', async () => {
     expect(await sendContactEmails(message, { autoReply: true })).toMatchObject({ success: true })
     expect(alertOwner).not.toHaveBeenCalled()
