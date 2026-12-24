@@ -50,7 +50,7 @@ Last checked: 2026-12-03 (stale items fixed or ticked; items I could not verify 
   3. Postal address: every email needs a physical address (CAN-SPAM). Use Kit's own, offered free to Kit users who don't want to print a home address: Settings, Email, set the address to Kit's (600 1st Ave, Ste 330 PMB 92768, Seattle, WA 98104-2246). It is for compliance only: Kit doesn't monitor it or forward mail, and it can be used only for email sent through Kit. Source: https://help.kit.com/en/articles/2502494-alternatives-for-your-physical-address
   4. One form: Grow, Landing Pages & Forms, create one inline form (name it "n8builds"), turn on double opt-in in its settings (Incentive: "Send incentive email"), and write the confirm email; keep it the only active form, or give its id to Claude as `KIT_FORM_ID`.
   5. Tags (optional: the site creates any that are missing on the first sign-up): "Everything", "n8 Notions posts", "New launches", and "Waitlist: <project>" for each upcoming project, spelled exactly so.
-  6. Key: the V4 key is in pass-env as `n8builds-web/KIT_API_KEY` (`pass-env set n8builds-web/KIT_API_KEY`); Claude sets it as the Worker secret `KIT_API_KEY` on deploy.
+  6. Key: the V4 key is in pass-env as `n8builds/KIT_API_KEY` (`pass-env set n8builds/KIT_API_KEY`); Claude sets it as the Worker secret `KIT_API_KEY` on deploy.
   7. Order, as it went: Kit ready (steps 1 to 6), the newsletter PR (n8builds-web#202), the admin's switch (n8builds-admin#68), then the owner turned it on from the admin's Newsletter page.
 
 ### B2. Small cleanups only you can do (2026-10-25)

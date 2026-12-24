@@ -68,7 +68,7 @@ const PASSKEY_IP_LIMIT = 60
  * - 'card-global': the card form's messages per day site-wide, as many as the contact form's
  * - 'waitlist-ip': waitlist requests per IP (5/hour, IPv6 per /64)
  * - 'waitlist-global': waitlist emails per day site-wide (WAITLIST_DAILY_LIMIT,
- *   default 100), so the waitlist can't use up Gmail's sending quota
+ *   default 100), so the waitlist can't use up the day's email allowance
  * - 'waitlist-recipient': waitlist emails per address per day (3)
  * - 'waitlist-failed', 'newsletter-failed': sign-ups that failed, per address a day (5)
  * - 'newsletter-ip', 'newsletter-global', 'newsletter-recipient': the blog

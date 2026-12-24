@@ -65,7 +65,7 @@ Secrets are set once with `npx wrangler secret put <NAME>` (it reads the value f
 | `GITHUB_TOKEN` | the build log, stars and downloads when pages revalidate |
 | `SANITY_WEBHOOK_SECRET` | checks the signature on Sanity's publish webhook ([docs/SANITY.md](docs/SANITY.md)) |
 | `SANITY_VIEWER_TOKEN` | a Sanity robot token (Viewer role) that checks Studio preview links and reads drafts during a preview; without it previews are off ([docs/SANITY.md](docs/SANITY.md)) |
-| `KIT_API_KEY` | a Kit V4 API key (pass-env `n8builds/KIT_API_KEY`): newsletter and waitlist sign-ups to Kit, and the per-post broadcasts; without it the newsletter stays off |
+| `KIT_API_KEY` | a Kit V4 API key (pass-env `n8builds/KIT_API_KEY`): newsletter and waitlist sign-ups to Kit, and the per-post drafts; without it the newsletter stays off |
 
 `KIT_FORM_ID` is not a secret: it is a plain `vars` value in `wrangler.jsonc` (`10272595`, the Kit double opt-in form named "n8builds"), needed because the Kit account has a second built-in form.
 
