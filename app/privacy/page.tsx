@@ -282,10 +282,11 @@ export default function PrivacyPolicy() {
                   <li>
                     <span className="text-slate-100">Email.</span> Messages from the forms are
                     delivered to me by email so I can respond directly. The site&rsquo;s own emails
-                    (those messages, the automatic reply to the contact form, and waitlist emails)
-                    go through Cloudflare Email Service by way of mailroom, a small service of mine.
-                    It keeps each email&rsquo;s recipient, kind and time for 400 days, without the
-                    content, and stops mailing an address that bounces or reports spam.
+                    (those messages, the automatic reply to the contact form, and the emails for
+                    waitlist sign-ups kept here) go through Cloudflare Email Service by way of
+                    mailroom, a small service of mine. It keeps each email&rsquo;s recipient, kind
+                    and time for 400 days, without the content, and stops mailing an address that
+                    bounces for good or marks an email as spam.
                   </li>
                   <li>
                     <span className="text-slate-100">Kit.</span> The newsletter, and waitlist
