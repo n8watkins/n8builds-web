@@ -71,24 +71,32 @@ export default function PrivacyPolicy() {
                     <Link href="/upcoming" className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
                       upcoming page
                     </Link>
-                    {' '}or the homepage, I keep your email address, the projects you picked, when
-                    you signed up and confirmed, and where you came from (the project
-                    you arrived interested in, and the page that linked you, without its query
-                    string). I email you a link to confirm, and an unconfirmed request is deleted
-                    after 7 days. Once you confirm, I keep it until you leave, and use it only to
-                    email you about those projects. Every waitlist email has a link to leave, which
-                    deletes your entry and everything stored with it at once; you can also ask for
+                    {' '}or the homepage, where it goes depends on whether my{' '}
+                    <a href="#newsletter" className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
+                      newsletter
+                    </a>{' '}
+                    is on. While it is on, your email address, the projects you picked and the page
+                    that linked you go to Kit, which emails you the link to confirm, and this site
+                    doesn&rsquo;t keep your address; leave with the unsubscribe link in any email
+                    from Kit. While it is off, I keep your email address, the projects you picked,
+                    when you signed up and confirmed, and where you came from (the project you
+                    arrived interested in, and the page that linked you, without its query string).
+                    I email you a link to confirm, and an unconfirmed request is deleted after 7
+                    days. Once you confirm, I keep it until you leave, and use it only to email you
+                    about those projects. Every email I send for these sign-ups has a link to leave,
+                    which deletes your entry and everything stored with it from the database at once
+                    (backups that still hold it are deleted after 30 days); you can also ask for
                     that link on the{' '}
                     <Link href="/upcoming/leave" className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
                       leave page
                     </Link>
-                    . Sign-ups are kept in a private Cloudflare D1 database, apart from everything
-                    else, that only I can read; the links in its emails are stored only as one-way
-                    hashes.
+                    . These sign-ups are kept in a private Cloudflare D1 database, apart from
+                    everything else, that only I can read; the links in their emails are stored only
+                    as one-way hashes.
                   </li>
                   <li id="newsletter" className="scroll-mt-24">
                     <span className="text-slate-100">Newsletter.</span> If you subscribe to the n8builds
-                    newsletter on the{' '}
+                    newsletter on the homepage or the{' '}
                     <Link href="/blog" className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
                       blog
                     </Link>
@@ -96,8 +104,6 @@ export default function PrivacyPolicy() {
                     keeps the n8builds list and sends it. This site doesn&rsquo;t store your address. Kit
                     emails you a link to confirm, and nothing else is sent until you click it. You get
                     only the topics you picked, and every email has an unsubscribe link, handled by Kit.
-                    While the newsletter is on, joining a waitlist also goes to Kit, marked with the
-                    projects you picked, instead of the database above.
                   </li>
                   <li>
                     <span className="text-slate-100">Usage analytics.</span> With your permission
@@ -274,13 +280,16 @@ export default function PrivacyPolicy() {
                     .
                   </li>
                   <li>
-                    <span className="text-slate-100">Email.</span> Contact-form submissions are
-                    delivered to me by email so I can respond directly. Replies and waitlist emails
-                    are sent through Cloudflare Email Service.
+                    <span className="text-slate-100">Email.</span> Messages from the forms are
+                    delivered to me by email so I can respond directly. The site&rsquo;s own emails
+                    (those messages, the automatic reply to the contact form, and waitlist emails)
+                    go through Cloudflare Email Service by way of mailroom, a small service of mine.
+                    It keeps each email&rsquo;s recipient, kind and time for 400 days, without the
+                    content, and stops mailing an address that bounces or reports spam.
                   </li>
                   <li>
-                    <span className="text-slate-100">Kit.</span> The newsletter&rsquo;s list and its
-                    emails are handled by Kit under the{' '}
+                    <span className="text-slate-100">Kit.</span> The newsletter, and waitlist
+                    sign-ups made while it is on, are handled by Kit under the{' '}
                     <a
                       href="https://kit.com/privacy"
                       target="_blank"
@@ -294,8 +303,8 @@ export default function PrivacyPolicy() {
                   </li>
                   <li>
                     <span className="text-slate-100">Hosting.</span> The site is hosted on Cloudflare,
-                    which may process basic request logs to serve and secure the site, and keeps the
-                    waitlist and the site&rsquo;s anonymous counters in Cloudflare D1. Cloudflare Web
+                    which may process basic request logs to serve and secure the site, and keeps this
+                    site&rsquo;s own waitlist and its anonymous counters in Cloudflare D1. Cloudflare Web
                     Analytics also counts page views and measures page speed, without cookies and
                     without any identifier that follows you from visit to visit.
                   </li>
@@ -452,11 +461,12 @@ export default function PrivacyPolicy() {
                 </h2>
                 <p>
                   I keep contact-form submissions only as long as needed to respond and maintain our
-                  correspondence. Waitlist sign-ups are kept until you leave (see{' '}
+                  correspondence. Waitlist sign-ups kept on this site stay until you leave (see{' '}
                   <a href="#waitlist" className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
                     Waitlist
                   </a>
-                  ), and newsletter subscriptions until you unsubscribe (see{' '}
+                  ), and newsletter subscriptions, including waitlist sign-ups held by Kit, until
+                  you unsubscribe (see{' '}
                   <a href="#newsletter" className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
                     Newsletter
                   </a>
