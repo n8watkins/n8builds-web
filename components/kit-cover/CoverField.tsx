@@ -45,8 +45,8 @@ export default function CoverField() {
       return [((x - r.left) / r.width) * world.w, ((y - r.top) / r.height) * world.h]
     }
     const world: World = {
-      w: 1,
-      h: 1,
+      w: 0,
+      h: 0,
       still: still.matches,
       wake: (x, y) => field.current?.pointer(...px(x, y)),
       ripple: (x, y) => field.current?.poke(...px(x, y)),
@@ -90,6 +90,8 @@ export default function CoverField() {
       return { left, top, right, bottom }
     }
     const cast = () => {
+      // The logo can load before the first measurement, which casts by itself.
+      if (!world.w) return
       world.still = still.matches
       const ready = picture?.complete && picture.naturalWidth > 0 ? picture : null
       creature = gathering(world, placesAround(world.w, world.h, covers('main > *'), covers('footer nav')), ready)

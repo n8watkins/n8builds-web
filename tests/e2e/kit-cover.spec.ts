@@ -29,6 +29,31 @@ test.describe('kit cover', () => {
     expect(errors).toEqual([])
   })
 
+  test('the logo may load before the cover has been measured', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    // The logo arrives once the page runs, and every measurement a good while after it.
+    await page.addInitScript(() => {
+      const Real = window.ResizeObserver
+      window.ResizeObserver = class extends Real {
+        constructor(callback: ResizeObserverCallback) {
+          super((entries, observer) => void setTimeout(() => callback(entries, observer), 3_000))
+        }
+      }
+    })
+    let logo = 0
+    await page.route(/n8[^/]*\.(png|webp|svg|avif)|_next\/image/, async (route) => {
+      logo++
+      await new Promise((r) => setTimeout(r, 1_500))
+      await route.continue()
+    })
+    await page.goto('/preview/kit')
+    // A canvas is 300 wide until it is sized, after the first measurement.
+    await expect.poll(() => page.locator('[data-cover-field] canvas').last().evaluate((c: HTMLCanvasElement) => c.width), { timeout: 15_000 }).not.toBe(300)
+    expect(logo).toBeGreaterThan(0)
+    expect(errors).toEqual([])
+  })
+
   for (const [width, height] of [
     [390, 844],
     [320, 568],
@@ -153,7 +178,9 @@ test.describe('kit cover', () => {
           new Promise<number>((done) => {
             let sum = 0
             new PerformanceObserver((list) => {
-              for (const e of list.getEntries()) sum += (e as PerformanceEntry & { value: number }).value
+              // From when the whole document is in: a first paint of half of it moves as the rest arrives.
+              const whole = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).domInteractive
+              for (const e of list.getEntries()) if (e.startTime > whole) sum += (e as PerformanceEntry & { value: number }).value
             }).observe({ type: 'layout-shift', buffered: true })
             setTimeout(() => done(sum), 300)
           })

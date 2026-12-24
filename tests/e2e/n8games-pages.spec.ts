@@ -413,18 +413,30 @@ test('on a phone the real room just loops with no button, and with reduced motio
 
 for (const width of [390, 1280]) {
   test(`axe finds nothing serious at ${width}px on the n8games page and every game page`, async ({ page }) => {
+    // Every page in turn, each read whole.
+    test.setTimeout(120_000)
     await page.setViewportSize({ width, height: width < 600 ? 844 : 720 })
     for (const path of [N8GAMES_PAGE, ...N8GAMES_GAMES.map((g) => gamePage(g.slug))]) {
       await page.goto(path)
-      // Every Reveal in: scroll through once.
-      await page.evaluate(async () => {
-        for (let y = 0; y < document.documentElement.scrollHeight; y += 500) {
-          window.scrollTo(0, y)
-          await new Promise((r) => setTimeout(r, 60))
+      // Every Reveal in, one by one, and its fade over: text still fading has too little contrast.
+      const unseen = await page.evaluate(async () => {
+        const blocks = [...document.querySelectorAll<HTMLElement>('.reveal')].filter((el) => el.getClientRects().length > 0)
+        const until = async (done: () => boolean) => {
+          for (let waited = 0; !done() && waited < 10_000; waited += 50) await new Promise((r) => setTimeout(r, 50))
         }
+        for (const el of blocks) {
+          // Again each time: a picture loading above it can push it back out of view.
+          await until(() => {
+            if (el.hasAttribute('data-revealed')) return true
+            el.scrollIntoView({ block: 'center', behavior: 'instant' })
+            return false
+          })
+        }
+        await until(() => blocks.every((el) => getComputedStyle(el).opacity === '1'))
         window.scrollTo(0, 0)
+        return blocks.filter((el) => getComputedStyle(el).opacity !== '1').map((el) => el.outerHTML.slice(0, 120))
       })
-      await page.waitForTimeout(800)
+      expect(unseen, path).toEqual([])
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
       expect(results.violations.map((v) => `${path}: ${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
     }

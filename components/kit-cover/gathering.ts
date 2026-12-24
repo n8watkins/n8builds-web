@@ -158,7 +158,8 @@ export function gathering(world: World, places: Places, picture: HTMLImageElemen
     },
   })
   const cast: Shape[] = [dino(world, places.dino)]
-  if (picture) cast.unshift(mark(picture, places.mark))
+  // No room for even one row of it: the dino is there alone.
+  if (picture && places.mark.h >= 1) cast.unshift(mark(picture, places.mark))
   let turn = 0
   let shape = cast[0]
   let act: 'coming' | 'here' | 'going' | 'away' = 'away'
