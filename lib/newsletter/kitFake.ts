@@ -5,7 +5,7 @@
  * anything leaving the machine. /api/test/kit reads what it holds.
  *
  * It keeps only what the site uses: subscribers (state, tags, forms), tags,
- * one double opt-in form (id 4242) and the broadcasts created (kept, never
+ * one double opt-in form (id 4242), email templates and the broadcasts created (kept, never
  * sent). An address at kit-down.example gets a 503, for the "Kit is down"
  * paths.
  */
@@ -24,6 +24,8 @@ export type FakeKit = {
   subscriber(email: string): FakeSubscriber | null
   tags(): { id: string; name: string }[]
   broadcasts(): FakeBroadcast[]
+  /** Adds an email template, as the owner would in Kit. */
+  addTemplate(name: string): number
   /** Creates a tag directly, as a sign-up would have. */
   addTag(name: string): string
   /** Kit's confirm link being clicked. */
@@ -39,6 +41,7 @@ export function fakeKit({ forms = [{ id: FAKE_FORM_ID, name: 'n8builds' }] }: { 
   let nextId = 100
   const calls: FakeCall[] = []
   const broadcasts: FakeBroadcast[] = []
+  const templates = [{ id: 1, name: 'Text only', is_default: true, category: 'HTML' }]
   const addTag = (name: string) => {
     const found = [...tags].find(([, n]) => n === name)
     if (found) return found[0]
@@ -109,6 +112,7 @@ export function fakeKit({ forms = [{ id: FAKE_FORM_ID, name: 'n8builds' }] }: { 
         broadcast: { id: Number(id), subject: body.subject, send_at: body.send_at ?? null, status: body.send_at ? 'scheduled' : 'draft', email_template: { id: 1, name: 'Text only' } },
       })
     }
+    if (method === 'GET' && path === '/email_templates') return json(200, { email_templates: templates })
     if (method === 'GET' && path === '/account') {
       return json(200, { account: { name: 'n8builds', plan_type: 'newsletter', primary_email_address: 'updates@n8builds.dev' } })
     }
@@ -121,6 +125,11 @@ export function fakeKit({ forms = [{ id: FAKE_FORM_ID, name: 'n8builds' }] }: { 
     subscriber(email) {
       const s = subscribers.get(email)
       return s ? { email, state: s.state, tags: [...s.tags].sort(), forms: [...s.forms], referrer: s.referrer } : null
+    },
+    addTemplate(name) {
+      const id = nextId++
+      templates.push({ id, name, is_default: false, category: 'HTML' })
+      return id
     },
     tags: () => [...tags].map(([id, name]) => ({ id, name })),
     broadcasts: () => broadcasts.map((b) => ({ ...b })),

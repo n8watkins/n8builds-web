@@ -1,6 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { copyText } from '@/lib/copy-text'
 
 type Mode = 'light' | 'dark' | 'inverted'
 type View = { width: 'desktop' | 'phone'; mode: Mode; images: boolean }
@@ -18,6 +19,8 @@ export type ReaderProps = {
   doc: string
   /** The Kit template to paste. */
   template: string
+  /** What to call it in Kit: the cron finds it by this name. */
+  templateName: string
   /** The email as plain text, when it has one. */
   text?: string
   initial: View
@@ -61,7 +64,7 @@ const segment = (on: boolean) =>
 const NONE: Record<string, string> = {}
 
 /** A post's email in a mail app's reading pane, with the controls that change how it is seen. */
-export default function EmailReader({ top, extra = NONE, post, posts, subject, previewText, doc, template, text, initial }: ReaderProps) {
+export default function EmailReader({ top, extra = NONE, post, posts, subject, previewText, doc, template, templateName, text, initial }: ReaderProps) {
   const router = useRouter()
   const [view, setView] = useState(initial)
   const change = (part: Partial<View>) => {
@@ -115,8 +118,10 @@ export default function EmailReader({ top, extra = NONE, post, posts, subject, p
 
       <Details summary="The Kit template for this design">
         <p className="mb-2 leading-relaxed">
-          Paste this into a new HTML template in Kit (Send, Email Templates). Leave Kit&apos;s default template as it is.
+          In Kit, go to Send, then Email Templates, and make a new HTML template. Name it <strong className="text-slate-200">{templateName}</strong>, replace everything in it with
+          this, and save. The site finds it by that name. Leave Kit&apos;s default template as it is.
         </p>
+        <CopyButton text={template} />
         <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-white/8 bg-[#0a1526] p-3 font-mono text-xs text-slate-300" tabIndex={0} data-email-template>
           {template}
         </pre>
@@ -129,6 +134,21 @@ export default function EmailReader({ top, extra = NONE, post, posts, subject, p
         </Details>
       )}
     </div>
+  )
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const copy = async () => setState((await copyText(text)) ? 'copied' : 'failed')
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className="mb-3 min-h-11 rounded-xl bg-cyan-400 px-5 text-sm font-bold text-slate-950 hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+      data-copy-template
+    >
+      <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed: select the text below' : 'Copy the template'}</span>
+    </button>
   )
 }
 

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ISSUE_DESIGNS, opening, previewLine, renderIssueEmail, sanityIssueContent, sections, type BodyBlock, type IssueContent } from '@/lib/newsletter/issue'
 import { kitTemplate } from '@/lib/newsletter/issueTemplate'
 import { kitClient } from '@/lib/newsletter/kit'
-import { POST_EMAIL, postEmail, renderPostEmail, type NewsletterPost } from '@/lib/newsletter/posts'
+import { KIT_TEMPLATE_NAME, postEmail, renderPostEmail, type NewsletterPost } from '@/lib/newsletter/posts'
 
 /** The redesigned per-post emails (lib/newsletter/issue.ts). Nothing here reaches Kit or Sanity. */
 
@@ -30,12 +30,32 @@ const content = (extra: Partial<IssueContent> = {}): IssueContent => ({
   ...extra,
 })
 
+/** A Kit with these email templates, by name. */
+const kitWith = (templates: Record<string, number>) => ({ templateId: vi.fn(async (name: string) => templates[name] ?? null) })
+
 describe('the live email', () => {
-  it('is still the plain one, byte for byte', async () => {
-    expect(POST_EMAIL).toEqual({ design: 'plain' })
+  it('is the digest with the moving header, in its Kit template', async () => {
+    const { body, earlier } = content()
+    vi.stubGlobal('fetch', async () => Response.json({ result: [{ body, earlier, tldr: 'In short.' }] }))
+    const email = await postEmail(post(), kitWith({ [KIT_TEMPLATE_NAME]: 77 }))
+    expect(email.templateId).toBe(77)
+    expect(email.subject).toBe(post().title)
+    for (const part of ['notions-wire.gif', 'In short.', 'data-email-button', 'The numbers', 'The one before']) expect(email.content).toContain(part)
+  })
+
+  it('is the plain one while the template is not in Kit, or Kit or the post cannot be read', async () => {
+    const { body, earlier } = content()
+    vi.stubGlobal('fetch', async () => Response.json({ result: [{ body, earlier }] }))
+    expect(await postEmail(post(), kitWith({}))).toEqual(renderPostEmail(post()))
+    expect(await postEmail(post(), { templateId: () => Promise.reject(new Error('kit down')) })).toEqual(renderPostEmail(post()))
+    vi.stubGlobal('fetch', async () => new Response('', { status: 500 }))
+    expect(await postEmail(post(), kitWith({ [KIT_TEMPLATE_NAME]: 77 }))).toEqual(renderPostEmail(post()))
+  })
+
+  it('has a plain version that needs nothing but the post', async () => {
     const fetched = vi.fn()
     vi.stubGlobal('fetch', fetched)
-    const email = await postEmail(post({ title: 'Hello & <welcome>' }))
+    const email = await postEmail(post({ title: 'Hello & <welcome>' }), kitWith({}), { design: 'plain' })
     expect(email).toEqual(renderPostEmail(post({ title: 'Hello & <welcome>' })))
     expect(fetched).not.toHaveBeenCalled()
     expect(email).toEqual({
@@ -54,15 +74,15 @@ describe('the live email', () => {
     })
   })
 
-  it('is a design with its Kit template once one is chosen, and the plain one if the post cannot be read', async () => {
+  it('can be a round-two design with its template id, and the plain one if the post cannot be read', async () => {
     const { body, earlier } = content()
     vi.stubGlobal('fetch', async () => Response.json({ result: [{ body, earlier }] }))
-    const email = await postEmail(post(), { design: 'issue', templateId: 42 })
+    const email = await postEmail(post(), kitWith({}), { design: 'issue', templateId: 42 })
     expect(email.templateId).toBe(42)
     expect(email.content).toContain('In this post')
 
     vi.stubGlobal('fetch', async () => new Response('', { status: 500 }))
-    expect(await postEmail(post(), { design: 'issue', templateId: 42 })).toEqual(renderPostEmail(post()))
+    expect(await postEmail(post(), kitWith({}), { design: 'issue', templateId: 42 })).toEqual(renderPostEmail(post()))
   })
 
   it('names a template to Kit only when one is given', async () => {
