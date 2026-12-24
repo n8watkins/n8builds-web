@@ -1,60 +1,51 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * The ambient movement preview (owner, 2026-12-13: "some general, more
- * ambient movement in the page"): on /preview/sidebar the page's soft glows
- * (components/HomeEffects.tsx) drift slowly, a glow off screen holds still,
- * and under reduced motion nothing moves. The live home page keeps them still.
+ * The homepage's moving background (owner, 2026-12-23: "some movement in the
+ * background in general"; components/DriftingGlows.tsx): soft glows drift and
+ * shift color, a glow off screen holds still, and under reduced motion
+ * nothing moves.
  */
 
-/** Each glow's drift animations and whether they run, top to bottom. */
-const glowStates = (page: Page) =>
-  page.locator('[data-ambient] > div').evaluateAll((glows) =>
-    glows.map((glow) => ({
-      offscreen: glow.hasAttribute('data-offscreen'),
-      states: glow.getAnimations().map((a) => a.playState),
+const COUNT = 6
+const RUNNING = ['running', 'running', 'running']
+const PAUSED = ['paused', 'paused', 'paused']
+
+/** Each glow's animations, its second color's included. */
+const glows = (page: Page) =>
+  page.locator('[data-ambient] > div').evaluateAll((all) =>
+    all.map((glow) => ({
+      states: glow.getAnimations({ subtree: true }).map((a) => a.playState),
+      moves: glow
+        .getAnimations({ subtree: true })
+        .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)))
+        .filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)),
     })),
   )
 
-test.describe('the ambient glows', () => {
-  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false })
+for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]] as const) {
+  test.describe(`the homepage's moving background, ${name}`, () => {
+    test.use({ viewport, contextOptions: { reducedMotion: 'no-preference' } })
 
-  test.describe('with motion', () => {
-    test.use({ contextOptions: { reducedMotion: 'no-preference' } })
-
-    test('drift on the preview, and hold still off screen', async ({ page }) => {
-      await page.goto('/preview/sidebar')
-      await expect(page.locator('[data-ambient] > div')).toHaveCount(5)
-      // The glow beside the hero is in view and moving; the one at the foot of the page is not.
-      await expect.poll(async () => (await glowStates(page))[0]).toEqual({ offscreen: false, states: ['running', 'running'] })
-      await expect.poll(async () => (await glowStates(page))[4]).toEqual({ offscreen: true, states: ['paused', 'paused'] })
-      // Only translate and opacity move: nothing that makes the page lay out again.
-      const properties = await page.locator('[data-ambient] > div').first().evaluate((glow) =>
-        glow.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k))),
-      )
-      expect(new Set(properties.filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))).toEqual(new Set(['translate', 'opacity']))
-      // Scrolled to the foot, that glow wakes and the first one rests.
-      await page.locator('#get-in-touch').scrollIntoViewIfNeeded()
-      await expect.poll(async () => (await glowStates(page))[4].states).toEqual(['running', 'running'])
-      await expect.poll(async () => (await glowStates(page))[0].states).toEqual(['paused', 'paused'])
-    })
-
-    test('stay still on the live home page', async ({ page }) => {
+    test('moves on screen only, by transform and opacity alone, and never widens the page', async ({ page }) => {
       await page.goto('/')
-      await expect(page.locator('main > div[aria-hidden] > div')).toHaveCount(5)
-      await expect(page.locator('[data-ambient]')).toHaveCount(0)
-      const animated = await page.locator('main > div[aria-hidden] > div').evaluateAll((glows) => glows.filter((g) => g.getAnimations().length).length)
-      expect(animated).toBe(0)
+      await expect(page.locator('[data-ambient] > div')).toHaveCount(COUNT)
+      // The last glow in the list is the one beside the hero.
+      await expect.poll(async () => (await glows(page))[COUNT - 1].states).toEqual(RUNNING)
+      await expect.poll(async () => (await glows(page))[4].states).toEqual(PAUSED)
+      expect(new Set((await glows(page)).flatMap((g) => g.moves))).toEqual(new Set(['translate', 'opacity']))
+      // To the glow itself: the page scrolls, not the clipped layer it sits in.
+      await page.locator('[data-ambient] > div').nth(4).evaluate((glow) => window.scrollBy({ top: glow.getBoundingClientRect().top, behavior: 'instant' }))
+      await expect.poll(async () => (await glows(page))[4].states).toEqual(RUNNING)
+      await expect.poll(async () => (await glows(page))[COUNT - 1].states).toEqual(PAUSED)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
     })
   })
+}
 
-  test.describe('with reduced motion', () => {
-    test.use({ contextOptions: { reducedMotion: 'reduce' } })
-
-    test('do not move on the preview', async ({ page }) => {
-      await page.goto('/preview/sidebar')
-      await expect(page.locator('[data-ambient] > div')).toHaveCount(5)
-      for (const glow of await glowStates(page)) expect(glow.states).toEqual([])
-    })
-  })
+test('the moving background holds still under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('[data-ambient] > div')).toHaveCount(COUNT)
+  for (const glow of await glows(page)) expect(glow.states).toEqual([])
 })

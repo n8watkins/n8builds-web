@@ -1,7 +1,7 @@
 'use client'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { GLOWS } from '@/components/glows'
+import DriftingGlows from '@/components/DriftingGlows'
 import { MY_TOOLS_HASH, MY_TOOLS_TARGET } from '@/lib/movedAnchors'
 import { useSectionTracking } from '@/hooks/useSectionTracking'
 import { useScrollTracking } from '@/hooks/useScrollTracking'
@@ -13,12 +13,7 @@ import { pauseOffscreenAnimations } from '@/lib/offscreenAnimations'
  * analytics, the ambient color glows behind the page, holding off-screen
  * animations still, and sending an old /#my-tools link on to /loadout.
  */
-export default function HomeEffects({
-  glows,
-}: {
-  /** A preview's own glows in place of the still ones (components/DriftingGlows.tsx). */
-  glows?: ReactNode
-} = {}) {
+export default function HomeEffects() {
   useSectionTracking()
   useScrollTracking()
   const hydrated = useHydrated()
@@ -33,18 +28,9 @@ export default function HomeEffects({
     if (window.location.hash === MY_TOOLS_HASH) router.replace(MY_TOOLS_TARGET)
   }, [router])
 
-  // Ambient color shift - soft glows so the page isn't one flat color. They
-  // sit at percentages of the page height, so they mount only after
-  // hydration: while a slow device is still painting the streamed page, the
-  // page grows and they would slide down (a layout shift).
-  if (!hydrated) return null
-  return (
-    glows ?? (
-      <div aria-hidden className="fade-in pointer-events-none absolute inset-0 z-0 overflow-hidden" style={{ animationDuration: '0.8s' }}>
-        {GLOWS.map((glow) => (
-          <div key={glow.at} className={`absolute ${glow.at} scale-[1.6] bg-radial ${glow.color} to-transparent to-70%`} />
-        ))}
-      </div>
-    )
-  )
+  // Soft glows that drift, so the page isn't one flat color. They sit at
+  // percentages of the page height, so they mount only after hydration: while
+  // a slow device is still painting the streamed page, the page grows and they
+  // would slide down (a layout shift).
+  return hydrated ? <DriftingGlows /> : null
 }

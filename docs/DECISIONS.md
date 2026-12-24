@@ -1794,12 +1794,13 @@ _The three round-two email designs stay in `lib/newsletter/issue.ts`, since `POS
 - The email to the owner is "Free site claim: <address>"; it goes to the same inbox, and the visitor still gets no auto-reply.
 - No visitor or owner wording says "quote"; `/#quote`, `/?inquiry=techforpros-quote` and the API kind `techforpros-quote` keep working, and `/#claim` is added.
 
-## A moving background, to choose from (owner, 2026-12-23)
+## A moving background (owner, 2026-12-23, live)
 
 - **Owner, 2026-12-23:** "I kinda want some movement in the background in general, or a slight change in background".
-- Two previews, unlisted and `noindex`: `/preview/background` (calm: the existing glows drifting) and `/preview/background-2` (stronger: brighter, further, and shifting color).
+- From two previews, calm and stronger, he picked **"stronger"** the same day: the homepage's glows are brighter, drift further and shift color (`components/DriftingGlows.tsx`).
+- The preview had a little violet in it; live it is indigo, for the "no purple" rule above.
 - No particles, dots or patterns: an earlier dots background "went too far".
-- The live home page keeps its still glows until he picks one.
+- They move by transform and opacity alone, hold still off screen, and never move under reduced motion.
 
 ## The trade picker's icons play on the home page (owner, 2026-12-22)
 
