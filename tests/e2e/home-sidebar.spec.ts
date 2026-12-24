@@ -70,6 +70,13 @@ test.describe('on a wide desktop', () => {
     await expect(sidebar(page).locator('a[aria-current="location"]')).toHaveAttribute('href', '#people')
   })
 
+  test('the games row counts the games shown in the games section', async ({ page }) => {
+    await openHome(page)
+    const shown = await page.locator('#games [data-game-chip]').count()
+    expect(shown).toBeGreaterThan(0)
+    await expect(sidebar(page).locator('a[href="#games"]')).toHaveText(`n8games${shown}`)
+  })
+
   test('the current row follows the scroll, and the Lab opens its parts, indented under its row', async ({ page }) => {
     await openHome(page)
     await scrollToId(page, 'featured')

@@ -77,8 +77,8 @@ export type UpcomingProject = {
   /** The project's landing page. */
   landing: string
   /**
-   * Where it stands, as its landing page says (checked 2026-11-09): a working app
-   * you can try now, early access, in development, or a concept.
+   * Where it stands, as its landing page says (checked 2026-12-24): a working app
+   * you can try now, early access (its waitlist first), in development, or a concept.
    */
   status: UpcomingStatus
   /** A picture of its landing page (public/upcoming/shots, from scripts/upcoming-shots.mjs). */
@@ -116,7 +116,8 @@ export const UPCOMING: UpcomingProject[] = [
       'Tap what you did, rate how you felt, and see what goes with your good days.',
     icon: '/upcoming/feelium.svg',
     landing: 'https://feelium.n8builds.dev',
-    status: 'try-it',
+    // "I'm opening it to the waitlist first."
+    status: 'early-access',
     shot: '/upcoming/shots/feelium.webp',
     repo: 'n8watkins/feelium',
     // Feelium's brand is black and white. Its white, since this is the card's solid button: a grey one read as switched off.
@@ -167,7 +168,8 @@ export const UPCOMING: UpcomingProject[] = [
       'Send a cute invite; they pick the vibe, you plan the night.',
     icon: '/upcoming/cutelyaskme.svg',
     landing: 'https://cutelyaskme.n8builds.dev',
-    status: 'try-it',
+    // Its main button is the waitlist; anyone can open the demo ask.
+    status: 'early-access',
     shot: '/upcoming/shots/cutelyaskme.webp',
     repo: 'n8watkins/cutelyaskme',
     // Its brand pink (the app's theme colour).

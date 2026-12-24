@@ -22,8 +22,11 @@ import NewsletterSignup from '@/components/blog/NewsletterSignup'
 import { turnstileSiteKey } from '@/lib/security/turnstileSiteKey'
 import type { ButtonPart } from '@/components/ui/buttonPart'
 import { UPCOMING_LISTED } from '@/data/upcoming'
-import { GAMES } from '@/data/games'
+import { N8GAMES_GAMES } from '@/data/n8games/games'
 import type { Post } from '@/lib/sanity'
+
+/** The games you can play now: the ones the games band shows (GamesBandV2), so the sidebar's count matches it. */
+const PLAYABLE_GAMES = N8GAMES_GAMES.filter((g) => g.play.live).length
 
 /**
  * What a preview puts in place of the live page's own parts. Each preview page imports what it
@@ -128,7 +131,7 @@ export default async function HomePage({
       >
         <HomeEffects />
         {/* The section links: a sidebar from 1280px, from the first paint, and a "Sections" button below that. */}
-        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: GAMES.length, notions: posts.length }} />
+        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: PLAYABLE_GAMES, notions: posts.length }} />
 
         <SectionErrorBoundary sectionName="Hero Section">
           {/* The redesigned hero, the home page's own since 2026-12-13. */}

@@ -50,9 +50,11 @@ test('shows each project with its own anchor, and is titled for the site', { tag
     await expect(card.locator('img[src*="upcoming%2Fshots"], img[src*="/upcoming/shots/"]')).toHaveCount(1)
     await expect(card.locator('[data-status]')).toHaveCount(1)
   }
-  // Statuses, as each landing page says: three are working apps today, KeysReady is in development.
+  // Statuses, as each landing page says (2026-12-24): two are open to anyone, two let their waitlist
+  // in first, and KeysReady is in development.
+  const status: Record<string, string> = { pivot: 'Try it now', tend: 'Try it now', keysready: 'In development' }
   for (const id of Object.keys(NAMES)) {
-    await expect(page.locator(`article#${id} [data-status]`)).toHaveText(id === 'keysready' ? 'In development' : 'Try it now')
+    await expect(page.locator(`article#${id} [data-status]`)).toHaveText(status[id] ?? 'Early access')
   }
   // The new copy (2026-11-26): each card has its tagline and its one line, and nothing of the old tagline.
   for (const [id, [tagline, line]] of Object.entries(COPY)) {
