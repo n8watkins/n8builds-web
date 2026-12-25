@@ -812,7 +812,7 @@ for (const width of [1280, 820, 390]) {
     await expect(card(page)).toHaveAttribute('data-in-view', '', { timeout: 20_000 })
     const months = Number(await box.getAttribute('data-log-months'))
     expect(months).toBeGreaterThan(2)
-    const seen: { month: string; card: number; rows: number[]; text: number[] }[] = []
+    const seen: { month: string; card: number; rows: number[]; text: number[]; cut: number[] }[] = []
     for (let i = 0; i < months; i++) {
       // An earlier month's rows load on demand: measure them once they are in.
       await expect(box.locator('[data-rows-status]')).toHaveCount(0)
@@ -823,6 +823,8 @@ for (const width of [1280, 820, 390]) {
           rows: [...el.querySelectorAll('li[data-shown]')].map((li) => li.getBoundingClientRect().height),
           // Two lines of text under the mono line in every row, the detail line kept when empty.
           text: [...el.querySelectorAll('[data-row-text]')].map((t) => t.children.length),
+          // How far the detail line reaches past the room it has: above 0, the bottoms of its letters are cut off.
+          cut: [...el.querySelectorAll('[data-row-text]')].map((t) => t.lastElementChild!.getBoundingClientRect().bottom - t.getBoundingClientRect().bottom),
         })),
       )
       const shown = seen.at(-1)!.month
@@ -835,6 +837,8 @@ for (const width of [1280, 820, 390]) {
     const rows = seen.flatMap((m) => m.rows)
     expect(Math.max(...rows) - Math.min(...rows)).toBeLessThan(0.5)
     expect(seen.flatMap((m) => m.text).every((n) => n === 2)).toBe(true)
+    // A release's version is in another font, which once made its title line taller (2026-12-25).
+    expect(Math.max(...seen.flatMap((m) => m.cut)), 'the detail line fits its room').toBeLessThanOrEqual(0)
     // Paging through a month's changes keeps it too.
     const before = await box.evaluate((el) => el.getBoundingClientRect().height)
     for (let i = 0; i < 4; i++) await strip(page).getByRole('button', { name: 'Next updates' }).click()

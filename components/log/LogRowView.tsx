@@ -77,7 +77,8 @@ export default function LogRowView({
           <p className={`${twoLines ? 'line-clamp-1' : 'line-clamp-2'} text-base leading-snug font-semibold text-slate-100 transition-colors group-hover:text-cyan-100`}>
             {version ? (
               <>
-                Shipped <span className="font-mono text-[0.92em] text-cyan-300">{version}</span>
+                {/* leading-none: the other font would make this line taller, and push the detail line out of its room. */}
+                Shipped <span className="font-mono text-[0.92em] leading-none text-cyan-300">{version}</span>
               </>
             ) : (
               entry.title
