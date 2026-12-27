@@ -86,7 +86,7 @@ export default function ContactForm({ preset }: { preset: ContactPreset | null }
       }}
     >
       <div className="grid">
-        <div data-contact-fields inert={covered} className={`col-start-1 row-start-1 space-y-3 sm:space-y-4 ${covered ? 'invisible' : ''}`}>
+        <div data-contact-fields inert={covered} className={`col-start-1 row-start-1 space-y-3 roomy:space-y-4 ${covered ? 'invisible' : ''}`}>
           <ContactInputs form={form} onFieldFocus={trackFieldFocus} />
         </div>
         <div
@@ -137,7 +137,7 @@ export default function ContactForm({ preset }: { preset: ContactPreset | null }
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col items-center gap-2 sm:mt-5 sm:gap-3">
+      <div className="mt-4 flex flex-col items-center gap-2 roomy:mt-5 roomy:gap-3">
         {/* Invisible Cloudflare Turnstile: mounted and run on the first focus or
             input in the form; a send before its token is ready waits for it. */}
         {turnstile.widget}

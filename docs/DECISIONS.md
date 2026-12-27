@@ -1053,7 +1053,8 @@ Where these conflict with an older entry above, these win; the older entries are
 - **The panel keeps the card's words and the real form:** the portrait, name and "building software in public" in a header that stays put, the heading, "Shoot me a message.", the Tech for Pros line, the streaming line when streaming is on, then the same form (fields, required topic, Turnstile, honeypot, inline errors, success with confetti, fallbacks, `/api/contact`).
   The card's row of socials did not move into the panel; the footer keeps them.
   It is in the site's own navy and cyan, not the reference's colors.
-- **Layout:** from 640px it slides in from the right, up to 460px wide and the window's full height under a small gap; on a phone it rises from the bottom as a sheet the window's width.
+- **Layout:** from 640px it slid in from the right until 2026-12-27; it is now in the middle of the page (see "The contact form is a modal in the middle of the page" below).
+  On a phone it rises from the bottom as a sheet the window's width.
   On a phone the panel sits above the on-screen keyboard (the visual viewport sets its bottom and height) and scrolls the focused field into view.
   It is a native `<dialog>` opened with `showModal()`: focus moves into it (Name on a desktop, the heading on a phone so no keyboard pops up), stays inside it, and goes back to the link that opened it; Escape, the close button and a press on the dimmed page close it; the page behind does not scroll; Turnstile runs inside it.
   Reduced motion turns the slide off.
@@ -1857,3 +1858,13 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
 - "Hiring?" belongs to the portfolio button only, so it sits closer to it than the two buttons sit to each other.
 - One row with the profiles from 1024px; from 640px the profiles go under the two buttons; on a phone the buttons stack at one width.
   The gaps between the hero's parts are a little smaller on phones, so all of it still fits a 360x740 first screen.
+
+## The contact form is a modal in the middle of the page (owner, 2026-12-27, live)
+
+- **Owner, 2026-12-27:** "i want the contact form to not come from the side and isntead be a center modal on web /desktop view".
+- From 640px the contact panel sits in the middle of the dimmed page, 540px wide and as tall as the form, and fades in with a small rise.
+  This replaces the slide from the right of 2026-12-16; what it holds, how it opens and closes, and its address are unchanged.
+- On a phone it is still the sheet that rises from the bottom.
+- A window under 752px tall gets the phone's tighter spacing and shorter message box, so Send is in view without scrolling.
+  The intro, with its Tech for Pros line, stays down to 656px tall.
+- The portfolio's contact panel does the same.
