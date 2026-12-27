@@ -49,8 +49,9 @@ const SocialLinks = ({ links }: { links: Social[] }) => (
 /**
  * The contact panel (owner, 2026-12-16), loaded by ContactPanelLoader when
  * first wanted: the homepage's old contact card in a native modal <dialog>,
- * in the site's navy and cyan, sliding in from the right (rising from the
- * bottom on a phone; ContactPanel.module.css).
+ * in the site's navy and cyan, in the middle of the page (rising from the
+ * bottom on a phone; ContactPanel.module.css). `roomy` (app/globals.css) is a
+ * window tall and wide enough for all of it; others get the compact form.
  *
  * The dialog keeps focus inside, closes on Escape, its close button and a
  * press on the dimmed page, and makes the page behind inert; the page does not
@@ -143,7 +144,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
       <div aria-hidden className="h-1 bg-linear-to-r from-cyan-400 via-blue-500 to-cyan-400" />
 
       {/* Who it goes to, and close, pinned while the panel scrolls. */}
-      <div data-panel-header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-white/8 bg-[#08152a]/95 px-5 py-2 backdrop-blur-sm sm:px-7 sm:py-3">
+      <div data-panel-header className="sticky top-0 z-30 flex items-center gap-2.5 border-b border-white/8 bg-[#08152a]/95 px-5 py-2 backdrop-blur-sm sm:px-7 roomy:py-3">
         <div className="relative h-10 w-10 shrink-0">
           <Image
             src="/hero/portrait.jpg"
@@ -167,8 +168,8 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
         </button>
       </div>
 
-      {/* A phone's sheet has to fit without scrolling (owner, 2026-12-17): the heading is smaller and the intro is left out there. */}
-      <div className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-7 sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      {/* It has to fit without scrolling (owner, 2026-12-17, on a phone): the heading is smaller and the intro is left out there, and in a short window. */}
+      <div className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-7 roomy:pt-6 roomy:pb-6">
         <div className="@container">
           {/* One line at every width (owner, 2026-12-22): 20px, or as much as the panel has room for. */}
           <h2
@@ -181,7 +182,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
             <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
           </h2>
         </div>
-        <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-muted-blue sm:flex">
+        <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-muted-blue roomy:flex">
           {/* The form's foot carries the email address ("Or email me at"). */}
           <p>This goes straight to my inbox.</p>
           <p>
@@ -199,11 +200,11 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
           )}
         </div>
 
-        <div className="@container mt-3 sm:mt-5">
+        <div className="@container mt-3 roomy:mt-5">
           <ContactFormErrorBoundary>
             <ContactForm preset={preset} />
           </ContactFormErrorBoundary>
-          <p className="mt-2 flex sm:mt-4 items-center justify-center gap-1 text-xs text-slate-450 select-none">
+          <p className="mt-2 flex roomy:mt-4 items-center justify-center gap-1 text-xs text-slate-450 select-none">
             <span aria-hidden="true">🛡️</span>
             <span>Protected by Cloudflare Turnstile</span>
           </p>

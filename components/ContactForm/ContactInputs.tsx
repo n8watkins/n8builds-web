@@ -106,8 +106,8 @@ export function ContactInputs({
           label="Message"
           placeholder="What are you building, and where can I help?"
           rows={4}
-          // Shorter on a phone, so the sheet fits without scrolling; still resizable.
-          className="max-sm:h-24 max-sm:min-h-0"
+          // Shorter on a phone and in a short window, so the panel fits without scrolling; still resizable.
+          className="h-24 min-h-0 roomy:h-auto roomy:min-h-28"
           maxChars={1000}
           charCount={charCount}
           error={errors.message?.message}

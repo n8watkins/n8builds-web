@@ -3,7 +3,8 @@ import { test, expect, type Page } from '@playwright/test'
 /**
  * The contact panel (owner, 2026-12-16): the contact form opens over a dimmed
  * page from every link to #contact, on any page, instead of sitting at the
- * homepage's foot. From the right on wide screens, from the bottom on a phone.
+ * homepage's foot. In the middle of the page on wide screens (owner,
+ * 2026-12-27; before, from the right), from the bottom on a phone.
  * The form itself (fields, Turnstile, sending) is covered in contact-form.spec.ts.
  */
 
@@ -65,8 +66,36 @@ for (const width of [320, 390, 768, 1440]) {
   })
 }
 
+// From a small tablet up it sits in the middle, whole: a short window gets the phone's compact form.
+for (const [width, height] of [
+  [640, 800],
+  [768, 1024],
+  [1280, 600],
+  [1366, 657],
+  [1280, 720],
+  [1440, 900],
+]) {
+  test.describe(`at ${width}x${height}`, () => {
+    test.use({ viewport: { width, height } })
+    test('it is in the middle of the page, with Send in view and nothing to scroll', { tag: '@cross-browser' }, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'a phone gets the sheet (below)')
+      await visit(page, '/#contact')
+      await expect(panel(page)).toBeVisible()
+      await expect.poll(() => panel(page).evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0)
+      const box = (await panel(page).boundingBox())!
+      // The same room left and right, and above and below, and some of each.
+      const room = await page.evaluate(() => document.documentElement.clientWidth)
+      expect(Math.abs(box.x - (room - box.x - box.width))).toBeLessThanOrEqual(16) // the scrollbar's gutter
+      expect(Math.abs(box.y - (height - box.y - box.height))).toBeLessThanOrEqual(2)
+      expect(box.x).toBeGreaterThanOrEqual(16)
+      expect(box.y).toBeGreaterThanOrEqual(16)
+      await expect(panel(page).getByRole('button', { name: 'Send message' })).toBeInViewport({ ratio: 1 })
+    })
+  })
+}
+
 test(
-  'a button opens it from the right, focused on Name, and it closes back to the button',
+  'a button opens it in the middle of the page, focused on Name, and it closes back to the button',
   { tag: ['@cross-browser', '@smoke'] },
   async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone gets the sheet, focused on its heading (below)')
@@ -76,11 +105,6 @@ test(
     await expect(panel(page)).toBeVisible()
     await expect(page).toHaveURL(/\/#contact$/)
     await expect(name(page)).toBeFocused()
-    // A side panel flush with the window's right edge, the full height under a small gap.
-    const box = (await panel(page).boundingBox())!
-    expect(Math.round(box.x + box.width)).toBeGreaterThanOrEqual(1440 - 16)
-    expect(box.width).toBeLessThanOrEqual(460)
-    expect(Math.round(box.y + box.height)).toBe(900)
     // The page behind is locked.
     await expect(page.locator('html')).toHaveClass(/\bmodal-open\b/)
 
@@ -107,7 +131,7 @@ test(
 
     await primaryNav(page).getByRole('link', { name: 'Contact', exact: true }).click()
     await expect(panel(page)).toBeVisible()
-    // Left of the panel, on the dimmed page.
+    // Beside the panel, on the dimmed page.
     await page.mouse.click(200, 400)
     await expect(panel(page)).toBeHidden()
 
@@ -373,7 +397,7 @@ test.describe('on a phone', () => {
 test.describe('motion', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
 
-  test('it slides in, and not at all under reduced motion', async ({ page, browser }) => {
+  test('it fades in, and not at all under reduced motion', async ({ page, browser }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await visit(page, '/')
     // Pressed once its block has risen into place: with motion the scroll reveal (components/ui/Reveal.tsx)
