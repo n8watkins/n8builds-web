@@ -1865,5 +1865,6 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
 - From 640px the contact panel sits in the middle of the dimmed page, 540px wide and as tall as the form, and fades in with a small rise.
   This replaces the slide from the right of 2026-12-16; what it holds, how it opens and closes, and its address are unchanged.
 - On a phone it is still the sheet that rises from the bottom.
-- A window under 752px tall gets the phone's compact form (no intro lines, a shorter message box), so Send is in view without scrolling.
+- A window under 752px tall gets the phone's tighter spacing and shorter message box, so Send is in view without scrolling.
+  The intro, with its Tech for Pros line, stays down to 656px tall.
 - The portfolio's contact panel does the same.

@@ -66,7 +66,8 @@ for (const width of [320, 390, 768, 1440]) {
   })
 }
 
-// From a small tablet up it sits in the middle, whole: a short window gets the phone's compact form.
+// From a small tablet up it sits in the middle, whole: a short window gets the phone's tighter
+// spacing, and only a very short one loses the intro with its Tech for Pros line.
 for (const [width, height] of [
   [640, 800],
   [768, 1024],
@@ -90,6 +91,7 @@ for (const [width, height] of [
       expect(box.x).toBeGreaterThanOrEqual(16)
       expect(box.y).toBeGreaterThanOrEqual(16)
       await expect(panel(page).getByRole('button', { name: 'Send message' })).toBeInViewport({ ratio: 1 })
+      await expect(panel(page).getByText('Need technical help with your business?')).toBeVisible({ visible: height >= 656 })
     })
   })
 }

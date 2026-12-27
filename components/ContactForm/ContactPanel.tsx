@@ -51,7 +51,7 @@ const SocialLinks = ({ links }: { links: Social[] }) => (
  * first wanted: the homepage's old contact card in a native modal <dialog>,
  * in the site's navy and cyan, in the middle of the page (rising from the
  * bottom on a phone; ContactPanel.module.css). `roomy` (app/globals.css) is a
- * window tall and wide enough for all of it; others get the compact form.
+ * window with room for its full spacing; others get the phone's.
  *
  * The dialog keeps focus inside, closes on Escape, its close button and a
  * press on the dimmed page, and makes the page behind inert; the page does not
@@ -168,7 +168,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
         </button>
       </div>
 
-      {/* It has to fit without scrolling (owner, 2026-12-17, on a phone): the heading is smaller and the intro is left out there, and in a short window. */}
+      {/* It has to fit without scrolling (owner, 2026-12-17, on a phone): the heading is smaller and the intro is left out there, and in a window under 41rem tall. */}
       <div className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-7 roomy:pt-6 roomy:pb-6">
         <div className="@container">
           {/* One line at every width (owner, 2026-12-22): 20px, or as much as the panel has room for. */}
@@ -182,7 +182,7 @@ export default function ContactPanel({ open, onClose, preset, opener }: ContactP
             <span className="bg-linear-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">follow the build?</span>
           </h2>
         </div>
-        <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-muted-blue roomy:flex">
+        <div className="mt-3 hidden flex-col gap-1.5 text-[15px] leading-relaxed text-muted-blue sm:[@media(min-height:41rem)]:flex">
           {/* The form's foot carries the email address ("Or email me at"). */}
           <p>This goes straight to my inbox.</p>
           <p>
