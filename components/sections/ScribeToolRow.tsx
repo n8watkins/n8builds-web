@@ -50,8 +50,8 @@ export default async function ScribeToolRow() {
             </div>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-blue sm:text-[0.95rem] tight:hidden">
-            I dictate with Scribe every day: hold a hotkey, talk and let go, and your words land at the cursor. Speech
-            becomes text on your own PC.
+            I dictate with Scribe every day: hold a hotkey, talk and let go, and your words land at the cursor. It
+            runs on your own PC.
           </p>
           {/* One line on the tight phone page (owner, 2026-12-17: "Scribe gets a 1-line description"). */}
           <p className="mt-1.5 hidden truncate text-[13px] leading-snug text-muted-blue tight:block" data-scribe-short>

@@ -1532,7 +1532,7 @@ Where these conflict with an older entry above, these win; the older entries are
     Voice paste is one of Scribe's features in `data/builds.tsx`, with an `href` to the sample it is tried on, so the page and its Markdown version list the same seven.
     What the download is has one source too: `stackNote` in the same entry.
   - What the site says about privacy: Scribe never uploads audio, and a recording leaves the PC only when you paste it somewhere yourself.
-    Nothing says any more that the audio "never leaves" the PC; the short places (the homepage, the Loadout) say that speech becomes text on your own PC.
+    Nothing says any more that the audio "never leaves" the PC; the short places (the homepage, the Loadout) say that it runs, or that speech becomes text, on your own PC.
   - The Windows app is called native, and the Loadout no longer names Tauri in the Local-first stack or Scribe's dashboard under Vite: both were there for the earlier Tauri app.
   - The unlisted case study (`/preview/case-study/scribe`) is true of 0.22.0 as well, and its code links point at that version.
     What changed there: a phrase that reaches 25 seconds is cut at its quietest moment, the clipboard is held at least 400 ms, another program's read no longer counts as the paste, and text that no app reads stays on the clipboard.
