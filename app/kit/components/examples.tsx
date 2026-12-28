@@ -218,7 +218,7 @@ function FadeStage({ values, run }: StageProps) {
         const body = (
           <div className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3">
             <p className="font-semibold text-slate-100">{b.name}</p>
-            <p className="mt-0.5 text-sm text-[#9cadc5]">{b.line}</p>
+            <p className="mt-0.5 text-sm text-muted-blue">{b.line}</p>
           </div>
         )
         return <li key={b.name}>{onLoad ? <FadeIn delay={i * gap}>{body}</FadeIn> : <Reveal delay={i * gap}>{body}</Reveal>}</li>
@@ -248,6 +248,6 @@ const STAGES: Record<string, Pick<KitExample, 'Stage' | 'flush' | 'wide'>> = {
 
 const KIT: KitExample[] = EXAMPLES.map((e: Example) => ({ ...e, ...STAGES[e.id] }))
 
-export default function ComponentsLibrary({ slots, codeBase }: { slots: Record<string, ReactNode>; codeBase: string }) {
-  return <Library name={KIT_NAME} home="/preview/kit" examples={KIT} slots={slots} codeBase={codeBase} />
+export default function ComponentsLibrary(props: { slots: Record<string, ReactNode>; codeBase: string; takesNotes?: boolean }) {
+  return <Library name={KIT_NAME} home="/kit" examples={KIT} {...props} />
 }

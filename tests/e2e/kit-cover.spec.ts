@@ -11,17 +11,17 @@ test.describe('kit cover', () => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-    await page.goto('/preview/kit')
+    await page.goto('/kit')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('n8builds kit')
     await expect(page.getByRole('navigation')).toHaveCount(2)
     await expect(page.locator('[data-site-footer]')).toBeHidden()
 
     const hrefs = (nav: ReturnType<typeof pageLinks>) => nav.getByRole('link').evaluateAll((all) => all.map((a) => a.getAttribute('href')))
-    expect(await hrefs(pageLinks(page))).toEqual([`${REPO}/blob/main/docs/design/DESIGN.md`, '/preview/wire', REPO])
-    expect(await hrefs(smallPrint(page))).toEqual(['/privacy', '/preview/kit/terms', '/'])
-    await expect(page.getByRole('link', { name: 'Components', exact: true })).toHaveAttribute('href', '/preview/components#lit-button')
-    await expect(page.getByRole('link', { name: 'Motion', exact: true })).toHaveAttribute('href', '/preview/components#build-loop')
-    for (const path of ['/preview/wire', '/privacy', '/preview/components']) expect((await page.request.get(path)).status(), path).toBe(200)
+    expect(await hrefs(pageLinks(page))).toEqual([`${REPO}/blob/main/docs/design/DESIGN.md`, '/', REPO])
+    expect(await hrefs(smallPrint(page))).toEqual(['/privacy', '/kit/terms', '/'])
+    await expect(page.getByRole('link', { name: 'Components', exact: true })).toHaveAttribute('href', '/kit/components#lit-button')
+    await expect(page.getByRole('link', { name: 'Motion', exact: true })).toHaveAttribute('href', '/kit/components#build-loop')
+    for (const path of ['/privacy', '/kit/components', '/kit/terms']) expect((await page.request.get(path)).status(), path).toBe(200)
 
     const picture = page.locator('[data-cover-art] img')
     if (COVER_ART) await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
@@ -47,7 +47,7 @@ test.describe('kit cover', () => {
       await new Promise((r) => setTimeout(r, 1_500))
       await route.continue()
     })
-    await page.goto('/preview/kit')
+    await page.goto('/kit')
     // A canvas is 300 wide until it is sized, after the first measurement.
     await expect.poll(() => page.locator('[data-cover-field] canvas').last().evaluate((c: HTMLCanvasElement) => c.width), { timeout: 15_000 }).not.toBe(300)
     expect(logo).toBeGreaterThan(0)
@@ -64,7 +64,7 @@ test.describe('kit cover', () => {
   ]) {
     test(`is one screen at ${width}x${height}, with the links in their corners`, async ({ page }) => {
       await page.setViewportSize({ width, height })
-      await page.goto('/preview/kit')
+      await page.goto('/kit')
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const over = await page.evaluate(() => {
         const { scrollWidth, scrollHeight } = document.documentElement
@@ -107,7 +107,7 @@ test.describe('kit cover', () => {
       // Still: the field's fade in must not lighten what is measured.
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height })
-      await page.goto('/preview/kit')
+      await page.goto('/kit')
       const text = page.locator('[data-kit-cover] nav a, [data-kit-cover] main > p, [data-kit-cover] main a:last-child')
       const looks = await text.evaluateAll((all) =>
         all.map((el) => {
@@ -169,7 +169,7 @@ test.describe('kit cover', () => {
       // Without the web font: on a slow machine it lands after the first paint and the words settle by
       // a hair (0.01), which is the font's shift and not the dots' (CI, 2026-12-23).
       await page.route(/\.woff2?(\?|$)/, (route) => route.abort())
-      await page.goto('/preview/kit')
+      await page.goto('/kit')
       await expect(field(page)).toHaveAttribute('aria-hidden', 'true')
       const first = await drawn(page)
       await expect.poll(() => drawn(page)).not.toBe(first)
@@ -194,7 +194,7 @@ test.describe('kit cover', () => {
     })
 
     test('rest in a hidden tab and go on in a shown one', async ({ page }) => {
-      await page.goto('/preview/kit')
+      await page.goto('/kit')
       const turn = (hidden: boolean) =>
         page.evaluate((hidden) => {
           Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
@@ -210,7 +210,7 @@ test.describe('kit cover', () => {
 
     test('stand still, as one picture, under reduced motion', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.goto('/preview/kit')
+      await page.goto('/kit')
       const blank = await page.evaluate(() => {
         const { width, height } = document.querySelector<HTMLCanvasElement>('[data-cover-field] canvas:last-of-type')!
         return Object.assign(document.createElement('canvas'), { width, height }).toDataURL()
@@ -226,23 +226,23 @@ test.describe('kit cover', () => {
   })
 
   test('the terms name the licenses, and the contact link opens the form in place', async ({ page }) => {
-    await page.goto('/preview/kit')
+    await page.goto('/kit')
     await smallPrint(page).getByRole('link', { name: 'Terms' }).click()
-    await expect(page).toHaveURL(/\/preview\/kit\/terms$/)
+    await expect(page).toHaveURL(/\/kit\/terms$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Terms' })).toBeVisible()
     await expect(page.locator('[data-site-footer]')).toBeHidden()
     await expect(page.locator(`main a[href="${REPO}/blob/main/LICENSE"]`)).toBeVisible()
     await expect(page.locator(`main a[href="${REPO}/blob/main/lib/manaburn/LICENSE"]`)).toBeVisible()
     await page.getByRole('link', { name: 'contact form' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    await expect(page).toHaveURL(/\/preview\/kit\/terms#contact$/)
+    await expect(page).toHaveURL(/\/kit\/terms#contact$/)
   })
 
   test('the rest of the site keeps its navbar and footer, also when reached from the cover', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('navigation').first()).toBeVisible()
     await expect(page.locator('[data-site-footer]')).toBeVisible()
-    await page.goto('/preview/kit')
+    await page.goto('/kit')
     await smallPrint(page).getByRole('link', { name: 'By n8builds' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole('navigation').first()).toBeVisible()

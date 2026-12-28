@@ -9,7 +9,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-const SECTIONS = ['now', 'build-log', 'lab', 'games', 'notions', 'people', 'loadout-band', 'contact']
+const SECTIONS = ['now', 'updates', 'build-log', 'lab', 'games', 'notions', 'people', 'loadout-band', 'contact']
 /** The owner's order (2026-12-13): the AI kit first, the dev setup as the round-off. */
 const LOADOUT_PARTS = ['ai-kit', 'default-stack', 'tools-i-built', 'my-setup']
 /** A section's link: Contact opens the contact panel (2026-12-16), the rest jump on the page. */

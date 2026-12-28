@@ -1088,7 +1088,7 @@ Where these conflict with an older entry above, these win; the older entries are
   The unified home headings (finding 6) are at the unlisted preview `/preview/headings`, pending the owner's look; `/` is unchanged.
   Two of the four odd headings stay as they are because they are not section openers: the games card's and the waitlist dialog's.
 
-### The kit's cover (owner, 2026-12-21; preview at /preview/kit, pending his look)
+### The kit's cover (owner, 2026-12-21; public at /kit since 2026-12-27)
 
 - **The owner wants the library to have a front door in the form of Manaburn's.**
   His words: "ManaBurn has this cool image in the background", the page links in a bar "on the top left", and privacy, terms and the maker's name "on the right side".
@@ -1102,8 +1102,10 @@ Where these conflict with an older entry above, these win; the older entries are
   They answer the pointer, a finger and a tap, but never take a link or a scroll; the middle stays calm behind the words.
   Reduced motion gets one still picture, and a hidden tab stops it.
   When `COVER_ART` is set, the owner's picture replaces them.
-- **The terms** at `/preview/kit/terms` only restate the repo's MIT license and name the Manaburn dot field's own.
-- Unlisted and `noindex`; no other page links to it or changed for it.
+- **The terms** at `/kit/terms` only restate the repo's MIT license and name the Manaburn dot field's own.
+- Public since 2026-12-27, when the owner said yes to moving the kit to its own address: listed in the sitemap, and linked from "Recent updates" on the homepage.
+  `/preview/kit` and `/preview/kit/terms` lead there.
+  "Page example" now opens the homepage, since `/preview/wire` is a preview he has not approved.
 
 ## A clearer way to reach me (owner, 2026-12-21)
 
@@ -1577,7 +1579,7 @@ Where these conflict with an older entry above, these win; the older entries are
 - Under reduced motion the wires, icons and dots are still and no light runs.
 - This is a preview, at unlisted addresses: `/` is unchanged until the owner approves it.
 
-## The component library, delivered like Manaburn's (owner, 2026-12-20; preview at /preview/components, pending his look)
+## The component library, delivered like Manaburn's (owner, 2026-12-20; public at /kit/components since 2026-12-27)
 
 - **Owner, 2026-12-20:** "the /preview compoentns has decent components but i think we need to have it delivered ina similar way" (as Manaburn's library, `manaburn.mistystep.io/library/`), and "my own kit in Manaburn's shape".
   Earlier feedback still holds: "you've been way too opinionated" and "you went too far".
@@ -1589,12 +1591,14 @@ Where these conflict with an older entry above, these win; the older entries are
 - Keep, Refine or Drop and a note per example are kept in this browser only; the Notes view copies them all as text that says what each vote means and lists each example's settings and link.
 - Add to mix pins examples, with their settings, onto one board with its own link.
 - Every stage imports the component the site itself uses; prop additions for the variations keep their defaults, so `/`, the hero and `/preview/wire` look the same.
-- The page is unlisted (`noindex`, linked from nowhere) and carries no preview notes.
+- **Public without the notes (owner, 2026-12-27):** visitors get `/kit/components`, which has no Notes button and no "Your take" panel.
+  `/preview/components` is the same library with them, unlisted, for the owner.
+  Notes only ever lived in the browser they were written in, so no visitor could see his, and his are still there.
 
 ### Its own full screen (owner, 2026-12-22)
 
 - **Owner, 2026-12-22:** "give the library its own full screen next".
-- The library is a tool that fills the screen: no site navbar, footer or corner live player (`app/preview/components/layout.tsx`), and the page itself never scrolls, only its panels do.
+- The library is a tool that fills the screen: no site navbar, footer or corner live player (`app/kit/components/layout.tsx`), and the page itself never scrolls, only its panels do.
 - Its header has the kit's name (back to the cover), a Components / Motion switch, Previous and Next, and Mix and Notes with their counts.
   The list shows one side at a time; switching sides opens the example last looked at there, else its first.
 - From 1024px: the list at the left, the stage in all the room between, the settings and "Your take" at the right.
@@ -1891,7 +1895,7 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
 - One row with the profiles from 1024px; from 640px the profiles go under the two buttons; on a phone the buttons stack at one width.
   The gaps between the hero's parts are a little smaller on phones, so all of it still fits a 360x740 first screen.
 
-## Recent updates, above the build log (owner, 2026-12-27; preview at /preview/updates, pending the owner's look)
+## Recent updates, above the build log (owner, 2026-12-27, live)
 
 - **Owner, 2026-12-27:** "i want ... a recent updates section to n8builds. and things like new games or new projects etc should be things that go there, and the newest thing that i added is the style kit for n8builds and the coldsmoke and lighthouse game".
 - **What goes in it:** something new a visitor can open and try, such as a game, an app or a project.
@@ -1901,7 +1905,8 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
   The section shows the newest three by date, so an older one leaves by itself.
   The old "What's new" button went stale because nobody wrote to it, so adding the entry is part of launching something.
 - **On a phone** the three are rows with a small picture, within one screen; from 768px they are cards side by side.
-- **Before it goes live:** the kit's card opens `/preview/kit`, an unlisted page whose library still has the owner's own Keep, Refine and Drop votes on it.
+- **Live after he saw the preview (owner, 2026-12-27):** "yes, put it on the homepage and fix the n8games page too".
+  Its preview, `/preview/updates`, leads to it.
 
 ## The contact form is a modal in the middle of the page (owner, 2026-12-27, live)
 

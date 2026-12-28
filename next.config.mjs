@@ -78,6 +78,10 @@ const nextConfig = {
       // Scribe's previews became its real page (owner, 2026-12-21, and 2026-12-28 with voice paste).
       { source: '/preview/builds/scribe', destination: '/builds/scribe', permanent: true },
       { source: '/preview/builds/scribe-voice', destination: '/builds/scribe', permanent: true },
+      // The kit is public at /kit, and Recent updates is on the homepage (owner, 2026-12-27).
+      { source: '/preview/kit', destination: '/kit', permanent: true },
+      { source: '/preview/kit/terms', destination: '/kit/terms', permanent: true },
+      { source: '/preview/updates', destination: '/#updates', permanent: true },
       // On hold, not retired: temporary, so it can come back at the same URL.
       { source: '/builds/chrome-extension-kit', destination: '/#extensions', permanent: false },
       { source: '/builds/vibelog', destination: '/#lab', permanent: false },

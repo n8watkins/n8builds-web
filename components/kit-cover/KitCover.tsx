@@ -40,7 +40,7 @@ export default function KitCover() {
       <header className="px-3 pt-2 sm:px-5 [@media(min-width:40rem)_and_(min-height:30rem)]:pt-4">
         <nav aria-label="Kit pages" className="flex w-fit">
           <PageLink href={`${REPO}/blob/main/docs/design/DESIGN.md`}>Design rules</PageLink>
-          <PageLink href="/preview/wire">Page example</PageLink>
+          <PageLink href="/">Page example</PageLink>
           <PageLink href={REPO}>Code</PageLink>
         </nav>
       </header>
@@ -55,12 +55,12 @@ export default function KitCover() {
         </h1>
         <p className="mt-[min(3svh,1.5rem)] text-base text-balance text-slate-300 [@media(min-width:40rem)_and_(min-height:30rem)]:text-xl">{KIT_LINE}</p>
         <div className="mt-[min(4.5svh,2rem)] flex gap-3">
-          <Link href="/preview/components#lit-button" className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>
+          <Link href="/kit/components#lit-button" className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>
             <FiGrid aria-hidden="true" className="h-4 w-4" />
             Components
           </Link>
           <Link
-            href="/preview/components#build-loop"
+            href="/kit/components#build-loop"
             className={`${button} border border-white/12 bg-white/4 text-slate-200 hover:bg-white/8 hover:text-slate-50`}
           >
             <FiActivity aria-hidden="true" className="h-4 w-4" />
@@ -72,7 +72,7 @@ export default function KitCover() {
       <footer className="px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:px-5 [@media(min-width:40rem)_and_(min-height:30rem)]:pb-4">
         <nav aria-label="Privacy, terms and maker" className="ml-auto flex w-fit">
           <PageLink href="/privacy">Privacy</PageLink>
-          <PageLink href="/preview/kit/terms">Terms</PageLink>
+          <PageLink href="/kit/terms">Terms</PageLink>
           <PageLink href="/">By n8builds</PageLink>
         </nav>
       </footer>
