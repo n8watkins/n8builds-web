@@ -16,6 +16,8 @@ import { cn } from '@/lib/utils'
  * - HammerIcon (Tools I built and use; round 8 of 2026-11-09): Lucide's hammer
  *   swings down from its handle's end and strikes, twice, with a spark at
  *   each strike, then rests a beat, for as long as it shows.
+ * - MegaphoneIcon (Recent updates; 2026-12-27): Lucide's megaphone tips up and
+ *   calls out twice, with two sound marks at its mouth.
  *
  * Each plays once, when it comes into view: inside a scroll reveal
  * (components/ui/Reveal.tsx) when that reveals, and in a side rail
@@ -46,6 +48,23 @@ export function ScrollIcon({ className }: IconProps) {
       {/* Its two lines, written in once it is open. */}
       <path className="scroll-line" pathLength={1} d="M10 8h5" />
       <path className="scroll-line scroll-line-2" pathLength={1} d="M10 12h5" />
+    </svg>
+  )
+}
+
+export function MegaphoneIcon({ className }: IconProps) {
+  return (
+    <svg {...svgProps} className={cn('part-icon part-icon-megaphone inline-block shrink-0 overflow-visible', className)}>
+      {/* The horn and its handle, tipping up about the mouthpiece. */}
+      <g className="megaphone-horn">
+        <path d="m2 11 16-5v12L2 14v-3z" />
+        <path d="M10.2 16.8a3 3 0 1 1-5.6-1.6" />
+      </g>
+      {/* Two sound marks off its mouth, there only while it calls. */}
+      <g className="megaphone-sound" strokeWidth={1.5}>
+        <path d="M21 9.5l2-1" />
+        <path d="M21 14.5l2 1" />
+      </g>
     </svg>
   )
 }

@@ -1881,6 +1881,18 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
 - One row with the profiles from 1024px; from 640px the profiles go under the two buttons; on a phone the buttons stack at one width.
   The gaps between the hero's parts are a little smaller on phones, so all of it still fits a 360x740 first screen.
 
+## Recent updates, above the build log (owner, 2026-12-27; preview at /preview/updates, pending the owner's look)
+
+- **Owner, 2026-12-27:** "i want ... a recent updates section to n8builds. and things like new games or new projects etc should be things that go there, and the newest thing that i added is the style kit for n8builds and the coldsmoke and lighthouse game".
+- **What goes in it:** something new a visitor can open and try, such as a game, an app or a project.
+  Changes to things that are already out stay in the build log, which reads them from GitHub by itself.
+- **Where:** between "What I'm working on" and the build log, with its own row in the sidebar.
+- **How to add one:** an entry in `data/updates.ts` and a 960x600 picture in `public/updates/`, added when the thing goes online, wherever its own code lives.
+  The section shows the newest three by date, so an older one leaves by itself.
+  The old "What's new" button went stale because nobody wrote to it, so adding the entry is part of launching something.
+- **On a phone** the three are rows with a small picture, within one screen; from 768px they are cards side by side.
+- **Before it goes live:** the kit's card opens `/preview/kit`, an unlisted page whose library still has the owner's own Keep, Refine and Drop votes on it.
+
 ## The contact form is a modal in the middle of the page (owner, 2026-12-27, live)
 
 - **Owner, 2026-12-27:** "i want the contact form to not come from the side and isntead be a center modal on web /desktop view".

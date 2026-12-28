@@ -832,6 +832,11 @@
     --lab-from: 52 211 153;
     --lab-to: 45 212 191;
   }
+  /* "Recent updates" (components/sections/RecentUpdates.tsx), above the build log: cyan to sky. */
+  .lab-accent-updates {
+    --lab-from: 34 211 238;
+    --lab-to: 56 189 248;
+  }
   .lab-accent-featured {
     --lab-from: 251 146 60;
     --lab-to: 251 191 36;
@@ -906,7 +911,7 @@
       rgb(var(--lab-to, 255 255 255) / 0.5)
     );
   }
-  .lab-sub-bar:not(:where(.lab-accent-buildlog, .lab-accent-featured, .lab-accent-extensions, .lab-accent-upcoming) *) {
+  .lab-sub-bar:not(:where(.lab-accent-updates, .lab-accent-buildlog, .lab-accent-featured, .lab-accent-extensions, .lab-accent-upcoming) *) {
     background: rgb(255 255 255 / 0.1);
   }
 }
@@ -1185,6 +1190,32 @@
 @keyframes part-hammer-spark {
   0%, 19%, 27%, 44%, 52%, 100% { opacity: 0; }
   21%, 46% { opacity: 1; }
+}
+/* The megaphone (MegaphoneIcon): it tips up from its mouthpiece and calls twice, once. */
+.part-icon .megaphone-horn {
+  transform-box: view-box;
+  transform-origin: 2px 12.5px;
+}
+.part-icon .megaphone-sound {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.part-icon[data-seen]:not([data-rail-part] .part-icon), [data-rail-current] [data-part-icon] .part-icon, a[aria-current] .part-icon) .megaphone-horn {
+    animation: part-megaphone 1.5s ease-in-out 0.2s both;
+  }
+  :is(.part-icon[data-seen]:not([data-rail-part] .part-icon), [data-rail-current] [data-part-icon] .part-icon, a[aria-current] .part-icon) .megaphone-sound {
+    animation: part-megaphone-sound 1.5s linear 0.2s both;
+  }
+}
+@keyframes part-megaphone {
+  0%, 100% { transform: none; }
+  25% { transform: rotate(-12deg); }
+  45% { transform: rotate(-4deg); }
+  65% { transform: rotate(-12deg); }
+}
+@keyframes part-megaphone-sound {
+  0%, 16%, 42%, 56%, 84%, 100% { opacity: 0; }
+  26%, 66% { opacity: 1; }
 }
 @keyframes part-pot-steam {
   0% {
