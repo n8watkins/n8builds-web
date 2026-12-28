@@ -1,14 +1,19 @@
 'use client'
 
 import { useRef } from 'react'
+import { FiArrowUp } from 'react-icons/fi'
 import { useDemoScene } from '@/components/builds/demos/scene'
 import type { SceneFeature } from '@/components/builds/FeatureScenes'
 import { HIGHLIGHT_ICONS } from '@/lib/highlight-icons'
 import type { ComingFeature } from '@/data/scribe-page'
+import { VOICE_SAMPLE_EVENT } from './SaidAndPasted'
 import { serifHeading } from './theme'
 
 /** How long a mouse rests on a row before it previews, so crossing the list on the way to the window plays nothing. */
 const DWELL = 140
+
+/** The line under a row's title. */
+const detailText = 'mt-1 block text-sm leading-snug text-[#B0ACA2]'
 
 /**
  * "What Scribe does" beside its live demo, on Scribe's page. Narrower,
@@ -22,9 +27,22 @@ const DWELL = 140
  *   demos/scribe/coach.ts). After a click, previews wait until the pointer has
  *   left the list, so moving to the window does not undo the setup.
  *
+ * Voice paste (`voice`, once it ships) is tried on the sample higher up the
+ * page, not in the window: its row goes there, with the recording chosen.
+ *
  * Features still to ship come last, marked "Coming soon", with nothing to try.
  */
-export default function HoverFeatures({ name, features, coming = [] }: { name: string; features: SceneFeature[]; coming?: ComingFeature[] }) {
+export default function HoverFeatures({
+  name,
+  features,
+  voice,
+  coming = [],
+}: {
+  name: string
+  features: SceneFeature[]
+  voice?: ComingFeature
+  coming?: ComingFeature[]
+}) {
   const { selected, play } = useDemoScene()
   // A pointer is pressing a row: the focus that follows is not from the keyboard.
   const pressing = useRef(false)
@@ -58,7 +76,7 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
               <Icon aria-hidden className={`mt-[3px] h-4 w-4 shrink-0 ${on ? 'text-scribe-accent' : 'text-scribe-paper/70'}`} />
               <span className="min-w-0">
                 <span className="block text-[0.95rem] leading-snug font-semibold text-scribe-paper">{feature.title}</span>
-                {feature.detail ? <span className="mt-1 block text-sm leading-snug text-[#B0ACA2]">{feature.detail}</span> : null}
+                {feature.detail ? <span className={detailText}>{feature.detail}</span> : null}
               </span>
             </>
           )
@@ -112,6 +130,7 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
             </li>
           )
         })}
+        {voice ? <VoiceRow feature={voice} /> : null}
         {coming.map((feature) => {
           const Icon = HIGHLIGHT_ICONS[feature.icon]
           return (
@@ -122,12 +141,34 @@ export default function HoverFeatures({ name, features, coming = [] }: { name: s
                   <span className="text-[0.95rem] leading-snug font-semibold text-scribe-paper">{feature.title}</span>
                   <span className="font-mono text-[0.7rem] tracking-wider text-scribe-accent uppercase">Coming soon</span>
                 </span>
-                <span className="mt-1 block text-sm leading-snug text-[#B0ACA2]">{feature.detail}</span>
+                <span className={detailText}>{feature.detail}</span>
               </span>
             </li>
           )
         })}
       </ul>
     </section>
+  )
+}
+
+function VoiceRow({ feature }: { feature: ComingFeature }) {
+  const Icon = HIGHLIGHT_ICONS[feature.icon]
+  return (
+    <li>
+      <a
+        href="#said"
+        onClick={() => window.dispatchEvent(new Event(VOICE_SAMPLE_EVENT))}
+        className="flex w-full items-start gap-3 rounded-xl px-3.5 py-3 text-left transition-colors [-webkit-tap-highlight-color:transparent] hover:bg-scribe-paper/[0.035] focus-visible:outline-2 focus-visible:outline-scribe-accent motion-reduce:transition-none"
+        data-voice-feature
+      >
+        <Icon aria-hidden className="mt-[3px] h-4 w-4 shrink-0 text-scribe-paper/70" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.95rem] leading-snug font-semibold text-scribe-paper">{feature.title}</span>
+          <span className={detailText}>{feature.detail}</span>
+        </span>
+        <FiArrowUp aria-hidden className="mt-[3px] h-4 w-4 shrink-0 text-scribe-paper/50" />
+        <span className="sr-only"> (try it on the sample)</span>
+      </a>
+    </li>
   )
 }

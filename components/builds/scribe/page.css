@@ -8,3 +8,12 @@
     --container-site: clamp(72rem, 100vw - 7rem, 100rem);
   }
 }
+
+/* The colors of Scribe's pill (its native/ui/pill.slint), on its own ground:
+   amber while a dictation records, green while it goes out as your voice
+   (VoiceControls). */
+[data-scribe-page] {
+  --scribe-pill: #fbbf24;
+  --scribe-pill-ground: #0f1e38;
+  --scribe-voice: #4ade80;
+}

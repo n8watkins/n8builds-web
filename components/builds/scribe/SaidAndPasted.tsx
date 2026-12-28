@@ -1,12 +1,17 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { FiPause, FiPlay, FiRotateCcw, FiSend } from 'react-icons/fi'
 import { SCRIBE_SAMPLE } from '@/data/scribe-page'
+import SoundFile from './SoundFile'
 import { serifHeading } from './theme'
+import VoiceControls from './VoiceControls'
 
 /** The hero's Play sample asks this block to play (PlaySampleButton). */
 export const PLAY_SAMPLE_EVENT = 'scribe:play-sample'
+
+/** Voice paste's row in the feature list asks this block to paste the recording (HoverFeatures). */
+export const VOICE_SAMPLE_EVENT = 'scribe:voice-sample'
 
 const time = (s: number) => `0:${String(Math.floor(s)).padStart(2, '0')}`
 
@@ -20,7 +25,7 @@ const WAVE = Array.from({ length: BARS }, (_, i) => {
   return word ? (word.filler ? 0.45 : 1) * texture : 0.12
 })
 
-type Phase = 'ready' | 'listening' | 'paused' | 'pasted'
+export type SamplePhase = 'ready' | 'listening' | 'paused' | 'pasted'
 
 /**
  * "What you said / What Scribe pastes" (Scribe's page), to play with
@@ -29,11 +34,17 @@ type Phase = 'ready' | 'listening' | 'paused' | 'pasted'
  * the clean text Whisper made of it lands in the box, the way Scribe pastes at
  * your cursor. The only words around it are the sample's one-line label. The
  * audio loads only when asked for (preload none) and never plays by itself.
+ *
+ * With `voicePaste` (owner, 2026-12-27) it can be played the other way too: a
+ * tap of Shift turns Scribe's pill green (VoiceControls), and the recording
+ * lands as a sound file to play (SoundFile), as Scribe pastes your voice.
  */
-export default function SaidAndPasted() {
+export default function SaidAndPasted({ voicePaste = false }: { voicePaste?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null)
-  const [phase, setPhase] = useState<Phase>('ready')
+  const [phase, setPhase] = useState<SamplePhase>('ready')
   const [at, setAt] = useState(0)
+  // What the end of the sample pastes: the text, or the recording itself.
+  const [asVoice, setAsVoice] = useState(false)
 
   useEffect(() => {
     const el = audio.current
@@ -74,6 +85,24 @@ export default function SaidAndPasted() {
     }
   }, [])
 
+  /** Shift changes what the end pastes. As in Scribe, it changes nothing that has landed: the sample starts over. */
+  const choose = (voice: boolean) => {
+    setAsVoice(voice)
+    if (phase !== 'pasted') return
+    if (audio.current) audio.current.currentTime = 0
+    setAt(0)
+    setPhase('ready')
+  }
+  const askedForVoice = useEffectEvent(() => {
+    if (!asVoice) choose(true)
+  })
+  useEffect(() => {
+    if (!voicePaste) return
+    const onAsk = () => askedForVoice()
+    window.addEventListener(VOICE_SAMPLE_EVENT, onAsk)
+    return () => window.removeEventListener(VOICE_SAMPLE_EVENT, onAsk)
+  }, [voicePaste])
+
   const playing = phase === 'listening'
   const toggle = () => {
     const el = audio.current
@@ -86,10 +115,19 @@ export default function SaidAndPasted() {
 
   const progress = Math.min(at / SCRIBE_SAMPLE.seconds, 1)
   const fresh = phase === 'ready'
+  const landed = phase === 'pasted'
+  const file = landed && asVoice
 
   return (
-    <section id="said" aria-label="What you said, and what Scribe pastes" className="scroll-mt-28" data-said-pasted data-phase={phase}>
-      <div className="grid gap-14 md:grid-cols-2 md:gap-16 xl:gap-24">
+    <section
+      id="said"
+      aria-label="What you said, and what Scribe pastes"
+      // On a phone the Shift key takes room: closer to the header, the file still lands on the screen.
+      className={voicePaste ? 'scroll-mt-16 md:scroll-mt-28' : 'scroll-mt-28'}
+      data-said-pasted
+      data-phase={phase}
+    >
+      <div className={`grid md:grid-cols-2 md:gap-16 xl:gap-24 ${voicePaste ? 'gap-11' : 'gap-14'}`}>
         {/* What you said: the clip, with its words lighting up as they are spoken */}
         <div>
           <h2 className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
@@ -142,6 +180,15 @@ export default function SaidAndPasted() {
             })}
           </blockquote>
           <p className="mt-5 text-sm text-scribe-quiet">{SCRIBE_SAMPLE.label}</p>
+          {voicePaste ? (
+            <VoiceControls
+              phase={phase}
+              at={at}
+              level={WAVE[Math.min(Math.floor(progress * BARS), BARS - 1)]}
+              asVoice={asVoice}
+              onTap={() => choose(!asVoice)}
+            />
+          ) : null}
         </div>
 
         {/* What Scribe pastes: a mock message box the clean text lands in when the clip ends */}
@@ -166,8 +213,15 @@ export default function SaidAndPasted() {
                 <span className="text-scribe-accent">Pasted by Scribe</span>
               ) : null}
             </div>
-            <p className="mt-3 min-h-[6.5rem] text-lg leading-relaxed text-pretty sm:text-xl" aria-live="polite" data-pasted>
-              {phase === 'pasted' ? (
+            {file ? (
+              <div className="mt-3 min-h-[6.5rem]">
+                <SoundFile length={time(SCRIBE_SAMPLE.seconds)} />
+              </div>
+            ) : null}
+            <p className={file ? 'sr-only' : 'mt-3 min-h-[6.5rem] text-lg leading-relaxed text-pretty sm:text-xl'} aria-live="polite" data-pasted>
+              {file ? (
+                `Pasted a sound file: ${SCRIBE_SAMPLE.file}`
+              ) : landed ? (
                 <span className="block text-scribe-paper transition-[opacity,translate] duration-500 starting:translate-y-1.5 starting:opacity-0 motion-reduce:transition-none">
                   {/* It lands as a paste does: all at once, with a short settle (@starting-style). */}
                   {SCRIBE_SAMPLE.pasted}
@@ -175,7 +229,11 @@ export default function SaidAndPasted() {
                 </span>
               ) : (
                 <span className="text-scribe-paper/35">
-                  {phase === 'listening' ? 'Talking…' : phase === 'paused' ? 'Paused. Press play to finish.' : 'Press play. The text lands here when you stop talking.'}
+                  {phase === 'listening'
+                    ? 'Talking…'
+                    : phase === 'paused'
+                      ? 'Paused. Press play to finish.'
+                      : `Press play. The ${asVoice ? 'recording' : 'text'} lands here when you stop talking.`}
                 </span>
               )}
             </p>

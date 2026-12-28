@@ -1502,6 +1502,22 @@ Where these conflict with an older entry above, these win; the older entries are
   It now says how it works (tap Shift while you talk, and Scribe pastes the recording as a .wav file instead of text) and why it matters (an AI that can listen, like GPT-6.3 Astra, hears how you said it).
   This replaces the wording in the voice paste line of 2026-12-20 above.
   It stays "Coming soon", because the version people download (v0.21.2) can't do it yet.
+- **The page for the day 0.22.0 ships, as a preview** (owner, 2026-12-27: "did you update the build page for scribe as well? explaining how astra is multi modal"; pending his look).
+  It is at `/preview/builds/scribe-voice`: unlisted, `noindex`, and the page only, with no notes about the preview on it.
+  Its address is new because `/preview/builds/scribe` redirects to the live page for good, and browsers remember that.
+  It is the live page's own component with one switch on (`voicePaste` on `ScribePage`), so the two can't drift apart.
+  - **It waits for two things:** his look, then Scribe 0.22.0 as the stable release (the first one with voice paste, and the first native one).
+  - "What you said / What Scribe pastes" can be played both ways: a tap of Shift, on the page's own key or the keyboard's, turns Scribe's pill green, and the recording lands in the message box as a sound file to play instead of the text.
+    The keyboard's Shift counts as Scribe counts it (up again within 0.4 seconds, with no other key or mouse button), and only while the sample plays or the focus is in that block; the page only listens, so typing and Shift+Tab are untouched.
+    The file is named as Scribe names it, after the first six words: "Okay, note for tomorrow. Email the.wav".
+    No AI's answer is shown, because it would be made up.
+  - A new section, "Let the AI *hear you.*", says what text leaves out, what multimodal means, that GPT-6.3 Astra is such a model, the three steps, and where it works.
+    What it says about a model comes from that model's maker, with the pages listed at `SCRIBE_VOICE` in `data/scribe-page.ts`; it never says or implies that Claude can listen, promises no better answers, and shows no maker's logo.
+  - The headline covers both: "Talk in any app. *As text, or as your voice.*"
+  - The privacy sentence is no longer absolute: "The audio stays on your PC, unless you paste your recording somewhere yourself."
+  - Voice paste is a feature like the others; its row goes up to the sample, since the working copy of the window has no voice paste to show.
+  - **On release day:** set `SCRIBE_VOICE_PASTE_SHIPPED` to true, delete the preview's route and redirect its address to `/builds/scribe`, and move the checks of `scribe-voice-preview.spec.ts` into `scribe-page.spec.ts`.
+    These lines elsewhere are true only until then and change in the same pull request: in Scribe's entry in `data/builds.tsx`, the solution ("No audio leaves the machine", also the page's description in search), the Privacy note ("the audio is never uploaded"), `stackNote`, "Tauri build, native coming" and the highlights, which need voice paste; and "your audio never leaves your PC" on the homepage and in the Loadout (`FeaturedProjects`, `ScribeToolRow`, `DevSetupShare`).
 - **Live** (owner, 2026-12-21): "yes make the preview the real Scribe page".
   `/builds/scribe` is this page now (`components/builds/scribe/ScribePage.tsx`), and `/preview/builds/scribe` redirects to it for good (`next.config.mjs`).
   The look and the words are the ones he approved; the Pulse and Traybay previews are unchanged.
