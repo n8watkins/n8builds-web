@@ -1,12 +1,14 @@
-import type { Metadata } from 'next'
 import KitCover from '@/components/kit-cover/KitCover'
 import { KIT_LINE, KIT_NAME } from '@/components/kit-cover/cover'
+import { pageMetadata } from '@/lib/seo'
 
-// The component library's front door in the form of Manaburn's cover, as a preview (owner, 2026-12-21).
-export const metadata: Metadata = {
+// The component library's front door in the form of Manaburn's cover (owner, 2026-12-21; public since 2026-12-27).
+export const metadata = pageMetadata({
   title: `${KIT_NAME} | n8builds`,
-  description: KIT_LINE,
-}
+  description: `${KIT_LINE} Try each one live, adjust it and read its code.`,
+  shareDescription: KIT_LINE,
+  path: '/kit',
+})
 
 export default function KitCoverPage() {
   return (

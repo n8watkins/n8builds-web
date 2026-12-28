@@ -1,5 +1,5 @@
 /**
- * The component library's address (/preview/components): the page's hash holds the
+ * The component library's address (/kit/components): the page's hash holds the
  * example on stage and its variations, so a copied link opens exactly what was on
  * screen and Back and Forward step through what was looked at. `#tabs?spring=Loose`
  * is one example; `#mix?tabs=spring%3DLoose&lit-button=` is a mix of several.

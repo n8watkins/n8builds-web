@@ -13,6 +13,7 @@ import type { KitExample } from './types'
 import { Count, inPage, plain } from './ui'
 import { useHash } from './useHash'
 import Workbench from './Workbench'
+import YourTake from './YourTake'
 import styles from './Library.module.css'
 
 const MIX_KEY = 'n8builds.kit.mix.1'
@@ -23,9 +24,9 @@ const NONE: Values = {}
  * A library of the site's own components as a full-screen tool, delivered the way Manaburn's
  * library is (https://manaburn.mistystep.io/library/, MIT): two sides, Components and Motion, one
  * stage that stays in view with the side's examples beside it, a few honest variations per example,
- * Replay and Reset, an address that holds the example and its variations, Keep / Refine / Drop notes
- * kept in this browser, and a mix that puts several pinned examples on one board. The look is this
- * site's own. The address logic and the notes are in lib/kit; the layout is in Library.module.css.
+ * Replay and Reset, an address that holds the example and its variations, and a mix that puts several
+ * pinned examples on one board. With `takesNotes` (the owner's unlisted copy), also Keep / Refine / Drop
+ * notes kept in this browser. The look is this site's own. The address logic and the notes are in lib/kit; the layout is in Library.module.css.
  */
 export default function Library({
   name,
@@ -33,6 +34,7 @@ export default function Library({
   examples,
   slots,
   codeBase,
+  takesNotes = false,
 }: {
   /** The kit's name, which links to its cover at `home`. */
   name: string
@@ -40,6 +42,8 @@ export default function Library({
   examples: readonly KitExample[]
   slots: Readonly<Record<string, ReactNode>>
   codeBase: string
+  /** Shows the notes panel, their count and their list. Off on the public library (owner, 2026-12-27). */
+  takesNotes?: boolean
 }) {
   const [hash, go] = useHash()
   const route = useMemo(() => parseHash(hash, examples), [hash, examples])
@@ -64,18 +68,20 @@ export default function Library({
 
   // Notes and the mix live in this browser, so they are read once the page is in it.
   useEffect(() => {
-    const loaded = loadNotes(storage, examples)
+    const loaded = takesNotes ? loadNotes(storage, examples) : null
     let pinned: Pin[] = []
     try {
       const saved = parseHash(`#mix?${sessionStorage.getItem(MIX_KEY) ?? ''}`, examples)
       if (saved.view === 'mix') pinned = saved.items
     } catch {}
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser storage exists only after hydration
-    setNotes(loaded.notes)
-    setPersistent(loaded.persistent)
     setPins(pinned)
+    if (loaded) {
+      setNotes(loaded.notes)
+      setPersistent(loaded.persistent)
+    }
     setLoaded(true)
-  }, [examples])
+  }, [examples, takesNotes])
 
   // A shared mix link becomes the mix.
   const routeMix = route.view === 'mix' ? route.items : null
@@ -242,9 +248,11 @@ export default function Library({
         >
           Mix <Count n={pins.length} />
         </a>
-        <button type="button" onClick={() => setNotesOpen(true)} className={plain}>
-          Notes <Count n={notes.size} />
-        </button>
+        {takesNotes && (
+          <button type="button" onClick={() => setNotesOpen(true)} className={plain}>
+            Notes <Count n={notes.size} />
+          </button>
+        )}
       </div>
     </>
   )
@@ -311,9 +319,11 @@ export default function Library({
             codeBase={codeBase}
             title={title}
             pinned={pinned}
-            note={note}
-            loaded={loaded}
-            persistent={persistent}
+            take={
+              takesNotes && (
+                <YourTake example={current} note={note} loaded={loaded} persistent={persistent} onNote={writeNote} onAllNotes={() => setNotesOpen(true)} />
+              )
+            }
             onSet={set}
             onReset={() => {
               setChosen((c) => ({ ...c, [current.id]: NONE }))
@@ -323,8 +333,6 @@ export default function Library({
             onReplay={() => setRun((r) => r + 1)}
             onCopy={() => copy(`${pageUrl()}${exampleHash(current, values)}`, 'Link copied')}
             onPin={togglePin}
-            onNote={writeNote}
-            onAllNotes={() => setNotesOpen(true)}
           />
         ) : (
           <MixBoard
@@ -342,19 +350,21 @@ export default function Library({
         )}
       </main>
 
-      <NotesDialog
-        open={notesOpen}
-        onClose={() => setNotesOpen(false)}
-        notes={notes}
-        catalog={examples}
-        persistent={persistent}
-        onOpenExample={(h) => {
-          setNotesOpen(false)
-          setBrowsing(false)
-          go(h)
-        }}
-        onCopied={flash}
-      />
+      {takesNotes && (
+        <NotesDialog
+          open={notesOpen}
+          onClose={() => setNotesOpen(false)}
+          notes={notes}
+          catalog={examples}
+          persistent={persistent}
+          onOpenExample={(h) => {
+            setNotesOpen(false)
+            setBrowsing(false)
+            go(h)
+          }}
+          onCopied={flash}
+        />
+      )}
       <p role="status" className={styles.toast} data-shown={toast.text ? '' : undefined}>
         {toast.text}
       </p>

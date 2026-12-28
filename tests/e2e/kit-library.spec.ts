@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// The component library at /preview/components (owner, 2026-12-20: delivered the way Manaburn's library is):
-// one stage, the examples beside it, variations held in the address, Replay and Reset, notes kept in this
-// browser, and a mix. Every stage runs the component the site itself uses. Since 2026-12-22 it is a full-screen
-// tool of its own, with Components and Motion as its two sides: the page never scrolls, only its panels do.
+// The component library at /kit/components (owner, 2026-12-20: delivered the way Manaburn's library is):
+// one stage, the examples beside it, variations held in the address, Replay and Reset, and a mix. Every stage runs
+// the component the site itself uses. Since 2026-12-22 it is a full-screen tool of its own, with Components and Motion
+// as its two sides: the page never scrolls, only its panels do. Public since 2026-12-27; the owner's notes are only on
+// the unlisted /preview/components.
 
 const stage = (page: Page) => page.locator('[data-kit-stage]').first()
 const control = (page: Page, key: string) => page.locator(`[data-control="${key}"]`)
@@ -41,7 +42,7 @@ test.describe('buttons, waits and errors', () => {
   const chip = (page: Page, step: string) => stage(page).locator(`[data-step="${step}"]`)
 
   test('the main button keeps its width through every state, and stays focusable', async ({ page }) => {
-    await visit(page, '/preview/components#main-button')
+    await visit(page, '/kit/components#main-button')
     const width = async () => (await button(page).boundingBox())!.width
     const ready = await width()
     await expect(button(page)).toHaveAccessibleName('Send message')
@@ -76,7 +77,7 @@ test.describe('buttons, waits and errors', () => {
   })
 
   test('a state picked while it sends is not overwritten', async ({ page }) => {
-    await visit(page, '/preview/components#main-button')
+    await visit(page, '/kit/components#main-button')
     await button(page).click()
     await pick(page, 'state', 'Failed')
     await page.waitForTimeout(2000)
@@ -84,7 +85,7 @@ test.describe('buttons, waits and errors', () => {
   })
 
   test('nothing found and not found: one line, one way out, and the dino', async ({ page }) => {
-    await visit(page, '/preview/components#empty-result')
+    await visit(page, '/kit/components#empty-result')
     await expect(stage(page).getByRole('status')).toHaveText('No notes match “webhooks”.')
     await expect(stage(page).locator('[data-looking-dino]')).toHaveCount(1)
     await expect(button(page)).toHaveAccessibleName('Show all notes')
@@ -92,14 +93,14 @@ test.describe('buttons, waits and errors', () => {
     await expect(stage(page).getByRole('status')).toHaveText('No notes here yet.')
     await expect(button(page)).toHaveAccessibleName('See the build log')
 
-    await page.goto('/preview/components#not-found')
+    await page.goto('/kit/components#not-found')
     await expect(stage(page).getByRole('heading')).toHaveAccessibleName('404. Nothing in the lab at this address')
     await expect(stage(page).getByText('404', { exact: true })).toHaveCount(0)
     await pick(page, 'number', 'Whole')
     await expect(stage(page).getByText('404', { exact: true })).toBeVisible()
     // The way out is off in here.
     await stage(page).getByRole('link', { name: 'Back to n8builds' }).click()
-    await expect(page).toHaveURL(/preview\/components/)
+    await expect(page).toHaveURL(/kit\/components/)
   })
 
   test('a finger presses each control down, a quick tap shows it, and a scroll lets go', async ({ browser }) => {
@@ -111,7 +112,7 @@ test.describe('buttons, waits and errors', () => {
       ['Pill', '1px'],
     ]) {
       const strength = { '2px': 'Standard', '3px': 'Firm', '1px': 'Light' }[depth]
-      await visit(page, `/preview/components#press?control=${name}&strength=${strength}`)
+      await visit(page, `/kit/components#press?control=${name}&strength=${strength}`)
       const target = stage(page).getByRole('button').first()
       const face = target.locator('> span')
       const at = () => face.evaluate((el) => getComputedStyle(el).translate)
@@ -140,7 +141,7 @@ test.describe('buttons, waits and errors', () => {
   })
 
   test('sending goes round until the answer, short or long, then settles at ship', async ({ page }) => {
-    await visit(page, '/preview/components#sending?wait=0.3+s')
+    await visit(page, '/kit/components#sending?wait=0.3+s')
     await expect(stage(page).getByRole('status')).toHaveText('Sent. I will reply by email.')
     await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'done')
 
@@ -154,7 +155,7 @@ test.describe('buttons, waits and errors', () => {
   })
 
   test('sending: failed, then Try again, then sent, with the focus kept and one alert', async ({ page }) => {
-    await visit(page, '/preview/components#sending?outcome=Failed&wait=0.3+s')
+    await visit(page, '/kit/components#sending?outcome=Failed&wait=0.3+s')
     const alert = stage(page).getByRole('alert')
     await expect(alert).toContainText('Not sent')
     await expect(alert).toContainText('Your message is still here')
@@ -170,7 +171,7 @@ test.describe('buttons, waits and errors', () => {
   })
 
   test('recovery stops at the step that failed and carries on from it', async ({ page }) => {
-    await visit(page, '/preview/components#recovery?retry=Fails+once+more')
+    await visit(page, '/kit/components#recovery?retry=Fails+once+more')
     const alert = stage(page).getByRole('alert')
     await expect(alert).toContainText('Stopped at build')
     await expect(chip(page, 'prompt')).toHaveAttribute('data-look', 'lit')
@@ -194,10 +195,10 @@ test.describe('buttons, waits and errors', () => {
   })
 
   test('the progress bar says its amount, and a full one says it is ready', async ({ page }) => {
-    await visit(page, '/preview/components#block-progress')
+    await visit(page, '/kit/components#block-progress')
     const bar = stage(page).getByRole('progressbar', { name: 'Loading the demo' })
     await expect(bar).toHaveAttribute('aria-valuenow', '42')
-    await visit(page, '/preview/components#block-progress?amount=7')
+    await visit(page, '/kit/components#block-progress?amount=7')
     await expect(bar).toHaveAttribute('aria-valuenow', '7')
     await expect(stage(page)).toContainText('7%')
     await control(page, 'amount').getByRole('slider').focus()
@@ -210,11 +211,11 @@ test.describe('buttons, waits and errors', () => {
 
   test('reduced motion: the answer still shows, whole and still', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await visit(page, '/preview/components#sending?outcome=Failed&wait=0.3+s')
+    await visit(page, '/kit/components#sending?outcome=Failed&wait=0.3+s')
     await expect(stage(page).getByRole('alert')).toContainText('Not sent')
     await button(page).click()
     await expect(chip(page, 'ship')).toHaveAttribute('data-look', 'done')
-    await visit(page, '/preview/components#press')
+    await visit(page, '/kit/components#press')
     await button(page).dispatchEvent('pointerdown', { button: 0, bubbles: true })
     await expect(button(page)).toHaveAttribute('data-pressed', '')
     expect(await button(page).locator('> span').evaluate((el) => [getComputedStyle(el).translate, getComputedStyle(el, '::after').opacity])).toEqual(['none', '1'])
@@ -222,7 +223,7 @@ test.describe('buttons, waits and errors', () => {
 
   test('scrolled out of view, the light holds still', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 500 })
-    await visit(page, '/preview/components#sending?wait=10+s')
+    await visit(page, '/kit/components#sending?wait=10+s')
     const run = stage(page).locator('[data-light-run]')
     await expect(run).not.toHaveAttribute('data-still')
     await stage(page).evaluate((el) => {
@@ -240,8 +241,8 @@ test.describe('component library', () => {
   test('lists every example under its side, and runs the first one', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await visit(page, '/preview/components')
-    await expect(page).toHaveTitle('Components | n8builds')
+    await visit(page, '/kit/components')
+    await expect(page).toHaveTitle('Components and motion | n8builds kit')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lit button')
     await expect(stage(page).locator('[data-lit-button]')).toHaveCount(1)
     await expect((await openList(page)).getByRole('link')).toHaveText(COMPONENTS)
@@ -252,7 +253,7 @@ test.describe('component library', () => {
   })
 
   test('each side opens where it was left, and the address says so', async ({ page }) => {
-    await visit(page, '/preview/components')
+    await visit(page, '/kit/components')
     await expect(side(page, 'Components')).toHaveAttribute('aria-current', 'true')
     await openFromList(page, 'Tabs that play')
     await pick(page, 'spring', 'Loose')
@@ -270,13 +271,13 @@ test.describe('component library', () => {
     await expect(title(page)).toHaveText('Tabs that play')
     await expect(side(page, 'Components')).toHaveAttribute('aria-current', 'true')
     // Previous and Next go round within the side.
-    await visit(page, '/preview/components#build-loop')
+    await visit(page, '/kit/components#build-loop')
     await page.getByRole('button', { name: 'Previous example' }).click()
     await expect(title(page)).toHaveText('Block progress')
   })
 
   test('has its own header and none of the site around it, and the cover opens the right side', async ({ page }) => {
-    await page.goto('/preview/kit')
+    await page.goto('/kit')
     await page.getByRole('main').getByRole('link', { name: 'Motion' }).click()
     await expect(title(page)).toHaveText('Build loop')
     await expect(side(page, 'Motion')).toHaveAttribute('aria-current', 'true')
@@ -284,7 +285,7 @@ test.describe('component library', () => {
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.locator('h1')).toHaveCount(1)
     await page.getByRole('banner').getByRole('link', { name: 'n8builds kit' }).click()
-    await expect(page).toHaveURL(/\/preview\/kit$/)
+    await expect(page).toHaveURL(/\/kit$/)
     await page.getByRole('main').getByRole('link', { name: 'Components' }).click()
     await expect(title(page)).toHaveText('Lit button')
     await expect(side(page, 'Components')).toHaveAttribute('aria-current', 'true')
@@ -292,7 +293,7 @@ test.describe('component library', () => {
 
   test('the skip link goes past the list to the example', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard')
-    await visit(page, '/preview/components#tabs')
+    await visit(page, '/kit/components#tabs')
     await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused()
     await page.keyboard.press('Enter')
@@ -303,7 +304,7 @@ test.describe('component library', () => {
 
   test('on a phone, Browse opens the list over the example, and Escape or a pick closes it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await visit(page, '/preview/components#tabs')
+    await visit(page, '/kit/components#tabs')
     const browse = page.getByRole('button', { name: 'Browse' })
     await expect(list(page)).toHaveCount(0)
     await browse.click()
@@ -327,7 +328,7 @@ test.describe('component library', () => {
   })
 
   test('a variation changes the real component at once and is written into the address', async ({ page }) => {
-    await visit(page, '/preview/components#tabs')
+    await visit(page, '/kit/components#tabs')
     const tabs = stage(page).locator('[data-play-tabs]')
     await pick(page, 'tab', 'Roofing')
     await expect(tabs.getByRole('button', { name: 'Roofing' })).toHaveAttribute('aria-current', 'true')
@@ -344,22 +345,22 @@ test.describe('component library', () => {
   })
 
   test('a link opened cold shows exactly what it holds, and a bad one falls back to the defaults', async ({ page }) => {
-    await visit(page, '/preview/components#live-dots?who=Logo&currents=Calm')
+    await visit(page, '/kit/components#live-dots?who=Logo&currents=Calm')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Live dots')
     await expect(stage(page).locator('[data-live-dots]')).toHaveAttribute('data-live-dots', 'logo')
     await expect(control(page, 'currents').getByRole('radio', { name: 'Calm' })).toBeChecked()
 
-    await visit(page, '/preview/components#lit-button?label=Nope&lift=abc&extra=1')
+    await visit(page, '/kit/components#lit-button?label=Nope&lift=abc&extra=1')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lit button')
     await expect.poll(() => hash(page)).toBe('#lit-button')
-    await visit(page, '/preview/components#lit-button?lift=99')
+    await visit(page, '/kit/components#lit-button?lift=99')
     await expect.poll(() => hash(page)).toBe('#lit-button?lift=8')
-    await visit(page, '/preview/components#no-such-thing')
+    await visit(page, '/kit/components#no-such-thing')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lit button')
   })
 
   test('Back and Forward step through the examples looked at, with their variations', async ({ page }) => {
-    await visit(page, '/preview/components')
+    await visit(page, '/kit/components')
     await openFromList(page, 'Working icons')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Working icons')
     await pick(page, 'icon', 'Hammer')
@@ -376,13 +377,13 @@ test.describe('component library', () => {
   test('Replay runs the motion again; spamming it or switching mid-way leaves no error', async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await visit(page, '/preview/components#lit-button')
+    await visit(page, '/kit/components#lit-button')
     const replay = page.getByRole('button', { name: 'Replay' })
     await replay.click()
     await expect(stage(page).locator('[data-lit-button]')).toHaveAttribute('data-held', '')
     await expect(stage(page).locator('[data-lit-button]')).not.toHaveAttribute('data-held', '', { timeout: 3000 })
 
-    await visit(page, '/preview/components#tool-card?tool=release-kit')
+    await visit(page, '/kit/components#tool-card?tool=release-kit')
     const card = stage(page).locator('article#release-kit')
     await replay.click()
     await expect(card).toHaveAttribute('data-lit', '')
@@ -397,7 +398,7 @@ test.describe('component library', () => {
   })
 
   test("the tool card's light goes round and its icon answers", async ({ page }) => {
-    await visit(page, '/preview/components#tool-card?tool=release-kit')
+    await visit(page, '/kit/components#tool-card?tool=release-kit')
     const card = stage(page).locator('article#release-kit')
     await page.getByRole('button', { name: 'Replay' }).click()
     await expect(card).toHaveAttribute('data-lit', '')
@@ -406,7 +407,7 @@ test.describe('component library', () => {
   })
 
   test('who is in the dots follows the buttons and the variation, and Manaburn is credited', async ({ page }) => {
-    await visit(page, '/preview/components#live-dots')
+    await visit(page, '/kit/components#live-dots')
     const dots = stage(page).locator('[data-live-dots]')
     await expect(dots).toHaveAttribute('data-live-dots', 'dino')
     const painted = () =>
@@ -423,10 +424,21 @@ test.describe('component library', () => {
   })
 
   test('the lit button lifts by the height picked', async ({ page }) => {
-    await visit(page, '/preview/components#lit-button?lift=7')
+    await visit(page, '/kit/components#lit-button?lift=7')
     const face = stage(page).locator('[data-lit-button] > span')
     await page.getByRole('button', { name: 'Replay' }).click()
     await expect.poll(() => face.evaluate((el) => getComputedStyle(el).translate)).toBe('0px -7px')
+  })
+
+  test('visitors get no notes panel, and an old vote in this browser is neither shown nor touched', async ({ page }) => {
+    const saved = JSON.stringify({ 'lit-button': { vote: 'Keep', body: 'mine', values: { lift: '3' } } })
+    await page.addInitScript((notes) => localStorage.setItem('n8builds.kit.notes.1', notes), saved)
+    await visit(page, '/kit/components#lit-button')
+    await expect(page.getByRole('heading', { name: 'Variations' })).toBeVisible()
+    await expect(page.getByText(/your take|notes/i).filter({ visible: true })).toHaveCount(0)
+    await expect(page.locator('[data-kit-take], dialog, textarea')).toHaveCount(0)
+    await expect((await openList(page)).getByRole('link', { name: 'Lit button' })).toHaveText('Lit button')
+    expect(await page.evaluate(() => localStorage.getItem('n8builds.kit.notes.1'))).toBe(saved)
   })
 
   test('Keep, Refine or Drop and a note are kept in this browser, and the copied notes explain themselves', async ({ page }) => {
@@ -495,7 +507,7 @@ test.describe('component library', () => {
   })
 
   test('Add to mix pins examples with their variations and shows them together', async ({ page }) => {
-    await visit(page, '/preview/components#tabs?tab=Roofing')
+    await visit(page, '/kit/components#tabs?tab=Roofing')
     await page.getByRole('button', { name: 'Add to mix' }).click()
     await expect(page.getByRole('button', { name: 'Remove from mix' })).toBeVisible()
     await openFromList(page, 'Lit button')
@@ -518,7 +530,7 @@ test.describe('component library', () => {
 
   test('under reduced motion nothing plays, and Replay shows the end state', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await visit(page, '/preview/components#live-dots')
+    await visit(page, '/kit/components#live-dots')
     const canvas = stage(page).locator('[data-live-dots] canvas').last()
     const shot = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL())
     await expect.poll(async () => (await shot()).length).toBeGreaterThan(2000)
@@ -547,7 +559,7 @@ test.describe('component library', () => {
 
   test('every control is reached by the keyboard, with a visible focus ring', async ({ page, isMobile }) => {
     test.skip(isMobile, 'keyboard')
-    await visit(page, '/preview/components#tabs')
+    await visit(page, '/kit/components#tabs')
     await control(page, 'tab').getByRole('radio', { name: 'Pool' }).focus()
     await page.keyboard.press('ArrowRight')
     await expect(control(page, 'tab').getByRole('radio', { name: 'HVAC' })).toBeChecked()
@@ -572,7 +584,7 @@ test.describe('component library', () => {
     test(`one screen: nothing runs off it, the stage stays, and taps are big enough, at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       for (const id of ['tabs', 'tool-card', 'live-dots', 'flow-diagram', 'section-heading?section=People', ...WAITS]) {
-        await visit(page, `/preview/components#${id}`)
+        await visit(page, `/kit/components#${id}`)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
         // The page fills the screen exactly, and nothing in it is wider than its place.
         expect(await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight]), id).toEqual([0, 0])
@@ -608,7 +620,7 @@ test("on a phone the bar and the stage's buttons each stay on one line, and side
     [667, 375],
   ]) {
     await page.setViewportSize({ width, height })
-    await visit(page, '/preview/components#tabs')
+    await visit(page, '/kit/components#tabs')
     expect(await tops('[data-kit-bar] :is(a, button), [data-kit-header] div :is(a, button)'), `bar at ${width}`).toHaveLength(1)
     const foot = '[data-kit-stage] > div:last-child > *'
     expect(await tops(foot), `foot at ${width}`).toHaveLength(1)

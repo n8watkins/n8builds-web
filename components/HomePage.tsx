@@ -9,6 +9,7 @@ import Reveal from '@/components/ui/Reveal'
 import ScrollToTop from '@/components/ui/ScrollToTop'
 import HomeEffects from '@/components/HomeEffects'
 import NowBuilding from '@/components/sections/NowBuilding'
+import RecentUpdates from '@/components/sections/RecentUpdates'
 import BuildLogStrip from '@/components/sections/BuildLogStrip'
 import FeaturedProjects from '@/components/sections/FeaturedProjects'
 import GamesBandV2, { type GamesDecor } from '@/components/sections/GamesBandV2'
@@ -34,8 +35,6 @@ const PLAYABLE_GAMES = N8GAMES_GAMES.filter((g) => g.play.live).length
  * shown or not. So a new preview part goes here, never behind a true or false switch.
  */
 export interface HomeParts {
-  /** The newest games and projects (owner, 2026-12-27; components/sections/RecentUpdates.tsx), above the build log. */
-  updates?: React.ReactNode
   /** The slimmer Lab (owner, 2026-12-13): Featured clip cards with a detail modal. */
   featured?: React.ReactNode
   /** The slimmer Lab's three What's cookin' rows. */
@@ -133,10 +132,7 @@ export default async function HomePage({
       >
         <HomeEffects />
         {/* The section links: a sidebar from 1280px, from the first paint, and a "Sections" button below that. */}
-        <HomeSidebar
-          counts={{ upcoming: UPCOMING_LISTED.length, games: PLAYABLE_GAMES, notions: posts.length }}
-          updates={!!parts.updates}
-        />
+        <HomeSidebar counts={{ upcoming: UPCOMING_LISTED.length, games: PLAYABLE_GAMES, notions: posts.length }} />
 
         <SectionErrorBoundary sectionName="Hero Section">
           {/* The redesigned hero, the home page's own since 2026-12-13. */}
@@ -150,10 +146,12 @@ export default async function HomePage({
           </SectionErrorBoundary>
         </Band>
 
-        {/* What is new to try, then the log of every change (a preview's part for now). */}
-        {parts.updates && <SectionErrorBoundary sectionName="Recent Updates">{parts.updates}</SectionErrorBoundary>}
+        {/* What is new to try (owner, 2026-12-27), then the log of every change. */}
+        <SectionErrorBoundary sectionName="Recent Updates">
+          <RecentUpdates />
+        </SectionErrorBoundary>
 
-        {/* What shipped lately, right under what I'm working on (owner, 2026-11-08;
+        {/* What shipped lately, under what is new (right under what I'm working on from 2026-11-08;
              the Lab's first part from 2026-11-02). Hidden if the log can't load. */}
         <SectionErrorBoundary sectionName="Build Log">
           <BuildLogStrip Button={parts.Button} />

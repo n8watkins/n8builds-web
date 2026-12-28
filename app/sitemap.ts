@@ -35,6 +35,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     { url: `${SITE_URL}/upcoming`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITE_URL}/games`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/kit`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/kit/components`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/kit/terms`, changeFrequency: 'yearly', priority: 0.2 },
     ...builds.map((build) => ({
       url: `${SITE_URL}/builds/${build.slug}`,
       changeFrequency: 'monthly' as const,
