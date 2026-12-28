@@ -629,10 +629,13 @@ test.describe('Loadout tools and people', () => {
     const people = page.getByRole('region', { name: 'People I follow' })
     const card = people.getByRole('article', { name: 'The Pull Request Post' })
     await card.scrollIntoViewIfNeeded()
-    // Right under the person cards.
-    const lastPerson = (await people.locator('#nick-saraev').boundingBox())!
-    const box = (await card.boundingBox())!
-    expect(box.y).toBeGreaterThan(lastPerson.y + lastPerson.height)
+    // Right under the person cards. Both are measured at the same moment: the page above can still
+    // be settling after the scroll, and two readings would then be from two scroll positions.
+    const gap = await people.evaluate((region) => {
+      const lastPerson = region.querySelector('#nick-saraev')!.getBoundingClientRect()
+      return region.querySelector('#pr-post-edition')!.getBoundingClientRect().top - lastPerson.bottom
+    })
+    expect(gap).toBeGreaterThan(0)
     await expect(card).toContainText('The public GitHub activity of the developers I follow, printed as a newspaper.')
     await expect(card.getByRole('link', { name: 'Live demo of The Pull Request Post (opens in a new tab)' })).toHaveAttribute(
       'href',
