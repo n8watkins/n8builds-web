@@ -11,7 +11,7 @@ import { hasDesktopLayout } from '@/lib/downloads'
 // - A desktop app with a live demo (Pulse, Traybay): the new desktop app layout
 //   (owner, 2026-12-16: the app's identity in a sticky sidebar, a short why and build, a
 //   short build log), pending his look. /builds/<slug> stays as it is meanwhile.
-// Scribe's preview became its live page (owner, 2026-12-21): next.config.mjs redirects it.
+// Scribe's previews became its live page (owner, 2026-12-21 and 28): next.config.mjs redirects them.
 export const dynamicParams = false
 export const revalidate = 21600
 

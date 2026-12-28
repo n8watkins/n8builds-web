@@ -5,30 +5,21 @@
  * with the rest of the site (why, features, stack, log lines) is Scribe's
  * entry in data/builds.tsx.
  *
- * Every fact here comes from Scribe's README and CHANGELOG (origin/main,
- * 2026-12-16) or from the sample below; nothing is copied from Cantrip.
+ * Every fact here comes from Scribe's README, CHANGELOG and code (origin/main,
+ * 2026-12-16; voice paste and the native app, 2026-12-28) or from the sample
+ * below; nothing is copied from Cantrip.
  */
-import type { HighlightIcon } from '@/lib/highlight-icons'
 
 /**
- * Whether the Scribe people download can paste your voice. False until 0.22.0
- * is the stable release: the live page then says "Coming soon", and only
- * /preview/builds/scribe-voice shows the page with voice paste on it (owner,
- * 2026-12-27). Release day is this one switch; docs/DECISIONS.md lists the
- * lines elsewhere on the site that change with it.
+ * The promise under the name, with the phrase set in italic: typing and voice
+ * (owner, 2026-12-20 and 27). Where the phrase takes two lines, they are "As
+ * text, or" and "as your voice."
  */
-export const SCRIBE_VOICE_PASTE_SHIPPED = false
-
-/**
- * The promise under the name, with the phrase set in italic. It promises
- * typing only until voice paste ships (owner, 2026-12-20: Scribe is moving
- * beyond typing, but don't promise voice before it ships); the line for both
- * is in SCRIBE_WITH_VOICE.
- */
-export const SCRIBE_HEADLINE = { lead: 'Talk in any app.', accent: 'It types for you.' } as const
+export const SCRIBE_HEADLINE = { lead: 'Talk in any app.', accent: 'As text, or as\u00a0your\u00a0voice.' } as const
 
 /** The line under the headline: how it works, in one breath. */
-export const SCRIBE_SUBLINE = 'Hold Ctrl + Win, talk, let go: the words land at your cursor. Speech becomes text on your own PC, with no account and no subscription.'
+export const SCRIBE_SUBLINE =
+  'Hold Ctrl + Win, talk, let go: the words land at your cursor. Tap Shift while you talk, and your recording lands there instead. Speech becomes text on your own PC, with no account and no subscription.'
 
 /**
  * "What you said / What Scribe pastes": a synthetic sample voice (ElevenLabs,
@@ -77,25 +68,28 @@ export const SCRIBE_SAMPLE: {
   file: 'Okay, note for tomorrow. Email the.wav',
 }
 
-/** The one privacy sentence, and the one line that backs it (Scribe's README, Privacy). */
+/**
+ * The one privacy sentence, and the lines that back it (Scribe's README,
+ * Privacy). Never "the audio never leaves": a recording you paste goes where
+ * you paste it.
+ */
 export const SCRIBE_PRIVACY = {
-  sentence: 'Your voice is turned into text on your PC, and the audio never leaves it.',
+  sentence: 'The audio stays on your PC, unless you paste your recording somewhere yourself.',
   detail:
-    'Scribe goes online only to download the speech models you pick and to check for updates. GitHub backup and the AI tools are off until you turn them on, and they send text, never audio.',
-}
+    'A recording you paste goes to the app you paste it into, like any file you attach. Scribe itself goes online only to download the speech models you pick and to check for updates. GitHub backup and the AI tools are off until you turn them on, and they send text, never audio.',
+} as const
 
 /** Beside the download's version and size, since Windows asks (Scribe's docs/install/windows.md: no code-signing certificate). */
 export const SCRIBE_SMARTSCREEN = "The installer isn't code signed, so Windows SmartScreen warns on the first install: choose More info, then Run anyway."
 
 /**
  * How it's built and what that means for a download (it took in "How it runs",
- * owner, 2026-12-21). The Tauri-to-native line is said here and nowhere else
- * on the page. Facts from Scribe's README, docs/install/windows.md and the
- * v0.21.2 release (checked 2026-12-21): the updater installs the .exe only,
- * an MSI copy links to the release, and Mac and Linux are paused at 0.21.2.
+ * owner, 2026-12-21). What the download is comes from Scribe's entry
+ * (`stackNote` in data/builds.tsx). Facts from Scribe's README and
+ * docs/install/windows.md: the updater installs the .exe only, an MSI copy
+ * links to the release, and Mac and Linux are paused at 0.21.2.
  */
 export const SCRIBE_BUILT = {
-  today: "Today's download is the earlier Tauri build; the native app replaces it from 0.22, starting as a beta.",
   updates: 'Copies installed with the regular Windows setup update themselves. MSI, Mac and Linux copies do not.',
   otherSystems: {
     body: 'Paused. The last version still works, but gets no updates for now.',
@@ -142,61 +136,6 @@ export const SCRIBE_MORE: MoreBuild[] = [
     clip: { webm: '/builds/voicedock/clip.webm', mp4: '/builds/voicedock/clip.mp4' },
   },
 ]
-
-export type ComingFeature = { icon: HighlightIcon; title: string; detail: string }
-
-/**
- * Features still to ship, listed under "What Scribe does" as "Coming soon",
- * with nothing to try in the demo (owner, 2026-12-20: the page should account
- * for voice paste, which is not shipped). Voice paste is described as it is
- * built (Scribe's crates/scribe-core/src/send_voice.rs, 2026-12-27): a terminal
- * always gets the words, never the sound file. What GPT-6.3 Astra takes in is
- * OpenAI's own: https://help.openai.com/en/articles/20001743-analyze-uploaded-audio-with-audio-understanding
- */
-export const SCRIBE_COMING: ComingFeature[] = [
-  {
-    icon: 'volume',
-    title: 'Voice paste',
-    detail:
-      'Tap Shift while you talk to paste your recording as a .wav file instead of text. An AI that can listen, like GPT-6.3 Astra, then hears how you said it.',
-  },
-]
-
-/** The page's words that depend on voice paste: as Scribe is today, and as it is once 0.22.0 is out. */
-type ScribeWords = {
-  headline: { lead: string; accent: string }
-  subline: string
-  privacy: { sentence: string; detail: string }
-  /** What the download is (under How it's built). */
-  download: string
-  /** Voice paste's row under "What Scribe does", once it is one of the features. */
-  feature?: ComingFeature
-  coming: ComingFeature[]
-}
-
-export const SCRIBE_TODAY: ScribeWords = {
-  headline: SCRIBE_HEADLINE,
-  subline: SCRIBE_SUBLINE,
-  privacy: SCRIBE_PRIVACY,
-  download: SCRIBE_BUILT.today,
-  coming: SCRIBE_COMING,
-}
-
-/** Facts from Scribe's README and docs/NATIVE-PHASE4.md (origin/main, 2026-12-27): 0.22.0 is the first stable native app, and the first with voice paste. */
-export const SCRIBE_WITH_VOICE: ScribeWords = {
-  // Where the phrase takes two lines, they are "As text, or" and "as your voice."
-  headline: { lead: 'Talk in any app.', accent: 'As text, or as\u00a0your\u00a0voice.' },
-  subline:
-    'Hold Ctrl + Win, talk, let go: the words land at your cursor. Tap Shift while you talk, and your recording lands there instead. Speech becomes text on your own PC, with no account and no subscription.',
-  privacy: {
-    sentence: 'The audio stays on your PC, unless you paste your recording somewhere yourself.',
-    detail:
-      'A recording you paste goes to the app you paste it into, like any file you attach. Scribe itself goes online only to download the speech models you pick and to check for updates. GitHub backup and the AI tools are off until you turn them on, and they send text, never audio.',
-  },
-  download: 'The download is the native app, new in 0.22. It replaces the earlier Tauri build.',
-  feature: { icon: 'volume', title: 'Voice paste', detail: 'Tap Shift to paste your recording' },
-  coming: [],
-}
 
 /**
  * The section on voice paste (owner, 2026-12-27: "explaining how astra is multi

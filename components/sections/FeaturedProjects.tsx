@@ -82,7 +82,7 @@ export const featured: FeaturedProject[] = [
     group: 'daily',
     subtitle: 'Speech-to-text for Windows',
     description:
-      'I dictate with Scribe every day: hold a hotkey, talk and let go, and your words land at the cursor. Your audio never leaves your PC.',
+      'I dictate with Scribe every day: hold a hotkey, talk and let go, and your words land at the cursor. It runs on your own PC.',
     // The app itself, not its landing page (round 4 of 2026-11-02): since
     // round 5 a real screen recording of someone using it, from its own UI
     // (scripts/scribe-tour/record.mjs and build-video.sh).

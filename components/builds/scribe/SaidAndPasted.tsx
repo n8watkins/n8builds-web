@@ -35,11 +35,11 @@ export type SamplePhase = 'ready' | 'listening' | 'paused' | 'pasted'
  * your cursor. The only words around it are the sample's one-line label. The
  * audio loads only when asked for (preload none) and never plays by itself.
  *
- * With `voicePaste` (owner, 2026-12-27) it can be played the other way too: a
- * tap of Shift turns Scribe's pill green (VoiceControls), and the recording
- * lands as a sound file to play (SoundFile), as Scribe pastes your voice.
+ * It can be played the other way too (owner, 2026-12-27): a tap of Shift turns
+ * Scribe's pill green (VoiceControls), and the recording lands as a sound file
+ * to play (SoundFile), as Scribe pastes your voice.
  */
-export default function SaidAndPasted({ voicePaste = false }: { voicePaste?: boolean }) {
+export default function SaidAndPasted() {
   const audio = useRef<HTMLAudioElement>(null)
   const [phase, setPhase] = useState<SamplePhase>('ready')
   const [at, setAt] = useState(0)
@@ -97,11 +97,10 @@ export default function SaidAndPasted({ voicePaste = false }: { voicePaste?: boo
     if (!asVoice) choose(true)
   })
   useEffect(() => {
-    if (!voicePaste) return
     const onAsk = () => askedForVoice()
     window.addEventListener(VOICE_SAMPLE_EVENT, onAsk)
     return () => window.removeEventListener(VOICE_SAMPLE_EVENT, onAsk)
-  }, [voicePaste])
+  }, [])
 
   const playing = phase === 'listening'
   const toggle = () => {
@@ -123,11 +122,11 @@ export default function SaidAndPasted({ voicePaste = false }: { voicePaste?: boo
       id="said"
       aria-label="What you said, and what Scribe pastes"
       // On a phone the Shift key takes room: closer to the header, the file still lands on the screen.
-      className={voicePaste ? 'scroll-mt-16 md:scroll-mt-28' : 'scroll-mt-28'}
+      className="scroll-mt-16 md:scroll-mt-28"
       data-said-pasted
       data-phase={phase}
     >
-      <div className={`grid md:grid-cols-2 md:gap-16 xl:gap-24 ${voicePaste ? 'gap-11' : 'gap-14'}`}>
+      <div className="grid gap-11 md:grid-cols-2 md:gap-16 xl:gap-24">
         {/* What you said: the clip, with its words lighting up as they are spoken */}
         <div>
           <h2 className={`${serifHeading} text-[2.6rem] leading-none sm:text-6xl`}>
@@ -180,15 +179,13 @@ export default function SaidAndPasted({ voicePaste = false }: { voicePaste?: boo
             })}
           </blockquote>
           <p className="mt-5 text-sm text-scribe-quiet">{SCRIBE_SAMPLE.label}</p>
-          {voicePaste ? (
-            <VoiceControls
-              phase={phase}
-              at={at}
-              level={WAVE[Math.min(Math.floor(progress * BARS), BARS - 1)]}
-              asVoice={asVoice}
-              onTap={() => choose(!asVoice)}
-            />
-          ) : null}
+          <VoiceControls
+            phase={phase}
+            at={at}
+            level={WAVE[Math.min(Math.floor(progress * BARS), BARS - 1)]}
+            asVoice={asVoice}
+            onTap={() => choose(!asVoice)}
+          />
         </div>
 
         {/* What Scribe pastes: a mock message box the clean text lands in when the clip ends */}

@@ -64,7 +64,6 @@ import {
   SiReact,
   SiRust,
   SiSqlite,
-  SiTauri,
   SiTurso,
   SiTypescript,
   SiVercel,
@@ -135,8 +134,8 @@ export const buildStacks: BuildStack[] = [
     id: 'local-first',
     name: 'Local-first stack',
     tagline: 'Desktop apps and local AI',
-    // Pulse and Traybay are drawn with Slint; the Scribe people download is still its Tauri build.
-    tools: ['Slint', 'Tauri', 'Rust', 'SQLite', 'whisper.cpp', 'Piper', 'Kokoro'],
+    // Scribe, Pulse and Traybay are drawn with Slint.
+    tools: ['Slint', 'Rust', 'SQLite', 'whisper.cpp', 'Piper', 'Kokoro'],
     // A desktop app runs on the user's own PC; Scribe's installer ships as a GitHub release (lib/downloads.ts).
     hosting: ['Your PC', 'GitHub Releases'],
     accent: 'teal',
@@ -205,7 +204,6 @@ export const stackToolIcons: Record<string, ReactElement> = {
   'Firebase Auth': mark(SiFirebase, '#ffca28'),
   Firestore: mark(SiFirebase, '#ffca28'),
   Slint: mark(TECH.slint.Icon, TECH.slint.color),
-  Tauri: mark(SiTauri, '#24c8db'),
   Rust: mark(SiRust, LIGHT),
   SQLite: mark(SiSqlite, '#97d9f6'),
   'whisper.cpp': <GgmlMark style={{ color: LIGHT }} />,

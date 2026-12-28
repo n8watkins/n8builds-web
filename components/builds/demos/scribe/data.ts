@@ -112,7 +112,7 @@ export const NAV: { title: string; pages: PageInfo[] }[] = [
         id: 'your-data',
         label: 'Your data',
         icon: LuShieldCheck,
-        about: 'How long history and audio clips are kept, export to Markdown, CSV or JSON, and clearing everything. It all stays on your PC.',
+        about: 'How long history and audio clips are kept, export to Markdown, CSV or JSON, and clearing everything. It is all kept on your PC.',
         keywords: 'export privacy retention clear',
       },
       { id: 'appearance', label: 'Appearance', icon: LuPalette, keywords: 'theme color pill window size' },

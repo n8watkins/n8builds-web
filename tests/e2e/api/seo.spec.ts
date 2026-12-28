@@ -185,11 +185,13 @@ test('www redirects permanently to the main address, keeping the path and query'
   expect(main.status(), 'the main address does not redirect').toBe(200)
 })
 
-// Owner, 2026-12-21: "yes make the preview the real Scribe page".
-test("Scribe's old preview redirects to its page; the other builds' previews are still there", async ({ request }) => {
-  const response = await request.get('/preview/builds/scribe', { maxRedirects: 0 })
-  expect(response.status()).toBe(308)
-  expect(response.headers().location).toBe('/builds/scribe')
+// Owner, 2026-12-21: "yes make the preview the real Scribe page"; 2026-12-28, of the one with voice paste: "yes make it the real page once 0.22.0 is out".
+test("Scribe's old previews redirect to its page; the other builds' previews are still there", async ({ request }) => {
+  for (const path of ['/preview/builds/scribe', '/preview/builds/scribe-voice']) {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status(), path).toBe(308)
+    expect(response.headers().location, path).toBe('/builds/scribe')
+  }
   for (const slug of ['pulse', 'traybay']) {
     const preview = await request.get(`/preview/builds/${slug}`, { maxRedirects: 0 })
     expect(preview.status(), slug).toBe(200)
@@ -219,6 +221,8 @@ test("Scribe's page is indexable, and describes the app truthfully to search eng
   expect(meta(html, 'name', 'robots') ?? '').not.toContain('noindex')
   expect(canonical(html)).toBe(`${SITE}/builds/scribe`)
   expect(html).toContain('<title>Scribe: Speech-to-text for Windows | n8builds</title>')
+  // Whole, not cut short, and nothing about audio that "never leaves": you can paste your recording.
+  expect(meta(html, 'name', 'description')).toMatch(/^Speech-to-text for Windows\. .+ Scribe never uploads audio\.$/)
   expect(meta(html, 'property', 'og:image')).toMatch(/\/builds\/scribe\/og\.png/)
   expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${SITE}/builds/scribe</loc>`)
   const app = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'SoftwareApplication')

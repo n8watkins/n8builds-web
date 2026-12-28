@@ -75,8 +75,9 @@ const nextConfig = {
       { source: '/builds/piper-tts', destination: '/builds/voicedock', permanent: true },
       // The developer portfolio's page moved to the shorter /builds/portfolio (2026-11-10).
       { source: '/builds/dev-portfolio', destination: '/builds/portfolio', permanent: true },
-      // Scribe's preview became its real page (owner, 2026-12-21).
+      // Scribe's previews became its real page (owner, 2026-12-21, and 2026-12-28 with voice paste).
       { source: '/preview/builds/scribe', destination: '/builds/scribe', permanent: true },
+      { source: '/preview/builds/scribe-voice', destination: '/builds/scribe', permanent: true },
       // The kit is public at /kit, and Recent updates is on the homepage (owner, 2026-12-27).
       { source: '/preview/kit', destination: '/kit', permanent: true },
       { source: '/preview/kit/terms', destination: '/kit/terms', permanent: true },

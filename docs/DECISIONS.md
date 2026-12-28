@@ -1528,6 +1528,16 @@ Where these conflict with an older entry above, these win; the older entries are
   - The Markdown version, metadata and structured data (`SoftwareApplication`, `windowsAppJsonLd` in `lib/seo.ts`) describe the app people download today, and announce neither the native beta nor voice paste.
   - Every anchor of the old layout still lands somewhere; `#process`, whose notes are gone, lands on the parts under How it's built.
   - The old layout's Scribe-only pieces (the wide demo stage, the four app stills and their capture script) are removed.
+- **Live with voice paste, from the day Scribe 0.22.0 is the stable release** (owner, 2026-12-28, after seeing the preview): "yes make it the real page once 0.22.0 is out".
+  `/builds/scribe` is the page of the preview above, and `/preview/builds/scribe-voice` redirects to it for good.
+  - One page and one set of words: `SCRIBE_VOICE_PASTE_SHIPPED`, the `voicePaste` switch and the "Coming soon" row are gone.
+    Voice paste is one of Scribe's features in `data/builds.tsx`, with an `href` to the sample it is tried on, so the page and its Markdown version list the same seven.
+    What the download is has one source too: `stackNote` in the same entry.
+  - What the site says about privacy: Scribe never uploads audio, and a recording leaves the PC only when you paste it somewhere yourself.
+    Nothing says any more that the audio "never leaves" the PC; the short places (the homepage, the Loadout) say that it runs, or that speech becomes text, on your own PC.
+  - The Windows app is called native, and the Loadout no longer names Tauri in the Local-first stack or Scribe's dashboard under Vite: both were there for the earlier Tauri app.
+  - The unlisted case study (`/preview/case-study/scribe`) is true of 0.22.0 as well, and its code links point at that version.
+    What changed there: a phrase that reaches 25 seconds is cut at its quietest moment, the clipboard is held at least 400 ms, another program's read no longer counts as the paste, and text that no app reads stays on the clipboard.
 
 ## Case studies for some builds, Scribe's first, as a preview (owner, 2026-12-16; pending his look)
 
