@@ -1496,6 +1496,12 @@ Where these conflict with an older entry above, these win; the older entries are
   - The page's column, the header and the footer share their edges, on this page only: `components/builds/scribe/page.css` widens `--container-site` to 100vw less 7rem, up to 100rem.
   - "More that runs on your PC" replaces More builds: Pulse, Traybay and VoiceDock (no OpenPing), each led by the app itself filling the frame. Pulse and Traybay show stills until they have clips of the app in use; a card takes one through `clip` in `SCRIBE_MORE`.
 - No "Voice" tab in the sample block until voice paste ships.
+- **The voice paste line, corrected** (2026-12-27; owner, same day: "did you update the build page for scribe as well? explaining how astra is multi modal").
+  The "Coming soon" row said the voice goes "into AI chats and terminals".
+  That was wrong: a terminal always gets the words, and so does an app that doesn't take files.
+  It now says how it works (tap Shift while you talk, and Scribe pastes the recording as a .wav file instead of text) and why it matters (an AI that can listen, like GPT-6.3 Astra, hears how you said it).
+  This replaces the wording in the voice paste line of 2026-12-20 above.
+  It stays "Coming soon", because the version people download (v0.21.2) can't do it yet.
 - **Live** (owner, 2026-12-21): "yes make the preview the real Scribe page".
   `/builds/scribe` is this page now (`components/builds/scribe/ScribePage.tsx`), and `/preview/builds/scribe` redirects to it for good (`next.config.mjs`).
   The look and the words are the ones he approved; the Pulse and Traybay previews are unchanged.

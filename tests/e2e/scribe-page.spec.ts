@@ -222,6 +222,9 @@ test.describe("Scribe's page", () => {
     await expect(coming).toHaveCount(1)
     await expect(coming).toContainText('Voice paste')
     await expect(coming).toContainText('Coming soon')
+    // How it works, as it is built: the recording as a file. Never into a terminal, which always gets the words.
+    await expect(coming).toContainText('Tap Shift while you talk to paste your recording as a .wav file')
+    await expect(coming).not.toContainText(/terminal/i)
     await expect(coming.getByRole('button')).toHaveCount(0)
   })
 

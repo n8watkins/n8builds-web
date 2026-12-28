@@ -136,13 +136,17 @@ export type ComingFeature = { icon: HighlightIcon; title: string; detail: string
 /**
  * Features still to ship, listed under "What Scribe does" as "Coming soon",
  * with nothing to try in the demo (owner, 2026-12-20: the page should account
- * for voice paste, which is not shipped).
+ * for voice paste, which is not shipped). Voice paste is described as it is
+ * built (Scribe's crates/scribe-core/src/send_voice.rs, 2026-12-27): a terminal
+ * always gets the words, never the sound file. What GPT-6.3 Astra takes in is
+ * OpenAI's own: https://help.openai.com/en/articles/20001743-analyze-uploaded-audio-with-audio-understanding
  */
 export const SCRIBE_COMING: ComingFeature[] = [
   {
     icon: 'volume',
     title: 'Voice paste',
-    detail: 'Add Shift to send your voice itself, as an audio file, into AI chats and terminals.',
+    detail:
+      'Tap Shift while you talk to paste your recording as a .wav file instead of text. An AI that can listen, like GPT-6.3 Astra, then hears how you said it.',
   },
 ]
 
