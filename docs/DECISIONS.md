@@ -1181,7 +1181,7 @@ Where these conflict with an older entry above, these win; the older entries are
   The games: Who Am I? (whoami.n8builds.dev), PortfolioRank Play (the face-off only; "guess the percentile" waits behind GAMES_V2, so the card says more modes are coming), and the homepage dino catch (`/#ai-kit`).
   Terminal Invaders was listed at first and removed the same day (owner, 2026-11-11): its repo is archived and it has nothing to play in a browser.
   Only playable games belong here; the page is static, linked from the footer's Lab column and in the sitemap, with its own share card (`/games/og.png`).
-- **n8games on n8builds.dev** (owner, 2026-11-16): the party games site is called n8games, at https://partygames.n8builds.dev today and games.n8builds.dev later; its address, build page and ad live in one file, `data/n8games/index.ts`.
+- **n8games on n8builds.dev** (owner, 2026-11-16): the party games site is called n8games, at https://games.n8builds.dev (partygames.n8builds.dev until 2026-12-28; see "The games site is at games.n8builds.dev" below); its address, build page and ad live in one file, `data/n8games/index.ts`.
   The owner's render of the party room (the red pawn punching the robot with a boxing glove on a spring, from `landing/public/img/hero-2000.webp` in the public n8watkins/n8-party-games) is its picture everywhere here: "I wanted that image to be on n8builds.dev."
   **The /games card** leads the list and says what plays today (Cork & Bell in the room, Paper Masks at the table, Hot Potato on one phone, Who Am I? on its own site) and what is coming (Tin Derby in the room); it links the build page ("Learn more"). Who Am I? keeps its own card.
   Its picture is a still from the real room (the n8games page's hero), not the render: on a phone the ad's crop of the render sits right above it, and the same picture twice in a row looked like a mistake (review of #204).
@@ -1917,3 +1917,10 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
 - A window under 752px tall gets the phone's tighter spacing and shorter message box, so Send is in view without scrolling.
   The intro, with its Tech for Pros line, stays down to 656px tall.
 - The portfolio's contact panel does the same.
+
+## The games site is at games.n8builds.dev (owner, 2026-12-28)
+
+- **Owner, 2026-12-28:** "it should just be n8games.n8build.dev or games.n8builds.dev something simplier than partygames", then "do it" to the move to games.n8builds.dev.
+- Every link here goes to https://games.n8builds.dev, and new ones should too.
+- partygames.n8builds.dev stays, and sends its visitors to the same page at the new address, so old links and QR codes keep working.
+  How it is set up is in `DEPLOY.md` in n8watkins/n8-games, "The old address".

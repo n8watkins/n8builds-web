@@ -1,13 +1,13 @@
 /**
  * n8games on this site: its address, its build page and its ad, in one place.
  *
- * The games site lives at partygames.n8builds.dev today and will move to
- * games.n8builds.dev: change N8GAMES_URL and every link here follows (the
- * ad, the /games card and the build page).
+ * The games site lives at games.n8builds.dev (partygames.n8builds.dev until
+ * 2026-12-28, which still leads there). The ad, the /games card and the build
+ * page follow N8GAMES_URL; each game's own link is in games/.
  */
 
 /** The games site. */
-export const N8GAMES_URL = 'https://partygames.n8builds.dev'
+export const N8GAMES_URL = 'https://games.n8builds.dev'
 
 /** The open-source repository: the party kit, the room and the site. */
 export const N8GAMES_REPO = 'https://github.com/n8watkins/n8-games'

@@ -23,7 +23,7 @@ export const whoAmI: N8Game = {
   },
   intro: ['A two-player guessing game: each of you gets a secret identity, a famous person, a character or a mascot.', 'You can see the one your opponent is guessing, never your own.'],
   // Only at the Table on the party site; the standalone site was retired on 2026-12-07.
-  play: { href: 'https://partygames.n8builds.dev/table/', live: true },
+  play: { href: 'https://games.n8builds.dev/table/', live: true },
   code: 'https://github.com/n8watkins/n8-games/tree/main/games/who-am-i',
   clip: {
     webm: `${D}/clip.webm`,

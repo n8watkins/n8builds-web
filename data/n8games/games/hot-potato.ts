@@ -25,7 +25,7 @@ export const hotPotato: N8Game = {
     'A word chain by voice, on one phone passed around a group of up to 8. Alone, you play for your best score.',
     'Your word must start with the last letter of the one before. Five misses and the potato bursts.',
   ],
-  play: { href: 'https://partygames.n8builds.dev/one-device/hot-potato/', live: true },
+  play: { href: 'https://games.n8builds.dev/one-device/hot-potato/', live: true },
   code: 'https://github.com/n8watkins/n8-games/tree/main/games/hot-potato',
   clip: {
     webm: `${D}/clip.webm`,
