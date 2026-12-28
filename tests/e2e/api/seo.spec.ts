@@ -196,6 +196,24 @@ test("Scribe's old preview redirects to its page; the other builds' previews are
   }
 })
 
+// Owner, 2026-12-27: "yes, put it on the homepage", with the kit at its own public address.
+test("the kit's and Recent updates' old previews redirect, and the kit's pages can be found", async ({ request }) => {
+  for (const [path, target] of [
+    ['/preview/kit', '/kit'],
+    ['/preview/kit/terms', '/kit/terms'],
+    ['/preview/updates', '/#updates'],
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status(), path).toBe(308)
+    expect(response.headers().location, path).toBe(target)
+  }
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  for (const path of ['/kit', '/kit/components', '/kit/terms']) {
+    expect(sitemap).toContain(`<loc>${SITE}${path}</loc>`)
+    expect(meta(await (await request.get(path)).text(), 'name', 'robots') ?? '', path).not.toContain('noindex')
+  }
+})
+
 test("Scribe's page is indexable, and describes the app truthfully to search engines", async ({ request }) => {
   const html = await (await request.get('/builds/scribe')).text()
   expect(meta(html, 'name', 'robots') ?? '').not.toContain('noindex')

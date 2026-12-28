@@ -1,7 +1,7 @@
 import type { Control, ExampleMeta, Values } from '@/lib/kit/address'
 
 /**
- * The library's examples (/preview/components): each one is a component the site itself
+ * The library's examples (/kit/components): each one is a component the site itself
  * uses, and each variation is something that component really does. The stages that run
  * them are in examples.tsx; this file is only their names, words and settings, so the
  * address and the notes (lib/kit) can be tested without a browser.

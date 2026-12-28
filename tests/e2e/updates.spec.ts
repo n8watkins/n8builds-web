@@ -2,9 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 import { newestUpdates } from '../../data/updates'
 
 /**
- * "Recent updates" (owner, 2026-12-27; components/sections/RecentUpdates.tsx), on its preview,
- * /preview/updates: the newest games and projects between "What I'm working on" and the build log.
- * / doesn't have it until the owner has looked.
+ * "Recent updates" on the homepage (owner, 2026-12-27; components/sections/RecentUpdates.tsx): the newest
+ * games and projects between "What I'm working on" and the build log.
  */
 
 const shown = newestUpdates()
@@ -15,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('lists the newest updates, each one link to the thing itself', async ({ page }) => {
-  await page.goto('/preview/updates')
+  await page.goto('/')
   const links = section(page).getByRole('link')
   await expect(links).toHaveCount(shown.length)
   for (const [i, update] of shown.entries()) {
@@ -33,7 +32,7 @@ test('lists the newest updates, each one link to the thing itself', async ({ pag
 })
 
 test('every picture loads', async ({ page }) => {
-  await page.goto('/preview/updates')
+  await page.goto('/')
   await section(page).scrollIntoViewIfNeeded()
   const pictures = section(page).locator('img')
   await expect(pictures).toHaveCount(shown.length)
@@ -51,7 +50,7 @@ for (const { width, height, columns } of [
 ]) {
   test(`${width}px: ${columns === 1 ? 'rows' : 'cards side by side, their last lines level'}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    await page.goto('/preview/updates')
+    await page.goto('/')
     const boxes = await section(page)
       .getByRole('link')
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y + scrollY, right: r.right, bottom: r.bottom + scrollY })))
@@ -74,7 +73,7 @@ for (const { width, height, columns } of [
 test('it sits between what I am working on and the build log, in the page and in the sidebar', async ({ page, isMobile }) => {
   test.skip(isMobile, 'the sidebar is for desktop widths')
   await page.setViewportSize({ width: 1920, height: 1000 })
-  await page.goto('/preview/updates')
+  await page.goto('/')
   const order = await page.evaluate(() => [...document.querySelectorAll('#now, #updates, #build-log')].map((el) => el.id))
   expect(order).toEqual(['now', 'updates', 'build-log'])
 
@@ -84,11 +83,4 @@ test('it sits between what I am working on and the build log, in the page and in
   await row.click()
   await expect(row).toHaveAttribute('aria-current', 'location')
   await expect(page.locator('#updates')).toBeInViewport()
-})
-
-test('the live home page does not have it yet', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('#build-log')).toBeAttached()
-  await expect(page.locator('#updates')).toHaveCount(0)
-  await expect(page.locator('a[href="#updates"]')).toHaveCount(0)
 })

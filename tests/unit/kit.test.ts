@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EXAMPLES } from '@/app/preview/components/catalog'
+import { EXAMPLES } from '@/app/kit/components/catalog'
 import { columnFill } from '@/components/kit-parts/BlockProgress'
 import { advance, BACK, dwell, SETTLE_MS, SHIP, type Answer } from '@/components/kit-parts/lightSteps'
 import { describeValues, exampleHash, formatQuery, mixHash, parseHash, readValue, type Control, type ExampleMeta } from '@/lib/kit/address'

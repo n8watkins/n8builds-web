@@ -1,12 +1,13 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { FiArrowLeft } from 'react-icons/fi'
 import { KIT_NAME, REPO } from '@/components/kit-cover/cover'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: `Terms | ${KIT_NAME}`,
   description: `What you can do with the code in the ${KIT_NAME}.`,
-}
+  path: '/kit/terms',
+})
 
 const ring = 'focus-visible:focus-ring'
 const link = `rounded-sm text-cyan-300 underline underline-offset-2 transition-colors hover:text-cyan-200 ${ring}`
@@ -27,7 +28,7 @@ export default function KitTerms() {
     <div className="min-h-svh bg-darkBlue text-slate-300">
       <header className="px-3 pt-2 sm:px-5 sm:pt-4">
         <Link
-          href="/preview/kit"
+          href="/kit"
           className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm transition-colors duration-200 hover:bg-white/5 hover:text-slate-100 sm:px-3 ${ring}`}
         >
           <FiArrowLeft aria-hidden="true" className="h-4 w-4" />

@@ -58,7 +58,7 @@ export const updates: SiteUpdate[] = [
     title: 'n8builds kit',
     line: "This site's style kit: its buttons, cards and motion, live to try and adjust.",
     action: 'Open the kit',
-    href: '/preview/kit',
+    href: '/kit',
     image: '/updates/n8builds-kit.webp',
     alt: "The kit's cover: its name over a field of blue dots, with a small dinosaur made of dots.",
   },

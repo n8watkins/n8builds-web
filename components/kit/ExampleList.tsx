@@ -3,7 +3,7 @@ import type { KitExample } from './types'
 import { inPage } from './ui'
 import styles from './Library.module.css'
 
-/** One side's examples, each with the vote or note this browser has on it. */
+/** One side's examples, each with the vote or note this browser has on it (none on the public library). */
 export default function ExampleList({
   examples,
   current,
