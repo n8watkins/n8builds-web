@@ -54,15 +54,15 @@ describe('the desktop builds', () => {
     expect('request' in a).toBe(false)
   })
 
-  it('says Scribe is Windows only, with no request link, and never calls the Windows app native before it ships', () => {
+  it('says Scribe is Windows only, with no request link, and that its Windows app is native', () => {
     const a = getBuild('scribe')!.availableOn!
     // Owner, 2026-12-13: Scribe is Windows only now.
     expect(isWindowsOnly(a)).toBe(true)
     expect(a.mac).toMatchObject({ works: false, here: 'Scribe is Windows only.' })
     expect(a.linux).toMatchObject({ works: false, here: 'Scribe is Windows only.' })
     expect('request' in a).toBe(false)
-    // v0.20.0 (2026-12-10) still installs the Tauri app on Windows; the native one is coming.
-    expect(a.windows.short).toBe('Tauri build, native coming')
+    // Since 0.22.0.
+    expect(a.windows.short).toBe('Native app, built with Slint')
     expect(getBuild('scribe')!.tagline).toBe('Speech-to-text for Windows')
   })
 

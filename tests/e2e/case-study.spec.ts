@@ -57,7 +57,7 @@ test('a yes or a no lights its path, dims the other and says what happens', asyn
   await answer(page, 'clipboard-loan', 'copied', 'no').click()
   await expect(node(page, 'clipboard-loan', 'timeout')).toHaveAttribute('data-state', 'lit')
   await expect(f.locator('[data-flow-outcome]')).toHaveAttribute('data-tone', 'fallback')
-  await expect(f.locator('[data-flow-outcome]')).toContainText('No app read the text')
+  await expect(f.locator('[data-flow-outcome]')).toContainText('No app read the text. It stays on the clipboard')
 
   // Show every path puts the diagram back as it started.
   await f.locator('[data-flow-reset]').click()

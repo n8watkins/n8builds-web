@@ -89,6 +89,8 @@ export interface Highlight {
   scene?: string
   /** The scene to go back to when the pointer leaves this one's feature, for a scene that only previews (a tap or click keeps it). */
   leave?: string
+  /** On Scribe's page: the part of the page where this feature is tried, instead of a scene in the demo (voice paste, on the sample). */
+  href?: string
 }
 
 /** A build's live demo; see `demo` on Build. */
@@ -140,7 +142,7 @@ export interface Build {
    */
   pitch?: { why: string; lead: string; facts: { value: string; label: string }[] }
   stack: BuildStackItem[]
-  /** One short line under "How it's built" in the page's Markdown copy, for what the stack alone would leave untrue (Scribe's download is still its earlier Tauri build). */
+  /** One or two short sentences under "How it's built", on Scribe's page and in the Markdown copy: what the download is. */
   stackNote?: string
   process: string[]
   images: BuildImage[]
@@ -372,15 +374,16 @@ export const builds: Build[] = [
       { icon: 'search', title: 'Searchable history', detail: 'Play back and combine dictations', scene: 'history' },
       { icon: 'file', title: 'Notes and export', detail: 'GitHub backup, Markdown, CSV or JSON', scene: 'notes' },
       { icon: 'droplet', title: 'Seven themes', detail: 'And shortcuts you can change', scene: 'themes' },
+      // Tried on the sample higher up the page, not in the demo.
+      { icon: 'volume', title: 'Voice paste', detail: 'Tap Shift to paste your recording', href: '#said' },
     ],
     color: 'from-slate-500/20 to-blue-600/20',
     problem:
       'Many dictation tools stream your voice to the cloud and charge a subscription, for something you use all day. I wanted one that does neither.',
     solution:
-      'Hold a hotkey, talk, let go: whisper.cpp transcribes on your PC and the words land at your cursor. No audio leaves the machine.',
-    // The native Windows app (Scribe's native/, checked on its main 2026-12-16; owner, same day:
-    // "the stack must describe the native app"). The Tauri app's dashboard (React, TypeScript,
-    // Vite, WebView2) is not part of it, so it is not listed; `stackNote` says what the download is.
+      'Hold a hotkey, talk, let go: whisper.cpp transcribes on your PC and the words land at your cursor. Scribe never uploads audio.',
+    // The native Windows app (Scribe's native/, checked on its main 2026-12-16 and 28), the
+    // download since 0.22.0.
     stack: [
       { name: 'Slint 1.19 · Rust', layer: 'Frontend', detail: 'The native window, tray menu and floating pill, drawn by Slint with no web view', tech: ['rust'] },
       { name: 'scribe-core · Rust', layer: 'Backend', detail: 'The shared engine: global hotkeys, audio capture with cpal, and text typed at your cursor through Win32, with your clipboard put back', tech: ['rust'] },
@@ -390,16 +393,16 @@ export const builds: Build[] = [
       // Only the updates are signed (with the updater's key); the installer has no code-signing certificate (Scribe's docs/install/windows.md).
       { name: 'GitHub Actions · Releases', layer: 'Cloud', detail: 'Installers built and tested in CI. Updates are signed, and the app checks the signature; the installer itself is not code signed', tech: ['actions'] },
     ],
-    // The release workflow's windows_shell still defaults to tauri: v0.21.2 is the Tauri app (owner, 2026-12-16).
-    stackNote: "Today's download is the earlier Tauri build; the native app replaces it from 0.22.",
+    stackNote: 'The download is the native app, new in 0.22. It replaces the earlier Tauri build.',
     process: [
       'The warm-transcriber design is the speed trick: whisper-server holds the model in memory, so transcription starts at once.',
       'Live transcription runs phrase-by-phrase in the background while you talk, so text is ready the moment you release the hotkey.',
       'The native app is a Slint window around the shared engine, scribe-core, with no web view: the same dictation, in a lighter shell.',
       'The Windows installer is built and smoke-tested in CI on every release.',
       // From Scribe's README, Privacy (origin/main, 2026-12-16). "AI tools" are its selected-text
-      // transform and note analysis: off by default, and they send text, never audio.
-      'Privacy is mechanical, not a promise: speech is transcribed on your PC and the audio is never uploaded. Scribe goes online only to download the speech models you choose and to check GitHub for updates. Two extras are off until you turn them on: GitHub backup, which copies your notes (and, if you choose, every transcript) as text to a private repo you own, and the AI tools (rewrite selected text, summarize a note), which send that text to the AI server you set, by default LM Studio on your own PC. No telemetry, no account.',
+      // transform and note analysis: off by default, and they send text, never audio. Voice paste
+      // (0.22.0) hands the recording to the app you paste into, which may send it on.
+      'Privacy is mechanical, not a promise: speech is transcribed on your PC, and Scribe never uploads audio. A recording leaves your PC only if you paste it somewhere yourself. Scribe goes online only to download the speech models you choose and to check GitHub for updates. Two extras are off until you turn them on: GitHub backup, which copies your notes (and, if you choose, every transcript) as text to a private repo you own, and the AI tools (rewrite selected text, summarize a note), which send that text to the AI server you set, by default LM Studio on your own PC. No telemetry, no account.',
     ],
     // Its page shows the app through the demo below, with no screenshots section (owner, 2026-12-20).
     images: [],
@@ -423,9 +426,8 @@ export const builds: Build[] = [
     github: 'https://github.com/n8watkins/scribe',
     availableOn: {
       // Windows only, no macOS or Linux version and no request link (owner, 2026-12-13: "change the
-      // scribe page to say windows only now"). Windows still installs the Tauri app; the native
-      // (Slint) Windows app is coming. Say "native" once a stable release ships it.
-      windows: { short: 'Tauri build, native coming', works: true },
+      // scribe page to say windows only now"). Native since 0.22.0.
+      windows: { short: 'Native app, built with Slint', works: true },
       mac: { short: 'Paused: the last version, 0.21.2, still works but gets no updates for now', works: false, here: 'Scribe is Windows only.' },
       linux: { short: 'Paused: the last version, 0.21.2, still works but gets no updates for now', works: false, here: 'Scribe is Windows only.' },
       // Only the Markdown copy shows this: the page says it beside its download (data/scribe-page.ts).

@@ -26,14 +26,7 @@ import { getRecentActivity } from '@/lib/build-log'
 import { desktopDownloads } from '@/lib/downloads'
 import { windowsAppJsonLd } from '@/lib/seo'
 import { TechGlyph, type TechKey } from '@/lib/tech-icons'
-import {
-  SCRIBE_BUILT,
-  SCRIBE_CLOSING,
-  SCRIBE_SMARTSCREEN,
-  SCRIBE_TODAY,
-  SCRIBE_VOICE_PASTE_SHIPPED,
-  SCRIBE_WITH_VOICE,
-} from '@/data/scribe-page'
+import { SCRIBE_BUILT, SCRIBE_CLOSING, SCRIBE_HEADLINE, SCRIBE_PRIVACY, SCRIBE_SMARTSCREEN, SCRIBE_SUBLINE } from '@/data/scribe-page'
 import './page.css'
 
 /**
@@ -49,14 +42,15 @@ import './page.css'
  * headings with one italic phrase each, the site's sans for the rest,
  * hairlines instead of boxes, pill buttons, and room around one idea per
  * section: a promise and Download beside Play sample; what you said and what
- * Scribe pastes; a working copy of the window beside what it does (hover previews a
- * feature, a click puts the visitor into the window doing it); one privacy sentence; why and how it is built, each part of the stack
- * with its mark; a short build log; one closing call to action, on a dark band
+ * Scribe pastes; why and how to paste your voice; a working copy of the window
+ * beside what it does (hover previews a feature, a click puts the visitor into
+ * the window doing it); one privacy sentence; why and how it is built, each
+ * part of the stack with its mark; a short build log; one closing call to action, on a dark band
  * that runs into the site's footer.
  *
  * Owner, 2026-12-20: the window sits on the page's own color with a shadow,
  * not on a band of its own; a small "Try it" line says it is usable; no
- * screenshots section; voice paste is listed as coming, with nothing to try.
+ * screenshots section.
  * Then: the build's facts at a glance just under the promise; the sample
  * to play with, landing in a message box; the Slint badge under How it's
  * built; and the site's own build log.
@@ -71,14 +65,10 @@ import './page.css'
  * this page only (./page.css), so the header, the page and the footer share
  * their edges at every width.
  *
- * `voicePaste` is the page for the day Scribe can paste your voice (0.22.0;
- * owner, 2026-12-27): a sample that can go out as a recording, a section on
- * who can listen, and the words that are true then. Until that day only
- * /preview/builds/scribe-voice asks for it; SCRIBE_VOICE_PASTE_SHIPPED turns
- * it on here.
+ * Since Scribe 0.22.0 it can paste your voice (owner, 2026-12-27 and 28): the
+ * sample can go out as a recording, and a section says who can listen.
  */
-export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PASTE_SHIPPED }: { build: Build; voicePaste?: boolean }) {
-  const words = voicePaste ? SCRIBE_WITH_VOICE : SCRIBE_TODAY
+export default async function ScribePage({ build }: { build: Build }) {
   const slug = build.slug
   const shelf = shelfMeta[getShelf(build)]
   const icon = BUILD_ICONS[slug]
@@ -131,8 +121,8 @@ export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PAST
 
             {/* 1. The promise */}
             <FadeIn>
-              {/* The longer promise needs more room at its larger sizes, to stay on two lines. */}
-              <header className={`mx-auto max-w-5xl pt-14 pb-12 text-center sm:pt-20 sm:pb-16 ${voicePaste ? 'xl:max-w-6xl 2xl:max-w-7xl' : ''}`} data-scribe-hero>
+              {/* The promise needs more room at its larger sizes, to stay on two lines. */}
+              <header className="mx-auto max-w-5xl pt-14 pb-12 text-center sm:pt-20 sm:pb-16 xl:max-w-6xl 2xl:max-w-7xl" data-scribe-hero>
                 <div className="flex items-center justify-center gap-2.5">
                   {icon ? <Image src={icon} alt="" width={36} height={36} className="h-9 w-9 rounded-[10px]" priority /> : null}
                   <h1 className="text-lg font-semibold tracking-tight">{build.name}</h1>
@@ -143,9 +133,9 @@ export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PAST
                   data-headline
                 >
                   {/* Its italic phrase starts a line of its own from 640px, never "As" alone at the end of the first. */}
-                  {words.headline.lead} <em className={`text-scribe-accent ${voicePaste ? 'sm:inline-block' : ''}`}>{words.headline.accent}</em>
+                  {SCRIBE_HEADLINE.lead} <em className="text-scribe-accent sm:inline-block">{SCRIBE_HEADLINE.accent}</em>
                 </p>
-                <p className={`mx-auto mt-8 max-w-[34rem] text-lg leading-relaxed text-pretty sm:text-xl ${THEME.body}`}>{words.subline}</p>
+                <p className={`mx-auto mt-8 max-w-[34rem] text-lg leading-relaxed text-pretty sm:text-xl ${THEME.body}`}>{SCRIBE_SUBLINE}</p>
                 <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                   <a
                     id="app-download-phone"
@@ -182,15 +172,13 @@ export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PAST
 
             {/* 2. What you said, what Scribe pastes */}
             <div className="pb-24 sm:pb-32">
-              <SaidAndPasted voicePaste={voicePaste} />
+              <SaidAndPasted />
             </div>
 
             {/* 2b. Why paste a recording, and how */}
-            {voicePaste ? (
-              <Reveal>
-                <VoicePaste />
-              </Reveal>
-            ) : null}
+            <Reveal>
+              <VoicePaste />
+            </Reveal>
           </div>
 
           {/* 3. A working copy of the window beside what it does: hover previews a feature, a click hands it to the visitor. */}
@@ -222,7 +210,7 @@ export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PAST
                     </figcaption>
                   </figure>
                   <div className="mt-16 lg:col-start-1 lg:row-start-1 lg:mt-0">
-                    <HoverFeatures name={build.name} features={build.highlights ?? []} voice={words.feature} coming={words.coming} />
+                    <HoverFeatures name={build.name} features={build.highlights ?? []} />
                   </div>
                 </div>
               </DemoSceneProvider>
@@ -236,8 +224,8 @@ export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PAST
                 <h2 id="privacy-heading" className={`font-mono text-xs tracking-[0.2em] uppercase ${THEME.quiet}`}>
                   Privacy
                 </h2>
-                <p className={`${serifHeading} mx-auto mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-[3.5rem]`}>{words.privacy.sentence}</p>
-                <p className={`mx-auto mt-7 max-w-[38rem] text-base leading-relaxed ${THEME.body}`}>{words.privacy.detail}</p>
+                <p className={`${serifHeading} mx-auto mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-[3.5rem]`}>{SCRIBE_PRIVACY.sentence}</p>
+                <p className={`mx-auto mt-7 max-w-[38rem] text-base leading-relaxed ${THEME.body}`}>{SCRIBE_PRIVACY.detail}</p>
               </section>
             </Reveal>
 
@@ -259,7 +247,7 @@ export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PAST
                     How it&apos;s <em className="text-scribe-accent">built.</em>
                   </h2>
                   <p className={`mt-6 max-w-[28rem] text-[0.95rem] leading-relaxed ${THEME.body}`} data-stack-note>
-                    {words.download}
+                    {build.stackNote}
                   </p>
                   <dl className="mt-6 max-w-[28rem] space-y-4 text-[0.95rem] leading-relaxed" data-runs>
                     <div>

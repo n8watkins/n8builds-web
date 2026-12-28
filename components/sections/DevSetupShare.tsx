@@ -61,7 +61,7 @@ export default async function DevSetupShare({ className = '' }: { className?: st
             <Image src="/builds/scribe/app-icon.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg ring-1 ring-white/10" />
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-slate-100">Scribe</span>
-              <span className="block text-[13px] leading-snug text-muted-blue tight:hidden">Local dictation I use every day: your audio never leaves your PC.</span>
+              <span className="block text-[13px] leading-snug text-muted-blue tight:hidden">Dictation I use every day: speech becomes text on your own PC.</span>
               <span className="hidden text-xs leading-snug text-muted-blue tight:block">Local dictation, for Windows.</span>
             </span>
           </div>

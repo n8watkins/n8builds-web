@@ -197,13 +197,18 @@ describe("Scribe's Markdown", () => {
   const text = buildMarkdown(builds.find((b) => b.slug === 'scribe')!)
 
   it('says what is true of the download', () => {
-    expect(text).toContain("Today's download is the earlier Tauri build")
+    expect(text).toContain('The download is the native app, new in 0.22.')
+    expect(text).toContain('**Voice paste**')
+    expect(text).toContain('A recording leaves your PC only if you paste it somewhere yourself.')
     expect(text).toMatch(/not code signed/i)
     expect(text).toContain('30 days')
   })
 
   it('makes no claim the app does not keep, and announces nothing that has not shipped', () => {
-    for (const wrong of [/built and signed/i, /as long as you choose/i, /voice paste/i, /audio paste/i, /\bbeta\b/i]) expect(text).not.toMatch(wrong)
+    // Since voice paste (0.22.0) a recording can leave the PC: Scribe never uploads it, but you can paste it.
+    for (const wrong of [/built and signed/i, /as long as you choose/i, /never leaves/i, /no audio leaves/i, /audio is never uploaded/i, /native coming/i, /coming soon/i, /\bbeta\b/i]) {
+      expect(text).not.toMatch(wrong)
+    }
   })
 })
 

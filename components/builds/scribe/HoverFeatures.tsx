@@ -3,9 +3,8 @@
 import { useRef } from 'react'
 import { FiArrowUp } from 'react-icons/fi'
 import { useDemoScene } from '@/components/builds/demos/scene'
-import type { SceneFeature } from '@/components/builds/FeatureScenes'
+import type { Highlight } from '@/data/builds'
 import { HIGHLIGHT_ICONS } from '@/lib/highlight-icons'
-import type { ComingFeature } from '@/data/scribe-page'
 import { VOICE_SAMPLE_EVENT } from './SaidAndPasted'
 import { serifHeading } from './theme'
 
@@ -27,22 +26,10 @@ const detailText = 'mt-1 block text-sm leading-snug text-[#B0ACA2]'
  *   demos/scribe/coach.ts). After a click, previews wait until the pointer has
  *   left the list, so moving to the window does not undo the setup.
  *
- * Voice paste (`voice`, once it ships) is tried on the sample higher up the
- * page, not in the window: its row goes there, with the recording chosen.
- *
- * Features still to ship come last, marked "Coming soon", with nothing to try.
+ * Voice paste is tried on the sample higher up the page, not in the window: its
+ * row (the one with an `href`) goes there, with the recording chosen.
  */
-export default function HoverFeatures({
-  name,
-  features,
-  voice,
-  coming = [],
-}: {
-  name: string
-  features: SceneFeature[]
-  voice?: ComingFeature
-  coming?: ComingFeature[]
-}) {
+export default function HoverFeatures({ name, features }: { name: string; features: Highlight[] }) {
   const { selected, play } = useDemoScene()
   // A pointer is pressing a row: the focus that follows is not from the keyboard.
   const pressing = useRef(false)
@@ -68,6 +55,7 @@ export default function HoverFeatures({
         }}
       >
         {features.map((feature) => {
+          if (feature.href) return <VoiceRow key={feature.title} feature={feature} href={feature.href} />
           const Icon = HIGHLIGHT_ICONS[feature.icon]
           const scene = feature.scene
           const on = scene !== undefined && selected === scene
@@ -130,33 +118,17 @@ export default function HoverFeatures({
             </li>
           )
         })}
-        {voice ? <VoiceRow feature={voice} /> : null}
-        {coming.map((feature) => {
-          const Icon = HIGHLIGHT_ICONS[feature.icon]
-          return (
-            <li key={feature.title} className="flex w-full items-start gap-3 rounded-xl px-3.5 py-3 text-left" data-coming>
-              <Icon aria-hidden className="mt-[3px] h-4 w-4 shrink-0 text-scribe-paper/50" />
-              <span className="min-w-0">
-                <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <span className="text-[0.95rem] leading-snug font-semibold text-scribe-paper">{feature.title}</span>
-                  <span className="font-mono text-[0.7rem] tracking-wider text-scribe-accent uppercase">Coming soon</span>
-                </span>
-                <span className={detailText}>{feature.detail}</span>
-              </span>
-            </li>
-          )
-        })}
       </ul>
     </section>
   )
 }
 
-function VoiceRow({ feature }: { feature: ComingFeature }) {
+function VoiceRow({ feature, href }: { feature: Highlight; href: string }) {
   const Icon = HIGHLIGHT_ICONS[feature.icon]
   return (
     <li>
       <a
-        href="#said"
+        href={href}
         onClick={() => window.dispatchEvent(new Event(VOICE_SAMPLE_EVENT))}
         className="flex w-full items-start gap-3 rounded-xl px-3.5 py-3 text-left transition-colors [-webkit-tap-highlight-color:transparent] hover:bg-scribe-paper/[0.035] focus-visible:outline-2 focus-visible:outline-scribe-accent motion-reduce:transition-none"
         data-voice-feature

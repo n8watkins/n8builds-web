@@ -3,22 +3,25 @@ import type { CaseStudy } from './types'
 /**
  * Scribe's case study (owner, 2026-12-16: "a true case study", previewed at
  * /preview/case-study/scribe). Every fact is from Scribe's repository
- * (github.com/n8watkins/scribe) and true of its latest stable release, 0.20.0:
+ * (github.com/n8watkins/scribe) and true of its latest stable release, 0.22.0
+ * (checked on its main, 2026-12-28):
  * - Live transcription: crates/scribe-core/src/incremental.rs (phrases cut at
  *   pauses, 300 ms of silence added, 15 s before falling back to the whole
- *   recording), settings.rs (3 s pause by default, 0.2 to 10 s; 25 s cap for
- *   Whisper's ~30 s window), commits 0a74ffc (350 ms to 1 s, "I want to go. To the
+ *   recording; a phrase at the cap is cut at the quietest point of its last 3 s),
+ *   settings.rs (3 s pause by default, 0.2 to 10 s; 25 s cap for Whisper's ~30 s
+ *   window), commits 0a74ffc (350 ms to 1 s, "I want to go. To the
  *   store." in OVERNIGHT_REPORT.md) and 5972fa2 (3 s, a setting), audio.rs
  *   (STOP_GRACE_MS 400) and output.rs (the 60 ms settle). The numbers are from
  *   docs/assessment-2026-10/lane4-features-perf.md (the owner's install, 0.8.0,
  *   base.en on the CPU, 1,273 logged dictations).
  * - The clipboard: crates/scribe-core/src/platform/windows/clipboard_loan.rs and
- *   output.rs (PASTE_READ_TIMEOUT 3 s, the 50 ms settle, a newer copy kept),
+ *   output.rs (PASTE_READ_TIMEOUT 3 s, MIN_HOLD 400 ms, which readers count, a
+ *   newer copy kept, the text left when no app reads it),
  *   issue #105 and pull request #108 (in 0.13.0), commit 517367b (every format
  *   saved), docs/EXPERIMENT_UIA_INSERT.md, and the README's privacy section.
  */
 const REPO = 'https://github.com/n8watkins/scribe'
-const AT = `${REPO}/blob/v0.20.0`
+const AT = `${REPO}/blob/v0.22.0`
 
 export const scribe: CaseStudy = {
   slug: 'scribe',
@@ -27,7 +30,7 @@ export const scribe: CaseStudy = {
   description:
     'How Scribe has your text ready the moment you let go of the key, and pastes it without losing what you had copied.',
   intro: [
-    'Scribe is my dictation app for Windows. You hold Ctrl+Win, talk and let go, and whisper.cpp turns what you said into text on your own PC and puts it where your cursor is, with no audio leaving the machine.',
+    'Scribe is my dictation app for Windows. You hold Ctrl+Win, talk and let go, and whisper.cpp turns what you said into text on your own PC and puts it where your cursor is. Scribe never uploads audio.',
     'The trip from letting go of the key to text in the app you are typing in is where two of the harder problems in Scribe live: having the text ready right away, and pasting it without wrecking whatever you had copied. Here is how each one works, what I tried first, and what it still costs.',
   ],
   demoNote:
@@ -82,10 +85,10 @@ export const scribe: CaseStudy = {
               {
                 id: 'capcut',
                 kind: 'step',
-                label: 'Cut it there anyway',
+                label: 'Cut at the quietest moment',
                 tone: 'fallback',
                 outcome:
-                  'Whisper only hears about 30 seconds at a time, so a longer phrase would lose words. This cut lands wherever you are, even in the middle of a word.',
+                  'Whisper only hears about 30 seconds at a time, so a longer phrase would lose words. Scribe cuts at the quietest point of the last 3 seconds, usually between two words, but it can still split a sentence.',
               },
             ],
             legend: { good: 'Done early', neutral: 'Still listening', fallback: 'A fallback, with a cost' },
@@ -156,8 +159,8 @@ export const scribe: CaseStudy = {
           kind: 'text',
           heading: 'What I built',
           paragraphs: [
-            'Scribe now uses delayed rendering. It tells Windows the clipboard holds text but doesn’t put the text there yet, a promise. The first app that asks for it makes Windows send Scribe a `WM_RENDERFORMAT` message, and Scribe hands the text over right then. That request is the signal that the paste was read, so Scribe waits 50 ms and puts your clipboard back.',
-            'Any app counts as the reader, not only the window in front: browsers read from a helper process, and remote desktops through rdpclip.',
+            'Scribe now uses delayed rendering. It tells Windows the clipboard holds text but doesn’t put the text there yet, a promise. The first app that asks for it makes Windows send Scribe a `WM_RENDERFORMAT` message, and Scribe hands the text over right then. That request is the signal that the paste was read, so Scribe gives the app a moment, at least 400 ms from the keystroke, and puts your clipboard back.',
+            'Other programs ask too, like clipboard managers. Scribe turns away anyone who asks before it presses Ctrl+V. After that it hands the text to whoever asks, but when the request came from another program’s window, the text stays for the full 3 seconds, so a slow app still finds it.',
           ],
         },
         {
@@ -171,7 +174,7 @@ export const scribe: CaseStudy = {
               { id: 'save', kind: 'step', label: 'Save everything on your clipboard', next: 'lend' },
               { id: 'lend', kind: 'step', label: 'Promise the text, press Ctrl+V', next: 'asked' },
               { id: 'asked', kind: 'decision', label: 'Did an app ask for the text?', yes: 'hand', no: 'copied' },
-              { id: 'hand', kind: 'step', label: 'Hand it over, wait 50 ms', next: 'restore' },
+              { id: 'hand', kind: 'step', label: 'Hand it over, wait a moment', next: 'restore' },
               {
                 id: 'restore',
                 kind: 'step',
@@ -190,9 +193,9 @@ export const scribe: CaseStudy = {
               {
                 id: 'timeout',
                 kind: 'step',
-                label: 'After 3 s, put it back anyway',
+                label: 'After 3 s, leave the text there',
                 tone: 'fallback',
-                outcome: 'No app read the text. Scribe restores your clipboard and notes it in its log.',
+                outcome: 'No app read the text. It stays on the clipboard, since it’s nowhere else you can see, and Scribe tells you to press Ctrl+V.',
               },
             ],
             legend: { good: 'Your clipboard is safe', fallback: 'A fallback, with a cost' },
@@ -203,7 +206,7 @@ export const scribe: CaseStudy = {
           heading: 'What it costs',
           paragraphs: [
             'A hidden window on its own thread, for as long as Scribe runs. Windows sends that message while the reading app waits inside its clipboard call, so the thread that pressed Ctrl+V and is waiting for the read can’t be the one answering it.',
-            'An app that never reads the clipboard holds yours for up to 3 seconds before Scribe gives it back. The borrowed text is marked so Windows clipboard history and cloud clipboard sync skip it. This shipped in Scribe 0.13.0.',
+            'When no app reads the text within 3 seconds, the dictation takes the place of what you had copied. The borrowed text is marked so Windows clipboard history and cloud clipboard sync skip it. Waiting for the read shipped in Scribe 0.13.0.',
           ],
         },
         {

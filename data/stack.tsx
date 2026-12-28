@@ -257,7 +257,7 @@ export const dev_stack: AIStackItem[] = [
   {
     name: 'Vite',
     icon: <SiVite className={ICON} style={{ color: '#FFC517' }} />,
-    description: "Builds TL;DW and Scribe's dashboard, where Next.js doesn't fit.",
+    description: "Builds TL;DW, where Next.js doesn't fit.",
     link: { text: 'TL;DW', ...TLDW },
   },
   { name: 'PostgreSQL', icon: <SiPostgresql className={ICON} style={{ color: '#6B9BD8' }} />, description: 'Object-relational, for when an app outgrows SQLite.' },

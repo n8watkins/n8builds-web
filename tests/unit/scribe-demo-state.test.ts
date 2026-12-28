@@ -117,9 +117,10 @@ describe('the Scribe demo', () => {
     expect(themes).toMatchObject({ page: 'appearance', theme: 'violet' })
     expect(reducer(reducer(themes, { type: 'theme', theme: 'ocean' }), { type: 'scene', scene: 'home' }).theme).toBe('ocean')
     expect(reducer(reducer(themes, { type: 'theme', theme: 'ocean' }), { type: 'scene', scene: 'themes' }).theme).toBe('ocean')
-    // Every scene a Scribe feature names is one the demo knows.
+    // Every scene a Scribe feature names is one the demo knows. Voice paste is tried on the page's sample instead.
     const scribe = builds.find((b) => b.slug === 'scribe')!
-    for (const h of scribe.highlights ?? []) {
+    expect(scribe.highlights?.filter((h) => h.href).map((h) => h.title)).toEqual(['Voice paste'])
+    for (const h of scribe.highlights?.filter((h) => !h.href) ?? []) {
       expect(SCENES, h.title).toContain(h.scene)
       // A chosen feature stays: no Scribe scene goes back when the pointer leaves.
       expect(h.leave, h.title).toBeUndefined()
