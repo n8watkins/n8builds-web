@@ -23,7 +23,7 @@ export const paperMasks: N8Game = {
     tilt: 1.5,
   },
   intro: ['Everyone answers the same prompt in secret, and one reader reads the answers out with no names.', 'The table argues, everyone guesses who wrote what, and the masks come off.'],
-  play: { href: 'https://partygames.n8builds.dev/table/', live: true },
+  play: { href: 'https://games.n8builds.dev/table/', live: true },
   code: 'https://github.com/n8watkins/n8-games/tree/main/games/paper-masks',
   clip: {
     webm: `${D}/clip.webm`,

@@ -66,7 +66,7 @@ describe('n8games: the games', () => {
         expect(statSync(mediaFile(g.clip.phone.webm)).size).toBeLessThan(statSync(mediaFile(g.clip.webm)).size)
         expect(statSync(mediaFile(g.clip.phone.mp4)).size).toBeLessThan(statSync(mediaFile(g.clip.mp4)).size)
       }
-      expect(g.play.href).toMatch(/^https:\/\/partygames\.n8builds\.dev/)
+      expect(g.play.href).toMatch(/^https:\/\/games\.n8builds\.dev/)
     })
   }
 
@@ -80,7 +80,7 @@ describe('n8games: the games', () => {
 
   it('sends Go play for a live game to the game itself, never to the front door', () => {
     for (const g of N8GAMES_GAMES.filter((x) => x.play.live)) expect(g.play.href, g.slug).not.toBe(N8GAMES_URL)
-    expect(N8GAMES_GAMES.find((g) => g.slug === 'paper-masks')!.play).toEqual({ href: 'https://partygames.n8builds.dev/table/', live: true })
+    expect(N8GAMES_GAMES.find((g) => g.slug === 'paper-masks')!.play).toEqual({ href: 'https://games.n8builds.dev/table/', live: true })
   })
 })
 

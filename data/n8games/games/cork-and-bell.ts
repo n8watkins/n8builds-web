@@ -24,7 +24,7 @@ export const corkAndBell: N8Game = {
     'A traveling fairground shooting gallery of the 1930s, at dusk.',
     'One stall on your own, or a battle of two to four stalls side by side.',
   ],
-  play: { href: 'https://partygames.n8builds.dev/cork-and-bell/', live: true },
+  play: { href: 'https://games.n8builds.dev/cork-and-bell/', live: true },
   code: 'https://github.com/n8watkins/n8-games/tree/main/games/cork-and-bell',
   clip: {
     webm: `${D}/clip.webm`,

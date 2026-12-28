@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
   path: '/privacy',
 })
 
-const UPDATED = 'December 23, 2026'
+const UPDATED = 'December 28, 2026'
 
 export default function PrivacyPolicy() {
   return (
@@ -158,12 +158,12 @@ export default function PrivacyPolicy() {
                 <p>
                   The party games at{' '}
                   <a
-                    href="https://partygames.n8builds.dev"
+                    href="https://games.n8builds.dev"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2"
                   >
-                    partygames.n8builds.dev
+                    games.n8builds.dev
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>{' '}
                   work a little differently from the rest of the site.

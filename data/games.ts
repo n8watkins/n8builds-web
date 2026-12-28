@@ -72,7 +72,7 @@ export const GAMES: Game[] = [
     note: 'No account: play it at the party Table, from a party code or QR.',
     kind: 'Party game',
     tags: ['2 players', 'Phone', 'No account', 'Free'],
-    href: 'https://partygames.n8builds.dev/table/',
+    href: 'https://games.n8builds.dev/table/',
     icon: '/upcoming/whoami.svg',
     shot: '/games/whoami.webp',
     repo: 'n8watkins/n8-games',
