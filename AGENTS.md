@@ -21,6 +21,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - The owner's standing rules (brand, content, publishing, releases, operations) are in `docs/DECISIONS.md`. Read it before changing content, design or workflow; never re-ask a settled question.
 - Record every new owner decision there, with its date, in the same change.
+- When a new game, app or project goes online, add it to the homepage's "Recent updates" (`data/updates.ts`), wherever its own code lives.
 
 ## Bundler: Turbopack everywhere
 

@@ -15,7 +15,7 @@ import {
   LuX,
 } from 'react-icons/lu'
 import BubblingFlask from '@/components/ui/BubblingFlask'
-import { HammerIcon, PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/components/ui/PartIcons'
+import { HammerIcon, MegaphoneIcon, PotIcon, PuzzleIcon, ScrollIcon, StarIcon } from '@/components/ui/PartIcons'
 
 /** `href`: where the row's link goes, when not to its section (`id` is then only where the page is). */
 type Part = { id: string; label: string; icon: ReactNode; count?: number; parts?: Part[]; href?: string }
@@ -33,8 +33,9 @@ const partIcon = 'size-3.5 shrink-0'
  * one (the Lab's flask, the parts' animated icons from components/ui/PartIcons.tsx,
  * the Notions' pen), so the links and the page read as one.
  */
-const sections = (counts: SidebarCounts): Part[] => [
+const sections = (counts: SidebarCounts, updates: boolean): Part[] => [
   { id: 'now', label: 'Working on', icon: <MdRadioButtonChecked className={icon} aria-hidden /> },
+  ...(updates ? [{ id: 'updates', label: 'Recent updates', icon: <MegaphoneIcon className={icon} /> }] : []),
   { id: 'build-log', label: 'Build log', icon: <ScrollIcon className={icon} /> },
   {
     id: 'lab',
@@ -83,8 +84,15 @@ const ease = 'duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:tran
  * open under it, indented from its row. The sidebar's top is worked out from its closed height
  * (--rows), not centered on its live height, so opening a section never moves the rows above it.
  */
-export default function HomeSidebar({ counts }: { counts: SidebarCounts }) {
-  const list = sections(counts)
+export default function HomeSidebar({
+  counts,
+  updates = false,
+}: {
+  counts: SidebarCounts
+  /** The page has "Recent updates" (HomePage's `parts`), so the list does too, from the first paint. */
+  updates?: boolean
+}) {
+  const list = sections(counts, updates)
   const [present, setPresent] = useState<Set<string> | null>(null)
   const [current, setCurrent] = useState('')
   const [pastHero, setPastHero] = useState(false)

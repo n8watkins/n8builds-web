@@ -55,6 +55,8 @@
   Cache-Control: public, max-age=86400
 /upcoming/*
   Cache-Control: public, max-age=86400
+/updates/*
+  Cache-Control: public, max-age=86400
 /work/*
   Cache-Control: public, max-age=86400
 /x-posts/*
