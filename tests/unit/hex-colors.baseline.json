@@ -28,7 +28,7 @@
   "components/builds/desktop/BuildDayLog.tsx": 1,
   "components/builds/desktop/BuildPitch.tsx": 1,
   "components/builds/n8builds/CaseStudy.tsx": 4,
-  "components/builds/scribe/HoverFeatures.tsx": 2,
+  "components/builds/scribe/HoverFeatures.tsx": 1,
   "components/builds/scribe/MoreBuildCard.tsx": 2,
   "components/builds/scribe/SaidAndPasted.tsx": 1,
   "components/card/CardActions.tsx": 4,

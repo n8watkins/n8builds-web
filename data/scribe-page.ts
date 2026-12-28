@@ -11,10 +11,19 @@
 import type { HighlightIcon } from '@/lib/highlight-icons'
 
 /**
- * The promise under the name, with the phrase set in italic: the one place to
- * change it. It promises typing only until voice paste ships (owner,
- * 2026-12-20: Scribe is moving beyond typing, but don't promise voice before
- * it ships); then swap in a line that covers both.
+ * Whether the Scribe people download can paste your voice. False until 0.22.0
+ * is the stable release: the live page then says "Coming soon", and only
+ * /preview/builds/scribe-voice shows the page with voice paste on it (owner,
+ * 2026-12-27). Release day is this one switch; docs/DECISIONS.md lists the
+ * lines elsewhere on the site that change with it.
+ */
+export const SCRIBE_VOICE_PASTE_SHIPPED = false
+
+/**
+ * The promise under the name, with the phrase set in italic. It promises
+ * typing only until voice paste ships (owner, 2026-12-20: Scribe is moving
+ * beyond typing, but don't promise voice before it ships); the line for both
+ * is in SCRIBE_WITH_VOICE.
  */
 export const SCRIBE_HEADLINE = { lead: 'Talk in any app.', accent: 'It types for you.' } as const
 
@@ -37,6 +46,8 @@ export const SCRIBE_SAMPLE: {
   label: string
   said: SampleWord[]
   pasted: string
+  /** What Scribe names this recording when it pastes it: the text's first six words, up to 40 characters (Scribe's voice_files.rs). */
+  file: string
 } = {
   src: '/builds/scribe/sample-note.mp3',
   seconds: 7.5,
@@ -63,6 +74,7 @@ export const SCRIBE_SAMPLE: {
     { text: 'six.', start: 6.88, end: 7.52 },
   ],
   pasted: 'Okay, note for tomorrow. Email the landlord about the heater and pick up the package before six.',
+  file: 'Okay, note for tomorrow. Email the.wav',
 }
 
 /** The one privacy sentence, and the one line that backs it (Scribe's README, Privacy). */
@@ -149,6 +161,75 @@ export const SCRIBE_COMING: ComingFeature[] = [
       'Tap Shift while you talk to paste your recording as a .wav file instead of text. An AI that can listen, like GPT-6.3 Astra, then hears how you said it.',
   },
 ]
+
+/** The page's words that depend on voice paste: as Scribe is today, and as it is once 0.22.0 is out. */
+type ScribeWords = {
+  headline: { lead: string; accent: string }
+  subline: string
+  privacy: { sentence: string; detail: string }
+  /** What the download is (under How it's built). */
+  download: string
+  /** Voice paste's row under "What Scribe does", once it is one of the features. */
+  feature?: ComingFeature
+  coming: ComingFeature[]
+}
+
+export const SCRIBE_TODAY: ScribeWords = {
+  headline: SCRIBE_HEADLINE,
+  subline: SCRIBE_SUBLINE,
+  privacy: SCRIBE_PRIVACY,
+  download: SCRIBE_BUILT.today,
+  coming: SCRIBE_COMING,
+}
+
+/** Facts from Scribe's README and docs/NATIVE-PHASE4.md (origin/main, 2026-12-27): 0.22.0 is the first stable native app, and the first with voice paste. */
+export const SCRIBE_WITH_VOICE: ScribeWords = {
+  // Where the phrase takes two lines, they are "As text, or" and "as your voice."
+  headline: { lead: 'Talk in any app.', accent: 'As text, or as\u00a0your\u00a0voice.' },
+  subline:
+    'Hold Ctrl + Win, talk, let go: the words land at your cursor. Tap Shift while you talk, and your recording lands there instead. Speech becomes text on your own PC, with no account and no subscription.',
+  privacy: {
+    sentence: 'The audio stays on your PC, unless you paste your recording somewhere yourself.',
+    detail:
+      'A recording you paste goes to the app you paste it into, like any file you attach. Scribe itself goes online only to download the speech models you pick and to check for updates. GitHub backup and the AI tools are off until you turn them on, and they send text, never audio.',
+  },
+  download: 'The download is the native app, new in 0.22. It replaces the earlier Tauri build.',
+  feature: { icon: 'volume', title: 'Voice paste', detail: 'Tap Shift to paste your recording' },
+  coming: [],
+}
+
+/**
+ * The section on voice paste (owner, 2026-12-27: "explaining how astra is multi
+ * modal"). How it works is Scribe's own code (send_voice.rs, output.rs). What
+ * the models take in is from their makers' pages, read on 2026-12-27:
+ * - https://help.openai.com/en/articles/20001743-analyze-uploaded-audio-with-audio-understanding
+ * - https://help.openai.com/en/articles/8555545
+ * - https://developers.openai.com/api/docs/guides/audio-understanding
+ * Google's page says the Gemini app takes audio files and names no formats, so
+ * the page doesn't say it takes a .wav. Claude's help page lists no audio
+ * files, so the page never says or implies that Claude can listen.
+ */
+export const SCRIBE_VOICE = {
+  heading: { lead: 'Let the AI', accent: 'hear you.' },
+  why: 'Text keeps your words and drops how you said them: the tone, the pauses, the word you leaned on. Some AI models are multimodal, which means they take in sound as well as text, and GPT-6.3 Astra is one. Scribe gives them your recording, so they hear you, not a transcript.',
+  steps: [
+    { do: 'Start talking.', then: 'Hold Ctrl + Win, the same as for text.' },
+    { do: 'Tap Shift.', then: 'The pill turns green. Tap again to go back to text.' },
+    { do: 'Let go.', then: 'The recording lands in the chat as a .wav file.' },
+  ],
+  where: [
+    {
+      term: 'Who can listen',
+      detail:
+        'GPT-6.3 Astra can, in ChatGPT Work and Codex, on the Plus, Pro, Business and Enterprise plans but not on Free. An ordinary ChatGPT chat only turns a recording into text, where it takes one at all. The Gemini app takes audio files too.',
+      link: { label: "OpenAI's guide", href: 'https://help.openai.com/en/articles/20001743-analyze-uploaded-audio-with-audio-understanding' },
+    },
+    {
+      term: 'Everywhere else',
+      detail: "A terminal always gets the words. So does an app that doesn't take files, about 3 seconds later.",
+    },
+  ],
+} as const
 
 /** The closing call to action, with its italic phrase. */
 export const SCRIBE_CLOSING = { lead: 'Stop typing what', accent: 'you can say.' } as const

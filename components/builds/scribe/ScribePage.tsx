@@ -17,6 +17,7 @@ import HoverFeatures from '@/components/builds/scribe/HoverFeatures'
 import TryCue from '@/components/builds/scribe/TryCue'
 import AtAGlance from '@/components/builds/scribe/AtAGlance'
 import ScribeMoreBuilds from '@/components/builds/scribe/ScribeMoreBuilds'
+import VoicePaste from '@/components/builds/scribe/VoicePaste'
 import { newsreader } from '@/components/builds/scribe/fonts'
 import { THEME, focusRing, primaryButton, secondaryButton, serifHeading } from '@/components/builds/scribe/theme'
 import { BUILD_ICONS } from '@/lib/build-meta'
@@ -28,11 +29,10 @@ import { TechGlyph, type TechKey } from '@/lib/tech-icons'
 import {
   SCRIBE_BUILT,
   SCRIBE_CLOSING,
-  SCRIBE_COMING,
-  SCRIBE_HEADLINE,
-  SCRIBE_PRIVACY,
   SCRIBE_SMARTSCREEN,
-  SCRIBE_SUBLINE,
+  SCRIBE_TODAY,
+  SCRIBE_VOICE_PASTE_SHIPPED,
+  SCRIBE_WITH_VOICE,
 } from '@/data/scribe-page'
 import './page.css'
 
@@ -70,8 +70,15 @@ import './page.css'
  * a readable measure. The column is the site's own (`max-w-site`), widened for
  * this page only (./page.css), so the header, the page and the footer share
  * their edges at every width.
+ *
+ * `voicePaste` is the page for the day Scribe can paste your voice (0.22.0;
+ * owner, 2026-12-27): a sample that can go out as a recording, a section on
+ * who can listen, and the words that are true then. Until that day only
+ * /preview/builds/scribe-voice asks for it; SCRIBE_VOICE_PASTE_SHIPPED turns
+ * it on here.
  */
-export default async function ScribePage({ build }: { build: Build }) {
+export default async function ScribePage({ build, voicePaste = SCRIBE_VOICE_PASTE_SHIPPED }: { build: Build; voicePaste?: boolean }) {
+  const words = voicePaste ? SCRIBE_WITH_VOICE : SCRIBE_TODAY
   const slug = build.slug
   const shelf = shelfMeta[getShelf(build)]
   const icon = BUILD_ICONS[slug]
@@ -124,7 +131,8 @@ export default async function ScribePage({ build }: { build: Build }) {
 
             {/* 1. The promise */}
             <FadeIn>
-              <header className="mx-auto max-w-5xl pt-14 pb-12 text-center sm:pt-20 sm:pb-16" data-scribe-hero>
+              {/* The longer promise needs more room at its larger sizes, to stay on two lines. */}
+              <header className={`mx-auto max-w-5xl pt-14 pb-12 text-center sm:pt-20 sm:pb-16 ${voicePaste ? 'xl:max-w-6xl 2xl:max-w-7xl' : ''}`} data-scribe-hero>
                 <div className="flex items-center justify-center gap-2.5">
                   {icon ? <Image src={icon} alt="" width={36} height={36} className="h-9 w-9 rounded-[10px]" priority /> : null}
                   <h1 className="text-lg font-semibold tracking-tight">{build.name}</h1>
@@ -134,9 +142,10 @@ export default async function ScribePage({ build }: { build: Build }) {
                   className={`${serifHeading} mt-8 text-[3.4rem] leading-[0.95] text-balance sm:text-[5.5rem] lg:text-[7rem] 2xl:text-[8.5rem]`}
                   data-headline
                 >
-                  {SCRIBE_HEADLINE.lead} <em className="text-scribe-accent">{SCRIBE_HEADLINE.accent}</em>
+                  {/* Its italic phrase starts a line of its own from 640px, never "As" alone at the end of the first. */}
+                  {words.headline.lead} <em className={`text-scribe-accent ${voicePaste ? 'sm:inline-block' : ''}`}>{words.headline.accent}</em>
                 </p>
-                <p className={`mx-auto mt-8 max-w-[34rem] text-lg leading-relaxed text-pretty sm:text-xl ${THEME.body}`}>{SCRIBE_SUBLINE}</p>
+                <p className={`mx-auto mt-8 max-w-[34rem] text-lg leading-relaxed text-pretty sm:text-xl ${THEME.body}`}>{words.subline}</p>
                 <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                   <a
                     id="app-download-phone"
@@ -173,8 +182,15 @@ export default async function ScribePage({ build }: { build: Build }) {
 
             {/* 2. What you said, what Scribe pastes */}
             <div className="pb-24 sm:pb-32">
-              <SaidAndPasted />
+              <SaidAndPasted voicePaste={voicePaste} />
             </div>
+
+            {/* 2b. Why paste a recording, and how */}
+            {voicePaste ? (
+              <Reveal>
+                <VoicePaste />
+              </Reveal>
+            ) : null}
           </div>
 
           {/* 3. A working copy of the window beside what it does: hover previews a feature, a click hands it to the visitor. */}
@@ -206,7 +222,7 @@ export default async function ScribePage({ build }: { build: Build }) {
                     </figcaption>
                   </figure>
                   <div className="mt-16 lg:col-start-1 lg:row-start-1 lg:mt-0">
-                    <HoverFeatures name={build.name} features={build.highlights ?? []} coming={SCRIBE_COMING} />
+                    <HoverFeatures name={build.name} features={build.highlights ?? []} voice={words.feature} coming={words.coming} />
                   </div>
                 </div>
               </DemoSceneProvider>
@@ -220,8 +236,8 @@ export default async function ScribePage({ build }: { build: Build }) {
                 <h2 id="privacy-heading" className={`font-mono text-xs tracking-[0.2em] uppercase ${THEME.quiet}`}>
                   Privacy
                 </h2>
-                <p className={`${serifHeading} mx-auto mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-[3.5rem]`}>{SCRIBE_PRIVACY.sentence}</p>
-                <p className={`mx-auto mt-7 max-w-[38rem] text-base leading-relaxed ${THEME.body}`}>{SCRIBE_PRIVACY.detail}</p>
+                <p className={`${serifHeading} mx-auto mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-[3.5rem]`}>{words.privacy.sentence}</p>
+                <p className={`mx-auto mt-7 max-w-[38rem] text-base leading-relaxed ${THEME.body}`}>{words.privacy.detail}</p>
               </section>
             </Reveal>
 
@@ -243,7 +259,7 @@ export default async function ScribePage({ build }: { build: Build }) {
                     How it&apos;s <em className="text-scribe-accent">built.</em>
                   </h2>
                   <p className={`mt-6 max-w-[28rem] text-[0.95rem] leading-relaxed ${THEME.body}`} data-stack-note>
-                    {SCRIBE_BUILT.today}
+                    {words.download}
                   </p>
                   <dl className="mt-6 max-w-[28rem] space-y-4 text-[0.95rem] leading-relaxed" data-runs>
                     <div>
