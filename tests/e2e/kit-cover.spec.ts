@@ -228,14 +228,14 @@ test.describe('kit cover', () => {
   test('the terms name the licenses, and the contact link opens the form in place', async ({ page }) => {
     await page.goto('/kit')
     await smallPrint(page).getByRole('link', { name: 'Terms' }).click()
-    await expect(page).toHaveURL(/\/preview\/kit\/terms$/)
+    await expect(page).toHaveURL(/\/kit\/terms$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Terms' })).toBeVisible()
     await expect(page.locator('[data-site-footer]')).toBeHidden()
     await expect(page.locator(`main a[href="${REPO}/blob/main/LICENSE"]`)).toBeVisible()
     await expect(page.locator(`main a[href="${REPO}/blob/main/lib/manaburn/LICENSE"]`)).toBeVisible()
     await page.getByRole('link', { name: 'contact form' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
-    await expect(page).toHaveURL(/\/preview\/kit\/terms#contact$/)
+    await expect(page).toHaveURL(/\/kit\/terms#contact$/)
   })
 
   test('the rest of the site keeps its navbar and footer, also when reached from the cover', async ({ page }) => {
