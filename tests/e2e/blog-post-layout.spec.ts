@@ -455,6 +455,16 @@ async function look(page: Page) {
   }, png)
 }
 
+/**
+ * The still is on screen. Tried again until it is: the page scrolls to it smoothly and it loads lazily
+ * on the way, so a busy machine paints it later than any fixed wait (CI run 52897417209, 2026-12-31).
+ */
+const expectStillShown = (page: Page) =>
+  expect(async () => {
+    await expect(box(page)).toBeInViewport({ ratio: 1, timeout: 1000 })
+    expect((await look(page)).green, 'the still is painted').toBe(true)
+  }).toPass({ timeout: 10_000 })
+
 test('a picture with a still version is the still in the server markup and with no script', async ({ page, request }) => {
   const [slug] = await postSlugs(request)
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -463,12 +473,11 @@ test('a picture with a still version is the still in the server markup and with 
   // No controller started: still markup only, one img, at its own size.
   await expect(overlay(page)).toHaveCount(0)
   await scrollToFigure(page)
-  await page.waitForTimeout(300)
+  await expectStillShown(page)
   await expect(page.locator('#fixture img')).toHaveCount(1)
   expect(await stillImg(page).evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('still-400x80.svg')
   const shown = (await box(page).boundingBox())!
   expect(shown.width / shown.height).toBeCloseTo(5, 1)
-  expect((await look(page)).green).toBe(true)
 })
 
 test('the animated picture plays from its first frame each time it comes into view', async ({ page, request }, testInfo) => {
@@ -515,13 +524,13 @@ test('reduced motion keeps the still, and the setting is followed while the pict
   await scrollToFigure(page)
   await page.waitForTimeout(1200)
   await expect(overlay(page)).toHaveCount(0)
-  expect((await look(page)).green).toBe(true)
+  await expectStillShown(page)
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(overlay(page)).toHaveCount(1)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(overlay(page)).toHaveCount(0)
-  expect((await look(page)).green).toBe(true)
+  await expectStillShown(page)
 })
 
 test('on a phone the still and the animated phone versions are used', async ({ page, request }, testInfo) => {
