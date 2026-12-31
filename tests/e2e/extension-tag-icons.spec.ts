@@ -43,7 +43,7 @@ test.describe('the Featured detail', () => {
   test('pills show icons for OpenPing and Portfolio Rank tags', async ({ page }) => {
     for (const [slug, title, tags] of [
       ['openping', 'OpenPing', ['Cloudflare Workers', 'D1', 'React']],
-      ['portfolio-rank', 'Portfolio Rank', ['Next.js', 'TypeScript', 'Open source']],
+      ['portfolio-rank', 'Portfolio Rank', ['Next.js', 'Cloudflare Workers', 'TypeScript']],
     ] as const) {
       await page.goto('/preview/sidebar')
       const open = page.getByRole('button', { name: `Details of ${title}` })

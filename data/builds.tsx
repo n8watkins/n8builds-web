@@ -810,7 +810,7 @@ images: [
     name: 'Portfolio Rank',
     tagline: 'The developer portfolio leaderboard',
     category: 'Web app',
-    tags: ['Next.js', 'TypeScript', 'Open source'],
+    tags: ['Next.js', 'Cloudflare Workers', 'TypeScript'],
     highlights: [
       // From its own code and RANKING.md (checked 2026-12-22): code checks rank first, people's votes move a place from the fifth vote on, and no AI ranks anyone.
       // The count is the one its homepage shows (its lib/portfolio-count.ts).

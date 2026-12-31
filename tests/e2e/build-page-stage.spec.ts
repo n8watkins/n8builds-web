@@ -26,8 +26,8 @@ test.describe('the product stage on a desktop', () => {
       await expect(live, slug).toHaveAttribute('target', '_blank')
       await expect(live, slug).toHaveAttribute('rel', 'noopener noreferrer')
       await expect(live, slug).toHaveAccessibleName(/opens in a new tab/)
-      // Never the public status page.
-      await expect(page.locator('main a[href*="/status"]'), slug).toHaveCount(0)
+      // Never the public status page (a credited tweet's address has /status/ in it too).
+      await expect(page.locator('main a[href*="/status"]:not([href^="https://twitter.com/"])'), slug).toHaveCount(0)
     }
   })
 
