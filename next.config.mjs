@@ -82,6 +82,7 @@ const nextConfig = {
       { source: '/preview/kit', destination: '/kit', permanent: true },
       { source: '/preview/kit/terms', destination: '/kit/terms', permanent: true },
       { source: '/preview/updates', destination: '/#updates', permanent: true },
+      { source: '/preview/updates-2', destination: '/#updates', permanent: true },
       // On hold, not retired: temporary, so it can come back at the same URL.
       { source: '/builds/chrome-extension-kit', destination: '/#extensions', permanent: false },
       { source: '/builds/vibelog', destination: '/#lab', permanent: false },

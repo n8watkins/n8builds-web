@@ -204,6 +204,7 @@ test("the kit's and Recent updates' old previews redirect, and the kit's pages c
     ['/preview/kit', '/kit'],
     ['/preview/kit/terms', '/kit/terms'],
     ['/preview/updates', '/#updates'],
+    ['/preview/updates-2', '/#updates'],
   ]) {
     const response = await request.get(path, { maxRedirects: 0 })
     expect(response.status(), path).toBe(308)

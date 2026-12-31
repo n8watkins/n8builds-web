@@ -3,12 +3,15 @@
  * games or new projects"): what is new to try, in the owner's words, not every change (that is the
  * build log's job, read from GitHub).
  *
- * To announce something, add it here with a 960x600 picture in public/updates/. The order here doesn't
- * matter: the section shows the newest MAX_SHOWN by date, and an older one leaves by itself.
+ * To announce something, add it here with a moving clip (`clip`) or a picture (`image` and `alt`). The
+ * order here doesn't matter: the section shows the newest MAX_SHOWN by date, and an older one leaves by
+ * itself.
  */
-export interface SiteUpdate {
+export type SiteUpdate = UpdateWords & (WithClip | WithPicture)
+
+interface UpdateWords {
   slug: string
-  /** The small label before the date: "New game", "New project". */
+  /** "New game" or "New project": the section's title is "New games" while all it shows are games. */
   kind: string
   /** The day it could first be tried, YYYY-MM-DD. */
   date: string
@@ -19,15 +22,23 @@ export interface SiteUpdate {
   action: string
   /** A page of this site ("/..."), or another site, which opens in a new tab. */
   href: string
+}
+
+/** It moves, as the games do on n8games (owner, 2026-12-30). */
+interface WithClip {
+  /**
+   * What the clip shows. Its files: media/updates/<slug>.webm and .mp4 (960x600), <slug>-phone.mp4
+   * (640x400) and <slug>.webp (its first frame, 960x600).
+   */
+  clip: string
+}
+
+interface WithPicture {
+  clip?: undefined
   /** 960x600, in public/updates/. */
   image: string
   /** What the picture shows. */
   alt: string
-  /**
-   * What its moving clip shows, for a game that has one: media/updates/<slug>.webm and .mp4 (960x600),
-   * <slug>-phone.mp4 (640x400) and <slug>.webp, the clip's first frame (RecentUpdatesMoving).
-   */
-  clip?: string
 }
 
 /** How many the homepage shows. */
@@ -42,8 +53,6 @@ export const updates: SiteUpdate[] = [
     line: 'You are a werewolf in 13th-century London. Follow a scent, climb the roofs and choose who you hunt.',
     action: 'Play Werwulf',
     href: 'https://werwulf.n8builds.dev',
-    image: '/updates/werwulf.webp',
-    alt: 'A werewolf on a tiled roof howls before a full moon, with the lit windows of a medieval town below.',
     clip: 'On a roof above a medieval town, a werewolf rises and howls before a full moon while clouds drift past.',
   },
   {
@@ -55,8 +64,6 @@ export const updates: SiteUpdate[] = [
     line: 'Snowboard or ski with up to 50 people and voice chat, or ride alone. Spin, flip and slide rails for points.',
     action: 'Play Coldsmoke',
     href: 'https://coldsmoke.n8builds.dev',
-    image: '/updates/coldsmoke.webp',
-    alt: 'A snowboarder rides through snowy trees toward a sharp peak, throwing up a cloud of powder.',
     clip: 'A snowboarder rides down a snowy mountain between the trees.',
   },
   {
@@ -67,8 +74,6 @@ export const updates: SiteUpdate[] = [
     line: 'Turn the mirrors to light every boat before the storm hits. 70 levels, and a new one every night.',
     action: 'Play Lighthouse Keeper',
     href: 'https://lighthousekeeper.n8builds.dev',
-    image: '/updates/lighthouse-keeper.webp',
-    alt: 'A red and white lighthouse on a small island at night, its beam sweeping over the sea and the boats.',
     clip: 'Mirrors on a night sea turn one tap at a time, and red and blue beams light the boats until all four are safe.',
   },
   {
