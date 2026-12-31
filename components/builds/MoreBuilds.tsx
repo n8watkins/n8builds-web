@@ -12,9 +12,9 @@ import { BUILD_ICONS } from '@/lib/build-meta'
  */
 const ORDER = [
   'openping',
-  'solara',
-  'scribe',
   'portfolio-rank',
+  'scribe',
+  'solara',
   'voicedock',
   'tldw',
   'tubevault',
@@ -35,8 +35,8 @@ export function moreBuilds(current: string) {
 
 /**
  * "More builds" at the foot of a build page: small cards (icon, name,
- * tagline) to the next builds, so a visitor can go from OpenPing to Solara
- * and on without going back to the homepage.
+ * tagline) to the next builds, so a visitor can go from OpenPing to Portfolio
+ * Rank and on without going back to the homepage.
  */
 export default function MoreBuilds({
   current,

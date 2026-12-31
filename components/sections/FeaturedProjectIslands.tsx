@@ -163,9 +163,9 @@ export function ProjectGallery({
 }
 
 /**
- * Clips that take turns (owner, round 9 of 2026-11-09: Featured's OpenPing and
- * Solara side by side, "only one video plays at a time"; round 12: they
- * alternate by themselves, forever). The active clip plays once through, then
+ * Clips that take turns (owner, round 9 of 2026-11-09: Featured's two cards
+ * side by side, "only one video plays at a time"; round 12: they alternate by
+ * themselves, forever). The active clip plays once through, then
  * the next one takes over, and so on round. Pointing at a card (or focusing
  * it, or pressing its play button) makes its clip the active one, from its
  * start, and the round goes on from there when it ends. A bar under the

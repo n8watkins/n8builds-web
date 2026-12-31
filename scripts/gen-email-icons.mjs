@@ -76,10 +76,15 @@ for (const [name, svg] of Object.entries(tiles)) {
 // The upcoming projects' icons for the waitlist emails' project cards, served
 // from the site (public/email/upcoming/<slug>.png) and linked by absolute URL:
 // Gmail and Outlook show neither SVG nor data: images. 96px for a 48px slot (2x).
+// Solara's is its build's icon: it had a build page before it joined What's cookin'.
 mkdirSync('public/email/upcoming', { recursive: true })
-for (const file of readdirSync('public/upcoming').filter((f) => f.endsWith('.svg'))) {
-  const path = `public/email/upcoming/${file.replace(/\.svg$/, '.png')}`
-  await sharp(`public/upcoming/${file}`, { density: 384 }).resize(96, 96, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path)
+const upcomingIcons = [
+  ...readdirSync('public/upcoming').filter((f) => f.endsWith('.svg')).map((f) => [f.replace(/\.svg$/, ''), `public/upcoming/${f}`]),
+  ['solara', 'public/builds/solara/icon.png'],
+]
+for (const [slug, source] of upcomingIcons) {
+  const path = `public/email/upcoming/${slug}.png`
+  await sharp(source, { density: 384 }).resize(96, 96, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path)
   console.log(`wrote ${path}`)
 }
 

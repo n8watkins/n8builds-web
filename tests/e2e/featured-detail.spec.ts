@@ -13,7 +13,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 
 const BUILDS = {
   openping: { title: 'OpenPing', primary: /^Host your own/, href: 'https://openping.n8builds.dev/install' },
-  solara: { title: 'Solara', primary: /^Find your sun window/, href: 'https://solara-uv.web.app/app/' },
+  'portfolio-rank': { title: 'Portfolio Rank', primary: /^Vote in a face-off/, href: 'https://portfoliorank.dev/play' },
 } as const
 
 const dialog = (page: Page) => page.locator('dialog[data-featured-dialog]')
@@ -76,7 +76,7 @@ test.describe('reduced motion', () => {
   test('each card shows its clip poster, Star | GitHub level with its name, and its two actions', async ({ page }) => {
     const clipRequests: string[] = []
     page.on('request', (r) => {
-      if (/\/builds\/(openping|solara)\/clip(-phone)?\.(webm|mp4)/.test(r.url())) clipRequests.push(r.url())
+      if (/\/builds\/(openping|portfolio-rank)\/clip(-phone)?\.(webm|mp4)/.test(r.url())) clipRequests.push(r.url())
     })
     await page.goto('/preview/sidebar')
     for (const [slug, b] of Object.entries(BUILDS)) {
@@ -146,16 +146,16 @@ test.describe('reduced motion', () => {
 
   test('a click on the card clip opens it, and a click on the backdrop closes it', async ({ page }) => {
     await page.goto('/preview/sidebar')
-    const card = page.locator('#featured').getByRole('article', { name: 'Solara' })
+    const card = page.locator('#featured').getByRole('article', { name: 'Portfolio Rank' })
     await card.scrollIntoViewIfNeeded()
-    await expect(card.getByRole('button', { name: 'Details of Solara' })).toBeEnabled()
+    await expect(card.getByRole('button', { name: 'Details of Portfolio Rank' })).toBeEnabled()
     await card.locator('[data-detail-cover]').click()
-    await expect(dialog(page)).toHaveAttribute('data-featured-dialog', 'solara')
+    await expect(dialog(page)).toHaveAttribute('data-featured-dialog', 'portfolio-rank')
     await expect(dialog(page)).toBeVisible()
     // The backdrop: the top corner of the viewport, outside the dialog (and above a phone's sheet).
     await page.mouse.click(3, 3)
     await expect(dialog(page)).toBeHidden()
-    await expect(card.getByRole('button', { name: 'Details of Solara' })).toBeFocused()
+    await expect(card.getByRole('button', { name: 'Details of Portfolio Rank' })).toBeFocused()
   })
 
   test('by keyboard: Enter opens it, Tab stays inside it, Escape closes it and focus goes back', async ({ page }) => {
@@ -206,8 +206,8 @@ test.describe('reduced motion', () => {
     await expect(page).toHaveURL(/\/preview\/sidebar$/)
     await expect(open).toBeFocused()
     // Closing it with its button steps back off its entry too: one Back now leaves the page.
-    await openDetail(page, 'Solara')
-    await dialog(page).getByRole('button', { name: 'Close the Solara details' }).click()
+    await openDetail(page, 'Portfolio Rank')
+    await dialog(page).getByRole('button', { name: 'Close the Portfolio Rank details' }).click()
     await expect(dialog(page)).toBeHidden()
     await expect(page).toHaveURL(/\/preview\/sidebar$/)
     await page.goBack()
@@ -215,16 +215,16 @@ test.describe('reduced motion', () => {
   })
 
   test('a link to #featured-<slug> opens that detail, and Back or a hash change still work', async ({ page }) => {
-    await page.goto('/preview/sidebar#featured-solara')
+    await page.goto('/preview/sidebar#featured-portfolio-rank')
     await expect(dialog(page)).toBeVisible()
-    await expect(page.getByRole('dialog', { name: 'Solara' })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Portfolio Rank' })).toBeVisible()
     await expect(page.locator('html')).toHaveClass(/modal-open/)
     // Back closes it and stays on the page.
     await page.goBack()
     await expect(dialog(page)).toBeHidden()
     await expect(page).toHaveURL(/\/preview\/sidebar$/)
-    await expect(page.getByRole('button', { name: 'Details of Solara' })).toBeFocused()
-    await expect(page.getByRole('button', { name: 'Details of Solara' })).toBeInViewport()
+    await expect(page.getByRole('button', { name: 'Details of Portfolio Rank' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Details of Portfolio Rank' })).toBeInViewport()
     // A hash change opens one too, and Escape closes it.
     await page.evaluate(() => (window.location.hash = '#featured-openping'))
     await expect(dialog(page)).toHaveAttribute('data-featured-dialog', 'openping')
@@ -238,20 +238,20 @@ test.describe('reduced motion', () => {
     await page.goto('/preview/sidebar')
     await openDetail(page, 'OpenPing')
     const d = dialog(page)
-    await d.getByRole('button', { name: 'Next: Solara' }).click()
-    await expect(d).toHaveAttribute('data-featured-dialog', 'solara')
-    await expect(page.getByRole('dialog', { name: 'Solara' })).toBeVisible()
-    await expect(page).toHaveURL(/#featured-solara$/)
+    await d.getByRole('button', { name: 'Next: Portfolio Rank' }).click()
+    await expect(d).toHaveAttribute('data-featured-dialog', 'portfolio-rank')
+    await expect(page.getByRole('dialog', { name: 'Portfolio Rank' })).toBeVisible()
+    await expect(page).toHaveURL(/#featured-portfolio-rank$/)
     await d.getByRole('button', { name: 'Previous: OpenPing' }).click()
     await expect(d).toHaveAttribute('data-featured-dialog', 'openping')
     await page.keyboard.press('ArrowRight')
-    await expect(d).toHaveAttribute('data-featured-dialog', 'solara')
+    await expect(d).toHaveAttribute('data-featured-dialog', 'portfolio-rank')
     await page.keyboard.press('ArrowLeft')
     await expect(d).toHaveAttribute('data-featured-dialog', 'openping')
     await expect(page).toHaveURL(/#featured-openping$/)
     // A swipe left shows the next; a swipe right the previous; a short drag nothing.
     await swipe(page, -120)
-    await expect(d).toHaveAttribute('data-featured-dialog', 'solara')
+    await expect(d).toHaveAttribute('data-featured-dialog', 'portfolio-rank')
     await swipe(page, 120)
     await expect(d).toHaveAttribute('data-featured-dialog', 'openping')
     await swipe(page, -20)
@@ -265,7 +265,7 @@ test.describe('reduced motion', () => {
   test('on a phone it is a near full-height sheet with the primary action pinned to its foot', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/preview/sidebar')
-    await openDetail(page, 'Solara')
+    await openDetail(page, 'Portfolio Rank')
     const d = dialog(page)
     const box = (await d.boundingBox())!
     // The whole width (less a desktop browser's scrollbar gutter, which a phone has not).
@@ -274,16 +274,16 @@ test.describe('reduced motion', () => {
     expect(box.height).toBeGreaterThan(844 - 24)
     expect(box.y + box.height).toBeCloseTo(844, 0)
     const bar = d.locator('[data-detail-actions]')
-    const primary = bar.getByRole('link', { name: BUILDS.solara.primary })
+    const primary = bar.getByRole('link', { name: BUILDS['portfolio-rank'].primary })
     await expect(primary).toBeInViewport({ ratio: 1 })
     // Close is in the bar, at thumb reach.
-    await expect(bar.getByRole('button', { name: 'Close the Solara details' })).toBeInViewport({ ratio: 1 })
+    await expect(bar.getByRole('button', { name: 'Close the Portfolio Rank details' })).toBeInViewport({ ratio: 1 })
     const before = (await primary.boundingBox())!
     // The body scrolls on its own; the bar stays put.
     await d.locator('[data-detail-body]').evaluate((el) => el.scrollTo(0, el.scrollHeight))
-    await expect(d.getByRole('link', { name: 'Full story of Solara' })).toBeInViewport()
+    await expect(d.getByRole('link', { name: 'Full story of Portfolio Rank' })).toBeInViewport()
     expect((await primary.boundingBox())!.y).toBe(before.y)
-    await bar.getByRole('button', { name: 'Close the Solara details' }).click()
+    await bar.getByRole('button', { name: 'Close the Portfolio Rank details' }).click()
     await expect(d).toBeHidden()
   })
 

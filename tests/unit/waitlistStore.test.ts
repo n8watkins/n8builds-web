@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { UPCOMING } from '@/data/upcoming'
 import { LEAVE_LINK_DAYS, PENDING_DAYS, WaitlistStore, entryId, tokenHash, type WaitlistEntry } from '@/lib/waitlist/store'
 import { cleanReferrer } from '@/lib/waitlist/schema'
 import { purgeExpired } from '@/lib/retention'
@@ -295,6 +297,10 @@ describe('waitlist emails', () => {
     // The header's N8 mark: an absolute PNG, never a CID, SVG or data: image.
     expect(html).toContain('<img src="https://n8builds.dev/email/logo.png" width="32" height="32" alt="n8builds"')
     expect(html).not.toMatch(/src="(cid:|data:)|\.svg"/)
+  })
+
+  it('have an icon file for every project (Tend had none until 2026-12-30, a broken picture in its emails)', () => {
+    for (const { slug } of UPCOMING) expect(existsSync(`public/email/upcoming/${slug}.png`), slug).toBe(true)
   })
 
   it('carry one-click List-Unsubscribe headers that leave the whole waitlist', () => {

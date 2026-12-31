@@ -11,7 +11,7 @@ import { usesFixtures } from '@/lib/fixtures'
  * the rest have none, so both looks are covered.
  */
 export const FIXTURE_STARS: Record<string, number> = { 'n8watkins/scribe': 1234, 'n8watkins/voicedock': 48, 'n8watkins/traybay': 3 }
-export const FIXTURE_LICENSES: Record<string, string> = { 'n8watkins/open-ping': 'MIT', 'n8watkins/solara': 'MIT' }
+export const FIXTURE_LICENSES: Record<string, string> = { 'n8watkins/open-ping': 'MIT', 'n8watkins/portfolio-rank': 'MIT', 'n8watkins/solara': 'MIT' }
 
 export type RepoFacts = { stars: number | null; license: string | null }
 

@@ -14,9 +14,9 @@ import { TIGHT_RAIL } from '@/components/sections/tight'
 
 /**
  * Each row's main action takes its product's colour, so the rows don't read as
- * one repeated block: Scribe's sky blue, OpenPing's uptime green, Solara's sun
- * orange. Every pairing passes WCAG AA: white on blue-600 or darker (5.2:1 and
- * up), dark text on the light fills.
+ * one repeated block: Scribe's sky blue, OpenPing's uptime green, Portfolio
+ * Rank's gold. Every pairing passes WCAG AA: white on blue-600 or darker (5.2:1
+ * and up), dark text on the light fills.
  */
 const accents = {
   scribe: {
@@ -26,9 +26,9 @@ const accents = {
   openping: {
     primary: 'bg-emerald-400 text-slate-950 hover:bg-emerald-300',
   },
-  solara: {
-    // Mostly solid orange with a slight warm shift; orange into amber was too loud.
-    primary: 'bg-linear-to-r from-orange-500 to-orange-400 text-slate-950 hover:from-orange-400 hover:to-orange-300',
+  'portfolio-rank': {
+    // The gold of its own wordmark and buttons (#fbbf24).
+    primary: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
   },
 } satisfies Record<string, { primary: string }>
 
@@ -70,10 +70,10 @@ export interface FeaturedProject {
 
 // Scribe, the owner's daily driver, leads "Tools I built and use" on /loadout
 // and in the homepage's Loadout (the owner's call, 2026-11-01); the rest are the Lab's featured builds,
-// OpenPing first. Portfolio Rank left the Lab on 2026-11-08 for the developer
-// portfolio; its page (/builds/portfolio-rank) stays. n8builds itself is not a
-// row: how it is built and tested lives in the Lab's template part, right after
-// these rows (UseAsTemplate.tsx).
+// OpenPing first. Portfolio Rank came back on 2026-12-30 in Solara's place, and
+// Solara moved to What's cookin' (data/upcoming.ts); its page (/builds/solara)
+// stays. n8builds itself is not a row: how it is built and tested lives in the
+// Lab's template part, right after these rows (UseAsTemplate.tsx).
 // Exported, with the button styles below, for the slim Featured on /preview/sidebar (FeaturedSlim.tsx).
 export const featured: FeaturedProject[] = [
   {
@@ -114,18 +114,17 @@ export const featured: FeaturedProject[] = [
     accent: 'openping',
   },
   {
-    title: 'Solara',
-    icon: '/builds/solara/icon.png',
+    title: 'Portfolio Rank',
+    icon: '/builds/portfolio-rank/icon.png',
     group: 'featured',
-    subtitle: 'Personal UV planner',
+    subtitle: 'The developer portfolio leaderboard',
     description:
-      'See when you can be outside without burning: Solara turns live UV, your skin type and your sunscreen into a plan for each activity.',
-    // A wide social card: anchor left so the cover crop keeps the sun.
-    images: [{ src: '/builds/solara/og-image.png', alt: 'Solara: know your sun window' }],
-    imagePosition: 'object-left',
-    github: 'https://github.com/n8watkins/solara',
-    buildSlug: 'solara',
-    accent: 'solara',
+      'Over 3,000 developer portfolios, ranked by code checks and by your votes. Pick the better of two, or add your own.',
+    // Its clip (data/builds.tsx) is its picture.
+    images: [],
+    github: 'https://github.com/n8watkins/portfolio-rank',
+    buildSlug: 'portfolio-rank',
+    accent: 'portfolio-rank',
   },
 ]
 

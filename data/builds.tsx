@@ -121,9 +121,9 @@ export interface Build {
    */
   mine?: boolean
   /**
-   * `false`: not on the homepage (Portfolio Rank, which moved to the developer
-   * portfolio on 2026-11-08). Its page stays, listed in the /builds index, and
-   * leads back there.
+   * `false`: not one of the homepage's builds (n8games, release-kit). Its page
+   * stays, listed in the /builds index, and leads back there; one that is in
+   * What's cookin' (Solara) leads back to that part (data/shelves.ts).
    */
   homepage?: false
   tags: string[]
@@ -718,6 +718,8 @@ images: [
   {
     slug: 'solara',
     name: 'Solara',
+    // In What's cookin' since 2026-12-30 (data/upcoming.ts), not a Lab card; its page leads back there.
+    homepage: false,
     tagline: 'Know your sun window',
     category: 'Web app',
     tags: ['Next.js', 'Firebase', 'Stripe'],
@@ -806,11 +808,9 @@ images: [
   {
     slug: 'portfolio-rank',
     name: 'Portfolio Rank',
-    // On the developer portfolio since 2026-11-08, not a Lab row.
-    homepage: false,
     tagline: 'The developer portfolio leaderboard',
     category: 'Web app',
-    tags: ['Next.js', 'TypeScript', 'Open source'],
+    tags: ['Next.js', 'Cloudflare Workers', 'TypeScript'],
     highlights: [
       // From its own code and RANKING.md (checked 2026-12-22): code checks rank first, people's votes move a place from the fifth vote on, and no AI ranks anyone.
       // The count is the one its homepage shows (its lib/portfolio-count.ts).
@@ -859,6 +859,21 @@ images: [
       label: 'Add yours on Portfolio Rank',
       href: 'https://portfoliorank.dev/add',
     },
+    // Recorded with demo-kit (storyboards/portfolio-rank.ts and portfolio-rank-phone.ts).
+    clip: {
+      webm: '/builds/portfolio-rank/clip.webm',
+      mp4: '/builds/portfolio-rank/clip.mp4',
+      poster: '/builds/portfolio-rank/clip-poster.webp',
+      alt: "A short clip of Portfolio Rank in use: two developers' portfolios side by side, picking the one to hire from, then the next pair and another pick",
+      phone: {
+        webm: '/builds/portfolio-rank/clip-phone.webm',
+        mp4: '/builds/portfolio-rank/clip-phone.mp4',
+        poster: '/builds/portfolio-rank/clip-phone-poster.webp',
+        alt: 'The same on a phone: picking one of two portfolios, then the next pair and another pick',
+      },
+    },
+    // Try it live: a face-off as a guest.
+    tryLive: 'https://portfoliorank.dev/play',
     tryIt: { label: 'Vote in a face-off', href: 'https://portfoliorank.dev/play' },
     github: 'https://github.com/n8watkins/portfolio-rank',
     liveSite: 'https://portfoliorank.dev',

@@ -16,18 +16,18 @@ import { asLinux, asMac, asPhone, asWindows } from './platform'
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 /** Where each row lives: Scribe on /loadout, the featured builds in the homepage Lab. */
-const ROW_PAGE: Record<string, string> = { Scribe: '/loadout', OpenPing: '/', Solara: '/' }
+const ROW_PAGE: Record<string, string> = { Scribe: '/loadout', OpenPing: '/', 'Portfolio Rank': '/' }
 const ROWS = Object.keys(ROW_PAGE)
 /** Each row's slug and repository under github.com/n8watkins. */
-const SLUG: Record<string, string> = { Scribe: 'scribe', OpenPing: 'openping', Solara: 'solara' }
-const REPO: Record<string, string> = { Scribe: 'scribe', OpenPing: 'open-ping', Solara: 'solara' }
+const SLUG: Record<string, string> = { Scribe: 'scribe', OpenPing: 'openping', 'Portfolio Rank': 'portfolio-rank' }
+const REPO: Record<string, string> = { Scribe: 'scribe', OpenPing: 'open-ping', 'Portfolio Rank': 'portfolio-rank' }
 /** Each row's one primary action, to the live thing. */
 const PRIMARY: Record<string, [RegExp, string]> = {
   Scribe: [/^Download for Windows/, '/download/scribe'],
   // The self-host guide (owner, 2026-12-13: "Host your own"); the landing page is on its build page.
   OpenPing: [/^Host your own/, 'https://openping.n8builds.dev/install'],
-  // The planner itself, not its landing page.
-  Solara: [/^Find your sun window/, 'https://solara-uv.web.app/app/'],
+  // The vote itself, not its homepage.
+  'Portfolio Rank': [/^Vote in a face-off/, 'https://portfoliorank.dev/play'],
 }
 
 /** The row's article, opening its page first unless it is already open. */
@@ -55,7 +55,7 @@ test('the Lab leads with the featured builds, OpenPing first, each with its icon
   const featured = page.locator('#featured')
   await featured.scrollIntoViewIfNeeded()
   // The part's own heading, then one per row.
-  await expect(featured.getByRole('heading', { level: 3 })).toHaveText(['Featured', 'OpenPing', 'Solara'])
+  await expect(featured.getByRole('heading', { level: 3 })).toHaveText(['Featured', 'OpenPing', 'Portfolio Rank'])
   // Just "Featured" since 2026-11-09, with no blurb and no checks of its own (they sit under "The Lab").
   await expect(featured).not.toContainText('Free to use and open source')
   await expect(featured.getByRole('list', { name: 'Open source' })).toHaveCount(0)
@@ -67,7 +67,7 @@ test('the Lab leads with the featured builds, OpenPing first, each with its icon
   await expect(page.locator('#featured')).not.toContainText(/^Featured\s*Featured/)
   await expect(page.locator('#lab')).not.toContainText('The bench')
   const lab = page.locator('#lab')
-  for (const slug of ['openping', 'solara']) {
+  for (const slug of ['openping', 'portfolio-rank']) {
     await expect(lab.locator(`a[href="/builds/${slug}"]`).first(), slug).toBeAttached()
     await expect(lab.locator(`img[src*="${slug}"]`).first(), `${slug} icon`).toBeAttached()
   }
@@ -87,7 +87,7 @@ for (const width of [1280, 390]) {
     const cards = page.locator('#featured article')
     await expect(cards).toHaveCount(2)
     const boxes: { top: number; bottom: number }[] = []
-    for (const title of ['OpenPing', 'Solara']) {
+    for (const title of ['OpenPing', 'Portfolio Rank']) {
       const card = page.getByRole('article', { name: title })
       await card.scrollIntoViewIfNeeded()
       const [article, clip, heading, primary] = await Promise.all([
@@ -108,7 +108,7 @@ for (const width of [1280, 390]) {
     }
     if (width >= 1024) {
       // Round 9 of 2026-11-09 (owner: the big cards were too big): side by side, the same height.
-      const [a, b] = await Promise.all(['OpenPing', 'Solara'].map((t) => page.getByRole('article', { name: t }).boundingBox()))
+      const [a, b] = await Promise.all(['OpenPing', 'Portfolio Rank'].map((t) => page.getByRole('article', { name: t }).boundingBox()))
       expect(Math.round(a!.y)).toBe(Math.round(b!.y))
       expect(b!.x).toBeGreaterThan(a!.x + a!.width)
       expect(Math.abs(a!.height - b!.height)).toBeLessThan(1)
@@ -134,15 +134,18 @@ test('the Lab has no tools part any more, in its own links, the navbar menu or t
   await expect(page.getByRole('link', { name: /^My tools/ })).toHaveCount(0)
 })
 
-test("Scribe's build page leads back to the desktop apps on /loadout; OpenPing and Solara back to Featured", async ({ page }) => {
+test("Scribe's build page leads back to the desktop apps on /loadout; the featured builds to Featured; Solara to What's cookin'", async ({ page }) => {
   await page.goto('/builds/scribe')
   await expect(page.getByRole('link', { name: "Back to Desktop apps I've built" })).toHaveAttribute('href', '/loadout#desktop-apps')
-  for (const slug of ['openping', 'solara']) {
+  for (const slug of ['openping', 'portfolio-rank']) {
     await page.goto(`/builds/${slug}`)
     await expect(page.getByRole('link', { name: 'Back to Featured' })).toHaveAttribute('href', '/#featured')
   }
-  // Portfolio Rank isn't on the homepage: its page leads back to the /builds index.
-  await page.goto('/builds/portfolio-rank')
+  // Solara is a row in What's cookin' (owner, 2026-12-30).
+  await page.goto('/builds/solara')
+  await expect(page.getByRole('link', { name: 'Back to What’s cookin’' })).toHaveAttribute('href', '/#upcoming')
+  // release-kit isn't on the homepage: its page leads back to the /builds index.
+  await page.goto('/builds/release-kit')
   await expect(page.getByRole('link', { name: 'Back to all builds' })).toHaveAttribute('href', '/builds')
 })
 
@@ -155,7 +158,7 @@ test('Full story opens the build page: no Details dialog, and the row shows no s
   // No Details dialog (What's cookin's waitlist modal is the Lab's only dialog, round 7).
   await expect(page.locator('#lab dialog:not(#waitlist)')).toHaveCount(0)
   await expect(page.locator('#lab').getByRole('button', { name: /^Details/ })).toHaveCount(0)
-  for (const title of ['OpenPing', 'Solara']) {
+  for (const title of ['OpenPing', 'Portfolio Rank']) {
     const article = page.getByRole('article', { name: title })
     await expect(article.getByRole('list', { name: `What ${title} does` })).toHaveCount(0)
     await expect(article.getByRole('list', { name: `${title} is built with` })).toHaveCount(0)
@@ -195,10 +198,12 @@ test('the Lab is headed by its flask, and says its builds are open source once, 
   }
 })
 
-test('Portfolio Rank left the Lab, and keeps its page, its credits and its place in the /builds index', async ({ page }) => {
+test("Portfolio Rank is featured in Solara's place, with its credits on its page and its entries in the /builds index", async ({ page }) => {
+  // The owner, 2026-12-30: Portfolio Rank "should be in featured", Solara is "in whats cookin".
   await page.goto('/')
-  await expect(page.locator('#lab').getByRole('article', { name: 'Portfolio Rank' })).toHaveCount(0)
-  await expect(page.locator('#lab a[href="/builds/portfolio-rank"]')).toHaveCount(0)
+  await expect(page.locator('#featured').getByRole('article', { name: 'Portfolio Rank' })).toHaveCount(1)
+  await expect(page.locator('#featured')).not.toContainText('Solara')
+  await expect(page.locator('#upcoming').getByRole('link', { name: 'Solara landing page (opens in a new tab)' })).toHaveAttribute('href', 'https://solara-uv.web.app')
 
   // The build page: its main action, the invitation to add a portfolio, and
   // credits for the list and the tweet that started it.
@@ -507,8 +512,8 @@ test('the rows and the extensions share one Star | GitHub control, its star show
 
 /**
  * Round 7 of 2026-11-09 (owner): every featured row shows its product in use, a
- * short muted clip (Scribe's tour; OpenPing's and Solara's usage clips from
- * scripts/product-clips/), not screenshots.
+ * short muted clip (Scribe's tour; OpenPing's and Portfolio Rank's usage
+ * clips), not screenshots.
  */
 test.describe('featured clips, with motion', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } })
@@ -518,15 +523,15 @@ test.describe('featured clips, with motion', () => {
   for (const [title, src] of [
     ['Scribe', '/builds/scribe/tour'],
     ['OpenPing', '/builds/openping/clip'],
-    ['Solara', '/builds/solara/clip'],
+    ['Portfolio Rank', '/builds/portfolio-rank/clip'],
   ] as const) {
     const row = await rowOf(page, title)
     const video = row.locator('[data-tour] video')
     await video.scrollIntoViewIfNeeded()
-    // Featured's clips take turns (round 9): Solara's plays once it has the turn, here by pointing
+    // Featured's clips take turns (round 9): the second plays once it has the turn, here by pointing
     // at it, or on a phone (no pointer to hover with) by tapping its play button.
-    if (title === 'Solara') {
-      if (isMobile) await row.getByRole('button', { name: 'Play the Solara clip' }).tap()
+    if (title === 'Portfolio Rank') {
+      if (isMobile) await row.getByRole('button', { name: 'Play the Portfolio Rank clip' }).tap()
       else await row.hover()
     }
     await expect(row.getByRole('group', { name: `${title} screenshots` })).toHaveCount(0)
@@ -549,7 +554,7 @@ test.describe('featured clips, with motion', () => {
     const featured = page.locator('#featured')
     await featured.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     const openping = page.getByRole('article', { name: 'OpenPing' })
-    const solara = page.getByRole('article', { name: 'Solara' })
+    const rank = page.getByRole('article', { name: 'Portfolio Rank' })
     const video = (card: typeof openping) => card.locator('[data-tour] video')
     // What the visitor sees: its picture moving. `!paused` alone is not that: WebKit
     // reports a clip unpaused as soon as play() is called, before it has a frame.
@@ -586,35 +591,35 @@ test.describe('featured clips, with motion', () => {
     if (!isMobile) await page.mouse.move(0, 0)
     else await openping.locator('[data-tour]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await plays(openping)
-    expect(await filled(solara)).toBe(0)
-    if (isMobile) await solara.locator('[data-tour]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await resting(solara)
-    await expect(solara.getByRole('button', { name: name('Solara') })).toBeVisible()
+    expect(await filled(rank)).toBe(0)
+    if (isMobile) await rank.locator('[data-tour]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await resting(rank)
+    await expect(rank.getByRole('button', { name: name('Portfolio Rank') })).toBeVisible()
     if (!isMobile) {
-      // When OpenPing's clip ends, Solara's plays; when that ends, OpenPing's again.
+      // When OpenPing's clip ends, Portfolio Rank's plays; when that ends, OpenPing's again.
       await nearEnd(openping)
-      await plays(solara)
+      await plays(rank)
       await resting(openping)
-      await nearEnd(solara)
+      await nearEnd(rank)
       await plays(openping)
-      await resting(solara)
-      // Pointing at Solara makes it the playing one, and it stays so when the pointer leaves.
-      await solara.hover()
-      await plays(solara)
+      await resting(rank)
+      // Pointing at Portfolio Rank makes it the playing one, and it stays so when the pointer leaves.
+      await rank.hover()
+      await plays(rank)
       await resting(openping)
       await page.mouse.move(0, 0)
       await page.waitForTimeout(500)
-      expect(await moving(solara)).toBe(true)
+      expect(await moving(rank)).toBe(true)
       // Keyboard focus too: reaching its play button gives it the turn, and focus moves on
       // to its pause button, which takes the play button's place.
       await openping.getByRole('button', { name: name('OpenPing') }).focus()
       await expect(openping.getByRole('button', { name: 'Pause the OpenPing clip' })).toBeFocused()
       await plays(openping)
-      await resting(solara)
+      await resting(rank)
     } else {
       // A tap on the play button gives it the turn, and it keeps it.
-      await solara.getByRole('button', { name: name('Solara') }).tap()
-      await plays(solara)
+      await rank.getByRole('button', { name: name('Portfolio Rank') }).tap()
+      await plays(rank)
       await openping.locator('[data-tour]').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await resting(openping)
     }
@@ -636,7 +641,7 @@ test.describe('featured clips, with motion', () => {
     await page.locator('#featured').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await page.mouse.move(0, 0)
     const openping = page.getByRole('article', { name: 'OpenPing' })
-    const solara = page.getByRole('article', { name: 'Solara' })
+    const rank = page.getByRole('article', { name: 'Portfolio Rank' })
     const turn = (card: typeof openping) => card.locator('[data-clip-slot]')
     const video = (card: typeof openping) => card.locator('[data-tour] video')
     await expect(turn(openping)).toHaveAttribute('data-clip-turn', '')
@@ -645,10 +650,10 @@ test.describe('featured clips, with motion', () => {
     await video(openping).evaluate((v: HTMLVideoElement) => {
       v.currentTime = Math.max(0, v.duration - 0.3)
     })
-    // It plays out, and Solara takes the turn, though no `ended` reached the page.
-    await expect(turn(solara)).toHaveAttribute('data-clip-turn', '', { timeout: 10_000 })
+    // It plays out, and Portfolio Rank takes the turn, though no `ended` reached the page.
+    await expect(turn(rank)).toHaveAttribute('data-clip-turn', '', { timeout: 10_000 })
     await expect(turn(openping)).not.toHaveAttribute('data-clip-turn')
-    await expect.poll(() => video(solara).evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 15_000 }).toBe(true)
+    await expect.poll(() => video(rank).evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0), { timeout: 15_000 }).toBe(true)
   })
 
   /**
@@ -685,7 +690,7 @@ test("the row's stack and features moved to the build page", async ({ page }) =>
     // A feature is a short title with its detail beside it (2026-12-10).
     ['Scribe', 'whisper.cpp', 'Works in any app'],
     ['OpenPing', 'Hono', 'Schedule-aware'],
-    ['Solara', 'Firebase', 'Live UV forecasts'],
+    ['Portfolio Rank', 'NextAuth', '3,000+ portfolios'],
   ]) {
     await page.goto(`/builds/${SLUG[title]}`)
     const how = page.getByRole('region', { name: "How it's built" })

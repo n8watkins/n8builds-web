@@ -822,9 +822,9 @@
     --lab-from: 52 211 153;
     --lab-to: 52 211 153;
   }
-  .lab-accent-solara {
-    --lab-from: 251 146 60;
-    --lab-to: 251 146 60;
+  .lab-accent-portfolio-rank {
+    --lab-from: 251 191 36;
+    --lab-to: 251 191 36;
   }
   /* A part's colours, used by its subheader bar. */
   /* The build log (components/sections/BuildLogStrip.tsx), the Lab's first part: shipped green to teal. */

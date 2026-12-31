@@ -20,7 +20,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 const PRIMARY: Record<string, [RegExp, string]> = {
   OpenPing: [/^Host your own/, 'https://openping.n8builds.dev/install'],
-  Solara: [/^Find your sun window/, 'https://solara-uv.web.app/app/'],
+  'Portfolio Rank': [/^Vote in a face-off/, 'https://portfoliorank.dev/play'],
 }
 
 test.beforeEach(async ({ page }) => {

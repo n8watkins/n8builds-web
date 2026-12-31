@@ -57,7 +57,7 @@ test.describe('a build page', () => {
   // Start button and window controls. Every action stays clear of the product:
   // beside it from 1024px (2026-12-10), above it narrower; on Scribe's own page, above it at every width.
   for (const width of [1440, 1024, 820, 390, 320]) {
-    for (const slug of ['scribe', 'openping', 'solara']) {
+    for (const slug of ['scribe', 'openping', 'portfolio-rank', 'solara']) {
       test(`${slug}'s actions sit clear of its product, never over it, at ${width}px`, { tag: width === 1024 || width === 320 ? '@cross-browser' : [] }, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`/builds/${slug}`)
@@ -132,8 +132,8 @@ test.describe('a build page', () => {
     expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(50)
   })
 
-  test('OpenPing and Solara show a short clip of the product in use, loaded lazily, with a phone take', async ({ page }) => {
-    for (const slug of ['openping', 'solara']) {
+  test('OpenPing, Portfolio Rank and Solara show a short clip of the product in use, loaded lazily, with a phone take', async ({ page }) => {
+    for (const slug of ['openping', 'portfolio-rank', 'solara']) {
       await page.goto(`/builds/${slug}`)
       const video = page.locator('#demo [data-tour] video').filter({ visible: true })
       await expect(video, slug).toHaveCount(1)
@@ -218,10 +218,10 @@ test.describe('build page screenshots', () => {
 
 test('every build page ends with More builds: three others, the featured ones first, never itself', async ({ page }) => {
   for (const [slug, expected] of [
-    ['openping', ['Solara', 'Scribe', 'Portfolio Rank']],
-    ['solara', ['OpenPing', 'Scribe', 'Portfolio Rank']],
-    ['tubevault', ['OpenPing', 'Solara', 'Scribe']],
-    ['n8builds', ['OpenPing', 'Solara', 'Scribe']],
+    ['openping', ['Portfolio Rank', 'Scribe', 'Solara']],
+    ['solara', ['OpenPing', 'Portfolio Rank', 'Scribe']],
+    ['tubevault', ['OpenPing', 'Portfolio Rank', 'Scribe']],
+    ['n8builds', ['OpenPing', 'Portfolio Rank', 'Scribe']],
   ] as const) {
     await page.goto(`/builds/${slug}`)
     const more = page.getByRole('region', { name: 'More builds' })

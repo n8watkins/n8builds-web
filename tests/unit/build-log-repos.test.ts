@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { existsSync } from 'node:fs'
+import { builds } from '@/data/builds'
 import { UPCOMING } from '@/data/upcoming'
 import { toolsIBuilt } from '@/data/loadout'
 import { allBuilds } from '@/lib/build-log'
@@ -16,9 +17,10 @@ describe('the tracked repos script', () => {
     const repos = new Set(allBuilds.map((b) => b.repo))
     for (const project of UPCOMING.filter((p) => p.repo)) expect(repos, project.name).toContain(project.repo)
     for (const tool of toolsIBuilt) expect(repos, tool.name).toContain(tool.github.replace('https://github.com/', ''))
-    // Its log row links the project's card where the site shows it.
+    // Its log row links the project's card where the site shows it, or its build page when it has one (Solara: no `href` of its own).
     for (const project of UPCOMING.filter((p) => p.repo)) {
-      expect(allBuilds.find((b) => b.repo === project.repo)?.href).toBe(`/upcoming#${project.slug}`)
+      const hasPage = builds.some((b) => b.slug === project.slug)
+      expect(allBuilds.find((b) => b.repo === project.repo)?.href, project.name).toBe(hasPage ? undefined : `/upcoming#${project.slug}`)
     }
   })
 

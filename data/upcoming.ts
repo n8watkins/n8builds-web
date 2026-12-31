@@ -14,6 +14,9 @@
  * ~/projects/apps/pivot, Tend's README and landing page in ~/projects/apps/tend); keep it in step and modest.
  *
  * Tend joined on 2026-12-02 (owner: "add tend to the list on n8builds.dev for whats cooking").
+ * Solara joined on 2026-12-30 (owner: "solara is officially in whats cookin"), from Featured. It is the one
+ * with a build page too (/builds/solara), and its waitlist is for Pro, as its README says; the
+ * words are from that README and its landing page.
  *
  * Removed from the waitlist on 2026-11-26 (owner): FitFlow 7 and Who Am I? (both live, so there
  * is nothing to wait for), then Strollz, VibeLog and Asset Arsenal (dropped from What's cookin').
@@ -22,7 +25,7 @@
  * from 2026-11-11 and is listed again with the new copy (2026-11-26). See `unlisted` on UpcomingProject.
  */
 
-export const UPCOMING_SLUGS = ['feelium', 'pivot', 'cutelyaskme', 'tend', 'keysready'] as const
+export const UPCOMING_SLUGS = ['feelium', 'pivot', 'solara', 'cutelyaskme', 'tend', 'keysready'] as const
 export type UpcomingSlug = (typeof UPCOMING_SLUGS)[number]
 
 /**
@@ -155,6 +158,31 @@ export const UPCOMING: UpcomingProject[] = [
       'A pivot per habit, each with the replacement actions you approved',
       'A quick follow-up on how it went, and a history you can export or delete',
       'Crisis lines one tap away on every screen; it is not a substitute for professional care',
+    ],
+  },
+  {
+    slug: 'solara',
+    name: 'Solara',
+    tagline: 'Know when to go outside.',
+    short: 'Find the lower-UV time for what you do outside',
+    subtitle: 'Personal UV planner',
+    group: 'habits',
+    summary:
+      'Set your place and skin type, add what you do outside, and Solara finds the lower-UV time for it.',
+    icon: '/builds/solara/icon.png',
+    landing: 'https://solara-uv.web.app',
+    status: 'try-it',
+    shot: '/upcoming/shots/solara.webp',
+    repo: 'n8watkins/solara',
+    // Its sun orange (#f97316), lightened for this dark site.
+    accent: '#fb923c',
+    what: 'Solara takes the live UV forecast for your place, your skin type and your sunscreen, and suggests lower-UV times for each thing you do outside, on a dashboard and in a week calendar.',
+    forWho: 'Anyone who runs, walks the dog or works outside and wants to plan around the sun. It is a planning aid, not medical advice.',
+    points: [
+      'Try it with no account; signing in with Google is free and syncs your plan',
+      'A vitamin D log, kept only in your browser',
+      'English and Spanish, and it installs on your phone like an app',
+      'The waitlist is for Pro: 10 days ahead, 20 activities, family profiles and UV alerts',
     ],
   },
   {
