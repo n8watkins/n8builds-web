@@ -1901,12 +1901,25 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
 - **What goes in it:** something new a visitor can open and try, such as a game, an app or a project.
   Changes to things that are already out stay in the build log, which reads them from GitHub by itself.
 - **Where:** between "What I'm working on" and the build log, with its own row in the sidebar.
-- **How to add one:** an entry in `data/updates.ts` and a 960x600 picture in `public/updates/`, added when the thing goes online, wherever its own code lives.
+- **How to add one:** an entry in `data/updates.ts` with a clip in `media/updates/` (or a 960x600 picture in `public/updates/`), added when the thing goes online, wherever its own code lives.
   The section shows the newest three by date, so an older one leaves by itself.
   The old "What's new" button went stale because nobody wrote to it, so adding the entry is part of launching something.
-- **On a phone** the three are rows with a small picture, within one screen; from 768px they are cards side by side.
+- **On a phone** the three were rows with a small picture until 2026-12-30 (below); from 768px they are cards side by side.
 - **Live after he saw the preview (owner, 2026-12-27):** "yes, put it on the homepage and fix the n8games page too".
   Its preview, `/preview/updates`, leads to it.
+
+### The games move, and what is new in Scribe is under them (owner, 2026-12-30, live)
+
+- **Owner, 2026-12-30:** "werwulf first, then coldsmoke and lighthouse keeper below it", with the games "moving and working" as they do on n8games.
+- Each game plays a short silent clip while it is on screen.
+  With reduced motion or a data saver its picture stays.
+- On a phone the newest is a whole card and the other two are rows under it; from 768px the three are side by side.
+- **"I also want to add scribe update ... like a sub category with some of the features explained linking to the scribe build page":** "New in Scribe" is under the games, with four features and one link, to `/builds/scribe`.
+- **"scribe shouldn't be getting the full image displayed there, it should just be a smaller wider card":** it is one low card across the whole width, with Scribe's icon and no video or picture of the app.
+- **Coldsmoke says "up to 50 people and voice chat"** (owner: "so that should be more clear").
+  Its rooms take 64; 50 is the number he wants said.
+- **Live after he saw the preview:** "yes, put it on the homepage".
+  The preview, `/preview/updates-2`, leads to it.
 
 ## The contact form is a modal in the middle of the page (owner, 2026-12-27, live)
 
