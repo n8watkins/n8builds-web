@@ -141,7 +141,8 @@ for (const { width, height, columns } of [
     expect(news.y).toBeGreaterThan(Math.max(...boxes.map((b) => b.bottom)))
     expect(Math.abs(news.x - boxes[0].x)).toBeLessThanOrEqual(1)
     expect(Math.abs(news.right - boxes.at(-1)!.right)).toBeLessThanOrEqual(1)
-    expect(news.height).toBeLessThanOrEqual(width >= 1024 ? 230 : height * 0.75)
+    // On the smallest phone its words wrap onto more lines.
+    expect(news.height).toBeLessThanOrEqual(width >= 1024 ? 230 : height * (width < 360 ? 0.9 : 0.6))
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   })
 }
