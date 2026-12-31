@@ -30,6 +30,17 @@ export const MAX_SHOWN = 3
 
 export const updates: SiteUpdate[] = [
   {
+    slug: 'werwulf',
+    kind: 'New game',
+    date: '2026-12-30',
+    title: 'Werwulf',
+    line: 'You are a werewolf in 13th-century London. Follow a scent, climb the roofs and choose who you hunt.',
+    action: 'Play Werwulf',
+    href: 'https://werwulf.n8builds.dev',
+    image: '/updates/werwulf.webp',
+    alt: 'A werewolf on a tiled roof howls before a full moon, with the lit windows of a medieval town below.',
+  },
+  {
     slug: 'coldsmoke',
     kind: 'New game',
     date: '2026-12-25',
