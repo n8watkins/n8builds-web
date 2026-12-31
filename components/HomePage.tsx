@@ -45,6 +45,8 @@ export interface HomeParts {
   gamesDecor?: GamesDecor
   /** The build log's and notes' buttons (owner, 2026-12-16): they lift off a lit edge. */
   Button?: ButtonPart
+  /** Recent updates with moving game clips and a part for Scribe (owner, 2026-12-30). */
+  updates?: React.ReactNode
 }
 
 /**
@@ -148,7 +150,7 @@ export default async function HomePage({
 
         {/* What is new to try (owner, 2026-12-27), then the log of every change. */}
         <SectionErrorBoundary sectionName="Recent Updates">
-          <RecentUpdates />
+          {parts.updates ?? <RecentUpdates />}
         </SectionErrorBoundary>
 
         {/* What shipped lately, under what is new (right under what I'm working on from 2026-11-08;
