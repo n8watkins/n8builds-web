@@ -12,7 +12,7 @@ import { pageMetadata } from '@/lib/seo'
 export const metadata = pageMetadata({
   title: 'Upcoming | n8builds',
   description:
-    "What I'm building in public: Feelium and Pivot for your habits and health; Cutely Ask Me for two; Tend for the people you love; KeysReady for auto repair shops. Each has a landing page you can try it from; join a waitlist to hear what's next.",
+    "What I'm building in public: Feelium, Pivot and Solara for your habits and health; Cutely Ask Me for two; Tend for the people you love; KeysReady for auto repair shops. Each has a landing page you can try it from; join a waitlist to hear what's next.",
   shareDescription:
     "What I'm building in public, from a habit tracker and a date planner to thoughtful messages on Signal and a status page for auto shops. Join a waitlist to hear what's next.",
   path: '/upcoming',
@@ -72,9 +72,10 @@ function ProjectCard({ project, index, wide = false }: { project: UpcomingProjec
           />
         </div>
         <div className="flex flex-1 flex-col p-5">
-          <header className="flex items-center gap-3">
+          {/* A name is never cut: it takes two lines, or the status moves under it. */}
+          <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <Image src={project.icon} alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-xl ring-1 ring-white/10" />
-            <h2 id={`${project.slug}-name`} className="min-w-0 flex-1 truncate text-xl font-extrabold tracking-tight text-slate-50">
+            <h2 id={`${project.slug}-name`} className="min-w-min flex-1 text-xl leading-tight font-extrabold tracking-tight text-balance text-slate-50 lg:text-lg">
               {project.name}
             </h2>
             <span data-status={project.status} className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_TONE[project.status]}`}>

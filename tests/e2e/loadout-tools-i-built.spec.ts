@@ -179,7 +179,7 @@ test("old links land on Apps and tools I've built: the Lab's /#my-tools, and /lo
 test("the navbar's Lab menu lists Featured with OpenPing in it, and no My tools", async ({ page }) => {
   await page.goto('/loadout')
   const nav = page.getByRole('navigation', { name: 'Primary' })
-  await expect(nav.locator('a[href="/#featured"]').first()).toContainText('OpenPing and Solara')
+  await expect(nav.locator('a[href="/#featured"]').first()).toContainText('OpenPing and Portfolio Rank')
   await expect(nav.locator('a[href="/#my-tools"]')).toHaveCount(0)
 })
 

@@ -190,7 +190,7 @@ test('Pulse and Traybay pass the Windows facts under their download', async ({ p
 
 // Owner, 2026-12-23: the desktop apps group at the foot of /builds became "Apps I've built", a
 // carousel through every build but the websites (components/builds/AppsBuilt.tsx, AppsCarousel.tsx).
-const APPS = ['scribe', 'pulse', 'traybay', 'openping', 'solara', 'n8games', 'voicedock', 'tubevault', 'tldw', 'release-kit', 'portfolio-rank']
+const APPS = ['scribe', 'pulse', 'traybay', 'openping', 'portfolio-rank', 'n8games', 'voicedock', 'tubevault', 'tldw', 'release-kit', 'solara']
 
 const carousel = (page: Page) => page.getByRole('group', { name: "Apps I've built", exact: true })
 const appCard = (page: Page, slug: string) => page.locator(`[data-app-card="${slug}"]`)

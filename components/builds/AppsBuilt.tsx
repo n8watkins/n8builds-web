@@ -19,13 +19,13 @@ const ORDER = [
   'pulse',
   'traybay',
   'openping',
-  'solara',
+  'portfolio-rank',
   'n8games',
   'voicedock',
   'tubevault',
   'tldw',
   'release-kit',
-  'portfolio-rank',
+  'solara',
 ]
 
 const rank = (b: Build) => (ORDER.indexOf(b.slug) + 1 || ORDER.length + 1) - 1

@@ -1206,7 +1206,7 @@ Where these conflict with an older entry above, these win; the older entries are
 - **Wren leaves the site, and four upcoming projects go unlisted** (owner, 2026-11-11).
   **Wren is removed from n8builds.dev** at the owner's request ("Wren should not be in my n8builds"): its Featured card, its build page, its row in the build log and its assets are gone, and the Wren entries above are history.
   Wren stays a featured project on the portfolio, so `/builds/wren` redirects permanently (308) to `https://portfolio.n8builds.dev/projects/wren` (`next.config.mjs`).
-  Featured is two cards again, OpenPing and Solara, side by side from 1024px.
+  Featured is two cards again, OpenPing and Solara, side by side from 1024px. _Portfolio Rank has Solara's place since 2026-12-30, see below._
   **KeysReady, Strollz, VibeLog and Asset Arsenal are unlisted**: in the owner's words "it's not a priority right now" and "it's just not advertised".
   Unlisted is one value per project (`unlisted: true` in `data/upcoming.ts`); deleting that line lists the project again.
   An unlisted project is not on the homepage, not in the /upcoming list, not among the waitlist form's picks, and not named in page titles, descriptions, share text, the sitemap or structured data.
@@ -1865,7 +1865,7 @@ _The three round-two email designs stay in `lib/newsletter/issue.ts`, since `POS
 - **Owner, 2026-12-23:** "the desktop apps I've built at the footer should not just be desktop apps but should be a carousel going through all my applications, kinda like on portfolio, but instead it can be a list of 3 as we move through them."
 - The group at the foot of /builds is "Apps I've built": every build in `data/builds.tsx` but the websites, three at a time from 1024px, two from 640px, one on a phone with the next peeking in, a page every 7 seconds (`components/builds/AppsBuilt.tsx`, `AppsCarousel.tsx`).
   It keeps the `#desktop-builds` anchor, so old links still land.
-- Order: Scribe, Pulse, Traybay, OpenPing, Solara, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Portfolio Rank.
+- Order: Scribe, Pulse, Traybay, OpenPing, Portfolio Rank, n8games, VoiceDock, TubeVault, TL;DW, release-kit, Solara (Portfolio Rank and Solara traded places on 2026-12-30).
   The hidden builds (Chrome Extension Launch Kit) have no page, so they are not in it.
 
 
@@ -1937,3 +1937,15 @@ He was offered both, from items 34 and 27 of `docs/audits/2026-12-21-full-analys
 - Every link here goes to https://games.n8builds.dev, and new ones should too.
 - partygames.n8builds.dev stays, and sends its visitors to the same page at the new address, so old links and QR codes keep working.
   How it is set up is in `DEPLOY.md` in n8watkins/n8-games, "The old address".
+
+## Portfolio Rank is featured, and Solara is in What's cookin' (owner, 2026-12-30, live)
+
+- **Owner, 2026-12-30:** "honestly portfolio rank should be in featured, idk if solara deserves to be here anymore", then "solara is officially in whats cookin".
+- **Featured is OpenPing and Portfolio Rank**, in the same two cards.
+  Portfolio Rank's card plays a clip of two face-off votes, and its button goes to the vote itself.
+  This replaces Portfolio Rank leaving the homepage (2026-11-08).
+- **The clip is recorded with demo-kit** (`storyboards/portfolio-rank.ts` and `portfolio-rank-phone.ts` there).
+  Its votes are answered in the browser, so recording it again never adds a vote to the real ranking.
+- **Solara is the third row under "For your habits & health"** and a card on /upcoming, with "Try it now": the planner is open to anyone, and its waitlist is for Pro.
+  Its build page stays, and leads back to What's cookin'.
+- In "Apps I've built" and "More builds", Portfolio Rank takes Solara's place in the order, and Solara takes a later one.

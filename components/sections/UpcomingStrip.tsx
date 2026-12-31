@@ -9,7 +9,7 @@ import WaitlistPanel from '@/components/upcoming/WaitlistPanel'
 import { UPCOMING_GROUPS, UPCOMING_LISTED, type UpcomingGroup, type UpcomingProject } from '@/data/upcoming'
 
 const GROUP_ICONS: Record<UpcomingGroup, ReactNode> = {
-  // A coffee mug, not the sun (round 8 of 2026-11-09): Solara owns the sun on this page.
+  // A coffee mug, not the sun (round 8 of 2026-11-09): the sun is Solara's, a row in this group.
   habits: <FiCoffee />,
   two: <FiUsers />,
   people: <FiHeart />,

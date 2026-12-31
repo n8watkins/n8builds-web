@@ -40,10 +40,10 @@ test.describe('the Featured detail', () => {
   // under the pointer between press and release and the click landed on the section (Firefox).
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-  test('pills show icons for OpenPing and Solara tags', async ({ page }) => {
+  test('pills show icons for OpenPing and Portfolio Rank tags', async ({ page }) => {
     for (const [slug, title, tags] of [
       ['openping', 'OpenPing', ['Cloudflare Workers', 'D1', 'React']],
-      ['solara', 'Solara', ['Next.js', 'Firebase', 'Stripe']],
+      ['portfolio-rank', 'Portfolio Rank', ['Next.js', 'TypeScript', 'Open source']],
     ] as const) {
       await page.goto('/preview/sidebar')
       const open = page.getByRole('button', { name: `Details of ${title}` })

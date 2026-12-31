@@ -50,9 +50,9 @@ test('shows each project with its own anchor, and is titled for the site', { tag
     await expect(card.locator('img[src*="upcoming%2Fshots"], img[src*="/upcoming/shots/"]')).toHaveCount(1)
     await expect(card.locator('[data-status]')).toHaveCount(1)
   }
-  // Statuses, as each landing page says (2026-12-24): two are open to anyone, two let their waitlist
-  // in first, and KeysReady is in development.
-  const status: Record<string, string> = { pivot: 'Try it now', tend: 'Try it now', keysready: 'In development' }
+  // Statuses, as each landing page says (2026-12-24, Solara 2026-12-30): three are open to anyone, two let
+  // their waitlist in first, and KeysReady is in development.
+  const status: Record<string, string> = { pivot: 'Try it now', solara: 'Try it now', tend: 'Try it now', keysready: 'In development' }
   for (const id of Object.keys(NAMES)) {
     await expect(page.locator(`article#${id} [data-status]`)).toHaveText(status[id] ?? 'Early access')
   }
@@ -80,23 +80,18 @@ test('lays the teaser cards out two by two (beside the waitlist on wide screens)
     const lefts = await page.locator('main article').evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().left)))
     expect(new Set(lefts).size, `columns at ${width}px`).toBe(columns)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-    // Five cards since Tend joined (2026-12-02): two by two from 640px, the odd last one (KeysReady)
-    // spanning the row with its picture beside its words; one column on a phone.
-    const [first, second, third, fourth, fifth] = await Promise.all(
-      ['#feelium', '#pivot', '#cutelyaskme', '#tend', '#keysready'].map(async (id) => (await page.locator(id).boundingBox())!),
-    )
-    const [picture, name] = await Promise.all([page.locator('#tend img[src*="shots"]').boundingBox(), page.locator('#tend h2').boundingBox()])
-    if (columns === 2) {
-      expect(Math.abs(third.x - first.x), `the third card starts the second row at ${width}px`).toBeLessThan(1)
-      expect(Math.abs(fourth.x - second.x), `the fourth card sits under the second at ${width}px`).toBeLessThan(1)
-      expect(Math.abs(fourth.width - first.width), `every card is one column wide at ${width}px`).toBeLessThan(1)
-      expect(Math.abs(fifth.x - first.x), `the last card starts its own row at ${width}px`).toBeLessThan(1)
-      expect(fifth.width, `the last card spans the row at ${width}px`).toBeGreaterThan(first.width * 1.8)
-    } else {
-      expect(Math.abs(fifth.width - first.width)).toBeLessThan(1)
+    // Six cards since Solara joined (2026-12-30): three full rows of two from 640px, so no odd last
+    // card spans a row; one column on a phone.
+    const cards = await Promise.all(Object.keys(NAMES).map(async (id) => (await page.locator(`#${id}`).boundingBox())!))
+    for (const [i, card] of cards.entries()) {
+      expect(Math.abs(card.width - cards[0].width), `card ${i + 1} is one column wide at ${width}px`).toBeLessThan(1)
+      expect(Math.abs(card.x - cards[i % columns].x), `card ${i + 1} sits under its column at ${width}px`).toBeLessThan(1)
     }
-    // A card's words sit under its picture, never beside it (the wide last card's sit beside it).
-    expect(name!.y).toBeGreaterThan(picture!.y + picture!.height)
+    // A card's words sit under its picture, never beside it.
+    for (const id of Object.keys(NAMES)) {
+      const [picture, name] = await Promise.all([page.locator(`#${id} img[src*="shots"]`).boundingBox(), page.locator(`#${id} h2`).boundingBox()])
+      expect(name!.y, `${id} at ${width}px`).toBeGreaterThan(picture!.y + picture!.height)
+    }
     // Tablets and phones: the waitlist comes after the cards.
     if (width < 1000) {
       const last = (await page.locator('#keysready').boundingBox())!
@@ -340,6 +335,8 @@ test('is linked from the footer, and the privacy page explains the waitlist', as
 const COPY: Record<string, [string, string]> = {
   feelium: ['Find out what actually makes your days better.', 'Tap what you did, rate how you felt, and see what goes with your good days.'],
   pivot: ["Who you were isn't who you are now.", "When an old habit pulls, Pivot gives you one small step that belongs to the person you're becoming."],
+  // Solara (2026-12-30), from its landing page and README.
+  solara: ['Know when to go outside.', 'Set your place and skin type, add what you do outside, and Solara finds the lower-UV time for it.'],
   cutelyaskme: ["Finding a date is hard enough. Asking shouldn't be.", 'Send a cute invite; they pick the vibe, you plan the night.'],
   // Tend (2026-12-02), from its landing page and README.
   tend: [
@@ -356,6 +353,7 @@ const COPY: Record<string, [string, string]> = {
 const LANDING: Record<string, string> = {
   feelium: 'https://feelium.n8builds.dev',
   pivot: 'https://pivot.n8builds.dev/welcome',
+  solara: 'https://solara-uv.web.app',
   cutelyaskme: 'https://cutelyaskme.n8builds.dev',
   tend: 'https://tend.n8builds.dev',
   keysready: 'https://keysready.n8builds.dev',
@@ -363,13 +361,14 @@ const LANDING: Record<string, string> = {
 const NAMES: Record<string, string> = {
   feelium: 'Feelium',
   pivot: 'Pivot',
+  solara: 'Solara',
   cutelyaskme: 'Cutely Ask Me',
   tend: 'Tend',
   keysready: 'KeysReady',
 }
 /** The homepage's groups (data/upcoming.ts), in order, with their projects. */
 const GROUPS: [string, string[]][] = [
-  ['For your habits & health', ['feelium', 'pivot']],
+  ['For your habits & health', ['feelium', 'pivot', 'solara']],
   ['For two', ['cutelyaskme']],
   ['For the people you love', ['tend']],
   ['For businesses', ['keysready']],
@@ -383,6 +382,7 @@ const CODE: Record<string, string | undefined> = {
   feelium: 'https://github.com/n8watkins/feelium',
   cutelyaskme: 'https://github.com/n8watkins/cutelyaskme',
   pivot: 'https://github.com/n8watkins/pivot',
+  solara: 'https://github.com/n8watkins/solara',
   tend: 'https://github.com/n8watkins/tend',
   keysready: 'https://github.com/n8watkins/keysready',
 }
